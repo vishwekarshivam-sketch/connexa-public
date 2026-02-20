@@ -43,20 +43,20 @@ export default function Home() {
       <div className="welcome-bg-overlay" />
 
       <div className="relative z-10 flex flex-col items-center text-center px-8 w-full max-w-sm">
-        <div className="mb-8 px-4 py-1.5 rounded-full text-xs font-semibold tracking-widest uppercase"
+        <div className="mb-8 px-[26px] py-1.5 rounded-full text-xs font-semibold tracking-widest uppercase"
           style={{ background: 'rgba(201,168,76,0.22)', border: '1px solid rgba(201,168,76,0.45)', color: '#f3d07a' }}>
           IIT Bombay Only
         </div>
 
-        <p className="font-display-premium italic text-base mb-[4px]" style={{ color: 'rgba(255,234,218,0.88)' }}>
-          latin for “to connect”
-        </p>
         <h1
-          className="font-display-premium leading-[0.9] mb-7"
-          style={{ color: '#fff5ea', fontSize: 'clamp(3.5rem, 13.3vw, 6.2rem)' }}
+          className="font-display-premium leading-[0.9] font-bold"
+          style={{ color: '#fff5ea', fontSize: 'clamp(4.07rem, 15.5vw, 7.22rem)' }}
         >
           Connexa
         </h1>
+        <p className="font-display-premium italic text-base mt-[-70px] mb-7" style={{ color: 'rgba(255,234,218,0.88)' }}>
+          latin for “to connect”
+        </p>
 
         <h2 className="font-serif text-[3rem] leading-[1.03] mb-4" style={{ color: '#fff5ea' }}>
           Find your <em style={{ color: '#f0c56a' }}>person</em><br />on campus
@@ -66,9 +66,10 @@ export default function Home() {
           A safe, private space for IITB students to connect — verified by your institute email.
         </p>
 
-        <div className="flex flex-col gap-3 w-full">
+        <div className="flex flex-col gap-3 w-full items-center">
           <Link href="/login"
-            className="welcome-enter-cta py-4 rounded-[18px] text-center no-underline">
+            className="welcome-enter-cta py-[17.5px] rounded-[18px] text-center no-underline"
+            style={{ width: 'min(72%, 260px)' }}>
             Enter Connexa →
           </Link>
         </div>

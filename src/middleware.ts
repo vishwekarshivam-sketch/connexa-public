@@ -23,15 +23,47 @@ export async function middleware(request: NextRequest) {
   // IMPORTANT: this refreshes the session cookie automatically
   const { data: { user } } = await supabase.auth.getUser()
 
-  const protectedRoutes = ['/discover', '/matches', '/chat', '/settings', '/onboarding']
-  const isProtected = protectedRoutes.some(r => request.nextUrl.pathname.startsWith(r))
+  const pathname = request.nextUrl.pathname
+  const appRoutes = ['/discover', '/matches', '/chat', '/settings']
+  const onboardingRoutes = ['/onboarding']
+  const protectedRoutes = [...appRoutes, ...onboardingRoutes]
+  const isProtected = protectedRoutes.some(r => pathname.startsWith(r))
+  const isAppRoute = appRoutes.some(r => pathname.startsWith(r))
+  const isOnboardingRoute = onboardingRoutes.some(r => pathname.startsWith(r))
 
   if (!user && isProtected) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
-  if (user && request.nextUrl.pathname === '/login') {
-    return NextResponse.redirect(new URL('/discover', request.url))
+  if (user) {
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('onboarding_completed')
+      .eq('id', user.id)
+      .maybeSingle()
+
+    let onboardingCompleted = Boolean(profile?.onboarding_completed)
+
+    if (!profile && !profileError) {
+      await supabase
+        .from('profiles')
+        .upsert({ id: user.id, is_visible: true }, { onConflict: 'id' })
+      onboardingCompleted = false
+    }
+
+    if (pathname === '/login') {
+      return NextResponse.redirect(
+        new URL(onboardingCompleted ? '/discover' : '/onboarding/photos', request.url)
+      )
+    }
+
+    if (!onboardingCompleted && isAppRoute) {
+      return NextResponse.redirect(new URL('/onboarding/photos', request.url))
+    }
+
+    if (onboardingCompleted && isOnboardingRoute) {
+      return NextResponse.redirect(new URL('/discover', request.url))
+    }
   }
 
   return supabaseResponse

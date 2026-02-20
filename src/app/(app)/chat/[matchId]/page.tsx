@@ -12,6 +12,14 @@ type ChatMessage = {
   created_at: string
 }
 
+const CLOSE_REASONS = [
+  'No response',
+  'Not compatible',
+  'Different expectations',
+  'Personal reasons',
+  'Safety concern',
+]
+
 export default function ChatPage() {
   const params = useParams()
   const matchId = params.matchId as string
@@ -24,6 +32,11 @@ export default function ChatPage() {
   const [currentUser, setCurrentUser] = useState('')
   const [otherName, setOtherName] = useState('Chat')
   const [otherPhoto, setOtherPhoto] = useState('')
+  const [matchPool, setMatchPool] = useState<'A' | 'B'>('B')
+  const [matchStatus, setMatchStatus] = useState<'active' | 'closed'>('active')
+  const [closedReason, setClosedReason] = useState('')
+  const [selectedCloseReason, setSelectedCloseReason] = useState(CLOSE_REASONS[0])
+  const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
 
@@ -61,7 +74,7 @@ export default function ChatPage() {
 
       const { data: match } = await supabase
         .from('matches')
-        .select('user1, user2')
+        .select('user1, user2, pool, status, closed_reason')
         .eq('id', matchId)
         .maybeSingle()
 
@@ -71,6 +84,9 @@ export default function ChatPage() {
       }
 
       const otherId = match.user1 === user.id ? match.user2 : match.user1
+      setMatchPool((match.pool || 'B') as 'A' | 'B')
+      setMatchStatus((match.status || 'active') as 'active' | 'closed')
+      setClosedReason(match.closed_reason || '')
 
       const [{ data: profile }, { data: existingMessages }] = await Promise.all([
         supabase
@@ -127,10 +143,21 @@ export default function ChatPage() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages.length])
 
+  useEffect(() => {
+    if (!notice) return
+    const timer = window.setTimeout(() => setNotice(''), 2600)
+    return () => window.clearTimeout(timer)
+  }, [notice])
+
   async function sendMessage(e: React.FormEvent) {
     e.preventDefault()
     const content = input.trim()
     if (!content || !currentUser || sending) return
+
+    if (matchPool === 'A' && matchStatus === 'closed') {
+      setNotice('Pool A chat is closed. Wait for next weekend cycle.')
+      return
+    }
 
     setSending(true)
     setInput('')
@@ -159,12 +186,31 @@ export default function ChatPage() {
     if (error || !inserted) {
       setMessages(prev => prev.filter(msg => msg.id !== tempId))
       setInput(content)
+      setNotice('Message failed. Please retry.')
       setSending(false)
       return
     }
 
     setMessages(prev => prev.map(msg => msg.id === tempId ? (inserted as ChatMessage) : msg))
     setSending(false)
+  }
+
+  async function closePoolAConversation() {
+    if (matchPool !== 'A' || matchStatus === 'closed') return
+
+    const { data, error } = await supabase.rpc('close_pool_a_match', {
+      p_match_id: matchId,
+      p_reason: selectedCloseReason,
+    })
+
+    if (error || !data) {
+      setNotice('Could not close this chat. Please try again.')
+      return
+    }
+
+    setMatchStatus('closed')
+    setClosedReason(selectedCloseReason)
+    setNotice('Chat closed with reason. No ghosting policy respected.')
   }
 
   const groupedDate = useMemo(() => {
@@ -194,9 +240,74 @@ export default function ChatPage() {
           </div>
           <div className="chat-header-copy">
             <h1 className="font-display-premium">{otherName}</h1>
-            <p>Live chat</p>
+            <div className="flex items-center gap-2 mt-0.5">
+              <span
+                className="text-[10px] px-2 py-0.5 rounded-full font-semibold"
+                style={{
+                  background: matchPool === 'A' ? 'rgba(123,28,28,0.12)' : 'rgba(31,63,102,0.12)',
+                  color: matchPool === 'A' ? '#7d241d' : '#1f3f66'
+                }}
+              >
+                {matchPool === 'A' ? 'Pool A · Dating/Friendship' : 'Pool B · Study Partner'}
+              </span>
+              {matchStatus === 'closed' && (
+                <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold"
+                  style={{ background: 'rgba(0,0,0,0.08)', color: '#5f3f3f' }}>
+                  Closed
+                </span>
+              )}
+            </div>
           </div>
         </header>
+
+        {(matchPool === 'A' || notice) && (
+          <div className="px-3 pt-2">
+            {matchPool === 'A' && matchStatus === 'active' && (
+              <div className="rounded-xl p-2.5 mb-2"
+                style={{ background: 'rgba(255,255,255,0.82)', border: '1px solid #ead8c8' }}>
+                <p className="text-xs m-0 mb-2" style={{ color: '#6f4d4d' }}>
+                  Strict no-ghosting policy: close with a reason before opening a new Pool A chat.
+                </p>
+                <div className="flex items-center gap-2">
+                  <select
+                    value={selectedCloseReason}
+                    onChange={e => setSelectedCloseReason(e.target.value)}
+                    className="flex-1 rounded-lg px-2 py-2 text-xs"
+                    style={{ background: '#fff', border: '1px solid #e3c8b3', color: '#5f3f3f' }}
+                  >
+                    {CLOSE_REASONS.map(reason => (
+                      <option key={reason} value={reason}>{reason}</option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={closePoolAConversation}
+                    className="px-3 py-2 rounded-lg text-xs font-semibold"
+                    style={{ background: 'rgba(123,28,28,0.1)', border: '1px solid rgba(123,28,28,0.2)', color: '#7d241d' }}
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {matchPool === 'A' && matchStatus === 'closed' && (
+              <div className="rounded-xl p-2.5 mb-2"
+                style={{ background: 'rgba(255,255,255,0.82)', border: '1px solid #ead8c8' }}>
+                <p className="text-xs m-0" style={{ color: '#6f4d4d' }}>
+                  This Pool A chat is closed{closedReason ? ` · Reason: ${closedReason}` : ''}.
+                </p>
+              </div>
+            )}
+
+            {notice && (
+              <div className="rounded-xl p-2 text-xs font-medium"
+                style={{ background: 'rgba(123,28,28,0.1)', border: '1px solid rgba(123,28,28,0.2)', color: '#6e2722' }}>
+                {notice}
+              </div>
+            )}
+          </div>
+        )}
 
         <main className="chat-messages">
           {messages.length === 0 ? (
@@ -226,10 +337,15 @@ export default function ChatPage() {
           <input
             value={input}
             onChange={e => setInput(e.target.value)}
-            placeholder="Type a message..."
+            placeholder={matchPool === 'A' && matchStatus === 'closed' ? 'This Pool A chat is closed' : 'Type a message...'}
             className="chat-input"
+            disabled={matchPool === 'A' && matchStatus === 'closed'}
           />
-          <button type="submit" disabled={!input.trim() || sending} className="chat-send">
+          <button
+            type="submit"
+            disabled={!input.trim() || sending || (matchPool === 'A' && matchStatus === 'closed')}
+            className="chat-send"
+          >
             {sending ? 'Sending...' : 'Send'}
           </button>
         </form>

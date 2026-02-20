@@ -1,5 +1,18 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Supabase OTP Email (No Magic Link)
+
+To send OTP codes instead of magic links:
+
+1. Configure SMTP in Supabase Auth.
+2. Set the **Magic Link template** body to use `{{ .Token }}` (not `{{ .ConfirmationURL }}`).
+3. Keep login code verification using `verifyOtp(..., type: 'email')`.
+
+For local Supabase CLI setup, this repo is configured with:
+
+- `supabase/config.toml` SMTP block (`[auth.email.smtp]`)
+- `supabase/templates/magic_link.html` using `{{ .Token }}`
+
 ## Getting Started
 
 First, run the development server:

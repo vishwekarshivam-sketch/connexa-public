@@ -142,11 +142,17 @@ export default function OnboardingPrompts() {
 
     const { error } = await supabase
       .from('profiles')
-      .update({ prompt_responses: promptResponses })
-      .eq('id', user.id)
+      .upsert({
+        id: user.id,
+        prompt_responses: promptResponses,
+        onboarding_completed: true,
+        is_visible: true
+      }, { onConflict: 'id' })
 
     if (error) {
-      localStorage.setItem(`connexa_prompt_responses_${user.id}`, JSON.stringify(promptResponses))
+      setSaving(false)
+      showToast('Could not save prompts. Please retry.')
+      return
     }
 
     router.push('/discover')

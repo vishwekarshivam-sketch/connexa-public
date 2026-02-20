@@ -63,7 +63,18 @@ export default function OnboardingPhotos() {
   async function handleContinue() {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return
-    await supabase.from('profiles').upsert({ id: user.id, name, photos })
+    const { error } = await supabase.from('profiles').upsert({
+      id: user.id,
+      name: name.trim(),
+      photos,
+      onboarding_completed: false
+    }, { onConflict: 'id' })
+
+    if (error) {
+      alert('Could not save your profile. Please retry.')
+      return
+    }
+
     router.push('/onboarding/details')
   }
 
