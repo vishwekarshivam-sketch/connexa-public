@@ -3,35 +3,12 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import type { AuthChangeEvent } from '@supabase/supabase-js'
-
-const campusShots = [
-  {
-    title: 'Main Building',
-    imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Main%20building%20in%20IIT%20Bombay.jpg'
-  },
-  {
-    title: 'Main Gate',
-    imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/MainGateIITB.JPG'
-  },
-  {
-    title: 'Convocation Hall',
-    imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/IITBConvocationHall.JPG'
-  },
-  {
-    title: 'Powai Lake',
-    imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Powai%20lake%20iit%20bombay.jpg'
-  },
-  {
-    title: 'Campus Hostels',
-    imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hostel%2018%20in%20IIT%20Bombay.jpg'
-  }
-]
+import Image from 'next/image'
+import { ChevronLeft, Lock } from 'lucide-react'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [otp, setOtp] = useState('')
-  const [authMode, setAuthMode] = useState<'signup' | 'login'>('signup')
   const [step, setStep] = useState<'email' | 'otp'>('email')
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
@@ -44,65 +21,26 @@ export default function LoginPage() {
       const { data } = await supabase.auth.getSession()
       const session = data.session
       if (session) {
-        await checkProfileAndRedirect(session.user.id)
+        checkProfileAndRedirect(session.user.id)
+      } else {
+        setLoading(false)
       }
-      setLoading(false)
     }
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event: AuthChangeEvent) => {
-      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
-        const { data } = await supabase.auth.getSession()
-        if (data.session) {
-          await checkProfileAndRedirect(data.session.user.id)
-        }
-      }
-    })
-
     loadSession()
-
-    return () => {
-      subscription.unsubscribe()
-    }
   }, [])
 
-  async function ensureProfileRow(userId: string) {
-    const { error: upsertError } = await supabase
-      .from('profiles')
-      .upsert({ id: userId, is_visible: true }, { onConflict: 'id' })
-
-    return upsertError
-  }
-
   async function checkProfileAndRedirect(userId: string) {
-    const { data: profile, error: profileError } = await supabase
+    const { data: profile } = await supabase
       .from('profiles')
-      .select('id, onboarding_completed')
+      .select('id, name')
       .eq('id', userId)
       .maybeSingle()
 
-    if (profileError) {
-      setError('Unable to load your profile. Please retry.')
-      return
-    }
-
-    if (!profile) {
-      const createError = await ensureProfileRow(userId)
-      if (createError) {
-        setError('Unable to initialize your profile. Please retry.')
-        return
-      }
-      router.replace('/onboarding/photos')
-      return
-    }
-
-    if (profile.onboarding_completed) {
+    if (profile?.name) {
       router.replace('/discover')
-      return
+    } else {
+      router.replace('/onboarding/details')
     }
-
-    router.replace('/onboarding/photos')
   }
 
   async function sendOTP() {
@@ -112,218 +50,175 @@ export default function LoginPage() {
       setError('Please use your @iitb.ac.in email address')
       return
     }
-
-    setEmail(normalizedEmail)
+    const emailPrefix = normalizedEmail.split('@')[0]
+    setEmail(emailPrefix)
     setSending(true)
-
-    const { error: signInError } = await supabase.auth.signInWithOtp({
+    const { error } = await supabase.auth.signInWithOtp({
       email: normalizedEmail,
-      options: { shouldCreateUser: authMode === 'signup' },
+      options: { shouldCreateUser: true }
     })
-
-    if (signInError) {
-      setError(signInError.message)
-    } else {
-      setStep('otp')
-    }
-
+    if (error) setError(error.message)
+    else setStep('otp')
     setSending(false)
   }
 
   async function verifyOTP() {
     setError('')
-
-    if (!email.trim().toLowerCase().endsWith('@iitb.ac.in')) {
-      setError('Please use your @iitb.ac.in email address')
-      return
-    }
-
     if (otp.length !== 6) {
       setError('Please enter the 6-digit code.')
       return
     }
-
     setSending(true)
-    const { data, error: verifyError } = await supabase.auth.verifyOtp({
-      email,
-      token: otp,
-      type: 'email',
+    const { data, error } = await supabase.auth.verifyOtp({
+      email: `${email}@iitb.ac.in`, token: otp, type: 'email'
     })
-
-    if (verifyError || !data.user) {
+    if (error) {
       setError('Invalid code. Please try again.')
       setSending(false)
       return
     }
-
-    await checkProfileAndRedirect(data.user.id)
-    setSending(false)
+    await checkProfileAndRedirect(data.user!.id)
   }
 
   if (loading) return (
     <div className="auth-shell min-h-screen flex items-center justify-center auth-shell-collage">
       <div className="text-center relative z-10">
         <div className="font-serif text-4xl mb-2 tracking-tight">connexa</div>
-        <p className="text-sm auth-muted">Loading campus vibes...</p>
+        <p className="text-sm auth-muted text-white/60">Loading campus vibes...</p>
       </div>
     </div>
   )
 
   return (
-    <div className="auth-shell auth-shell-collage min-h-screen flex flex-col px-4 pb-8 pt-6">
-      <header className="relative z-20 flex items-center justify-between mb-4 px-1">
-        <Link href="/" className="auth-link auth-link-hero text-[11px] uppercase tracking-[0.22em]">
-          Back home
+    <div className="auth-shell min-h-screen flex flex-col relative overflow-hidden bg-[#1A0A0A]">
+      <div className="absolute inset-0 z-0">
+        <Image
+          src="/welcome/iitb-boat.webp"
+          alt="IIT Bombay background"
+          fill
+          className="object-cover blur-[8px] scale-110 opacity-45"
+        />
+        <div className="absolute inset-0 bg-black/48" />
+      </div>
+
+      <header className="relative z-20 flex items-center justify-between px-6 pt-7">
+        <Link href="/" className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 text-black shadow-lg hover:bg-white transition-all">
+          <ChevronLeft className="w-4 h-4 stroke-[3]" />
+          <span className="text-[11px] font-black uppercase tracking-widest">Back Home</span>
         </Link>
-        <div className="font-serif text-[34px] leading-none tracking-tight">connexa</div>
+        <div className="font-serif text-[28px] text-white tracking-tight">connexa</div>
       </header>
 
-      <section className="auth-collage-hero relative z-10">
-        <div className="auth-collage-grid">
-          {campusShots.map((shot, index) => (
-            <figure key={shot.title} className={`auth-collage-tile auth-collage-tile-${index + 1}`}>
-              <img src={shot.imageUrl} alt={`${shot.title}, IIT Bombay`} className="auth-collage-image" loading="lazy" />
-              <figcaption>{shot.title}</figcaption>
-            </figure>
-          ))}
+      <main className="relative z-10 flex-1 flex flex-col items-center px-6 overflow-y-auto pb-12 pt-3">
+        <div className="w-full max-w-md mb-5 rounded-[28px] overflow-hidden border border-white/20 shadow-[0_20px_38px_rgba(0,0,0,0.36)]">
+          <div className="relative h-[190px]">
+            <Image src="/welcome/iitb-5.jpg" alt="IIT Bombay" fill className="object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/35 to-transparent" />
+            <div className="absolute left-4 right-4 bottom-4">
+              <p className="m-0 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#f3d07a]">Verified IIT Bombay</p>
+              <h1 className="m-0 mt-1 font-serif text-[34px] leading-none tracking-tight text-white">Enter Connexa</h1>
+            </div>
+          </div>
         </div>
-        <div className="auth-collage-fade" />
-        <div className="auth-collage-copy">
-          <p className="auth-collage-overline">IIT Bombay only</p>
-          <h1 className="font-serif">Find your person on campus.</h1>
-        </div>
-      </section>
 
-      <main className="relative z-30 -mt-10">
-        <section className={`auth-card auth-card-collage w-full ${authMode === 'signup' ? 'auth-card-signup' : 'auth-card-login'}`}>
-          <div className="auth-chip-row">
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMode('signup')
-                setError('')
-              }}
-              className={`auth-chip ${authMode === 'signup' ? 'is-active' : ''}`}
-            >
-              ✨ First time
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMode('login')
-                setError('')
-              }}
-              className={`auth-chip ${authMode === 'login' ? 'is-active' : ''}`}
-            >
-              ↩ Returning
-            </button>
+        <div className="w-full max-w-md bg-white/90 backdrop-blur-2xl rounded-[30px] p-6 border border-white/25 shadow-[0_20px_44px_rgba(0,0,0,0.32)]">
+          <div className="flex items-center justify-center gap-2 mb-6">
+            <span className={`px-4 py-1.5 rounded-full text-[10px] font-bold tracking-[0.15em] uppercase ${step === 'email' ? 'bg-[#7B1C1C] text-white' : 'bg-black/5 text-black/40'}`}>
+              Email
+            </span>
+            <span className={`px-4 py-1.5 rounded-full text-[10px] font-bold tracking-[0.15em] uppercase ${step === 'otp' ? 'bg-[#7B1C1C] text-white' : 'bg-black/5 text-black/40'}`}>
+              Verify
+            </span>
           </div>
-
-          <div className={`auth-mode-badge ${authMode === 'signup' ? 'is-signup' : 'is-login'}`}>
-            {authMode === 'signup' ? 'New member lane' : 'Returning member lane'}
-          </div>
-
-          <div className="auth-chip-row">
-            <span className={`auth-chip ${step === 'email' ? 'is-active' : ''}`}>Email</span>
-            <span className={`auth-chip ${step === 'otp' ? 'is-active' : ''}`}>Verify</span>
-          </div>
-
-          {step === 'otp' && (
-            <button
-              onClick={() => {
-                setStep('email')
-                setOtp('')
-                setError('')
-              }}
-              className="auth-link text-sm mb-6"
-            >
-              Back
-            </button>
-          )}
 
           {step === 'email' ? (
-            <>
-              <div className="mb-6">
-                <h2 className="font-serif auth-title">
-                  {authMode === 'signup' ? 'Welcome to Connexa' : 'Welcome back'}
-                </h2>
-                <p className="auth-muted text-sm leading-relaxed mt-2">
-                  {authMode === 'signup'
-                    ? 'Create your IITB profile and enter a curated campus dating space.'
-                    : 'Log in with your IITB email and continue where you left off.'}
+            <section className="space-y-5">
+              <div className="text-center">
+                <h2 className="font-serif text-[29px] leading-tight text-black mb-1">Sign in with IITB email</h2>
+                <p className="text-black/55 text-xs leading-relaxed">
+                  Keep your profile exclusive to verified campus members.
                 </p>
               </div>
 
-              <div className="flex flex-col gap-4">
-                <label className="auth-label" htmlFor="email">Institute Email</label>
-                <input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  onKeyDown={e => e.key === 'Enter' && sendOTP()}
-                  placeholder="yourname@iitb.ac.in"
-                  className="auth-input"
-                />
-                {error && <p className="auth-error">{error}</p>}
-                <button
-                  onClick={sendOTP}
-                  disabled={sending || !email.trim()}
-                  className="auth-btn"
-                >
-                  {sending
-                    ? 'Sending code...'
-                    : authMode === 'signup'
-                      ? 'Send code to sign up'
-                      : 'Send code to log in'}
-                </button>
+              <div className="space-y-2">
+                <label className="text-[10px] font-bold text-black/45 uppercase tracking-[0.18em] ml-1">Institute Email</label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    placeholder="yourname"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value.split('@')[0])}
+                    onKeyDown={(e) => e.key === 'Enter' && sendOTP()}
+                    className="w-full bg-black/5 rounded-2xl py-3.5 pl-4 pr-[112px] text-black text-sm font-medium outline-none ring-0 border border-black/5 focus:border-[#7B1C1C]/20 focus:bg-black/[0.04] transition-all placeholder:text-black/25"
+                  />
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2 pl-3 border-l border-black/10">
+                    <span className="text-black/40 text-[13px] font-medium">@iitb.ac.in</span>
+                    <Lock className="w-3.5 h-3.5 text-black/20" />
+                  </div>
+                </div>
               </div>
 
-              <div className="auth-note mt-5">
-                Your email is used only for verification and never shown publicly.
+              {error && <p className="text-red-600 text-[11px] font-medium px-1">{error}</p>}
+
+              <button
+                onClick={sendOTP}
+                disabled={sending || !email.trim()}
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#7B1C1C] to-[#9B2C2C] text-white font-bold text-[14px] shadow-[0_12px_24px_rgba(123,28,28,0.3)] active:scale-[0.98] transition-all disabled:opacity-50"
+              >
+                {sending ? 'Sending code...' : 'Send verification code'}
+              </button>
+
+              <div className="flex items-center gap-2 rounded-2xl border border-black/10 bg-black/[0.03] px-3 py-2.5">
+                <Lock className="w-3.5 h-3.5 text-black/35" />
+                <p className="m-0 text-[11px] text-black/55">Email is only for verification and never shown publicly.</p>
               </div>
-            </>
+            </section>
           ) : (
-            <>
-              <div className="mb-6">
-                <h2 className="font-serif auth-title">
-                  {authMode === 'signup' ? 'Welcome, almost there' : 'Welcome back, almost in'}
-                </h2>
-                <p className="auth-muted text-sm mt-3">
-                  Enter the code sent to <span className="font-semibold auth-email-highlight">{email}</span>.
+            <section className="space-y-5">
+              <div className="text-center">
+                <h2 className="font-serif text-[29px] leading-tight text-black mb-1">Enter 6-digit code</h2>
+                <p className="text-black/55 text-xs leading-relaxed">
+                  We sent it to <span className="font-semibold text-black">{email}@iitb.ac.in</span>
                 </p>
               </div>
 
-              <div className="flex flex-col gap-4">
-                <label className="auth-label" htmlFor="otp">Verification Code</label>
+              <div className="space-y-2">
+                <label className="text-[10px] font-bold text-black/45 uppercase tracking-[0.18em] ml-1">Verification Code</label>
                 <input
-                  id="otp"
                   type="text"
                   inputMode="numeric"
-                  value={otp}
-                  onChange={e => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  onKeyDown={e => e.key === 'Enter' && verifyOTP()}
-                  className="auth-input auth-input-otp"
+                  maxLength={6}
                   placeholder="000000"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  onKeyDown={(e) => e.key === 'Enter' && verifyOTP()}
+                  className="w-full bg-black/5 rounded-2xl py-3.5 text-center text-2xl font-bold tracking-[0.34em] text-black outline-none ring-0 border border-black/5 focus:border-[#7B1C1C]/20 focus:bg-black/[0.04] transition-all placeholder:text-black/15"
                 />
-                {error && <p className="auth-error">{error}</p>}
-                <button
-                  onClick={verifyOTP}
-                  disabled={sending || otp.length !== 6}
-                  className="auth-btn"
-                >
-                  {sending ? 'Verifying...' : 'Verify and continue'}
-                </button>
               </div>
-            </>
-          )}
-        </section>
-      </main>
 
-      <footer className="relative z-30 text-center text-xs auth-footer-copy mt-5">
-        Members-only access for IIT Bombay students.
-      </footer>
+              {error && <p className="text-red-600 text-[11px] font-medium px-1">{error}</p>}
+
+              <button
+                onClick={verifyOTP}
+                disabled={sending || otp.length !== 6}
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#7B1C1C] to-[#9B2C2C] text-white font-bold text-[14px] shadow-[0_12px_24px_rgba(123,28,28,0.3)] active:scale-[0.98] transition-all disabled:opacity-50"
+              >
+                {sending ? 'Verifying...' : 'Continue'}
+              </button>
+
+              <button
+                onClick={() => {
+                  setStep('email')
+                  setError('')
+                }}
+                className="w-full text-black/45 text-xs font-bold uppercase tracking-[0.14em] hover:text-black/65 transition-colors"
+              >
+                Change Email
+              </button>
+            </section>
+          )}
+        </div>
+      </main>
     </div>
   )
 }
