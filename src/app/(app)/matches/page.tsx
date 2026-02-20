@@ -11,7 +11,10 @@ export default function MatchesPage() {
   useEffect(() => {
     async function load() {
       const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
+      if (!user) {
+        setLoading(false)
+        return
+      }
 
       const { data } = await supabase
         .from('matches')
@@ -48,56 +51,84 @@ export default function MatchesPage() {
   }, [])
 
   return (
-    <div className="flex flex-col min-h-screen pb-24">
-      <div className="px-5 py-4" style={{ background: 'white', borderBottom: '1px solid var(--border)' }}>
-        <h1 className="font-serif text-2xl">Your Matches</h1>
-        <p className="text-sm mt-0.5" style={{ color: 'var(--text-soft)' }}>{matches.length} connections</p>
+    <div
+      className="flex flex-col min-h-screen pb-24"
+      style={{
+        background:
+          'radial-gradient(circle at 10% 2%, rgba(247,185,132,0.26), transparent 24%), radial-gradient(circle at 92% 0%, rgba(123,28,28,0.16), transparent 30%), var(--warm-white)'
+      }}
+    >
+      <div className="px-4 pt-4 pb-3">
+        <div className="rounded-2xl px-4 py-3"
+          style={{ background: 'rgba(255,255,255,0.84)', border: '1px solid #ead8c8', backdropFilter: 'blur(10px)' }}>
+          <h1 className="font-display-premium text-5xl leading-none" style={{ color: '#2f1515' }}>Your Matches</h1>
+          <p className="text-sm mt-1" style={{ color: '#755151' }}>{matches.length} connections</p>
+        </div>
       </div>
 
       <div className="flex-1 px-4 py-4 flex flex-col gap-2">
         {loading ? (
-          <div className="flex-1 flex items-center justify-center py-20">
-            <p style={{ color: 'var(--text-soft)' }}>Loading matches...</p>
+          <div className="flex-1 flex items-center justify-center py-20 rounded-2xl" style={{ border: '1px solid #e6d3c3', background: 'rgba(255,255,255,0.72)' }}>
+            <p style={{ color: '#6f4d4d' }}>Loading matches...</p>
           </div>
         ) : matches.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-center py-20">
+          <div className="flex-1 flex flex-col items-center justify-center text-center py-20 rounded-2xl"
+            style={{ border: '1px solid #e6d3c3', background: 'rgba(255,255,255,0.72)' }}>
             <div className="text-6xl mb-4">💫</div>
-            <div className="font-serif text-2xl mb-2">No matches yet</div>
-            <p className="text-sm mb-6" style={{ color: 'var(--text-soft)' }}>
+            <div className="font-display-premium text-4xl leading-none mb-2" style={{ color: '#2d1414' }}>No matches yet</div>
+            <p className="text-sm mb-6" style={{ color: '#6f4d4d' }}>
               Start liking profiles to get your first match!
             </p>
             <Link href="/discover"
-              className="px-6 py-3 rounded-xl font-semibold text-sm text-white"
-              style={{ background: 'var(--maroon)' }}>
+              className="px-6 py-3 rounded-xl font-semibold text-sm text-white no-underline"
+              style={{ background: 'linear-gradient(136deg, #6f1919, #b35f44)' }}>
               Go to Discover →
             </Link>
           </div>
         ) : (
-          matches.map(match => (
-            <Link href={`/chat/${match.id}`} key={match.id}
-              className="flex items-center gap-3 p-3 rounded-2xl"
-              style={{ background: 'white' }}>
-              <div className="w-14 h-14 rounded-full flex items-center justify-center text-3xl flex-shrink-0 overflow-hidden"
-                style={{ background: 'linear-gradient(135deg, #C4956A, #7B3F2A)' }}>
-                {match.profile?.photos?.[0]
-                  ? <img src={match.profile.photos[0]} className="w-full h-full object-cover" />
-                  : '🧑‍🎓'}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between mb-0.5">
-                  <span className="font-semibold text-sm">{match.profile?.name}</span>
-                  <span className="text-xs" style={{ color: 'var(--text-soft)' }}>
-                    {match.lastMessage
-                      ? new Date(match.lastMessage.created_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
-                      : 'New!'}
-                  </span>
+          matches.map(match => {
+            const primaryPhoto = typeof match.profile?.photos?.[0] === 'string' ? match.profile.photos[0] : ''
+            return (
+            <div key={match.id}
+              className="rounded-2xl p-3 flex items-center gap-3"
+              style={{
+                background: 'linear-gradient(155deg, rgba(255,248,241,0.9), rgba(250,231,216,0.82))',
+                border: '1px solid #e7d1bf',
+                boxShadow: '0 10px 18px rgba(65, 29, 20, 0.11)'
+              }}>
+              <Link href={`/profile/${match.profile?.id}`} className="flex items-center gap-3 flex-1 min-w-0 no-underline">
+                <div
+                  className="rounded-full flex items-center justify-center text-3xl flex-shrink-0 overflow-hidden"
+                  style={{ width: 56, height: 56, minWidth: 56, minHeight: 56, background: 'linear-gradient(135deg, #C4956A, #7B3F2A)' }}
+                >
+                  {primaryPhoto
+                    ? <img src={primaryPhoto} alt={`${match.profile?.name || 'Match'} photo`} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    : '🧑‍🎓'}
                 </div>
-                <p className="text-xs truncate" style={{ color: 'var(--text-soft)' }}>
-                  {match.lastMessage?.content || 'You matched! Say hello 👋'}
-                </p>
-              </div>
-            </Link>
-          ))
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between mb-0.5 gap-2">
+                    <span className="font-semibold text-sm truncate" style={{ color: '#2f1717' }}>{match.profile?.name || 'Match'}</span>
+                    <span className="text-xs whitespace-nowrap" style={{ color: '#775353' }}>
+                      {match.lastMessage
+                        ? new Date(match.lastMessage.created_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+                        : 'New!'}
+                    </span>
+                  </div>
+                  <p className="text-xs truncate m-0" style={{ color: '#6f4d4d' }}>
+                    {match.lastMessage?.content || 'Tap card to open profile'}
+                  </p>
+                </div>
+              </Link>
+
+              <Link
+                href={`/chat/${match.id}`}
+                className="px-3 py-2 rounded-xl text-xs font-semibold no-underline whitespace-nowrap"
+                style={{ background: 'linear-gradient(136deg, #6f1919, #b35f44)', color: '#fff4ea' }}
+              >
+                Message
+              </Link>
+            </div>
+          )})
         )}
       </div>
     </div>
