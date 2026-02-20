@@ -1,35 +1,33 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { Compass, Heart, MessageCircle, User } from 'lucide-react'
 
 const navItems = [
-  { href: '/discover', icon: '🔍', label: 'Discover' },
-  { href: '/matches', icon: '❤️', label: 'Matches' },
-  { href: '/chat', icon: '💬', label: 'Chats' },
-  { href: '/settings', icon: '👤', label: 'Profile' },
+  { href: '/discover', icon: Compass, label: 'Discover' },
+  { href: '/matches', icon: Heart, label: 'Matches' },
+  { href: '/chat', icon: MessageCircle, label: 'Chats' },
+  { href: '/settings', icon: User, label: 'Profile' },
 ]
 
 export default function BottomNav() {
   const path = usePathname()
+
+  if (path.startsWith('/chat/')) {
+    return null
+  }
+
   return (
-    <nav style={{
-      position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)',
-      width: '100%', maxWidth: 430, zIndex: 100,
-      background: 'white', borderTop: '1px solid var(--border)',
-      paddingBottom: 'env(safe-area-inset-bottom)'
-    }}>
-      <div style={{ display: 'flex' }}>
-        {navItems.map(({ href, icon, label }) => {
+    <nav className="bottom-nav">
+      <div className="bottom-nav-shell">
+        {navItems.map(({ href, icon: Icon, label }) => {
           const active = path.startsWith(href)
           return (
-            <Link key={href} href={href} style={{
-              flex: 1, display: 'flex', flexDirection: 'column',
-              alignItems: 'center', padding: '10px 0', gap: 3,
-              fontSize: 11, fontWeight: 500, textDecoration: 'none',
-              color: active ? 'var(--maroon)' : 'var(--text-soft)'
-            }}>
-              <span style={{ fontSize: 22 }}>{icon}</span>
-              {label}
+            <Link key={href} href={href} className={`bottom-nav-item ${active ? 'is-active' : ''}`}>
+              <span className="bottom-nav-icon-wrap">
+                <Icon size={17} strokeWidth={2.1} className="bottom-nav-icon" />
+              </span>
+              <span className="bottom-nav-label">{label}</span>
             </Link>
           )
         })}
