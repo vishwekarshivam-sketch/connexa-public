@@ -184,6 +184,23 @@ body {
   min-width: 0;
 }
 
+.aurora-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.aurora-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 6% 3%, rgba(247, 179, 129, 0.34), transparent 28%),
+    radial-gradient(circle at 90% 4%, rgba(123, 28, 28, 0.2), transparent 32%),
+    radial-gradient(circle at 70% 40%, rgba(196, 149, 106, 0.15), transparent 42%);
+}
+
 .pearl-cta {
   border: none;
   color: #fff4ea;
@@ -272,6 +289,13 @@ body {
   background: rgba(255, 248, 241, 0.82);
   border-radius: 9999px;
   padding: 0.32rem 0.64rem;
+}
+
+.glass-chip {
+  border: 1px solid #e6d1bf;
+  background: rgba(255, 246, 237, 0.9);
+  color: #775353;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.64);
 }
 
 @keyframes premiumFadeUp {

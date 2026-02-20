@@ -54,10 +54,9 @@ export default function MatchesPage() {
 
   return (
     <div
-      className="flex flex-col min-h-screen pb-24"
+      className="flex flex-col min-h-screen pb-24 aurora-shell"
       style={{
-        background:
-          'radial-gradient(circle at 10% 2%, rgba(247,185,132,0.26), transparent 24%), radial-gradient(circle at 92% 0%, rgba(123,28,28,0.16), transparent 30%), var(--warm-white)'
+        background: 'var(--warm-white)'
       }}
     >
       <div className="px-4 pt-4 pb-3">
@@ -67,7 +66,7 @@ export default function MatchesPage() {
         </div>
       </div>
 
-      <div className="flex-1 px-4 py-4 flex flex-col gap-2">
+      <div className="flex-1 px-4 py-4 flex flex-col gap-3">
         {loading ? (
           <div className="flex-1 flex items-center justify-center py-20 rounded-2xl glass-ticket">
             <p style={{ color: '#6f4d4d' }}>Loading matches...</p>
@@ -99,7 +98,7 @@ export default function MatchesPage() {
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className="rounded-full flex items-center justify-center text-3xl flex-shrink-0 overflow-hidden"
-                    style={{ width: 56, height: 56, minWidth: 56, minHeight: 56, background: 'linear-gradient(135deg, #C4956A, #7B3F2A)' }}
+                    style={{ width: 64, height: 64, minWidth: 64, minHeight: 64, background: 'linear-gradient(135deg, #C4956A, #7B3F2A)' }}
                   >
                     {primaryPhoto
                       ? <img src={primaryPhoto} alt={`${match.profile?.name || 'Match'} photo`} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
@@ -138,6 +137,9 @@ export default function MatchesPage() {
                         ? `Closed${match.closed_reason ? ` · ${match.closed_reason}` : ''}`
                         : (match.lastMessage?.content || 'Tap to open profile')}
                     </p>
+                    <span className="inline-flex mt-2 text-[10px] font-semibold px-2.5 py-1 rounded-full glass-chip">
+                      View profile
+                    </span>
                   </div>
                 </div>
               </Link>
