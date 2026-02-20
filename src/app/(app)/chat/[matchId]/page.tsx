@@ -174,109 +174,66 @@ export default function ChatPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p style={{ color: 'var(--text-soft)' }}>Loading chat...</p>
+      <div className="chat-shell min-h-[100dvh] flex items-center justify-center">
+        <p className="chat-loading">Loading chat...</p>
       </div>
     )
   }
 
   return (
-    <div
-      className="flex flex-col h-[100dvh] w-full max-w-[430px] mx-auto overflow-hidden"
-      style={{
-        background:
-          'radial-gradient(circle at 12% 2%, rgba(247,185,132,0.2), transparent 22%), radial-gradient(circle at 88% 10%, rgba(123,28,28,0.16), transparent 28%), var(--warm-white)'
-      }}
-    >
-      <header
-        className="px-4 py-3 flex items-center gap-3"
-        style={{ background: 'white', borderBottom: '1px solid var(--border)' }}
-      >
-        <button onClick={() => router.push('/chat')} className="text-sm font-semibold" style={{ color: 'var(--maroon)' }}>
-          ← Back
-        </button>
-        <div
-          className="rounded-full overflow-hidden flex items-center justify-center text-xl"
-          style={{ width: 40, height: 40, minWidth: 40, minHeight: 40, background: 'linear-gradient(135deg, #C4956A, #7B3F2A)' }}
-        >
-          {otherPhoto
-            ? <img src={otherPhoto} alt={`${otherName} avatar`} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-            : '🧑‍🎓'}
-        </div>
-        <div className="min-w-0">
-          <h1 className="font-serif text-xl truncate">{otherName}</h1>
-          <p className="text-xs" style={{ color: 'var(--text-soft)' }}>Live chat</p>
-        </div>
-      </header>
+    <div className="chat-shell chat-shell-detail min-h-[100dvh]">
+      <div className="chat-frame">
+        <header className="chat-header">
+          <button onClick={() => router.push('/chat')} className="chat-back">
+            ← Back
+          </button>
+          <div className="chat-avatar">
+            {otherPhoto
+              ? <img src={otherPhoto} alt={`${otherName} avatar`} className="chat-avatar-image" />
+              : <span>🧑‍🎓</span>}
+          </div>
+          <div className="chat-header-copy">
+            <h1 className="font-display-premium">{otherName}</h1>
+            <p>Live chat</p>
+          </div>
+        </header>
 
-      <main className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-3">
-        {messages.length === 0 ? (
-          <div className="h-full flex items-center justify-center text-center">
-            <div>
-              <p className="font-serif text-2xl mb-2">Say hi</p>
-              <p className="text-sm" style={{ color: 'var(--text-soft)' }}>
-                Start the conversation and keep it real.
-              </p>
+        <main className="chat-messages">
+          {messages.length === 0 ? (
+            <div className="chat-empty">
+              <p className="chat-empty-title font-display-premium">Say hi</p>
+              <p className="chat-empty-copy">Start the conversation and keep it real.</p>
             </div>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-2">
-            {messages.map(msg => {
-              const isMe = msg.sender_id === currentUser
-              return (
-                <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-                  <div
-                    className="max-w-[78%] min-w-0 px-3 py-2 rounded-2xl"
-                    style={{
-                      background: isMe ? 'linear-gradient(140deg, #6b1616, #b25a43)' : 'white',
-                      color: isMe ? '#fff' : 'var(--text)',
-                      border: isMe ? 'none' : '1px solid var(--border)',
-                      borderTopRightRadius: isMe ? 8 : 16,
-                      borderTopLeftRadius: isMe ? 16 : 8
-                    }}
-                  >
-                    <p className="m-0 text-sm leading-relaxed whitespace-pre-wrap break-words">{msg.content}</p>
-                    <p
-                      className="m-0 text-[10px] mt-1"
-                      style={{ color: isMe ? 'rgba(255,255,255,0.78)' : 'var(--text-soft)', textAlign: isMe ? 'right' : 'left' }}
-                    >
-                      {groupedDate(msg.created_at)}
-                    </p>
+          ) : (
+            <div className="chat-list">
+              {messages.map(msg => {
+                const isMe = msg.sender_id === currentUser
+                return (
+                  <div key={msg.id} className={`chat-row ${isMe ? 'is-me' : 'is-other'}`}>
+                    <div className={`chat-bubble ${isMe ? 'is-me' : 'is-other'}`}>
+                      <p>{msg.content}</p>
+                      <span>{groupedDate(msg.created_at)}</span>
+                    </div>
                   </div>
-                </div>
-              )
-            })}
-            <div ref={bottomRef} />
-          </div>
-        )}
-      </main>
+                )
+              })}
+              <div ref={bottomRef} />
+            </div>
+          )}
+        </main>
 
-      <form
-        onSubmit={sendMessage}
-        className="p-3 flex gap-2"
-        style={{
-          background: 'rgba(255,255,255,0.96)',
-          borderTop: '1px solid var(--border)',
-          backdropFilter: 'blur(10px)',
-          paddingBottom: 'calc(12px + env(safe-area-inset-bottom))'
-        }}
-      >
-        <input
-          value={input}
-          onChange={e => setInput(e.target.value)}
-          placeholder="Type a message..."
-          className="flex-1 rounded-full px-4 py-3 outline-none text-sm"
-          style={{ background: 'var(--pill-bg)', border: '1px solid transparent' }}
-        />
-        <button
-          type="submit"
-          disabled={!input.trim() || sending}
-          className="px-5 py-3 rounded-full text-sm font-semibold text-white disabled:opacity-50"
-          style={{ background: 'var(--maroon)' }}
-        >
-          Send
-        </button>
-      </form>
+        <form onSubmit={sendMessage} className="chat-composer">
+          <input
+            value={input}
+            onChange={e => setInput(e.target.value)}
+            placeholder="Type a message..."
+            className="chat-input"
+          />
+          <button type="submit" disabled={!input.trim() || sending} className="chat-send">
+            {sending ? 'Sending...' : 'Send'}
+          </button>
+        </form>
+      </div>
     </div>
   )
 }

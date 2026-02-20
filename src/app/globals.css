@@ -137,6 +137,227 @@ body {
   color: #6b1f1f;
 }
 
+/* Chat */
+.chat-shell {
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  background:
+    radial-gradient(circle at 12% 2%, rgba(247, 185, 132, 0.2), transparent 24%),
+    radial-gradient(circle at 88% 8%, rgba(123, 28, 28, 0.16), transparent 30%),
+    var(--warm-white);
+}
+
+.chat-shell-detail {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.chat-frame {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-loading {
+  color: #705151;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem 0.9rem;
+  background: rgba(255, 255, 255, 0.95);
+  border-bottom: 1px solid #ead8c8;
+  backdrop-filter: blur(10px);
+}
+
+.chat-back {
+  border: 1px solid #e3c7b2;
+  background: rgba(255, 248, 241, 0.88);
+  color: #712a2a;
+  border-radius: 9999px;
+  font-size: 0.77rem;
+  font-weight: 700;
+  padding: 0.26rem 0.64rem;
+}
+
+.chat-avatar {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 9999px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #c4956a, #7b3f2a);
+}
+
+.chat-avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.chat-header-copy {
+  min-width: 0;
+}
+
+.chat-header-copy h1 {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 0.92;
+  color: #2a1212;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-header-copy p {
+  margin: 0.22rem 0 0;
+  font-size: 0.75rem;
+  color: #765151;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0.75rem;
+}
+
+.chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.chat-row {
+  width: 100%;
+  display: flex;
+}
+
+.chat-row.is-me {
+  justify-content: flex-end;
+}
+
+.chat-row.is-other {
+  justify-content: flex-start;
+}
+
+.chat-bubble {
+  max-width: min(78%, 300px);
+  min-width: 0;
+  border-radius: 16px;
+  padding: 0.55rem 0.72rem;
+}
+
+.chat-bubble.is-me {
+  background: linear-gradient(140deg, #6b1616, #b25a43);
+  color: #fff2e9;
+  border-top-right-radius: 8px;
+}
+
+.chat-bubble.is-other {
+  background: rgba(255, 255, 255, 0.92);
+  color: #2f1717;
+  border: 1px solid #ead6c6;
+  border-top-left-radius: 8px;
+}
+
+.chat-bubble p {
+  margin: 0;
+  font-size: 0.91rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.chat-bubble span {
+  display: block;
+  margin-top: 0.28rem;
+  font-size: 0.64rem;
+  letter-spacing: 0.01em;
+}
+
+.chat-bubble.is-me span {
+  color: rgba(255, 255, 255, 0.78);
+  text-align: right;
+}
+
+.chat-bubble.is-other span {
+  color: #8a6565;
+}
+
+.chat-empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #6f4d4d;
+}
+
+.chat-empty-title {
+  margin: 0;
+  font-size: 2.1rem;
+  line-height: 0.95;
+  color: #2f1717;
+}
+
+.chat-empty-copy {
+  margin: 0.5rem 0 0;
+  font-size: 0.89rem;
+}
+
+.chat-composer {
+  padding: 0.58rem 0.66rem calc(0.58rem + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.95);
+  border-top: 1px solid #ebd9ca;
+  backdrop-filter: blur(12px);
+}
+
+.chat-input {
+  flex: 1;
+  border: 1px solid #e5cdbb;
+  background: rgba(255, 248, 242, 0.95);
+  border-radius: 9999px;
+  padding: 0.74rem 0.95rem;
+  outline: none;
+  font-size: 0.86rem;
+  color: #3f2424;
+}
+
+.chat-input:focus {
+  border-color: rgba(123, 28, 28, 0.45);
+  box-shadow: 0 0 0 3px rgba(123, 28, 28, 0.1);
+}
+
+.chat-send {
+  border: none;
+  border-radius: 9999px;
+  padding: 0.72rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fff5ec;
+  background: linear-gradient(138deg, #6e1919, #b45e44);
+  box-shadow: 0 9px 16px rgba(111, 33, 24, 0.28);
+}
+
+.chat-send:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+}
+
 /* Auth visuals */
 .auth-shell {
   background:
