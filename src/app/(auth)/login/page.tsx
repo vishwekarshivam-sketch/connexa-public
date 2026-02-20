@@ -195,7 +195,7 @@ export default function LoginPage() {
       </section>
 
       <main className="relative z-30 -mt-10">
-        <section className="auth-card auth-card-collage w-full">
+        <section className={`auth-card auth-card-collage w-full ${authMode === 'signup' ? 'auth-card-signup' : 'auth-card-login'}`}>
           <div className="auth-chip-row">
             <button
               type="button"
@@ -205,7 +205,7 @@ export default function LoginPage() {
               }}
               className={`auth-chip ${authMode === 'signup' ? 'is-active' : ''}`}
             >
-              First time
+              ✨ First time
             </button>
             <button
               type="button"
@@ -215,8 +215,12 @@ export default function LoginPage() {
               }}
               className={`auth-chip ${authMode === 'login' ? 'is-active' : ''}`}
             >
-              Returning
+              ↩ Returning
             </button>
+          </div>
+
+          <div className={`auth-mode-badge ${authMode === 'signup' ? 'is-signup' : 'is-login'}`}>
+            {authMode === 'signup' ? 'New member lane' : 'Returning member lane'}
           </div>
 
           <div className="auth-chip-row">
