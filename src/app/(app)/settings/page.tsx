@@ -12,6 +12,7 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false)
   const router = useRouter()
   const supabase = createClient()
+  const primaryPhoto = typeof profile?.photos?.[0] === 'string' ? profile.photos[0] : ''
 
   useEffect(() => {
     async function load() {
@@ -82,11 +83,21 @@ export default function SettingsPage() {
 
       <div className="mx-4 mt-4 p-4 rounded-2xl flex items-center gap-3"
         style={{ background: 'white', border: '1px solid var(--border)' }}>
-        <div className="w-16 h-16 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
-          style={{ background: 'linear-gradient(135deg, #C4956A, #7B3F2A)' }}>
-          {profile?.photos?.[0]
-            ? <img src={profile.photos[0]} className="w-full h-full object-cover" />
-            : <span className="text-3xl">🧑‍🎓</span>}
+        <div
+          className="rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
+          style={{
+            width: 64,
+            height: 64,
+            minWidth: 64,
+            minHeight: 64,
+            backgroundColor: '#C4956A',
+            backgroundImage: primaryPhoto ? `url("${primaryPhoto}")` : 'linear-gradient(135deg, #C4956A, #7B3F2A)',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat'
+          }}
+        >
+          {!primaryPhoto && <span className="text-3xl">🧑‍🎓</span>}
         </div>
         <div className="flex-1">
           <p className="font-semibold text-base">{profile?.name || 'Your Name'}</p>
