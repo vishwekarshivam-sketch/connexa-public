@@ -10,6 +10,8 @@ type ChatThread = {
   photo: string
   preview: string
   lastAt: string
+  pool: 'A' | 'B'
+  status: 'active' | 'closed'
 }
 
 export default function ChatInboxPage() {
@@ -26,10 +28,11 @@ export default function ChatInboxPage() {
     }
 
     setCurrentUserId(user.id)
+    await supabase.rpc('run_due_match_drops')
 
     const { data: matches } = await supabase
       .from('matches')
-      .select('id, created_at, user1, user2')
+      .select('id, created_at, user1, user2, pool, status')
       .or(`user1.eq.${user.id},user2.eq.${user.id}`)
 
     if (!matches || matches.length === 0) {
@@ -60,8 +63,12 @@ export default function ChatInboxPage() {
         matchId: match.id,
         name: profile?.name || 'Someone',
         photo: typeof profile?.photos?.[0] === 'string' ? profile.photos[0] : '',
-        preview: lastMessage?.content || 'You matched. Start the conversation!',
-        lastAt: lastMessage?.created_at || match.created_at
+        preview: match.status === 'closed'
+          ? 'Conversation closed'
+          : (lastMessage?.content || 'You matched. Start the conversation!'),
+        lastAt: lastMessage?.created_at || match.created_at,
+        pool: match.pool,
+        status: match.status
       } as ChatThread
     }))
 
@@ -103,8 +110,7 @@ export default function ChatInboxPage() {
       }}
     >
       <div className="px-4 pt-4 pb-3">
-        <div className="rounded-2xl px-4 py-3"
-          style={{ background: 'rgba(255,255,255,0.84)', border: '1px solid #ead8c8', backdropFilter: 'blur(10px)' }}>
+        <div className="glass-ticket glass-ticket-head px-4 py-3">
           <h1 className="font-display-premium text-5xl leading-none" style={{ color: '#2f1515' }}>Chats</h1>
           <p className="text-sm mt-1" style={{ color: '#755151' }}>{title}</p>
         </div>
@@ -112,13 +118,11 @@ export default function ChatInboxPage() {
 
       <div className="flex-1 px-4 py-4">
         {loading ? (
-          <div className="h-full flex items-center justify-center rounded-2xl"
-            style={{ border: '1px solid #e6d3c3', background: 'rgba(255,255,255,0.72)' }}>
+          <div className="h-full flex items-center justify-center rounded-2xl glass-ticket">
             <p style={{ color: '#6f4d4d' }}>Syncing conversations...</p>
           </div>
         ) : threads.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center rounded-2xl"
-            style={{ border: '1px solid #e6d3c3', background: 'rgba(255,255,255,0.72)' }}>
+          <div className="h-full flex flex-col items-center justify-center text-center rounded-2xl glass-ticket">
             <div className="text-6xl mb-4">💬</div>
             <h2 className="font-display-premium text-4xl leading-none mb-2" style={{ color: '#2d1414' }}>No chats yet</h2>
             <p className="text-sm mb-6" style={{ color: '#6f4d4d' }}>
@@ -126,24 +130,18 @@ export default function ChatInboxPage() {
             </p>
             <Link
               href="/matches"
-              className="px-6 py-3 rounded-xl font-semibold text-sm text-white no-underline"
-              style={{ background: 'linear-gradient(136deg, #6f1919, #b35f44)' }}
+              className="pearl-cta px-6 py-3 rounded-xl font-semibold text-sm text-white no-underline"
             >
               Go to Matches
             </Link>
           </div>
         ) : (
-          <div className="flex flex-col gap-2">
+          <div className="frosted-conversation-rail flex flex-col gap-2">
             {threads.map(thread => (
               <Link
                 key={thread.matchId}
                 href={`/chat/${thread.matchId}`}
-                className="p-3 rounded-2xl flex items-center gap-3 no-underline"
-                style={{
-                  background: 'linear-gradient(155deg, rgba(255,248,241,0.9), rgba(250,231,216,0.82))',
-                  border: '1px solid #e7d1bf',
-                  boxShadow: '0 10px 18px rgba(65, 29, 20, 0.11)'
-                }}
+                className="glass-ticket glass-ticket-row p-3 rounded-2xl flex items-center gap-3 no-underline"
               >
                 <div
                   className="rounded-full overflow-hidden flex items-center justify-center flex-shrink-0 text-2xl"
@@ -167,12 +165,29 @@ export default function ChatInboxPage() {
                       {new Date(thread.lastAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
                     </p>
                   </div>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <span
+                      className="text-[10px] px-2 py-0.5 rounded-full font-semibold"
+                      style={{
+                        background: thread.pool === 'A' ? 'rgba(123,28,28,0.12)' : 'rgba(31,63,102,0.12)',
+                        color: thread.pool === 'A' ? '#7d241d' : '#1f3f66'
+                      }}
+                    >
+                      {thread.pool === 'A' ? 'Pool A' : 'Pool B'}
+                    </span>
+                    {thread.status === 'closed' && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold"
+                        style={{ background: 'rgba(0,0,0,0.08)', color: '#5f3f3f' }}>
+                        Closed
+                      </span>
+                    )}
+                  </div>
                   <p className="text-xs truncate mt-0.5 m-0" style={{ color: '#6f4d4d' }}>
                     {thread.preview}
                   </p>
                 </div>
 
-                <span className="text-xs font-semibold" style={{ color: '#7a2a22' }}>Open →</span>
+                <span className="text-xs font-semibold chat-open-pill">Open →</span>
               </Link>
             ))}
           </div>

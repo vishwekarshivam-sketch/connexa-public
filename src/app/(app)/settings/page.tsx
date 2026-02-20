@@ -48,15 +48,12 @@ export default function SettingsPage() {
 
   function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
     return (
-      <button onClick={onToggle} style={{
-        width: 40, height: 22, borderRadius: 99, border: 'none', cursor: 'pointer', flexShrink: 0,
-        background: on ? 'var(--maroon)' : 'var(--border)', position: 'relative'
-      }}>
-        <div style={{
-          position: 'absolute', top: 3, width: 16, height: 16,
-          background: 'white', borderRadius: '50%', transition: 'all 0.2s',
-          [on ? 'right' : 'left']: 3
-        }} />
+      <button
+        onClick={onToggle}
+        className={`glass-toggle ${on ? 'is-on' : ''}`}
+        aria-label={on ? 'Disable setting' : 'Enable setting'}
+      >
+        <div className="glass-toggle-knob" />
       </button>
     )
   }
@@ -80,8 +77,7 @@ export default function SettingsPage() {
       }}
     >
       <div className="px-4 pt-4 pb-3">
-        <div className="rounded-2xl px-4 py-3 flex items-center justify-between"
-          style={{ background: 'rgba(255,255,255,0.84)', border: '1px solid #ead8c8', backdropFilter: 'blur(10px)' }}>
+        <div className="glass-ticket glass-ticket-head px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link href="/discover"
               className="no-underline font-semibold text-xs px-3 py-1.5 rounded-full"
@@ -89,19 +85,13 @@ export default function SettingsPage() {
             <h1 className="font-display-premium text-5xl leading-none" style={{ color: '#2f1515' }}>Profile</h1>
           </div>
           <button onClick={saveSettings}
-            className="text-xs font-semibold px-4 py-2 rounded-xl"
-            style={{ background: 'linear-gradient(136deg, #6f1919, #b35f44)', color: '#fff4ea' }}>
+            className="pearl-cta text-xs font-semibold px-4 py-2 rounded-xl">
             {saving ? 'Saving...' : 'Save'}
           </button>
         </div>
       </div>
 
-      <div className="mx-4 mt-4 p-4 rounded-2xl flex items-center gap-3"
-        style={{
-          background: 'linear-gradient(155deg, rgba(255,248,241,0.9), rgba(250,231,216,0.82))',
-          border: '1px solid #e7d1bf',
-          boxShadow: '0 10px 18px rgba(65, 29, 20, 0.11)'
-        }}>
+      <div className="mx-4 mt-4 p-4 rounded-2xl flex items-center gap-3 glass-ticket glass-ticket-row">
         <div
           className="rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
           style={{
@@ -130,23 +120,21 @@ export default function SettingsPage() {
           )}
         </div>
         <Link href="/onboarding/details"
-          className="text-xs font-semibold px-3 py-2 rounded-xl no-underline"
+          className="text-xs font-semibold px-3 py-2 rounded-xl no-underline pearl-secondary"
           style={{ background: 'rgba(255,245,236,0.95)', border: '1px solid #e3c8b2', color: '#6f4b4b' }}>
           Edit
         </Link>
       </div>
 
       {profile?.bio && (
-        <div className="mx-4 mt-3 p-4 rounded-2xl"
-          style={{ background: 'rgba(255,255,255,0.74)', border: '1px solid #ead8c8' }}>
+        <div className="mx-4 mt-3 p-4 rounded-2xl glass-ticket">
           <p className="text-xs font-bold uppercase tracking-wide mb-1.5" style={{ color: '#7a5656' }}>Bio</p>
           <p className="text-sm leading-relaxed m-0" style={{ color: '#4e3232' }}>{profile.bio}</p>
         </div>
       )}
 
       {profile?.interests?.length > 0 && (
-        <div className="mx-4 mt-3 p-4 rounded-2xl"
-          style={{ background: 'rgba(255,255,255,0.74)', border: '1px solid #ead8c8' }}>
+        <div className="mx-4 mt-3 p-4 rounded-2xl glass-ticket">
           <p className="text-xs font-bold uppercase tracking-wide mb-2" style={{ color: '#7a5656' }}>Interests</p>
           <div className="flex flex-wrap gap-2">
             {profile.interests.map((t: string) => (
@@ -159,13 +147,13 @@ export default function SettingsPage() {
 
       <p className="text-xs font-bold uppercase tracking-wide px-4 pt-5 pb-2"
         style={{ color: '#7a5656' }}>Privacy</p>
-      <div className="mx-4 rounded-2xl overflow-hidden" style={{ border: '1px solid #ead8c8' }}>
+      <div className="mx-4 rounded-2xl overflow-hidden glass-ticket frosted-conversation-rail">
         {[
           { label: 'Hide from my department', sub: `People in ${profile?.department || 'your dept'} won't see you`, val: hideFromDept, set: setHideFromDept },
           { label: 'Hide from my hostel', sub: 'People in your hostel won\'t see you', val: hideFromHostel, set: setHideFromHostel },
         ].map((item, i) => (
           <div key={i} className="flex items-center justify-between px-4 py-3.5"
-            style={{ background: 'rgba(255,255,255,0.74)', borderBottom: i === 0 ? '1px solid #ead8c8' : 'none' }}>
+            style={{ background: 'transparent', borderBottom: i === 0 ? '1px solid #ead8c8' : 'none' }}>
             <div>
               <p className="text-sm font-medium m-0" style={{ color: '#2f1717' }}>{item.label}</p>
               <p className="text-xs m-0 mt-1" style={{ color: '#6f4d4d' }}>{item.sub}</p>
@@ -175,8 +163,7 @@ export default function SettingsPage() {
         ))}
       </div>
 
-      <div className="mx-4 mt-4 p-4 rounded-2xl"
-        style={{ background: 'rgba(255,235,235,0.72)', border: '1px solid #efd2d2' }}>
+      <div className="mx-4 mt-4 p-4 rounded-2xl glass-warning-card">
         <p className="text-xs font-bold mb-1 m-0" style={{ color: '#7a2a22' }}>Your data is yours</p>
         <p className="text-xs leading-relaxed m-0 mt-2" style={{ color: '#6f4d4d' }}>
           Your email is never shown to other users. Delete your account anytime to erase all data permanently.
@@ -184,10 +171,12 @@ export default function SettingsPage() {
       </div>
 
       <div className="px-4 mt-4 flex flex-col gap-3 pb-8">
-        <button onClick={signOut} className="w-full py-3.5 rounded-2xl font-semibold text-sm"
-          style={{ background: 'rgba(255,245,236,0.95)', border: '1px solid #e3c8b2', color: '#6f4b4b' }}>Sign Out</button>
-        <button className="w-full py-3.5 rounded-2xl font-semibold text-sm"
-          style={{ background: 'rgba(254,240,240,0.9)', border: '1px solid #f1caca', color: '#b83232' }}>Delete Account</button>
+        <button onClick={signOut} className="w-full py-3.5 rounded-2xl font-semibold text-sm pearl-secondary">
+          Sign Out
+        </button>
+        <button className="w-full py-3.5 rounded-2xl font-semibold text-sm glass-danger-btn">
+          Delete Account
+        </button>
       </div>
     </div>
   )
