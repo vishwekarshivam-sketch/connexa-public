@@ -309,6 +309,45 @@ body {
   }
 }
 
+/* Welcome */
+.welcome-shell {
+  background: linear-gradient(160deg, #4d1515 0%, #220e0f 100%);
+}
+
+.welcome-bg-layer {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  filter: saturate(1.05) contrast(1.05);
+  transform: scale(1.02);
+  animation: welcomeKenBurns 8s ease-in-out infinite alternate;
+}
+
+.welcome-bg-layer-fade {
+  animation:
+    welcomeFadeIn 900ms ease both,
+    welcomeKenBurns 8s ease-in-out infinite alternate;
+}
+
+.welcome-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(165deg, rgba(24, 10, 10, 0.42), rgba(24, 10, 10, 0.72)),
+    radial-gradient(circle at 12% 10%, rgba(201, 168, 76, 0.24), transparent 40%);
+}
+
+@keyframes welcomeFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes welcomeKenBurns {
+  from { transform: scale(1.02) translateY(0); }
+  to { transform: scale(1.08) translateY(-8px); }
+}
+
 /* Chat */
 .chat-shell {
   width: 100%;
