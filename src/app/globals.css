@@ -342,18 +342,22 @@ body {
   display: inline-flex;
   justify-content: center;
   align-items: center;
+  align-self: center;
+  width: min(82%, 300px);
   font-family: 'DM Sans', sans-serif;
   font-size: 0.96rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #2d1515;
+  color: #fff4ec;
   background:
-    linear-gradient(120deg, rgba(251, 213, 134, 0.96), rgba(232, 178, 92, 0.98));
-  border: 1px solid rgba(238, 195, 116, 0.92);
+    linear-gradient(120deg, rgba(255, 246, 232, 0.22), rgba(255, 222, 182, 0.12));
+  border: 1px solid rgba(255, 233, 208, 0.44);
+  backdrop-filter: blur(16px) saturate(1.22);
   box-shadow:
     0 14px 28px rgba(30, 12, 12, 0.34),
-    inset 0 1px 0 rgba(255, 242, 211, 0.85);
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(255, 238, 220, 0.2);
   transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
@@ -361,8 +365,9 @@ body {
   transform: translateY(-1px);
   filter: saturate(1.05);
   box-shadow:
-    0 16px 30px rgba(30, 12, 12, 0.38),
-    inset 0 1px 0 rgba(255, 242, 211, 0.9);
+    0 18px 32px rgba(30, 12, 12, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(255, 238, 220, 0.24);
 }
 
 @keyframes welcomeFadeIn {
