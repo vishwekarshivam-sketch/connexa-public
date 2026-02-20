@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import type { AuthChangeEvent } from '@supabase/supabase-js'
 
 const campusShots = [
   {
@@ -30,6 +31,7 @@ const campusShots = [
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [otp, setOtp] = useState('')
+  const [authMode, setAuthMode] = useState<'signup' | 'login'>('signup')
   const [step, setStep] = useState<'email' | 'otp'>('email')
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
@@ -37,33 +39,70 @@ export default function LoginPage() {
   const supabase = createClient()
   const router = useRouter()
 
-  // If already logged in, redirect immediately
   useEffect(() => {
     const loadSession = async () => {
       const { data } = await supabase.auth.getSession()
       const session = data.session
       if (session) {
-        checkProfileAndRedirect(session.user.id)
-      } else {
-        setLoading(false)
+        await checkProfileAndRedirect(session.user.id)
       }
+      setLoading(false)
     }
 
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (event: AuthChangeEvent) => {
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        const { data } = await supabase.auth.getSession()
+        if (data.session) {
+          await checkProfileAndRedirect(data.session.user.id)
+        }
+      }
+    })
+
     loadSession()
+
+    return () => {
+      subscription.unsubscribe()
+    }
   }, [])
 
-  async function checkProfileAndRedirect(userId: string) {
-    const { data: profile } = await supabase
+  async function ensureProfileRow(userId: string) {
+    const { error: upsertError } = await supabase
       .from('profiles')
-      .select('id, name')
+      .upsert({ id: userId, is_visible: true }, { onConflict: 'id' })
+
+    return upsertError
+  }
+
+  async function checkProfileAndRedirect(userId: string) {
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('id, onboarding_completed')
       .eq('id', userId)
       .maybeSingle()
 
-    if (profile?.name) {
-      router.replace('/discover')
-    } else {
-      router.replace('/onboarding/photos')
+    if (profileError) {
+      setError('Unable to load your profile. Please retry.')
+      return
     }
+
+    if (!profile) {
+      const createError = await ensureProfileRow(userId)
+      if (createError) {
+        setError('Unable to initialize your profile. Please retry.')
+        return
+      }
+      router.replace('/onboarding/photos')
+      return
+    }
+
+    if (profile.onboarding_completed) {
+      router.replace('/discover')
+      return
+    }
+
+    router.replace('/onboarding/photos')
   }
 
   async function sendOTP() {
@@ -73,33 +112,52 @@ export default function LoginPage() {
       setError('Please use your @iitb.ac.in email address')
       return
     }
+
     setEmail(normalizedEmail)
     setSending(true)
-    const { error } = await supabase.auth.signInWithOtp({
+
+    const { error: signInError } = await supabase.auth.signInWithOtp({
       email: normalizedEmail,
-      options: { shouldCreateUser: true }
+      options: { shouldCreateUser: authMode === 'signup' },
     })
-    if (error) setError(error.message)
-    else setStep('otp')
+
+    if (signInError) {
+      setError(signInError.message)
+    } else {
+      setStep('otp')
+    }
+
     setSending(false)
   }
 
   async function verifyOTP() {
     setError('')
+
+    if (!email.trim().toLowerCase().endsWith('@iitb.ac.in')) {
+      setError('Please use your @iitb.ac.in email address')
+      return
+    }
+
     if (otp.length !== 6) {
       setError('Please enter the 6-digit code.')
       return
     }
+
     setSending(true)
-    const { data, error } = await supabase.auth.verifyOtp({
-      email, token: otp, type: 'email'
+    const { data, error: verifyError } = await supabase.auth.verifyOtp({
+      email,
+      token: otp,
+      type: 'email',
     })
-    if (error) {
+
+    if (verifyError || !data.user) {
       setError('Invalid code. Please try again.')
       setSending(false)
       return
     }
-    await checkProfileAndRedirect(data.user!.id)
+
+    await checkProfileAndRedirect(data.user.id)
+    setSending(false)
   }
 
   if (loading) return (
@@ -139,6 +197,29 @@ export default function LoginPage() {
       <main className="relative z-30 -mt-10">
         <section className="auth-card auth-card-collage w-full">
           <div className="auth-chip-row">
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode('signup')
+                setError('')
+              }}
+              className={`auth-chip ${authMode === 'signup' ? 'is-active' : ''}`}
+            >
+              First time
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode('login')
+                setError('')
+              }}
+              className={`auth-chip ${authMode === 'login' ? 'is-active' : ''}`}
+            >
+              Returning
+            </button>
+          </div>
+
+          <div className="auth-chip-row">
             <span className={`auth-chip ${step === 'email' ? 'is-active' : ''}`}>Email</span>
             <span className={`auth-chip ${step === 'otp' ? 'is-active' : ''}`}>Verify</span>
           </div>
@@ -159,9 +240,13 @@ export default function LoginPage() {
           {step === 'email' ? (
             <>
               <div className="mb-6">
-                <h2 className="font-serif auth-title">Sign in to Connexa</h2>
+                <h2 className="font-serif auth-title">
+                  {authMode === 'signup' ? 'Welcome to Connexa' : 'Welcome back'}
+                </h2>
                 <p className="auth-muted text-sm leading-relaxed mt-2">
-                  Your IITB email unlocks a verified and curated dating experience.
+                  {authMode === 'signup'
+                    ? 'Create your IITB profile and enter a curated campus dating space.'
+                    : 'Log in with your IITB email and continue where you left off.'}
                 </p>
               </div>
 
@@ -183,7 +268,11 @@ export default function LoginPage() {
                   disabled={sending || !email.trim()}
                   className="auth-btn"
                 >
-                  {sending ? 'Sending code...' : 'Send verification code'}
+                  {sending
+                    ? 'Sending code...'
+                    : authMode === 'signup'
+                      ? 'Send code to sign up'
+                      : 'Send code to log in'}
                 </button>
               </div>
 
@@ -194,7 +283,9 @@ export default function LoginPage() {
           ) : (
             <>
               <div className="mb-6">
-                <h2 className="font-serif auth-title">Check your inbox</h2>
+                <h2 className="font-serif auth-title">
+                  {authMode === 'signup' ? 'Welcome, almost there' : 'Welcome back, almost in'}
+                </h2>
                 <p className="auth-muted text-sm mt-3">
                   Enter the code sent to <span className="font-semibold auth-email-highlight">{email}</span>.
                 </p>
