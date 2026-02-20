@@ -48,14 +48,17 @@ export default function Home() {
           IIT Bombay Only
         </div>
 
-        <h1 className="font-display-premium text-7xl leading-[0.95] mb-2" style={{ color: '#fff5ea' }}>
+        <h1
+          className="font-display-premium leading-[0.86] mb-[5px]"
+          style={{ color: '#fff5ea', fontSize: 'clamp(5rem, 19vw, 8.8rem)' }}
+        >
           Connexa
         </h1>
-        <p className="font-display-premium italic text-sm mb-6" style={{ color: 'rgba(255,234,218,0.85)' }}>
+        <p className="font-display-premium italic text-base mb-7" style={{ color: 'rgba(255,234,218,0.88)' }}>
           latin for “to connect”
         </p>
 
-        <h2 className="font-serif text-4xl leading-tight mb-3" style={{ color: '#fff5ea' }}>
+        <h2 className="font-serif text-[3rem] leading-[1.03] mb-4" style={{ color: '#fff5ea' }}>
           Find your <em style={{ color: '#f0c56a' }}>person</em><br />on campus
         </h2>
 
@@ -65,8 +68,7 @@ export default function Home() {
 
         <div className="flex flex-col gap-3 w-full">
           <Link href="/login"
-            className="w-full py-4 rounded-2xl font-bold text-base text-center transition-opacity hover:opacity-90 no-underline"
-            style={{ background: '#e5b85f', color: '#2c1414' }}>
+            className="welcome-enter-cta w-full py-4 rounded-[18px] text-center no-underline">
             Enter Connexa →
           </Link>
         </div>
