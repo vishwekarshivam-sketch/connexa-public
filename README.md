@@ -6,7 +6,7 @@ To send OTP codes instead of magic links:
 
 1. Configure SMTP in Supabase Auth.
 2. Set the **Magic Link template** body to use `{{ .Token }}` (not `{{ .ConfirmationURL }}`).
-3. Keep login code verification using `verifyOtp(..., type: 'email')`.
+3. Keep login code verification using `verifyOtp(..., type: 'signup' | 'magiclink')`.
 
 For local Supabase CLI setup, this repo is configured with:
 
