@@ -75,6 +75,8 @@ export default function LoginPage() {
   const [resendTimer, setResendTimer]   = useState(30)
   const [canResend, setCanResend]       = useState(false)
   const resendInterval = useRef<ReturnType<typeof setInterval> | null>(null)
+  const otpSendInFlightRef = useRef(false)
+  const otpVerifyInFlightRef = useRef(false)
 
   const supabase = createClient()
   const router   = useRouter()
@@ -215,12 +217,14 @@ export default function LoginPage() {
   }
 
   async function sendOTP(rawEmail: string, selectedLane: Lane) {
-    if (sending) return
+    if (otpSendInFlightRef.current) return
+
     // Strict auth state machine:
-    // 1) Register + existing user => block with "USER ALREADY EXISTS, KINDLY LOG IN"
-    // 2) Login + non-existing user => block with "USER NOT FOUND, KINDLY SIGN UP FIRST"
-    // 3) Register + new user => send OTP
-    // 4) Login + existing user => send OTP
+    // 1) Register + existing confirmed user => block
+    // 2) Login + non-existing user => block
+    // 3) Login + existing unconfirmed user => block
+    // 4) Register + new user => send OTP
+    // 5) Login + existing confirmed user => send OTP
     setError('')
     const emailPrefix = normalizePrefix(rawEmail)
     if (!/^25b[0-9]{4}$/.test(emailPrefix)) {
@@ -229,105 +233,102 @@ export default function LoginPage() {
       return
     }
 
+    otpSendInFlightRef.current = true
     setLane(selectedLane)
     setOtpEmail(emailPrefix)
     setOtpLane(selectedLane)
     setSending(true)
-    const fullEmail = `${emailPrefix}@iitb.ac.in`
 
-    const existence = await resolveAccountExistence(fullEmail)
+    try {
+      const fullEmail = `${emailPrefix}@iitb.ac.in`
+      const existence = await resolveAccountExistence(fullEmail)
 
-    // If there's a hard error (like rate limit), stop here.
-    if (existence.error && (existence.error.toLowerCase().includes('rate limit') || existence.error.toLowerCase().includes('security'))) {
-      setError(existence.error)
-      triggerShake()
-      setSending(false)
-      return
-    }
-
-    // If we definitely know account existence, enforce lane logic.
-    if (existence.exists !== null) {
-      const exists = existence.exists
-
-      if (selectedLane === 'signup' && exists && existence.emailConfirmed === true) {
-        setError(ERR_USER_EXISTS)
+      if (existence.error && (existence.error.toLowerCase().includes('rate limit') || existence.error.toLowerCase().includes('security'))) {
+        setError(existence.error)
         triggerShake()
-        setSending(false)
         return
       }
 
-      if (selectedLane === 'login' && !exists) {
-        setError(ERR_USER_NOT_FOUND)
+      if (existence.exists !== null) {
+        const exists = existence.exists
+
+        if (selectedLane === 'signup' && exists && existence.emailConfirmed === true) {
+          setError(ERR_USER_EXISTS)
+          triggerShake()
+          return
+        }
+
+        if (selectedLane === 'login' && !exists) {
+          setError(ERR_USER_NOT_FOUND)
+          triggerShake()
+          return
+        }
+
+        if (selectedLane === 'login' && exists && existence.emailConfirmed === false) {
+          setError(ERR_ACCOUNT_NOT_VERIFIED)
+          triggerShake()
+          return
+        }
+      }
+
+      const { error: authError } = await supabase.auth.signInWithOtp({
+        email: fullEmail,
+        options: {
+          shouldCreateUser: selectedLane === 'signup',
+          // No emailRedirectTo = forces 6-digit OTP
+        },
+      })
+
+      if (authError) {
+        const message = authError.message.toLowerCase()
+        if (selectedLane === 'login' && (message.includes('not found') || message.includes('user not found') || message.includes('no user'))) {
+          setError(ERR_USER_NOT_FOUND)
+        } else if (selectedLane === 'signup' && (message.includes('already') || message.includes('exists'))) {
+          setError(ERR_USER_EXISTS)
+        } else if (message.includes('rate limit') || message.includes('security purposes')) {
+          setError('Too many OTP requests. Wait 60 seconds and try again.')
+        } else if (selectedLane === 'login' && (message.includes('confirm your email') || message.includes('email not confirmed'))) {
+          setError(ERR_ACCOUNT_NOT_VERIFIED)
+        } else {
+          setError(authError.message)
+        }
         triggerShake()
-        setSending(false)
         return
       }
 
-      if (selectedLane === 'login' && exists && existence.emailConfirmed === false) {
-        setError(ERR_ACCOUNT_NOT_VERIFIED)
-        triggerShake()
-        setSending(false)
-        return
-      }
-
-      if (selectedLane === 'login' && exists && existence.otpAlreadySent) {
-        setStep('otp')
-        startResendTimer()
-        setSending(false)
-        return
-      }
-    }
-
-    // Proceed with actual OTP request.
-    const { error: authError } = await supabase.auth.signInWithOtp({
-  email: fullEmail,
-  options: {
-    shouldCreateUser: selectedLane === 'signup',
-    // No emailRedirectTo = forces 6-digit OTP ✅
-  },
-})
-
-    if (authError) {
-      const message = authError.message.toLowerCase()
-      if (selectedLane === 'login' && (message.includes('not found') || message.includes('user not found') || message.includes('no user'))) {
-        setError(ERR_USER_NOT_FOUND)
-      } else if (selectedLane === 'signup' && (message.includes('already') || message.includes('exists'))) {
-        setError(ERR_USER_EXISTS)
-      } else if (message.includes('rate limit') || message.includes('security purposes')) {
-        setError('Too many OTP requests. Wait 60 seconds and try again.')
-      } else if (selectedLane === 'login' && (message.includes('verify account status') || message.includes('account status'))) {
-        setError(ERR_USER_NOT_FOUND)
-      } else if (selectedLane === 'login' && (message.includes('confirm your email') || message.includes('email not confirmed'))) {
-        setError(ERR_ACCOUNT_NOT_VERIFIED)
-      } else {
-        setError(authError.message)
-      }
-      triggerShake()
-    } else {
       setStep('otp')
       setOtp('')
       startResendTimer()
+    } finally {
+      otpSendInFlightRef.current = false
+      setSending(false)
     }
-    setSending(false)
   }
 
   async function verifyOTP() {
-    if (sending) return
-    setError('')
-    if (otp.length !== 6) {
-      setError('Please enter the 6-digit code.')
-      triggerShake()
-      return
-    }
+  if (otpVerifyInFlightRef.current) return
 
-    setSending(true)
+  setError('')
+  if (otp.length !== 6) {
+    setError('Please enter the 6-digit code.')
+    triggerShake()
+    return
+  }
+
+  otpVerifyInFlightRef.current = true
+  setSending(true)
+
+  try {
     const emailPrefix = normalizePrefix(otpEmail)
     const email = `${emailPrefix}@iitb.ac.in`
+
+    // `signInWithOtp` email codes should be verified as `email` for both lanes.
+    const verifyType = 'email'
 
     const { data, error: verifyError } = await supabase.auth.verifyOtp({
       email,
       token: otp,
-      type: otpLane === 'signup' ? 'signup' : 'magiclink',
+      type: verifyType,
     })
 
     if (verifyError) {
@@ -337,25 +338,29 @@ export default function LoginPage() {
         !lower.includes('invalid') &&
         !lower.includes('incorrect') &&
         !lower.includes('wrong')
-      setError(clearlyExpired ? 'OTP expired. Please request a new one.' : 'Wrong OTP entered.')
+
+      setError(clearlyExpired 
+        ? 'OTP expired. Please request a new one.' 
+        : 'Wrong OTP entered.'
+      )
       triggerShake()
-      setSending(false)
       return
     }
 
     if (!data.user) {
       setError('Login failed. Please request OTP again.')
-      setSending(false)
       return
     }
 
     const redirected = await checkProfileAndRedirect(data.user.id)
     if (!redirected) {
       setError('Unable to finish sign-in right now. Please try again.')
-      setSending(false)
-      return
     }
+  } finally {
+    otpVerifyInFlightRef.current = false
+    setSending(false)
   }
+}
 
   // ── Loading screen ──
   if (loading) {
