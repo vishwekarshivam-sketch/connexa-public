@@ -1,862 +1,805 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import styles from './onboarding-identity.module.css'
 
 type StarRole = 'anchor' | 'balance' | 'triangle' | 'orbit'
-type SignKey =
-  | 'aries'
-  | 'taurus'
-  | 'gemini'
-  | 'cancer'
-  | 'leo'
-  | 'virgo'
-  | 'libra'
-  | 'scorpio'
-  | 'sagittarius'
-  | 'capricorn'
-  | 'aquarius'
-  | 'pisces'
-
-type Star = {
-  name: string
-  x: number
-  y: number
-  role: StarRole
-}
-
-type SignDef = {
-  name: string
-  sanskrit: string
-  symbol: string
-  constellation: string
-  compat: { sign: SignKey; score: number }
-  stars: Star[]
-  lines: Array<[number, number]>
-}
+type SignKey = 'aries' | 'taurus' | 'gemini' | 'cancer' | 'leo' | 'virgo' | 'libra' | 'scorpio' | 'sagittarius' | 'capricorn' | 'aquarius' | 'pisces'
+type Star = { name: string; x: number; y: number; role: StarRole }
+type SignDef = { name: string; sanskrit: string; sym: string; const: string; compat: { sign: SignKey; score: number }; stars: Star[]; lines: Array<[number, number]> }
+type StarParticle = { x: number; y: number; r: number; al: number; ts: number; td: 1 | -1; dr: number; col: string }
+type ShooterParticle = { x: number; y: number; vx: number; vy: number; life: number; dec: number }
+type LineSeg = { x1: number; y1: number; x2: number; y2: number; lit: boolean; progress: number; off: number; idxA: number; idxB: number }
 
 const MIN_YEAR = 1990
 const MAX_YEAR = 2007
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-]
-const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const ROLE_LABEL: Record<StarRole, string> = {
-  anchor: 'Anchor',
-  balance: 'Balance',
-  triangle: 'Structure',
-  orbit: 'Orbit',
-}
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const PH_NAMES = ['Shivam...', 'Priya...', 'Aryan...', 'Ananya...', 'Rohan...', 'Meera...']
+const MAX_PHOTO_BYTES = 8 * 1024 * 1024
 
 const SIGNS: Record<SignKey, SignDef> = {
-  aries: {
-    name: 'Aries',
-    sanskrit: 'Mesha',
-    symbol: '\u2648\ufe0e',
-    constellation: 'Arietis',
-    compat: { sign: 'leo', score: 82 },
-    stars: [
-      { name: 'Hamal', x: 38, y: 44, role: 'anchor' },
-      { name: 'Botein', x: 74, y: 56, role: 'balance' },
-      { name: 'Sheratan', x: 54, y: 38, role: 'triangle' },
-      { name: 'Mesarthim', x: 63, y: 33, role: 'orbit' },
-      { name: 'Lilii Borea', x: 21, y: 30, role: 'orbit' },
-    ],
-    lines: [[0, 2], [2, 1], [0, 4], [2, 3]],
-  },
-  taurus: {
-    name: 'Taurus',
-    sanskrit: 'Vrishabha',
-    symbol: '\u2649\ufe0e',
-    constellation: 'Tauri',
-    compat: { sign: 'virgo', score: 88 },
-    stars: [
-      { name: 'Aldebaran', x: 42, y: 54, role: 'anchor' },
-      { name: 'Elnath', x: 18, y: 18, role: 'balance' },
-      { name: 'Zeta Tauri', x: 22, y: 32, role: 'triangle' },
-      { name: 'Ain', x: 54, y: 44, role: 'orbit' },
-      { name: 'Alcyone', x: 74, y: 30, role: 'orbit' },
-    ],
-    lines: [[0, 2], [2, 1], [0, 3], [3, 4]],
-  },
-  gemini: {
-    name: 'Gemini',
-    sanskrit: 'Mithuna',
-    symbol: '\u264a\ufe0e',
-    constellation: 'Geminorum',
-    compat: { sign: 'libra', score: 79 },
-    stars: [
-      { name: 'Pollux', x: 64, y: 20, role: 'anchor' },
-      { name: 'Propus', x: 23, y: 74, role: 'balance' },
-      { name: 'Castor', x: 56, y: 13, role: 'triangle' },
-      { name: 'Alhena', x: 67, y: 56, role: 'orbit' },
-      { name: 'Tejat', x: 30, y: 66, role: 'orbit' },
-    ],
-    lines: [[0, 2], [0, 3], [3, 4], [4, 1]],
-  },
-  cancer: {
-    name: 'Cancer',
-    sanskrit: 'Karka',
-    symbol: '\u264b\ufe0e',
-    constellation: 'Cancri',
-    compat: { sign: 'scorpio', score: 85 },
-    stars: [
-      { name: 'Al Tarf', x: 28, y: 68, role: 'anchor' },
-      { name: 'Acubens', x: 70, y: 62, role: 'balance' },
-      { name: 'Asellus Aus.', x: 48, y: 40, role: 'triangle' },
-      { name: 'Asellus Bor.', x: 42, y: 27, role: 'orbit' },
-      { name: 'Iota Cnc', x: 20, y: 18, role: 'orbit' },
-    ],
-    lines: [[0, 2], [2, 1], [2, 3], [3, 4]],
-  },
-  leo: {
-    name: 'Leo',
-    sanskrit: 'Simha',
-    symbol: '\u264c\ufe0e',
-    constellation: 'Leonis',
-    compat: { sign: 'aries', score: 82 },
-    stars: [
-      { name: 'Regulus', x: 22, y: 62, role: 'anchor' },
-      { name: 'Denebola', x: 80, y: 55, role: 'balance' },
-      { name: 'Algieba', x: 36, y: 40, role: 'triangle' },
-      { name: 'Zosma', x: 58, y: 47, role: 'orbit' },
-      { name: 'Adhafera', x: 28, y: 24, role: 'orbit' },
-    ],
-    lines: [[0, 2], [2, 4], [2, 3], [3, 1]],
-  },
-  virgo: {
-    name: 'Virgo',
-    sanskrit: 'Kanya',
-    symbol: '\u264d\ufe0e',
-    constellation: 'Virginis',
-    compat: { sign: 'taurus', score: 88 },
-    stars: [
-      { name: 'Spica', x: 70, y: 74, role: 'anchor' },
-      { name: 'Vindemiatrix', x: 22, y: 26, role: 'balance' },
-      { name: 'Porrima', x: 46, y: 50, role: 'triangle' },
-      { name: 'Heze', x: 60, y: 59, role: 'orbit' },
-      { name: 'Zaniah', x: 34, y: 61, role: 'orbit' },
-    ],
-    lines: [[0, 3], [3, 2], [2, 1], [2, 4]],
-  },
-  libra: {
-    name: 'Libra',
-    sanskrit: 'Tula',
-    symbol: '\u264e\ufe0e',
-    constellation: 'Librae',
-    compat: { sign: 'gemini', score: 79 },
-    stars: [
-      { name: 'Zubeneschamali', x: 44, y: 21, role: 'anchor' },
-      { name: 'Brachium', x: 19, y: 70, role: 'balance' },
-      { name: 'Zubenelgenubi', x: 34, y: 53, role: 'triangle' },
-      { name: 'Gamma Lib', x: 60, y: 38, role: 'orbit' },
-      { name: 'Upsilon Lib', x: 67, y: 59, role: 'orbit' },
-    ],
-    lines: [[0, 2], [2, 1], [0, 3], [3, 4]],
-  },
-  scorpio: {
-    name: 'Scorpio',
-    sanskrit: 'Vrishchika',
-    symbol: '\u264f\ufe0e',
-    constellation: 'Scorpii',
-    compat: { sign: 'cancer', score: 85 },
-    stars: [
-      { name: 'Antares', x: 34, y: 30, role: 'anchor' },
-      { name: 'Shaula', x: 78, y: 75, role: 'balance' },
-      { name: 'Graffias', x: 20, y: 18, role: 'triangle' },
-      { name: 'Dschubba', x: 28, y: 23, role: 'orbit' },
-      { name: 'Lesath', x: 84, y: 66, role: 'orbit' },
-    ],
-    lines: [[0, 2], [2, 3], [0, 1], [1, 4]],
-  },
-  sagittarius: {
-    name: 'Sagittarius',
-    sanskrit: 'Dhanu',
-    symbol: '\u2650\ufe0e',
-    constellation: 'Sagittarii',
-    compat: { sign: 'aries', score: 76 },
-    stars: [
-      { name: 'Kaus Australis', x: 56, y: 74, role: 'anchor' },
-      { name: 'Nunki', x: 72, y: 34, role: 'balance' },
-      { name: 'Kaus Borealis', x: 36, y: 44, role: 'triangle' },
-      { name: 'Kaus Media', x: 46, y: 58, role: 'orbit' },
-      { name: 'Ascella', x: 64, y: 56, role: 'orbit' },
-    ],
-    lines: [[0, 3], [3, 2], [4, 1], [0, 4]],
-  },
-  capricorn: {
-    name: 'Capricorn',
-    sanskrit: 'Makara',
-    symbol: '\u2651\ufe0e',
-    constellation: 'Capricorni',
-    compat: { sign: 'taurus', score: 83 },
-    stars: [
-      { name: 'Deneb Algedi', x: 74, y: 37, role: 'anchor' },
-      { name: 'Algedi', x: 14, y: 27, role: 'balance' },
-      { name: 'Nashira', x: 62, y: 31, role: 'triangle' },
-      { name: 'Dabih', x: 22, y: 33, role: 'orbit' },
-      { name: 'Zeta Cap', x: 50, y: 56, role: 'orbit' },
-    ],
-    lines: [[0, 2], [2, 3], [3, 1], [2, 4]],
-  },
-  aquarius: {
-    name: 'Aquarius',
-    sanskrit: 'Kumbha',
-    symbol: '\u2652\ufe0e',
-    constellation: 'Aquarii',
-    compat: { sign: 'gemini', score: 80 },
-    stars: [
-      { name: 'Sadalsuud', x: 30, y: 27, role: 'anchor' },
-      { name: 'Albali', x: 62, y: 64, role: 'balance' },
-      { name: 'Sadalmelik', x: 58, y: 31, role: 'triangle' },
-      { name: 'Sadachbia', x: 46, y: 48, role: 'orbit' },
-      { name: 'Ancha', x: 50, y: 57, role: 'orbit' },
-    ],
-    lines: [[0, 2], [2, 3], [3, 4], [4, 1]],
-  },
-  pisces: {
-    name: 'Pisces',
-    sanskrit: 'Meena',
-    symbol: '\u2653\ufe0e',
-    constellation: 'Piscium',
-    compat: { sign: 'scorpio', score: 77 },
-    stars: [
-      { name: 'Eta Piscium', x: 38, y: 25, role: 'anchor' },
-      { name: 'Alrescha', x: 64, y: 50, role: 'balance' },
-      { name: 'Gamma Psc', x: 74, y: 31, role: 'triangle' },
-      { name: 'Omega Psc', x: 20, y: 40, role: 'orbit' },
-      { name: 'Iota Psc', x: 32, y: 65, role: 'orbit' },
-    ],
-    lines: [[0, 2], [0, 3], [0, 1], [1, 4]],
-  },
-}
-
-function dateToIso(date: Date): string {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
-
-function isoToDate(iso: string): Date {
-  const [year, month, day] = iso.split('-').map(Number)
-  return new Date(year, month - 1, day)
-}
-
-function formatDob(date: Date) {
-  return `${date.getDate()} ${MONTH_SHORT[date.getMonth()]} ${date.getFullYear()}`
+  aries: { name: 'Aries', sanskrit: 'Mesha', sym: '♈', const: 'Arietis', compat: { sign: 'leo', score: 82 }, stars: [{ name: 'Hamal', x: 38, y: 44, role: 'anchor' }, { name: 'Botein', x: 74, y: 56, role: 'balance' }, { name: 'Sheratan', x: 54, y: 38, role: 'triangle' }, { name: 'Mesarthim', x: 63, y: 33, role: 'orbit' }, { name: 'Lilii Borea', x: 21, y: 30, role: 'orbit' }], lines: [[0, 2], [2, 1], [0, 4], [2, 3]] },
+  taurus: { name: 'Taurus', sanskrit: 'Vrishabha', sym: '♉', const: 'Tauri', compat: { sign: 'virgo', score: 88 }, stars: [{ name: 'Aldebaran', x: 42, y: 54, role: 'anchor' }, { name: 'Elnath', x: 18, y: 18, role: 'balance' }, { name: 'Zeta Tauri', x: 22, y: 32, role: 'triangle' }, { name: 'Ain', x: 54, y: 44, role: 'orbit' }, { name: 'Alcyone', x: 74, y: 30, role: 'orbit' }], lines: [[0, 2], [2, 1], [0, 3], [3, 4]] },
+  gemini: { name: 'Gemini', sanskrit: 'Mithuna', sym: '♊', const: 'Geminorum', compat: { sign: 'libra', score: 79 }, stars: [{ name: 'Pollux', x: 64, y: 20, role: 'anchor' }, { name: 'Propus', x: 23, y: 74, role: 'balance' }, { name: 'Castor', x: 56, y: 13, role: 'triangle' }, { name: 'Alhena', x: 67, y: 56, role: 'orbit' }, { name: 'Tejat', x: 30, y: 66, role: 'orbit' }], lines: [[0, 2], [0, 3], [3, 4], [4, 1]] },
+  cancer: { name: 'Cancer', sanskrit: 'Karka', sym: '♋', const: 'Cancri', compat: { sign: 'scorpio', score: 85 }, stars: [{ name: 'Al Tarf', x: 28, y: 68, role: 'anchor' }, { name: 'Acubens', x: 70, y: 62, role: 'balance' }, { name: 'Asellus Aus.', x: 48, y: 40, role: 'triangle' }, { name: 'Asellus Bor.', x: 42, y: 27, role: 'orbit' }, { name: 'Iota Cnc', x: 20, y: 18, role: 'orbit' }], lines: [[0, 2], [2, 1], [2, 3], [3, 4]] },
+  leo: { name: 'Leo', sanskrit: 'Simha', sym: '♌', const: 'Leonis', compat: { sign: 'aries', score: 82 }, stars: [{ name: 'Regulus', x: 22, y: 62, role: 'anchor' }, { name: 'Denebola', x: 80, y: 55, role: 'balance' }, { name: 'Algieba', x: 36, y: 40, role: 'triangle' }, { name: 'Zosma', x: 58, y: 47, role: 'orbit' }, { name: 'Adhafera', x: 28, y: 24, role: 'orbit' }], lines: [[0, 2], [2, 4], [2, 3], [3, 1]] },
+  virgo: { name: 'Virgo', sanskrit: 'Kanya', sym: '♍', const: 'Virginis', compat: { sign: 'taurus', score: 88 }, stars: [{ name: 'Spica', x: 70, y: 74, role: 'anchor' }, { name: 'Vindemiatrix', x: 22, y: 26, role: 'balance' }, { name: 'Porrima', x: 46, y: 50, role: 'triangle' }, { name: 'Heze', x: 60, y: 59, role: 'orbit' }, { name: 'Zaniah', x: 34, y: 61, role: 'orbit' }], lines: [[0, 3], [3, 2], [2, 1], [2, 4]] },
+  libra: { name: 'Libra', sanskrit: 'Tula', sym: '♎', const: 'Librae', compat: { sign: 'gemini', score: 79 }, stars: [{ name: 'Zubeneschamali', x: 44, y: 21, role: 'anchor' }, { name: 'Brachium', x: 19, y: 70, role: 'balance' }, { name: 'Zubenelgenubi', x: 34, y: 53, role: 'triangle' }, { name: 'Gamma Lib', x: 60, y: 38, role: 'orbit' }, { name: 'Upsilon Lib', x: 67, y: 59, role: 'orbit' }], lines: [[0, 2], [2, 1], [0, 3], [3, 4]] },
+  scorpio: { name: 'Scorpio', sanskrit: 'Vrishchika', sym: '♏', const: 'Scorpii', compat: { sign: 'cancer', score: 85 }, stars: [{ name: 'Antares', x: 34, y: 30, role: 'anchor' }, { name: 'Shaula', x: 78, y: 75, role: 'balance' }, { name: 'Graffias', x: 20, y: 18, role: 'triangle' }, { name: 'Dschubba', x: 28, y: 23, role: 'orbit' }, { name: 'Lesath', x: 84, y: 66, role: 'orbit' }], lines: [[0, 2], [2, 3], [0, 1], [1, 4]] },
+  sagittarius: { name: 'Sagittarius', sanskrit: 'Dhanu', sym: '♐', const: 'Sagittarii', compat: { sign: 'aries', score: 76 }, stars: [{ name: 'Kaus Australis', x: 56, y: 74, role: 'anchor' }, { name: 'Nunki', x: 72, y: 34, role: 'balance' }, { name: 'Kaus Borealis', x: 36, y: 44, role: 'triangle' }, { name: 'Kaus Media', x: 46, y: 58, role: 'orbit' }, { name: 'Ascella', x: 64, y: 56, role: 'orbit' }], lines: [[0, 3], [3, 2], [4, 1], [0, 4]] },
+  capricorn: { name: 'Capricorn', sanskrit: 'Makara', sym: '♑', const: 'Capricorni', compat: { sign: 'taurus', score: 83 }, stars: [{ name: 'Deneb Algedi', x: 74, y: 37, role: 'anchor' }, { name: 'Algedi', x: 14, y: 27, role: 'balance' }, { name: 'Nashira', x: 62, y: 31, role: 'triangle' }, { name: 'Dabih', x: 22, y: 33, role: 'orbit' }, { name: 'Zeta Cap', x: 50, y: 56, role: 'orbit' }], lines: [[0, 2], [2, 3], [3, 1], [2, 4]] },
+  aquarius: { name: 'Aquarius', sanskrit: 'Kumbha', sym: '♒', const: 'Aquarii', compat: { sign: 'gemini', score: 80 }, stars: [{ name: 'Sadalsuud', x: 30, y: 27, role: 'anchor' }, { name: 'Albali', x: 62, y: 64, role: 'balance' }, { name: 'Sadalmelik', x: 58, y: 31, role: 'triangle' }, { name: 'Sadachbia', x: 46, y: 48, role: 'orbit' }, { name: 'Ancha', x: 50, y: 57, role: 'orbit' }], lines: [[0, 2], [2, 3], [3, 4], [4, 1]] },
+  pisces: { name: 'Pisces', sanskrit: 'Meena', sym: '♓', const: 'Piscium', compat: { sign: 'scorpio', score: 77 }, stars: [{ name: 'Eta Piscium', x: 38, y: 25, role: 'anchor' }, { name: 'Alrescha', x: 64, y: 50, role: 'balance' }, { name: 'Gamma Psc', x: 74, y: 31, role: 'triangle' }, { name: 'Omega Psc', x: 20, y: 40, role: 'orbit' }, { name: 'Iota Psc', x: 32, y: 65, role: 'orbit' }], lines: [[0, 2], [0, 3], [0, 1], [1, 4]] },
 }
 
 function getZodiacKey(date: Date): SignKey {
-  const month = date.getMonth() + 1
-  const day = date.getDate()
-
-  if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) return 'aries'
-  if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) return 'taurus'
-  if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) return 'gemini'
-  if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) return 'cancer'
-  if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) return 'leo'
-  if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) return 'virgo'
-  if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) return 'libra'
-  if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) return 'scorpio'
-  if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) return 'sagittarius'
-  if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) return 'capricorn'
-  if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) return 'aquarius'
+  const m = date.getMonth() + 1
+  const d = date.getDate()
+  if ((m === 3 && d >= 21) || (m === 4 && d <= 19)) return 'aries'
+  if ((m === 4 && d >= 20) || (m === 5 && d <= 20)) return 'taurus'
+  if ((m === 5 && d >= 21) || (m === 6 && d <= 20)) return 'gemini'
+  if ((m === 6 && d >= 21) || (m === 7 && d <= 22)) return 'cancer'
+  if ((m === 7 && d >= 23) || (m === 8 && d <= 22)) return 'leo'
+  if ((m === 8 && d >= 23) || (m === 9 && d <= 22)) return 'virgo'
+  if ((m === 9 && d >= 23) || (m === 10 && d <= 22)) return 'libra'
+  if ((m === 10 && d >= 23) || (m === 11 && d <= 21)) return 'scorpio'
+  if ((m === 11 && d >= 22) || (m === 12 && d <= 21)) return 'sagittarius'
+  if ((m === 12 && d >= 22) || (m === 1 && d <= 19)) return 'capricorn'
+  if ((m === 1 && d >= 20) || (m === 2 && d <= 18)) return 'aquarius'
   return 'pisces'
-}
-
-function getDaysInMonth(year: number, month: number) {
-  return new Date(year, month + 1, 0).getDate()
 }
 
 export default function OnboardingPhotos() {
   const router = useRouter()
   const supabase = createClient()
 
+  const [userId, setUserId] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [dob, setDob] = useState<Date | null>(null)
   const [photos, setPhotos] = useState<Array<string | null>>([null, null, null, null, null])
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
-  const [toast, setToast] = useState('')
-  const [feedback, setFeedback] = useState('Add your first photo.')
-  const [calendarOpen, setCalendarOpen] = useState(false)
-  const [calendarMode, setCalendarMode] = useState<'days' | 'months' | 'years'>('days')
-  const [viewYear, setViewYear] = useState(2003)
-  const [viewMonth, setViewMonth] = useState(5)
   const [pendingSlot, setPendingSlot] = useState<number | null>(null)
-  const [userId, setUserId] = useState<string | null>(null)
+  const [calOpen, setCalOpen] = useState(false)
+  const [calMode, setCalMode] = useState<'days' | 'months' | 'years'>('days')
+  const [calYear, setCalYear] = useState(2003)
+  const [calMonth, setCalMonth] = useState(5)
+  const [toastMsg, setToastMsg] = useState('')
+  const [toastType, setToastType] = useState('')
+  const [feedback, setFeedback] = useState('')
+  const [showFeedback, setShowFeedback] = useState(false)
+  const [placeholder, setPlaceholder] = useState('')
+  const [nameFocused, setNameFocused] = useState(false)
+  const [justLit, setJustLit] = useState<number | null>(null)
+  const [boxDims, setBoxDims] = useState({ w: 380, h: 213 })
 
-  const boxRef = useRef<HTMLDivElement>(null)
-  const lineCanvasRef = useRef<HTMLCanvasElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const starCanvasRef = useRef<HTMLCanvasElement>(null)
+  const lineCanvasRef = useRef<HTMLCanvasElement>(null)
+  const matchCanvasRef = useRef<HTMLCanvasElement>(null)
+  const constBoxRef = useRef<HTMLDivElement>(null)
+  const dobCardRef = useRef<HTMLDivElement>(null)
+  const calWrapRef = useRef<HTMLDivElement>(null)
+  const yearGridRef = useRef<HTMLDivElement>(null)
+  const nameCardRef = useRef<HTMLDivElement>(null)
+  const mousePos = useRef({ x: 0, y: 0 })
+  const starsRef = useRef<StarParticle[]>([])
+  const shootersRef = useRef<ShooterParticle[]>([])
+  const lineSegsRef = useRef<LineSeg[]>([])
+  const lineTRef = useRef(0)
 
   const filledCount = photos.filter(Boolean).length
-  const nextSlot = photos.findIndex((p) => !p)
-  const nextSlotIndex = nextSlot === -1 ? null : nextSlot
+  const nextSlotIndex = photos.findIndex((p) => !p)
   const zodiacKey = dob ? getZodiacKey(dob) : null
   const zodiac = zodiacKey ? SIGNS[zodiacKey] : null
+  const compatZodiac = zodiac ? SIGNS[zodiac.compat.sign] : null
   const isReady = Boolean(dob && name.trim().length >= 2 && filledCount >= 2)
 
   useEffect(() => {
-    const load = async () => {
-      const { data } = await supabase.auth.getUser()
-      const user = data.user
-      if (!user) {
-        router.replace('/login')
-        return
-      }
+    let mounted = true
+    async function load() {
+      try {
+        const { data: { user } } = await supabase.auth.getUser()
+        if (!mounted) return
+        if (!user) {
+          router.replace('/login')
+          return
+        }
+        setUserId(user.id)
 
-      setUserId(user.id)
+        const [profRes, dobRes] = await Promise.all([
+          supabase.from('profiles').select('name, photos').eq('id', user.id).maybeSingle(),
+          supabase.from('profile_birthdates').select('dob').eq('user_id', user.id).maybeSingle(),
+        ])
+        if (!mounted) return
 
-      const [profileRes, dobRes] = await Promise.all([
-        supabase.from('profiles').select('name, photos').eq('id', user.id).maybeSingle(),
-        supabase.from('profile_birthdates').select('dob').eq('user_id', user.id).maybeSingle(),
-      ])
-
-      if (profileRes.data?.name) setName(profileRes.data.name)
-      if (profileRes.data?.photos?.length) {
-        const next = [null, null, null, null, null] as Array<string | null>
-        profileRes.data.photos.slice(0, 5).forEach((url, index) => {
-          next[index] = url
-        })
-        setPhotos(next)
-      }
-
-      if (dobRes.data?.dob) {
-        const parsed = isoToDate(dobRes.data.dob)
-        setDob(parsed)
-        setViewYear(parsed.getFullYear())
-        setViewMonth(parsed.getMonth())
+        if (profRes.data?.name) setName(profRes.data.name)
+        if (profRes.data?.photos?.length) {
+          const next: Array<string | null> = [null, null, null, null, null]
+          profRes.data.photos.slice(0, 5).forEach((url: string, i: number) => { next[i] = url })
+          setPhotos(next)
+        }
+        if (dobRes.data?.dob) {
+          const d = new Date(dobRes.data.dob + 'T12:00:00')
+          setDob(d)
+          setCalYear(d.getFullYear())
+          setCalMonth(d.getMonth())
+        }
+      } catch {
+        if (mounted) showToast('Could not load your profile.', 'err')
       }
     }
 
     load()
-  }, [router, supabase])
+    return () => { mounted = false }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
-    if (!toast) return
-    const timer = window.setTimeout(() => setToast(''), 2600)
-    return () => window.clearTimeout(timer)
-  }, [toast])
-
-  useEffect(() => {
-    if (!zodiac) {
+    const t = setTimeout(() => {
       setFeedback('Add your first photo.')
+      setShowFeedback(true)
+    }, 1600)
+    return () => clearTimeout(t)
+  }, [])
+
+  useEffect(() => {
+    if (nameFocused) return
+    let pi = 0
+    let pc = 0
+    let del = false
+    let pt: ReturnType<typeof setTimeout> | null = null
+
+    function typePH() {
+      const t = PH_NAMES[pi]
+      if (!del) {
+        pc += 1
+        setPlaceholder(t.slice(0, pc))
+        if (pc >= t.length) {
+          del = true
+          pt = setTimeout(typePH, 1900)
+          return
+        }
+      } else {
+        pc -= 1
+        setPlaceholder(t.slice(0, pc))
+        if (pc === 0) {
+          del = false
+          pi = (pi + 1) % PH_NAMES.length
+        }
+      }
+      pt = setTimeout(typePH, del ? 52 : 100)
+    }
+
+    pt = setTimeout(typePH, 1400)
+    return () => { if (pt) clearTimeout(pt) }
+  }, [nameFocused])
+
+  useEffect(() => {
+    if (filledCount < 3 && filledCount > 0) return
+  }, [filledCount])
+
+  function showToast(msg: string, type: 'steel' | 'warm' | 'sage' | 'err' | '' = '') {
+    setToastMsg(msg)
+    setToastType(type)
+    setTimeout(() => setToastMsg(''), 3200)
+  }
+
+  useEffect(() => {
+    if (!calOpen) return
+    function handler(e: MouseEvent) {
+      const target = e.target as Node
+      const inDob = Boolean(dobCardRef.current?.contains(target))
+      const inCal = Boolean(calWrapRef.current?.contains(target))
+      if (!inDob && !inCal) setCalOpen(false)
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [calOpen])
+
+  useEffect(() => {
+    if (calMode !== 'years' || !yearGridRef.current) return
+    const active = yearGridRef.current.querySelector<HTMLButtonElement>(`[data-year='${calYear}']`)
+    if (!active) return
+    setTimeout(() => active.scrollIntoView({ block: 'center' }), 50)
+  }, [calMode, calYear, calOpen])
+
+  useEffect(() => {
+    if (!constBoxRef.current) return
+    const ro = new ResizeObserver((entries) => {
+      const { width, height } = entries[0].contentRect
+      setBoxDims({ w: width, h: height })
+    })
+    ro.observe(constBoxRef.current)
+    return () => ro.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const cv = starCanvasRef.current
+    if (!cv) return
+    const cx = cv.getContext('2d')
+    if (!cx) return
+    const canvas = cv
+    const ctx = cx
+
+    function resize() {
+      canvas.width = window.innerWidth
+      canvas.height = window.innerHeight
+    }
+    resize()
+    window.addEventListener('resize', resize)
+
+    const handleMouse = (e: MouseEvent) => { mousePos.current = { x: e.clientX, y: e.clientY } }
+    window.addEventListener('mousemove', handleMouse)
+
+    const cols = ['rgba(244,240,232,', 'rgba(232,201,106,', 'rgba(168,159,212,', 'rgba(122,184,200,']
+    const wts = [0.50, 0.30, 0.13, 0.07]
+    const n = Math.floor((canvas.width * canvas.height) / 3500)
+    starsRef.current = Array.from({ length: n }).map(() => {
+      const r = Math.random()
+      let a = 0
+      let ci = 0
+      for (let j = 0; j < wts.length; j += 1) {
+        a += wts[j]
+        if (r <= a) { ci = j; break }
+      }
+      return { x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 1.1 + 0.18, al: Math.random() * 0.45 + 0.07, ts: Math.random() * 0.014 + 0.004, td: Math.random() > 0.5 ? 1 : -1, dr: (Math.random() - 0.5) * 0.09, col: cols[ci] }
+    })
+
+    let animId = 0
+    let sT = 0
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      for (const s of starsRef.current) {
+        s.al += s.ts * s.td
+        if (s.al > 0.72 || s.al < 0.05) s.td *= -1
+        s.x += s.dr
+        if (s.x > canvas.width + 4) s.x = -4
+        if (s.x < -4) s.x = canvas.width + 4
+        const dx = s.x - mousePos.current.x
+        const dy = s.y - mousePos.current.y
+        const d = Math.sqrt(dx * dx + dy * dy)
+        const g = d < 100 ? (1 - d / 100) * 0.38 : 0
+        ctx.beginPath()
+        ctx.arc(s.x, s.y, s.r + g * 1.8, 0, Math.PI * 2)
+        if (g > 0.12) { ctx.shadowBlur = 5 + g * 8; ctx.shadowColor = s.col + '0.7)' } else ctx.shadowBlur = 0
+        ctx.fillStyle = `${s.col}${Math.min(s.al + g, 0.95)})`
+        ctx.fill()
+        ctx.shadowBlur = 0
+      }
+      sT += 1
+      if (sT > 280 + Math.random() * 160) {
+        const fl = Math.random() > 0.5
+        shootersRef.current.push({ x: fl ? -20 : canvas.width + 20, y: Math.random() * canvas.height * 0.45, vx: fl ? 3 + Math.random() * 4.5 : -(3 + Math.random() * 4.5), vy: 0.7 + Math.random() * 2, life: 1, dec: 0.013 + Math.random() * 0.009 })
+        sT = 0
+      }
+      for (let i = shootersRef.current.length - 1; i >= 0; i -= 1) {
+        const s = shootersRef.current[i]
+        const tl = 50 + Math.random() * 35
+        const spd = Math.abs(s.vx)
+        const g2 = ctx.createLinearGradient(s.x, s.y, s.x - s.vx * (tl / spd), s.y - s.vy * (tl / spd))
+        g2.addColorStop(0, `rgba(232,201,106,${s.life * 0.85})`)
+        g2.addColorStop(0.4, `rgba(168,159,212,${s.life * 0.25})`)
+        g2.addColorStop(1, 'transparent')
+        ctx.beginPath()
+        ctx.moveTo(s.x, s.y)
+        ctx.lineTo(s.x - s.vx * (tl / spd), s.y - s.vy * (tl / spd))
+        ctx.strokeStyle = g2
+        ctx.lineWidth = 1.2 * s.life
+        ctx.stroke()
+        s.x += s.vx
+        s.y += s.vy
+        s.life -= s.dec
+        if (s.life <= 0) shootersRef.current.splice(i, 1)
+      }
+      animId = requestAnimationFrame(loop)
+    }
+
+    loop()
+    return () => {
+      cancelAnimationFrame(animId)
+      window.removeEventListener('resize', resize)
+      window.removeEventListener('mousemove', handleMouse)
+    }
+  }, [])
+
+  useEffect(() => {
+    const lc = lineCanvasRef.current
+    if (!lc || !constBoxRef.current) return
+    const lx = lc.getContext('2d')
+    if (!lx) return
+    const lineCanvas = lc
+    const lineCtx = lx
+
+    function resizeLc() {
+      if (!constBoxRef.current) return
+      lineCanvas.width = constBoxRef.current.offsetWidth
+      lineCanvas.height = constBoxRef.current.offsetHeight
+    }
+
+    resizeLc()
+    if (!zodiac) {
+      lineCtx.clearRect(0, 0, lineCanvas.width, lineCanvas.height)
       return
     }
-    if (filledCount === 0) setFeedback('Add your first photo.')
-    else if (filledCount === 1) setFeedback('Anchor star placed.')
-    else if (filledCount === 2) setFeedback('Balance added.')
-    else if (filledCount === 3) setFeedback('Structure locked.')
-    else if (filledCount === 4) setFeedback('Layer added.')
-    else setFeedback('Outer orbit formed.')
-  }, [zodiac, filledCount])
+
+    lineSegsRef.current = []
+    const bw = lineCanvas.width
+    const bh = lineCanvas.height
+    zodiac.lines.forEach(([a, b], i) => {
+      const sa = zodiac.stars[a]
+      const sb = zodiac.stars[b]
+      lineSegsRef.current.push({ x1: sa.x / 100 * bw, y1: sa.y / 100 * bh, x2: sb.x / 100 * bw, y2: sb.y / 100 * bh, lit: Boolean(photos[a] && photos[b]), progress: 0, off: Math.random() * Math.PI * 2, idxA: a, idxB: b })
+      setTimeout(() => { if (lineSegsRef.current[i]) lineSegsRef.current[i].progress = 0.001 }, 180 + i * 110)
+    })
+
+    let animId = 0
+    function loop() {
+      lineCtx.clearRect(0, 0, lineCanvas.width, lineCanvas.height)
+      lineTRef.current += 0.008
+      lineSegsRef.current.forEach((seg) => {
+        seg.lit = Boolean(photos[seg.idxA] && photos[seg.idxB])
+        if (seg.progress < 1) seg.progress = Math.min(seg.progress + 0.015, 1)
+        if (seg.progress <= 0) return
+        const p = seg.progress
+        const dx = seg.x2 - seg.x1
+        const dy = seg.y2 - seg.y1
+        const ex = seg.x1 + dx * p
+        const ey = seg.y1 + dy * p
+
+        if (seg.lit) {
+          const t = lineTRef.current + seg.off
+          const phase = Math.sin(t) * 0.5 + 0.5
+          const phase2 = Math.sin(t * 1.4 + 1) * 0.5 + 0.5
+          const r1 = Math.round(220 + phase * 12)
+          const g1 = Math.round(185 + phase * 16)
+          const b1 = Math.round(90 + phase * 20)
+          const r2 = Math.round(160 + phase2 * 20)
+          const g2 = Math.round(150 + phase2 * 18)
+          const b2 = Math.round(210 + phase2 * 14)
+          const grad = lineCtx.createLinearGradient(seg.x1, seg.y1, ex, ey)
+          grad.addColorStop(0, `rgba(${r1},${g1},${b1},0.04)`)
+          grad.addColorStop(0.18, `rgba(${r1},${g1},${b1},0.78)`)
+          grad.addColorStop(0.5, `rgba(${r2},${g2},${b2},0.88)`)
+          grad.addColorStop(0.82, `rgba(${r1},${g1},${b1},0.78)`)
+          grad.addColorStop(1, `rgba(${r1},${g1},${b1},0.04)`)
+          lineCtx.beginPath(); lineCtx.moveTo(seg.x1, seg.y1); lineCtx.lineTo(ex, ey)
+          lineCtx.strokeStyle = `rgba(${r1},${g1},${b1},0.1)`
+          lineCtx.lineWidth = 5
+          lineCtx.stroke()
+          lineCtx.beginPath(); lineCtx.moveTo(seg.x1, seg.y1); lineCtx.lineTo(ex, ey)
+          lineCtx.strokeStyle = grad
+          lineCtx.lineWidth = 1.2
+          lineCtx.shadowBlur = 5
+          lineCtx.shadowColor = `rgba(${r1},${g1},${b1},0.5)`
+          lineCtx.stroke()
+          lineCtx.shadowBlur = 0
+        } else {
+          const grad = lineCtx.createLinearGradient(seg.x1, seg.y1, ex, ey)
+          grad.addColorStop(0, 'rgba(232,201,106,0.02)')
+          grad.addColorStop(0.5, 'rgba(232,201,106,0.08)')
+          grad.addColorStop(1, 'rgba(232,201,106,0.02)')
+          lineCtx.beginPath(); lineCtx.moveTo(seg.x1, seg.y1); lineCtx.lineTo(ex, ey)
+          lineCtx.strokeStyle = grad
+          lineCtx.lineWidth = 0.7
+          lineCtx.stroke()
+        }
+      })
+      animId = requestAnimationFrame(loop)
+    }
+
+    loop()
+    return () => cancelAnimationFrame(animId)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zodiac, photos])
 
   useEffect(() => {
-    if (!zodiac || !boxRef.current || !lineCanvasRef.current) return
-    const canvas = lineCanvasRef.current
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
+    if (!zodiac || !compatZodiac || !matchCanvasRef.current) return
+    const mc = matchCanvasRef.current
+    const mctx = mc.getContext('2d')
+    if (!mctx) return
+    mc.width = mc.parentElement?.offsetWidth || 300
+    mc.height = 82
+    const w = mc.width
+    const h = mc.height
+    mctx.clearRect(0, 0, w, h)
 
-    const draw = () => {
-      const rect = boxRef.current?.getBoundingClientRect()
-      if (!rect) return
-      canvas.width = rect.width
-      canvas.height = rect.height
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
+    function drawC(d: SignDef, ox: number, oy: number, sx: number, sy: number, ca: string, cb: string, alpha: number) {
+      d.lines.forEach(([a, b]) => {
+        const s1 = d.stars[a]
+        const s2 = d.stars[b]
+        const x1 = s1.x / 100 * w * sx + ox
+        const y1 = s1.y / 100 * h * sy + oy
+        const x2 = s2.x / 100 * w * sx + ox
+        const y2 = s2.y / 100 * h * sy + oy
+        const g = mctx.createLinearGradient(x1, y1, x2, y2)
+        g.addColorStop(0, ca.replace('~', String(alpha * 0.4)))
+        g.addColorStop(0.5, cb.replace('~', String(alpha)))
+        g.addColorStop(1, ca.replace('~', String(alpha * 0.4)))
+        mctx.beginPath(); mctx.moveTo(x1, y1); mctx.lineTo(x2, y2)
+        mctx.strokeStyle = g
+        mctx.lineWidth = 1.1
+        mctx.shadowBlur = 3
+        mctx.shadowColor = cb.replace('~', '0.5')
+        mctx.stroke()
+        mctx.shadowBlur = 0
+      })
 
-      zodiac.lines.forEach(([a, b]) => {
-        const s1 = zodiac.stars[a]
-        const s2 = zodiac.stars[b]
-        const x1 = (s1.x / 100) * canvas.width
-        const y1 = (s1.y / 100) * canvas.height
-        const x2 = (s2.x / 100) * canvas.width
-        const y2 = (s2.y / 100) * canvas.height
-        const lit = Boolean(photos[a] && photos[b])
-
-        const gradient = ctx.createLinearGradient(x1, y1, x2, y2)
-        if (lit) {
-          gradient.addColorStop(0, 'rgba(212,196,172,0.15)')
-          gradient.addColorStop(0.5, 'rgba(184,168,144,0.92)')
-          gradient.addColorStop(1, 'rgba(158,173,160,0.2)')
-        } else {
-          gradient.addColorStop(0, 'rgba(184,168,144,0.03)')
-          gradient.addColorStop(0.5, 'rgba(184,168,144,0.15)')
-          gradient.addColorStop(1, 'rgba(184,168,144,0.03)')
-        }
-
-        ctx.beginPath()
-        ctx.moveTo(x1, y1)
-        ctx.lineTo(x2, y2)
-        ctx.strokeStyle = gradient
-        ctx.lineWidth = lit ? 1.2 : 0.7
-        ctx.stroke()
+      d.stars.forEach((s) => {
+        const cx2 = s.x / 100 * w * sx + ox
+        const cy2 = s.y / 100 * h * sy + oy
+        const rr = s.role === 'anchor' ? 4 : 2
+        const sg = mctx.createRadialGradient(cx2, cy2, 0, cx2, cy2, rr + 2)
+        sg.addColorStop(0, cb.replace('~', String(alpha)))
+        sg.addColorStop(1, 'transparent')
+        mctx.beginPath(); mctx.arc(cx2, cy2, rr, 0, Math.PI * 2)
+        mctx.fillStyle = sg
+        mctx.fill()
       })
     }
 
-    draw()
-    const observer = new ResizeObserver(draw)
-    observer.observe(boxRef.current)
-    window.addEventListener('resize', draw)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', draw)
-    }
-  }, [zodiac, photos])
+    drawC(zodiac, w * 0.03, h * 0.06, 0.52, 0.88, 'rgba(232,201,106,~)', 'rgba(248,220,130,~)', 0.8)
+    drawC(compatZodiac, w * 0.42, h * 0.06, 0.52, 0.88, 'rgba(168,159,212,~)', 'rgba(196,188,236,~)', 0.7)
+    mctx.font = '8px DM Mono'
+    mctx.fillStyle = 'rgba(232,201,106,0.45)'
+    mctx.fillText(`${zodiac.sym}\uFE0E ${zodiac.name}`, 5, h - 6)
+    mctx.fillStyle = 'rgba(168,159,212,0.45)'
+    mctx.fillText(`${compatZodiac.sym}\uFE0E ${compatZodiac.name}`, w * 0.45, h - 6)
+  }, [zodiac, compatZodiac])
 
   const dayCells = useMemo(() => {
-    const cells: Array<{
-      day: number
-      monthOffset: -1 | 0 | 1
-      selected: boolean
-      disabled: boolean
-    }> = []
-    const today = new Date()
-    const firstDay = new Date(viewYear, viewMonth, 1).getDay()
-    const daysThisMonth = getDaysInMonth(viewYear, viewMonth)
-    const daysPrevMonth = getDaysInMonth(viewYear, viewMonth - 1)
-
-    for (let i = firstDay - 1; i >= 0; i -= 1) {
-      cells.push({ day: daysPrevMonth - i, monthOffset: -1, selected: false, disabled: true })
-    }
-
-    for (let day = 1; day <= daysThisMonth; day += 1) {
-      const date = new Date(viewYear, viewMonth, day)
-      const selected =
-        Boolean(dob) &&
-        dob!.getDate() === day &&
-        dob!.getMonth() === viewMonth &&
-        dob!.getFullYear() === viewYear
-      const disabled = date > today || viewYear < MIN_YEAR || viewYear > MAX_YEAR
-      cells.push({ day, monthOffset: 0, selected, disabled })
-    }
-
-    while (cells.length % 7 !== 0) {
-      cells.push({ day: cells.length - (firstDay + daysThisMonth) + 1, monthOffset: 1, selected: false, disabled: true })
-    }
-
+    const cells: { d: number; mo: number }[] = []
+    const fd = new Date(calYear, calMonth, 1).getDay()
+    const dInM = new Date(calYear, calMonth + 1, 0).getDate()
+    const dInP = new Date(calYear, calMonth, 0).getDate()
+    for (let i = fd - 1; i >= 0; i -= 1) cells.push({ d: dInP - i, mo: -1 })
+    for (let d = 1; d <= dInM; d += 1) cells.push({ d, mo: 0 })
+    const rem = (7 - cells.length % 7) % 7
+    for (let d = 1; d <= rem; d += 1) cells.push({ d, mo: 1 })
     return cells
-  }, [dob, viewMonth, viewYear])
+  }, [calYear, calMonth])
 
-  function showToast(message: string) {
-    setToast(message)
+  function resetConstellation() {
+    setPhotos([null, null, null, null, null])
+    setFeedback('Add your first photo.')
+    setShowFeedback(true)
   }
 
-  function onPickDay(day: number) {
-    const selected = new Date(viewYear, viewMonth, day)
+  function selectDay(d: number) {
+    const selected = new Date(calYear, calMonth, d)
+    const key = getZodiacKey(selected)
+    if (zodiacKey && key !== zodiacKey) resetConstellation()
     setDob(selected)
-    setCalendarOpen(false)
-    setCalendarMode('days')
-    const sign = SIGNS[getZodiacKey(selected)]
-    showToast(`${sign.symbol} ${sign.name} — ${sign.sanskrit}`)
+    setCalOpen(false)
+    setCalMode('days')
+    const sign = SIGNS[key]
+    showToast(`${sign.sym}\uFE0E ${sign.name} - ${sign.sanskrit}`, 'warm')
   }
 
-  function onOpenFileDialog(index: number) {
-    if (!zodiac) {
-      showToast('Select date of birth first.')
-      return
-    }
-    setPendingSlot(index)
-    fileInputRef.current?.click()
+  function clearSelection() {
+    setDob(null)
+    resetConstellation()
+    setCalOpen(false)
+    setCalMode('days')
   }
 
-  async function onFileChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    if (!file || pendingSlot === null || !userId) return
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file || pendingSlot === null || !userId || !zodiac) return
+
+    if (!file.type.startsWith('image/')) { showToast('Please choose an image file.', 'err'); e.target.value = ''; return }
+    if (file.size > MAX_PHOTO_BYTES) { showToast('Photo must be under 8MB.', 'err'); e.target.value = ''; return }
 
     setUploading(true)
     const ext = file.name.split('.').pop() || 'jpg'
     const path = `${userId}/constellation-${Date.now()}-${pendingSlot}.${ext}`
-    const { error } = await supabase.storage.from('avatars').upload(path, file)
+
+    const { error } = await supabase.storage.from('avatars').upload(path, file, { cacheControl: '3600', upsert: false })
     if (error) {
       setUploading(false)
-      showToast('Upload failed. Try again.')
+      e.target.value = ''
+      showToast('Upload failed. Try again.', 'err')
       return
     }
 
     const { data } = supabase.storage.from('avatars').getPublicUrl(path)
     setPhotos((prev) => {
-      const next = [...prev]
-      next[pendingSlot] = data.publicUrl
-      return next
+      const n = [...prev]
+      n[pendingSlot] = data.publicUrl
+      return n
     })
 
-    if (zodiac) {
-      const role = zodiac.stars[pendingSlot].role
-      if (role === 'anchor') showToast('Anchor star placed.')
-      else if (role === 'balance') showToast('Balance added.')
-      else if (role === 'triangle') showToast('Structure locked.')
-      else showToast('Layer added.')
-    }
+    setJustLit(pendingSlot)
+    setTimeout(() => setJustLit(null), 800)
+
+    const role = zodiac.stars[pendingSlot].role
+    const roleMsgs: Record<StarRole, string> = { anchor: 'Anchor star placed.', balance: 'Balance added.', triangle: 'Structure locked.', orbit: 'Layer added.' }
+    const slotFeedback: Record<number, string> = { 0: 'Anchor star placed.', 1: 'Balance added.', 2: 'Structure locked.', 3: 'Layer added.', 4: 'Outer orbit formed.' }
+    setFeedback(slotFeedback[pendingSlot] ?? 'Layer added.')
+    setShowFeedback(true)
+    setTimeout(() => setShowFeedback(false), 3500)
+    showToast(roleMsgs[role], 'steel')
 
     setPendingSlot(null)
     setUploading(false)
-    event.target.value = ''
+    e.target.value = ''
   }
 
-  async function onContinue() {
-    if (!isReady || !userId || !dob || !zodiacKey) return
+  async function handleContinue() {
+    if (!isReady || saving || uploading || !userId || !zodiacKey || !dob) {
+      if (!dob) return showToast('Enter your date of birth first.', 'err')
+      if (name.trim().length < 2) return showToast('Enter your name first.', 'err')
+      if (filledCount < 2) return showToast('Add at least 2 photos to continue.', 'err')
+      return
+    }
 
     setSaving(true)
-    const cleanedPhotos = photos.filter((url): url is string => Boolean(url))
-    const profilePayload = {
-      id: userId,
-      name: name.trim(),
-      photos: cleanedPhotos,
-      onboarding_completed: false,
-      is_visible: true,
-    }
-    const dobPayload = {
-      user_id: userId,
-      dob: dateToIso(dob),
-      zodiac_sign: zodiacKey,
-    }
-
-    const [profileRes, dobRes] = await Promise.all([
-      supabase.from('profiles').upsert(profilePayload, { onConflict: 'id' }),
-      supabase.from('profile_birthdates').upsert(dobPayload, { onConflict: 'user_id' }),
+    const cleaned = photos.filter(Boolean) as string[]
+    const [pRes, dRes] = await Promise.all([
+      supabase.from('profiles').upsert({ id: userId, name: name.trim(), photos: cleaned, onboarding_completed: false, is_visible: true }, { onConflict: 'id' }),
+      supabase.from('profile_birthdates').upsert({ user_id: userId, dob: dob.toISOString().split('T')[0], zodiac_sign: zodiacKey }, { onConflict: 'user_id' }),
     ])
 
-    if (profileRes.error || dobRes.error) {
+    if (pRes.error || dRes.error) {
       setSaving(false)
-      showToast('Could not save your identity details. Please retry.')
+      showToast('Could not save details. Please retry.', 'err')
       return
     }
 
     router.push('/onboarding/details')
   }
 
+  function handleNameCardClick(e: React.MouseEvent<HTMLDivElement>) {
+    const el = nameCardRef.current
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    const ripple = document.createElement('div')
+    ripple.className = 'rpl'
+    ripple.style.left = `${e.clientX - r.left}px`
+    ripple.style.top = `${e.clientY - r.top}px`
+    ripple.style.width = '200px'
+    ripple.style.height = '200px'
+    el.appendChild(ripple)
+    requestAnimationFrame(() => {
+      ripple.style.transition = 'transform 1.1s cubic-bezier(.2,.8,.3,1),opacity 1.1s ease'
+      ripple.style.transform = 'translate(-50%,-50%) scale(3.5)'
+      ripple.style.opacity = '0'
+    })
+    setTimeout(() => ripple.remove(), 1200)
+  }
+
+  const toastClass = toastType ? `toast ${toastType}` : 'toast'
+
   return (
-    <div className="min-h-screen bg-[#0A0704] text-[#EAE0D0] relative overflow-hidden">
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 70% 50% at 50% -5%, rgba(80,50,20,0.5) 0%, transparent 65%), radial-gradient(ellipse 42% 35% at 95% 70%, rgba(60,40,15,0.1) 0%, transparent 50%), linear-gradient(180deg, rgba(10,7,4,0.05) 0%, rgba(10,7,4,1) 100%)',
-        }}
-      />
+    <div className={`onb-identity ${styles.scope}`}>
+      <canvas id="starCanvas" ref={starCanvasRef} />
+      <div className="bg" />
+      <div className="grain" />
 
-      <div className="relative z-10 w-full max-w-[390px] mx-auto px-4 pt-12 pb-8">
-        <header className="flex items-center justify-between">
-          <Link
-            href="/login"
-            className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs text-[#EAE0D0]/70 border border-[#B8A890]/30 bg-[#B8A890]/10 no-underline"
-          >
-            <ArrowLeft size={14} /> Back
-          </Link>
-          <span className="font-display-premium text-xl tracking-[0.15em] lowercase text-[#EAE0D0]/60">connexa</span>
-        </header>
-
-        <div className="mt-5 flex flex-col items-center gap-2">
-          <span className="text-[10px] uppercase tracking-[0.28em] text-[#5E4A30] font-semibold">Step 1 of 4 - Identity</span>
-          <div className="flex items-center gap-1">
-            <span className="h-[2px] w-10 rounded bg-gradient-to-r from-[#B8A890] to-[#D4C8B0]" />
-            <span className="h-[2px] w-5 rounded bg-[#B8A890]/20" />
-            <span className="h-[2px] w-5 rounded bg-[#B8A890]/20" />
-            <span className="h-[2px] w-5 rounded bg-[#B8A890]/20" />
+      <div id="app">
+        <div className="phone">
+          <div className="topbar">
+            <button className="back-btn" onClick={() => router.back()}>← Back</button>
+            <span className="logo">connexa</span>
           </div>
-        </div>
 
-        <section className="mt-7 text-center">
-          <h1 className="font-serif text-[34px] leading-[1.1] tracking-[-0.01em]">Let&apos;s map who you are.</h1>
-          <p className="mt-2 text-sm text-[#EAE0D0]/65 leading-relaxed">Your photos don&apos;t sit in a grid. They form a constellation.</p>
-        </section>
+          <div className="stepbar">
+            <span className="step-lbl">Step 1 of 5 - Identity</span>
+            <div className="step-dots">
+              <div className="sdot active" />
+              <div className="sdot" />
+              <div className="sdot" />
+              <div className="sdot" />
+              <div className="sdot" />
+            </div>
+          </div>
 
-        <section className="mt-6 space-y-3">
-          <div className="rounded-2xl border border-[#B8A890]/30 bg-[#100b06]/92 p-4">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#5E4A30] font-semibold">Date of birth</p>
-            <button
-              type="button"
-              onClick={() => setCalendarOpen((v) => !v)}
-              className="mt-2 w-full flex items-center justify-between text-left bg-transparent border-0 p-0 cursor-pointer"
-            >
-              <span className={`font-serif text-xl ${dob ? 'text-[#EAE0D0]' : 'text-[#EAE0D0]/35'}`}>
-                {dob ? formatDob(dob) : 'Select your date of birth'}
+          <div className="headline-block">
+            <h1>Let&apos;s map<br /><em>who you are.</em></h1>
+            <p>Your photos don&apos;t sit in a grid.<br />They form a constellation.</p>
+          </div>
+
+          <div className={`dob-card ${calOpen ? 'focused open' : ''}`} ref={dobCardRef}>
+            <div className="card-lbl">Date of birth</div>
+            <div className="dob-display" onClick={() => { setCalOpen((o) => !o); if (!calOpen) setCalMode('days') }}>
+              <span className={`dob-value ${dob ? 'has-val' : ''}`}>{dob ? `${dob.getDate()} ${MONTHS_SHORT[dob.getMonth()]} ${dob.getFullYear()}` : 'Select your date of birth'}</span>
+              <span className="dob-chevron">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5L7 9L11 5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </span>
-              <span className="text-[#B8A890]/70">{calendarOpen ? <ChevronRight size={16} className="rotate-90" /> : <ChevronRight size={16} />}</span>
-            </button>
-            <p className="mt-1 text-xs text-[#EAE0D0]/35">Your constellation is derived from this.</p>
+            </div>
+            <div className="card-hint">Your constellation is derived from this.</div>
           </div>
 
-          {calendarOpen && (
-            <div className="rounded-2xl border border-[#B8A890]/30 bg-[#100b06]/95 overflow-hidden">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-[#B8A890]/15">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (calendarMode === 'days') {
-                      let nextMonth = viewMonth - 1
-                      let nextYear = viewYear
-                      if (nextMonth < 0) {
-                        nextMonth = 11
-                        nextYear -= 1
-                      }
-                      setViewMonth(nextMonth)
-                      setViewYear(nextYear)
-                    } else if (calendarMode === 'years') {
-                      setViewYear((y) => Math.max(MIN_YEAR, y - 1))
-                    }
-                  }}
-                  className="h-7 w-7 rounded-full border border-[#B8A890]/30 flex items-center justify-center text-[#B8A890] bg-[#B8A890]/8"
-                >
-                  <ChevronLeft size={14} />
+          <div className={`cal-wrap ${calOpen ? 'open' : ''}`} ref={calWrapRef}>
+            <div className="cal-card">
+              <div className="cal-header">
+                <button className="cal-nav" onClick={() => {
+                  if (calMode === 'days') {
+                    let m = calMonth - 1
+                    let y = calYear
+                    if (m < 0) { m = 11; y -= 1 }
+                    setCalMonth(m)
+                    setCalYear(y)
+                  } else if (calMode === 'years') {
+                    setCalYear((y) => Math.max(MIN_YEAR, y - 1))
+                  }
+                }}>
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M8 2L4 6L8 10" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </button>
 
-                <div className="flex items-center gap-2 text-sm">
-                  <button type="button" onClick={() => setCalendarMode((m) => (m === 'months' ? 'days' : 'months'))} className="font-serif text-[#EAE0D0]">
-                    {MONTHS[viewMonth]}
-                  </button>
-                  <span className="text-[#B8A890]/50">·</span>
-                  <button type="button" onClick={() => setCalendarMode((m) => (m === 'years' ? 'days' : 'years'))} className="font-serif text-[#EAE0D0]">
-                    {viewYear}
-                  </button>
+                <div className="cal-header-center">
+                  <button className="cal-month-btn" onClick={() => setCalMode((m) => m === 'months' ? 'days' : 'months')}>{MONTHS[calMonth]}</button>
+                  <span className="cal-sep">.</span>
+                  <button className="cal-year-btn" onClick={() => setCalMode((m) => m === 'years' ? 'days' : 'years')}>{calYear}</button>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (calendarMode === 'days') {
-                      let nextMonth = viewMonth + 1
-                      let nextYear = viewYear
-                      if (nextMonth > 11) {
-                        nextMonth = 0
-                        nextYear += 1
-                      }
-                      setViewMonth(nextMonth)
-                      setViewYear(nextYear)
-                    } else if (calendarMode === 'years') {
-                      setViewYear((y) => Math.min(MAX_YEAR, y + 1))
-                    }
-                  }}
-                  className="h-7 w-7 rounded-full border border-[#B8A890]/30 flex items-center justify-center text-[#B8A890] bg-[#B8A890]/8"
-                >
-                  <ChevronRight size={14} />
+                <button className="cal-nav" onClick={() => {
+                  if (calMode === 'days') {
+                    let m = calMonth + 1
+                    let y = calYear
+                    if (m > 11) { m = 0; y += 1 }
+                    setCalMonth(m)
+                    setCalYear(y)
+                  } else if (calMode === 'years') {
+                    setCalYear((y) => Math.min(MAX_YEAR, y + 1))
+                  }
+                }}>
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4 2L8 6L4 10" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </button>
               </div>
 
-              {calendarMode === 'days' && (
-                <div className="px-3 py-3">
-                  <div className="grid grid-cols-7 gap-1 mb-2">
-                    {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => (
-                      <span key={day} className="text-[10px] text-center text-[#B8A890]/50 uppercase tracking-wider">
-                        {day}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="grid grid-cols-7 gap-1">
-                    {dayCells.map((cell, index) => (
-                      <button
-                        key={`${cell.monthOffset}-${cell.day}-${index}`}
-                        type="button"
-                        disabled={cell.monthOffset !== 0 || cell.disabled}
-                        onClick={() => onPickDay(cell.day)}
-                        className={`h-9 rounded-full text-sm transition ${
-                          cell.monthOffset !== 0
-                            ? 'text-[#EAE0D0]/20'
-                            : cell.selected
-                              ? 'bg-gradient-to-br from-[#B8A890] to-[#5E4A30] text-[#0A0704] font-semibold'
-                              : cell.disabled
-                                ? 'text-[#EAE0D0]/20'
-                                : 'text-[#EAE0D0]/80 hover:bg-[#B8A890]/12'
-                        }`}
-                      >
-                        {cell.day}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {calendarMode === 'months' && (
-                <div className="grid grid-cols-3 gap-2 p-3">
-                  {MONTHS.map((month, index) => (
-                    <button
-                      key={month}
-                      type="button"
-                      onClick={() => {
-                        setViewMonth(index)
-                        setCalendarMode('days')
-                      }}
-                      className={`rounded-lg py-2 text-sm ${index === viewMonth ? 'bg-[#B8A890]/18 text-[#D4C8B0] border border-[#B8A890]/40' : 'text-[#EAE0D0]/70 hover:bg-[#B8A890]/10'}`}
-                    >
-                      {month.slice(0, 3)}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {calendarMode === 'years' && (
-                <div className="grid grid-cols-4 gap-2 p-3 max-h-[220px] overflow-y-auto">
+              {calMode === 'years' && (
+                <div className="year-grid" ref={yearGridRef}>
                   {Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }).map((_, i) => {
                     const y = MAX_YEAR - i
                     return (
-                      <button
-                        key={y}
-                        type="button"
-                        onClick={() => {
-                          setViewYear(y)
-                          setCalendarMode('months')
-                        }}
-                        className={`rounded-lg py-2 text-sm ${y === viewYear ? 'bg-[#B8A890]/18 text-[#D4C8B0] border border-[#B8A890]/40' : 'text-[#EAE0D0]/70 hover:bg-[#B8A890]/10'}`}
-                      >
-                        {y}
-                      </button>
+                      <button key={y} data-year={y} className={`cal-year-item ${y === calYear ? 'active' : ''}`} onClick={() => { setCalYear(y); setCalMode('months') }}>{y}</button>
                     )
                   })}
                 </div>
               )}
+
+              {calMode === 'months' && (
+                <div className="month-grid">
+                  {MONTHS.map((m, i) => (
+                    <button key={m} className={`cal-month-item ${i === calMonth ? 'active' : ''}`} onClick={() => { setCalMonth(i); setCalMode('days') }}>{m}</button>
+                  ))}
+                </div>
+              )}
+
+              {calMode === 'days' && (
+                <div className="day-grid-wrap">
+                  <div className="cal-weekdays">
+                    {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => <span key={d}>{d}</span>)}
+                  </div>
+                  <div className="cal-days">
+                    {dayCells.map((c, i) => {
+                      const today = new Date()
+                      const isToday = c.mo === 0 && c.d === today.getDate() && calMonth === today.getMonth() && calYear === today.getFullYear()
+                      const isSel = dob && c.mo === 0 && c.d === dob.getDate() && calMonth === dob.getMonth() && calYear === dob.getFullYear()
+                      const disabled = c.mo !== 0 || new Date(calYear, calMonth, c.d) > today || calYear < MIN_YEAR || calYear > MAX_YEAR
+                      return (
+                        <button key={`${i}-${c.d}-${c.mo}`} className={`cal-day ${c.mo !== 0 ? 'other-month' : ''} ${disabled ? 'disabled' : ''} ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}`} disabled={disabled} onClick={() => selectDay(c.d)}>{c.d}</button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="cal-footer">
+                <button className="cal-clear" onClick={clearSelection}>Clear selection</button>
+              </div>
+            </div>
+          </div>
+
+          <div className={`sign-reveal ${zodiac ? 'visible' : ''}`}>
+            <div className="sign-left">
+              <span className="sign-meta">Derived from your date of birth</span>
+              <div className="sign-name-row">
+                <span className="sign-latin">{zodiac?.name ?? '-'}</span>
+                <span className="sign-sanskrit">{zodiac?.sanskrit ?? ''}</span>
+              </div>
+            </div>
+            <div className="sign-sym">{zodiac?.sym ?? '-'}&zwj;</div>
+          </div>
+
+          <div className={`name-card ${nameFocused ? 'focused' : ''}`} ref={nameCardRef} onClick={handleNameCardClick}>
+            <div className="card-lbl">Your name</div>
+            <input
+              className="name-input"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onFocus={() => setNameFocused(true)}
+              onBlur={() => setNameFocused(false)}
+              placeholder={placeholder}
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={26}
+            />
+            <div className="card-hint">This anchors your constellation.</div>
+          </div>
+
+          <div className="const-stage">
+            <div className="const-header">
+              <span className="const-meta">{zodiac ? `${zodiac.const} - your constellation` : 'Awaiting date of birth'}</span>
+              <span className="const-counter"><b>{filledCount}</b>/5 lit</span>
+            </div>
+
+            <div className="const-box" ref={constBoxRef}>
+              <div className={`glyph-wm ${filledCount >= 2 ? 'lit' : ''}`}>{zodiac?.sym ?? ''}&zwj;</div>
+              <canvas ref={lineCanvasRef} id="lineCanvas" />
+
+              {zodiac?.stars.map((s, i) => {
+                const sz = s.role === 'anchor' ? 64 : s.role === 'balance' ? 52 : 48
+                const isFilled = Boolean(photos[i])
+                const isNext = i === nextSlotIndex
+                const left = (s.x / 100) * boxDims.w
+                const top = (s.y / 100) * boxDims.h
+                const roleNames: Record<StarRole, string> = { anchor: 'Anchor', balance: 'Balance', triangle: 'Structure', orbit: 'Orbit' }
+
+                return (
+                  <div key={i}>
+                    <div
+                      className={`pslot ${isFilled ? 'filled' : ''} ${isNext && !isFilled ? 'next-up' : ''} ${justLit === i ? 'just-lit' : ''}`}
+                      data-role={s.role}
+                      style={{ left, top, width: sz, height: sz }}
+                      onClick={() => { setPendingSlot(i); fileInputRef.current?.click() }}>
+                      <div className="pslot-inner">
+                        <img className="slot-photo" src={photos[i] || ''} alt="" />
+                        <div className="slot-plus">+</div>
+                        <div className="fill-flash" />
+                        <div className="role-badge">{roleNames[s.role]}</div>
+                      </div>
+                    </div>
+                    <div className={`star-label ${isFilled ? 'lit' : ''} ${isFilled && s.role === 'anchor' ? 'anchor-lit' : ''}`} style={{ left: left - 28, top: top + sz / 2 + 6 }}>{s.name}</div>
+                  </div>
+                )
+              })}
+            </div>
+
+            <div className="feedback-strip">
+              <span className={`feedback-msg ${showFeedback ? 'show' : ''}`}>{feedback}</span>
+              <span className="nudge-msg">{filledCount > 0 && filledCount < 3 ? 'Constellations feel clearer with 3+ photos.' : ''}</span>
+            </div>
+          </div>
+
+          <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" style={{ display: 'none' }} />
+
+          <div className="cta-wrap">
+            <button className={`cta-btn ${isReady ? 'ready' : ''}`} onClick={handleContinue} disabled={saving || uploading}>
+              <div className="cta-gold-bevel" />
+              <span>{saving ? 'Saving...' : uploading ? 'Uploading...' : 'Continue'} <span className="arr">→</span></span>
+            </button>
+            <div className={`completion-copy ${isReady ? 'show' : ''}`}>
+              <p>Your constellation is visible.</p>
+              <span>You can keep refining it anytime.</span>
+            </div>
+          </div>
+
+          {zodiac && isReady && (
+            <div className="match-preview">
+              <div className="match-hdr">
+                <div className="match-dot" />
+                <span className="match-hdr-txt">When you connect - what overlaps</span>
+              </div>
+              <div className="match-desc">Two constellations align on a match. The shared geometry tells its own story.</div>
+              <div className="match-viz"><canvas id="matchCanvas" ref={matchCanvasRef} /></div>
+              <div className="match-compat">
+                <span className="compat-lbl">Geometric affinity</span>
+                <div className="compat-track"><div className="compat-bar" style={{ width: zodiac ? `${zodiac.compat.score}%` : '0%' }} /></div>
+                <span className="compat-score">{zodiac?.compat.score ?? '-'}%</span>
+              </div>
             </div>
           )}
 
-          <div className={`rounded-2xl border bg-[#100b06]/92 p-4 transition ${zodiac ? 'border-[#B8A890]/35' : 'border-[#B8A890]/20 opacity-60'}`}>
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#5E4A30] font-semibold">Derived from your date of birth</p>
-            <div className="mt-2 flex items-center justify-between">
-              <div>
-                <p className="font-serif text-2xl">{zodiac ? zodiac.name : '—'}</p>
-                <p className="text-sm text-[#D4C8B0] italic">{zodiac ? zodiac.sanskrit : ''}</p>
-              </div>
-              <div className="h-12 w-12 rounded-full border border-[#B8A890]/30 bg-[#B8A890]/10 flex items-center justify-center text-2xl text-[#D4C8B0]">
-                {zodiac ? zodiac.symbol : '—'}
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-[#B8A890]/30 bg-[#100b06]/92 p-4">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#5E4A30] font-semibold">Your name</p>
-            <input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Shivam..."
-              className="mt-2 w-full bg-transparent border-0 outline-none font-serif text-3xl text-[#EAE0D0] placeholder:text-[#EAE0D0]/20"
-            />
-            <p className="mt-1 text-xs text-[#EAE0D0]/35">This anchors your constellation.</p>
-          </div>
-        </section>
-
-        <section className="mt-6">
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-[#B8A890]/40">{zodiac ? `${zodiac.constellation} - your constellation` : 'Awaiting date of birth'}</p>
-            <p className="text-sm text-[#EAE0D0]/45">
-              <b className="text-[#B8A890]">{filledCount}</b>/5 lit
-            </p>
-          </div>
-
-          <div ref={boxRef} className="relative w-full aspect-video rounded-2xl border border-[#B8A890]/25 bg-[radial-gradient(ellipse_at_center,rgba(18,12,6,0.98)_0%,rgba(10,7,4,1)_100%)] overflow-hidden">
-            <div className={`absolute inset-0 flex items-center justify-center font-display-premium text-[148px] select-none ${filledCount >= 2 ? 'text-[#B8A890]/10' : 'text-[#B8A890]/5'}`}>
-              {zodiac ? zodiac.symbol : ''}
-            </div>
-            <canvas ref={lineCanvasRef} className="absolute inset-0 w-full h-full" />
-
-            {zodiac?.stars.map((star, index) => {
-              const filled = Boolean(photos[index])
-              const nextUp = index === nextSlotIndex
-              const size = star.role === 'anchor' ? 64 : star.role === 'balance' ? 52 : 48
-
-              return (
-                <div key={star.name}>
-                  <button
-                    type="button"
-                    onClick={() => onOpenFileDialog(index)}
-                    className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform ${!filled ? 'hover:scale-110' : ''}`}
-                    style={{
-                      left: `${star.x}%`,
-                      top: `${star.y}%`,
-                      width: size,
-                      height: size,
-                    }}
-                  >
-                    <div
-                      className={`relative h-full w-full rounded-full overflow-hidden border ${
-                        filled
-                          ? star.role === 'anchor'
-                            ? 'border-[#C87A4A] shadow-[0_0_0_2px_rgba(200,122,74,0.22),0_0_20px_rgba(200,122,74,0.25)]'
-                            : 'border-[#B8A890] shadow-[0_0_0_2px_rgba(184,168,144,0.2),0_0_16px_rgba(184,168,144,0.2)]'
-                          : nextUp
-                            ? 'border-[#B8A890]/60 shadow-[0_0_0_5px_rgba(184,168,144,0.08),0_0_16px_rgba(184,168,144,0.2)]'
-                            : 'border-[#B8A890]/25'
-                      } bg-[radial-gradient(circle_at_40%_35%,rgba(24,16,8,0.95)_0%,rgba(12,8,4,0.98)_100%)]`}
-                    >
-                      {filled && <img src={photos[index] as string} alt={`${star.name} slot`} className="h-full w-full object-cover" />}
-                      {!filled && <span className={`absolute inset-0 flex items-center justify-center ${star.role === 'anchor' ? 'text-xl' : 'text-base'} text-[#B8A890]/35`}>+</span>}
-                      {filled && (
-                        <button
-                          type="button"
-                          onClick={(event) => {
-                            event.stopPropagation()
-                            setPhotos((prev) => {
-                              const next = [...prev]
-                              next[index] = null
-                              return next
-                            })
-                          }}
-                          className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-[#120b06]/90 border border-[#B8A890]/40 flex items-center justify-center text-[#EAE0D0]/80"
-                        >
-                          <X size={12} />
-                        </button>
-                      )}
-                    </div>
-                  </button>
-
-                  <span
-                    className={`absolute -translate-x-1/2 text-[10px] italic ${filled ? (index === 0 ? 'text-[#C87A4A]/85' : 'text-[#B8A890]/80') : 'text-[#B8A890]/40'}`}
-                    style={{ left: `${star.x}%`, top: `calc(${star.y}% + ${size / 2 + 14}px)` }}
-                  >
-                    {star.name}
-                  </span>
-                </div>
-              )
-            })}
-          </div>
-
-          <div className="mt-2 flex items-center justify-between min-h-[20px]">
-            <p className="text-sm text-[#B8A890]">{feedback}</p>
-            <p className="text-xs italic text-[#EAE0D0]/30">{filledCount > 0 && filledCount < 3 ? 'Constellations feel clearer with 3+ photos.' : ''}</p>
-          </div>
-        </section>
-
-        <section className="mt-6">
-          <button
-            type="button"
-            onClick={onContinue}
-            disabled={!isReady || saving || uploading}
-            className={`w-full rounded-full py-4 text-xs uppercase tracking-[0.2em] font-semibold transition ${
-              isReady && !saving && !uploading
-                ? 'bg-gradient-to-r from-[#D4C8B0] via-[#B8A890] to-[#B8C8BC] text-[#0A0704] shadow-[0_8px_30px_rgba(184,168,144,0.35)]'
-                : 'bg-[#B8A890]/8 border border-[#B8A890]/20 text-[#B8A890]/40'
-            }`}
-          >
-            {saving ? 'Saving...' : 'Continue ->'}
-          </button>
-
-          <div className={`mt-3 text-center transition-opacity ${isReady ? 'opacity-100' : 'opacity-0'}`}>
-            <p className="text-sm text-[#D4C8B0]">Your constellation is visible.</p>
-            <span className="text-xs text-[#EAE0D0]/60">You can keep refining it anytime.</span>
-          </div>
-        </section>
+          <div className="skip">Complete this later</div>
+        </div>
       </div>
 
-      <input ref={fileInputRef} type="file" accept="image/*" onChange={onFileChange} className="hidden" />
-
-      {toast ? (
-        <div className="fixed bottom-7 left-1/2 -translate-x-1/2 z-50 rounded-full border border-[#B8A890]/35 bg-[#120b06]/95 px-5 py-2.5 text-sm text-[#EAE0D0] backdrop-blur-md">
-          {toast}
-        </div>
-      ) : null}
+      <div className={`${toastClass} ${toastMsg ? 'show' : ''}`}>{toastMsg}</div>
     </div>
   )
 }
