@@ -1,0 +1,521 @@
+.scope {
+  min-height: 100dvh;
+  padding: 68px 14px calc(100px + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 12px;
+}
+
+.card {
+  border-radius: var(--r4);
+  animation: zoneEnter var(--dur-fast) var(--ease-out) both;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--t3);
+}
+
+.title {
+  margin: 0;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 38px;
+  line-height: 0.95;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--t1);
+}
+
+.body {
+  margin: 8px 0 0;
+  color: var(--t2);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.notice {
+  border-radius: var(--r3);
+  border: 1px solid rgba(var(--rose-rgb), 0.42);
+  background: rgba(var(--rose-rgb), 0.12);
+  color: #f2d5d5;
+  padding: 10px 12px;
+  font-size: 12px;
+  animation: noticeIn var(--dur-fast) var(--ease-out) both;
+}
+
+/* ── Zone stagger delays ── */
+
+.scope > *:nth-child(1) { animation-delay: 0ms; }
+.scope > *:nth-child(2) { animation-delay: 40ms; }
+.scope > *:nth-child(3) { animation-delay: 80ms; }
+.scope > *:nth-child(4) { animation-delay: 120ms; }
+.scope > *:nth-child(5) { animation-delay: 160ms; }
+.scope > *:nth-child(6) { animation-delay: 200ms; }
+.scope > *:nth-child(7) { animation-delay: 240ms; }
+.scope > *:nth-child(8) { animation-delay: 280ms; }
+
+.corridorList {
+  margin-top: 8px;
+  display: grid;
+  gap: 8px;
+}
+
+.corridorCard {
+  width: 100%;
+  border: 1px solid var(--glass-border);
+  background: var(--lift);
+  border-radius: var(--r3);
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+  padding: 10px 10px 10px 14px;
+  display: grid;
+  gap: 6px;
+  box-shadow: var(--shadow-glass-sm);
+  transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) var(--ease-out);
+  animation: corridorCardIn var(--dur-fast) var(--ease-out) both;
+}
+
+/* Corridor card stagger */
+.corridorList .corridorCard:nth-child(1) { animation-delay: 0ms; }
+.corridorList .corridorCard:nth-child(2) { animation-delay: 40ms; }
+.corridorList .corridorCard:nth-child(3) { animation-delay: 80ms; }
+.corridorList .corridorCard:nth-child(4) { animation-delay: 120ms; }
+.corridorList .corridorCard:nth-child(5) { animation-delay: 160ms; }
+
+.corridorCardActive {
+  transform: translateY(-1px);
+  border-color: rgba(var(--sage-rgb), 0.42);
+}
+
+.active_session {}
+
+.active_risk {}
+
+.active_idle {}
+
+.forming {}
+
+.resting {}
+
+.create {}
+
+.signatureRail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--t4);
+}
+
+.active_session .signatureRail {
+  background: var(--aqua);
+  box-shadow: var(--shadow-aqua-rail);
+}
+
+.active_risk .signatureRail {
+  background: var(--star-mid);
+}
+
+.active_idle .signatureRail {
+  background: var(--sage);
+}
+
+.forming .signatureRail {
+  background: var(--lavender);
+}
+
+.resting .signatureRail {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.create .signatureRail {
+  background: var(--star-gold);
+}
+
+.corridorHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.corridorName {
+  margin: 0;
+  color: var(--t1);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.enterPill {
+  border-radius: var(--r6);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 5px 8px;
+  color: var(--t2);
+  font-family: 'DM Mono', monospace;
+  font-size: 7px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.corridorMeta {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.corridorHint {
+  margin: 0;
+  color: var(--t4);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.createZone {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.input,
+.inputSmall,
+.textarea,
+.select {
+  border-radius: var(--r2);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(8, 8, 12, 0.45);
+  color: var(--t1);
+  font-size: 12px;
+  padding: 8px 10px;
+  outline: none;
+}
+
+.input,
+.textarea,
+.select {
+  width: 100%;
+}
+
+.inputSmall {
+  width: 90px;
+}
+
+.textarea {
+  min-height: 78px;
+  resize: vertical;
+}
+
+.primaryBtn {
+  border-radius: var(--r6);
+  border: 1px solid var(--gold-glass-border);
+  background: var(--gold-glass-bg);
+  color: var(--star-mid);
+  padding: 8px 10px;
+  text-decoration: none;
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kvRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.kvLabel {
+  margin: 0;
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--t4);
+}
+
+.kvValue {
+  margin: 0;
+  color: var(--t1);
+  font-size: 12px;
+}
+
+.memberStrip {
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.memberChip {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: var(--r2);
+  padding: 7px;
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  min-width: 70px;
+  color: var(--t1);
+  animation: zoneEnter var(--dur-fast) var(--ease-out) both;
+}
+
+/* Member avatar cascade (100ms steps) */
+.memberStrip .memberChip:nth-child(1) { animation-delay: 0ms; }
+.memberStrip .memberChip:nth-child(2) { animation-delay: 100ms; }
+.memberStrip .memberChip:nth-child(3) { animation-delay: 200ms; }
+.memberStrip .memberChip:nth-child(4) { animation-delay: 300ms; }
+.memberStrip .memberChip:nth-child(5) { animation-delay: 400ms; }
+
+.memberChipName {
+  font-size: 9px;
+  color: var(--t3);
+  max-width: 62px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.memberSheet {
+  margin-top: 9px;
+  border-radius: var(--r2);
+  border: 1px solid rgba(var(--aqua-rgb), 0.3);
+  background: rgba(var(--aqua-rgb), 0.08);
+  padding: 9px;
+}
+
+.memberSheetTitle {
+  margin: 0;
+  color: var(--t1);
+  font-size: 12px;
+}
+
+.memberSheetMeta {
+  margin: 4px 0 8px;
+  color: var(--t3);
+  font-size: 11px;
+}
+
+.charterGate {
+  border: 1px solid var(--gold-glass-border);
+  border-radius: var(--r2);
+  background: var(--gold-glass-bg);
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+  animation: sessionZoneIn var(--dur-mid) var(--ease-out) both;
+}
+
+.gateTitle {
+  margin: 0;
+  color: var(--star-mid);
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.gateMeta {
+  margin: 0;
+  color: var(--t3);
+  font-size: 11px;
+}
+
+.gatePrompt {
+  margin: 0;
+  color: var(--t1);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.gateActions,
+.inlineRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sessionBlock {
+  display: grid;
+  gap: 8px;
+  animation: sessionZoneIn var(--dur-mid) var(--ease-out) both;
+}
+
+.helper {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--t3);
+}
+
+.statsGrid {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.statCard {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: var(--r2);
+  padding: 8px;
+}
+
+.statCard p {
+  margin: 0;
+  font-family: 'DM Mono', monospace;
+  font-size: 7px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--t4);
+}
+
+.statCard strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--t1);
+  font-weight: 500;
+}
+
+.readbackCard {
+  border-radius: var(--r2);
+  border: 1px solid rgba(var(--lav-rgb), 0.34);
+  background: rgba(var(--lav-rgb), 0.1);
+  padding: 9px;
+}
+
+.readbackText {
+  margin: 6px 0 0;
+  color: var(--t2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.bossCard {
+  display: grid;
+  gap: 8px;
+}
+
+.bossBarTrack {
+  height: 8px;
+  border-radius: var(--r6);
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.bossBarFill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--star-mid), var(--star-gold));
+  transition: width var(--dur-mid) var(--ease-out);
+}
+
+.recentList {
+  display: grid;
+  gap: 7px;
+}
+
+.recentCard {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--r2);
+  background: rgba(255, 255, 255, 0.02);
+  padding: 9px;
+}
+
+.recentHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.recentTopic {
+  margin: 0;
+  color: var(--t1);
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recentMeta {
+  margin: 6px 0 0;
+  color: var(--t3);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+@media (min-width: 860px) {
+  .scope {
+    max-width: 980px;
+    margin: 0 auto;
+    padding-inline: 20px;
+  }
+
+  .statsGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@keyframes noticeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Blueprint entry animations ── */
+
+@keyframes zoneEnter {
+  from { transform: translateY(10px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+@keyframes corridorCardIn {
+  from { transform: translateY(8px); opacity: 0; }
+  to   { transform: translateY(0);   opacity: 1; }
+}
+
+@keyframes sessionZoneIn {
+  from { transform: translateY(6px) scaleY(0.96); opacity: 0; transform-origin: top; }
+  to   { transform: translateY(0)   scaleY(1);    opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .corridorCard,
+  .memberChip,
+  .sessionBlock,
+  .charterGate {
+    animation: none !important;
+  }
+}

@@ -1,6 +1,8 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useMemo, useState, useRef } from 'react'
+import { MuteButton, useSFX } from '@/lib/sfx'
+import { OpenArrowIcon } from '@/components/icons'
 
 const welcomeShots = [
   '/welcome/iitb-1.jpg',
@@ -19,6 +21,7 @@ function randomNext(current: number, length: number) {
 }
 
 export default function Home() {
+  const sfx = useSFX()
   const starCanvasRef = useRef<HTMLCanvasElement>(null)
   const [active, setActive] = useState(0)
   const [last, setLast] = useState(0)
@@ -87,6 +90,11 @@ export default function Home() {
 
     return () => window.clearInterval(timer)
   }, [active])
+
+  useEffect(() => {
+    sfx.homeAmbientStart()
+    return () => sfx.homeAmbientStop()
+  }, [sfx])
 
   const activeImage = useMemo(() => welcomeShots[active], [active])
   const lastImage = useMemo(() => welcomeShots[last], [last])
@@ -244,6 +252,9 @@ export default function Home() {
       `}} />
 
       <div className="welcome-shell flex flex-col items-center justify-center relative overflow-hidden bg-[#09080c]">
+        <div style={{ position: 'absolute', top: 16, right: 16, zIndex: 30 }}>
+          <MuteButton />
+        </div>
         {/* Dynamic Image Backgrounds */}
         <div className="welcome-bg-layer" style={{ backgroundImage: `url("${lastImage}")` }} />
         <div key={fadeKey} className="welcome-bg-layer welcome-bg-layer-fade" style={{ backgroundImage: `url("${activeImage}")` }} />
@@ -281,8 +292,14 @@ export default function Home() {
             <Link
               href="/login"
               className="ds-btn-primary"
+              onClick={() => {
+                sfx.homeEnter()
+                if (typeof window !== 'undefined') {
+                  window.location.assign('/login')
+                }
+              }}
             >
-              Enter Connexa →
+              Enter Connexa <OpenArrowIcon size={14} active tone="dark" />
             </Link>
           </div>
 

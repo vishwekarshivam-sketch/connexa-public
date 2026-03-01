@@ -1,8 +1,19 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { BackIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, OpenArrowIcon, CalendarIcon } from '@/components/icons'
+import { useSFX } from '@/lib/sfx'
+import {
+  isPoolSchemaMissingError,
+  markPoolOnboardingStep,
+  omitPoolSchemaFields,
+  parseOnboardingQueryContext,
+  resolvePoolForWrite,
+  type Pool,
+  withOnboardingContext,
+} from '@/lib/pool-onboarding'
 import styles from './onboarding-identity.module.css'
 
 type StarRole = 'anchor' | 'balance' | 'triangle' | 'orbit'
@@ -54,7 +65,9 @@ function getZodiacKey(date: Date): SignKey {
 
 export default function OnboardingPhotos() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const supabase = createClient()
+  const sfx = useSFX()
 
   const [userId, setUserId] = useState<string | null>(null)
   const [name, setName] = useState('')
@@ -74,7 +87,11 @@ export default function OnboardingPhotos() {
   const [placeholder, setPlaceholder] = useState('')
   const [nameFocused, setNameFocused] = useState(false)
   const [justLit, setJustLit] = useState<number | null>(null)
+  const [isComplete, setIsComplete] = useState(false)
+  const [shimmer, setShimmer] = useState(false)
   const [boxDims, setBoxDims] = useState({ w: 380, h: 213 })
+  const [dragFromIdx, setDragFromIdx] = useState<number | null>(null)
+  const [activePool, setActivePool] = useState<Pool>('A')
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const starCanvasRef = useRef<HTMLCanvasElement>(null)
@@ -111,7 +128,7 @@ export default function OnboardingPhotos() {
         setUserId(user.id)
 
         const [profRes, dobRes] = await Promise.all([
-          supabase.from('profiles').select('name, photos').eq('id', user.id).maybeSingle(),
+          supabase.from('profiles').select('name, photos, primary_pool, looking_for').eq('id', user.id).maybeSingle(),
           supabase.from('profile_birthdates').select('dob').eq('user_id', user.id).maybeSingle(),
         ])
         if (!mounted) return
@@ -128,6 +145,18 @@ export default function OnboardingPhotos() {
           setCalYear(d.getFullYear())
           setCalMonth(d.getMonth())
         }
+
+        const onboardingContext = parseOnboardingQueryContext({
+          ctx: searchParams.get('ctx'),
+          pool: searchParams.get('pool'),
+        })
+        const resolvedPool = resolvePoolForWrite({
+          primary_pool: (profRes.data as { primary_pool?: string | null } | null)?.primary_pool || null,
+          looking_for: (profRes.data as { looking_for?: string | null } | null)?.looking_for || null,
+          explicit_pool: onboardingContext.pool,
+          local_pool: typeof window !== 'undefined' ? window.localStorage.getItem('connexa_active_pool') : null,
+        })
+        setActivePool(resolvedPool)
       } catch {
         if (mounted) showToast('Could not load your profile.', 'err')
       }
@@ -340,8 +369,16 @@ export default function OnboardingPhotos() {
     function loop() {
       lineCtx.clearRect(0, 0, lineCanvas.width, lineCanvas.height)
       lineTRef.current += 0.008
+      
+      // Completion shimmer effect
+      const shimmerPulse = shimmer ? Math.sin(Date.now() / 150) * 0.5 + 0.5 : 0
+      // Name anchor glow
+      const nameGlow = nameFocused ? Math.sin(Date.now() / 300) * 0.3 + 0.3 : 0
+
       lineSegsRef.current.forEach((seg) => {
         seg.lit = Boolean(photos[seg.idxA] && photos[seg.idxB])
+        const singleLit = Boolean(photos[seg.idxA] || photos[seg.idxB])
+        
         if (seg.progress < 1) seg.progress = Math.min(seg.progress + 0.015, 1)
         if (seg.progress <= 0) return
         const p = seg.progress
@@ -350,7 +387,7 @@ export default function OnboardingPhotos() {
         const ex = seg.x1 + dx * p
         const ey = seg.y1 + dy * p
 
-        if (seg.lit) {
+        if (seg.lit || shimmer) {
           const t = lineTRef.current + seg.off
           const phase = Math.sin(t) * 0.5 + 0.5
           const phase2 = Math.sin(t * 1.4 + 1) * 0.5 + 0.5
@@ -361,22 +398,37 @@ export default function OnboardingPhotos() {
           const g2 = Math.round(150 + phase2 * 18)
           const b2 = Math.round(210 + phase2 * 14)
           const grad = lineCtx.createLinearGradient(seg.x1, seg.y1, ex, ey)
+          
+          const alpha = (seg.lit ? 0.78 : 0.1) + (shimmerPulse * 0.4) + (nameGlow * 0.4)
+          
           grad.addColorStop(0, `rgba(${r1},${g1},${b1},0.04)`)
-          grad.addColorStop(0.18, `rgba(${r1},${g1},${b1},0.78)`)
-          grad.addColorStop(0.5, `rgba(${r2},${g2},${b2},0.88)`)
-          grad.addColorStop(0.82, `rgba(${r1},${g1},${b1},0.78)`)
+          grad.addColorStop(0.18, `rgba(${r1},${g1},${b1},${alpha})`)
+          grad.addColorStop(0.5, `rgba(${r2},${g2},${b2},${alpha + 0.1})`)
+          grad.addColorStop(0.82, `rgba(${r1},${g1},${b1},${alpha})`)
           grad.addColorStop(1, `rgba(${r1},${g1},${b1},0.04)`)
+          
           lineCtx.beginPath(); lineCtx.moveTo(seg.x1, seg.y1); lineCtx.lineTo(ex, ey)
-          lineCtx.strokeStyle = `rgba(${r1},${g1},${b1},0.1)`
-          lineCtx.lineWidth = 5
+          lineCtx.strokeStyle = `rgba(${r1},${g1},${b1},${0.1 + nameGlow * 0.2})`
+          lineCtx.lineWidth = 5 + (shimmerPulse * 10)
           lineCtx.stroke()
+          
           lineCtx.beginPath(); lineCtx.moveTo(seg.x1, seg.y1); lineCtx.lineTo(ex, ey)
           lineCtx.strokeStyle = grad
-          lineCtx.lineWidth = 1.2
-          lineCtx.shadowBlur = 5
+          lineCtx.lineWidth = 1.2 + (shimmerPulse * 2)
+          lineCtx.shadowBlur = 5 + (shimmerPulse * 15) + (nameGlow * 10)
           lineCtx.shadowColor = `rgba(${r1},${g1},${b1},0.5)`
           lineCtx.stroke()
           lineCtx.shadowBlur = 0
+        } else if (singleLit) {
+          // Half-lit line if only one star is present
+          const grad = lineCtx.createLinearGradient(seg.x1, seg.y1, ex, ey)
+          grad.addColorStop(0, 'rgba(232,201,106,0.05)')
+          grad.addColorStop(0.5, 'rgba(232,201,106,0.15)')
+          grad.addColorStop(1, 'rgba(232,201,106,0.05)')
+          lineCtx.beginPath(); lineCtx.moveTo(seg.x1, seg.y1); lineCtx.lineTo(ex, ey)
+          lineCtx.strokeStyle = grad
+          lineCtx.lineWidth = 0.8
+          lineCtx.stroke()
         } else {
           const grad = lineCtx.createLinearGradient(seg.x1, seg.y1, ex, ey)
           grad.addColorStop(0, 'rgba(232,201,106,0.02)')
@@ -401,11 +453,13 @@ export default function OnboardingPhotos() {
     const mc = matchCanvasRef.current
     const mctx = mc.getContext('2d')
     if (!mctx) return
-    mc.width = mc.parentElement?.offsetWidth || 300
-    mc.height = 82
-    const w = mc.width
-    const h = mc.height
-    mctx.clearRect(0, 0, w, h)
+    const matchCanvas = mc
+    const matchCtx = mctx
+    matchCanvas.width = matchCanvas.parentElement?.offsetWidth || 300
+    matchCanvas.height = 82
+    const w = matchCanvas.width
+    const h = matchCanvas.height
+    matchCtx.clearRect(0, 0, w, h)
 
     function drawC(d: SignDef, ox: number, oy: number, sx: number, sy: number, ca: string, cb: string, alpha: number) {
       d.lines.forEach(([a, b]) => {
@@ -415,39 +469,39 @@ export default function OnboardingPhotos() {
         const y1 = s1.y / 100 * h * sy + oy
         const x2 = s2.x / 100 * w * sx + ox
         const y2 = s2.y / 100 * h * sy + oy
-        const g = mctx.createLinearGradient(x1, y1, x2, y2)
+        const g = matchCtx.createLinearGradient(x1, y1, x2, y2)
         g.addColorStop(0, ca.replace('~', String(alpha * 0.4)))
         g.addColorStop(0.5, cb.replace('~', String(alpha)))
         g.addColorStop(1, ca.replace('~', String(alpha * 0.4)))
-        mctx.beginPath(); mctx.moveTo(x1, y1); mctx.lineTo(x2, y2)
-        mctx.strokeStyle = g
-        mctx.lineWidth = 1.1
-        mctx.shadowBlur = 3
-        mctx.shadowColor = cb.replace('~', '0.5')
-        mctx.stroke()
-        mctx.shadowBlur = 0
+        matchCtx.beginPath(); matchCtx.moveTo(x1, y1); matchCtx.lineTo(x2, y2)
+        matchCtx.strokeStyle = g
+        matchCtx.lineWidth = 1.1
+        matchCtx.shadowBlur = 3
+        matchCtx.shadowColor = cb.replace('~', '0.5')
+        matchCtx.stroke()
+        matchCtx.shadowBlur = 0
       })
 
       d.stars.forEach((s) => {
         const cx2 = s.x / 100 * w * sx + ox
         const cy2 = s.y / 100 * h * sy + oy
         const rr = s.role === 'anchor' ? 4 : 2
-        const sg = mctx.createRadialGradient(cx2, cy2, 0, cx2, cy2, rr + 2)
+        const sg = matchCtx.createRadialGradient(cx2, cy2, 0, cx2, cy2, rr + 2)
         sg.addColorStop(0, cb.replace('~', String(alpha)))
         sg.addColorStop(1, 'transparent')
-        mctx.beginPath(); mctx.arc(cx2, cy2, rr, 0, Math.PI * 2)
-        mctx.fillStyle = sg
-        mctx.fill()
+        matchCtx.beginPath(); matchCtx.arc(cx2, cy2, rr, 0, Math.PI * 2)
+        matchCtx.fillStyle = sg
+        matchCtx.fill()
       })
     }
 
     drawC(zodiac, w * 0.03, h * 0.06, 0.52, 0.88, 'rgba(232,201,106,~)', 'rgba(248,220,130,~)', 0.8)
     drawC(compatZodiac, w * 0.42, h * 0.06, 0.52, 0.88, 'rgba(168,159,212,~)', 'rgba(196,188,236,~)', 0.7)
-    mctx.font = '8px DM Mono'
-    mctx.fillStyle = 'rgba(232,201,106,0.45)'
-    mctx.fillText(`${zodiac.sym}\uFE0E ${zodiac.name}`, 5, h - 6)
-    mctx.fillStyle = 'rgba(168,159,212,0.45)'
-    mctx.fillText(`${compatZodiac.sym}\uFE0E ${compatZodiac.name}`, w * 0.45, h - 6)
+    matchCtx.font = '8px DM Mono'
+    matchCtx.fillStyle = 'rgba(232,201,106,0.45)'
+    matchCtx.fillText(`${zodiac.sym}\uFE0E ${zodiac.name}`, 5, h - 6)
+    matchCtx.fillStyle = 'rgba(168,159,212,0.45)'
+    matchCtx.fillText(`${compatZodiac.sym}\uFE0E ${compatZodiac.name}`, w * 0.45, h - 6)
   }, [zodiac, compatZodiac])
 
   const dayCells = useMemo(() => {
@@ -476,7 +530,7 @@ export default function OnboardingPhotos() {
     setCalOpen(false)
     setCalMode('days')
     const sign = SIGNS[key]
-    showToast(`${sign.sym}\uFE0E ${sign.name} - ${sign.sanskrit}`, 'warm')
+    showToast(`${sign.sym}\uFE0E ${sign.name} — ${sign.sanskrit}`, 'warm')
   }
 
   function clearSelection() {
@@ -511,6 +565,7 @@ export default function OnboardingPhotos() {
       n[pendingSlot] = data.publicUrl
       return n
     })
+    sfx.onboardingPhotoUploadSuccess()
 
     setJustLit(pendingSlot)
     setTimeout(() => setJustLit(null), 800)
@@ -518,7 +573,17 @@ export default function OnboardingPhotos() {
     const role = zodiac.stars[pendingSlot].role
     const roleMsgs: Record<StarRole, string> = { anchor: 'Anchor star placed.', balance: 'Balance added.', triangle: 'Structure locked.', orbit: 'Layer added.' }
     const slotFeedback: Record<number, string> = { 0: 'Anchor star placed.', 1: 'Balance added.', 2: 'Structure locked.', 3: 'Layer added.', 4: 'Outer orbit formed.' }
-    setFeedback(slotFeedback[pendingSlot] ?? 'Layer added.')
+    
+    const newFilledCount = [...photos.slice(0, pendingSlot), data.publicUrl, ...photos.slice(pendingSlot + 1)].filter(Boolean).length
+    if (newFilledCount === 5) {
+      setIsComplete(true)
+      setShimmer(true)
+      setTimeout(() => setShimmer(false), 2000)
+      setFeedback('Your constellation is complete.')
+    } else {
+      setFeedback(slotFeedback[pendingSlot] ?? 'Layer added.')
+    }
+    
     setShowFeedback(true)
     setTimeout(() => setShowFeedback(false), 3500)
     showToast(roleMsgs[role], 'steel')
@@ -526,6 +591,47 @@ export default function OnboardingPhotos() {
     setPendingSlot(null)
     setUploading(false)
     e.target.value = ''
+  }
+
+  function handleRemovePhoto(slot: number) {
+    setPhotos((prev) => {
+      if (!prev[slot]) return prev
+      const next = [...prev]
+      next[slot] = null
+      return next
+    })
+    sfx.onboardingPhotoRemove()
+    setFeedback('Star removed from this slot.')
+    setShowFeedback(true)
+    setTimeout(() => setShowFeedback(false), 2200)
+  }
+
+  function handleDragStart(slot: number) {
+    if (!photos[slot]) return
+    setDragFromIdx(slot)
+    sfx.onboardingPhotoDragMotion()
+  }
+
+  function handleDrop(slot: number) {
+    if (dragFromIdx === null || dragFromIdx === slot) {
+      setDragFromIdx(null)
+      return
+    }
+
+    setPhotos((prev) => {
+      if (!prev[dragFromIdx]) return prev
+      const next = [...prev]
+      const temp = next[slot]
+      next[slot] = next[dragFromIdx]
+      next[dragFromIdx] = temp
+      return next
+    })
+
+    setDragFromIdx(null)
+    sfx.onboardingPhotoDragMotion()
+    setFeedback('Constellation order updated.')
+    setShowFeedback(true)
+    setTimeout(() => setShowFeedback(false), 2200)
   }
 
   async function handleContinue() {
@@ -538,18 +644,83 @@ export default function OnboardingPhotos() {
 
     setSaving(true)
     const cleaned = photos.filter(Boolean) as string[]
-    const [pRes, dRes] = await Promise.all([
-      supabase.from('profiles').upsert({ id: userId, name: name.trim(), photos: cleaned, onboarding_completed: false, is_visible: true }, { onConflict: 'id' }),
-      supabase.from('profile_birthdates').upsert({ user_id: userId, dob: dob.toISOString().split('T')[0], zodiac_sign: zodiacKey }, { onConflict: 'user_id' }),
-    ])
 
-    if (pRes.error || dRes.error) {
+    try {
+      const { data: currentProfile, error: currentProfileError } = await supabase
+        .from('profiles')
+        .select('primary_pool, looking_for, pool_onboarding')
+        .eq('id', userId)
+        .maybeSingle()
+
+      const onboardingContext = parseOnboardingQueryContext({
+        ctx: searchParams.get('ctx'),
+        pool: searchParams.get('pool'),
+      })
+      const primaryPool = resolvePoolForWrite({
+        primary_pool: (currentProfile as { primary_pool?: string | null } | null)?.primary_pool || null,
+        looking_for: (currentProfile as { looking_for?: string | null } | null)?.looking_for || null,
+        explicit_pool: onboardingContext.pool,
+        local_pool: typeof window !== 'undefined' ? window.localStorage.getItem('connexa_active_pool') : null,
+        fallback_pool: activePool,
+      })
+
+      const nextPoolOnboarding = markPoolOnboardingStep(
+        (currentProfile as { pool_onboarding?: unknown } | null)?.pool_onboarding || null,
+        'common.photos',
+      )
+
+      const nextLookingFor =
+        (currentProfile as { looking_for?: string | null } | null)?.looking_for ||
+        (primaryPool === 'A' ? 'dating' : 'study_partner')
+
+      const profilePayload: Record<string, unknown> = {
+        id: userId,
+        name: name.trim(),
+        photos: cleaned,
+        pool_onboarding: nextPoolOnboarding,
+        onboarding_completed: false,
+        is_visible: true,
+      }
+      if (!onboardingContext.isSecondary) {
+        profilePayload.primary_pool = primaryPool
+        profilePayload.looking_for = nextLookingFor
+      }
+      const safeProfilePayload = isPoolSchemaMissingError(currentProfileError)
+        ? omitPoolSchemaFields(profilePayload)
+        : profilePayload
+
+      let pRes = await supabase.from('profiles').upsert(
+        safeProfilePayload,
+        { onConflict: 'id' },
+      )
+      if (pRes.error && isPoolSchemaMissingError(pRes.error)) {
+        pRes = await supabase.from('profiles').upsert(
+          omitPoolSchemaFields(profilePayload),
+          { onConflict: 'id' },
+        )
+      }
+      const dRes = await supabase
+        .from('profile_birthdates')
+        .upsert({ user_id: userId, dob: dob.toISOString().split('T')[0], zodiac_sign: zodiacKey }, { onConflict: 'user_id' })
+
+      if (pRes.error || dRes.error) {
+        throw new Error(pRes.error?.message || dRes.error?.message || 'Save failed')
+      }
+
+      const target = withOnboardingContext('/onboarding/campus', onboardingContext)
+      router.replace(target)
+      window.setTimeout(() => {
+        if (window.location.pathname.startsWith('/onboarding/photos')) {
+          window.location.assign(target)
+        }
+      }, 800)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Could not save details. Please retry.'
+      console.error('onboarding/photos continue failed', error)
+      showToast(message, 'err')
+    } finally {
       setSaving(false)
-      showToast('Could not save details. Please retry.', 'err')
-      return
     }
-
-    router.push('/onboarding/details')
   }
 
   function handleNameCardClick(e: React.MouseEvent<HTMLDivElement>) {
@@ -573,8 +744,11 @@ export default function OnboardingPhotos() {
 
   const toastClass = toastType ? `toast ${toastType}` : 'toast'
 
+  const isPoolB = activePool === 'B'
+  const stepLabel = isPoolB ? 'Step 1 of 5 — Study Identity' : 'Step 1 of 5 — Identity'
+
   return (
-    <div className={`onb-identity ${styles.scope}`}>
+    <div className={`onb-identity onb-identity--pool-${activePool} ${styles.scope}`}>
       <canvas id="starCanvas" ref={starCanvasRef} />
       <div className="bg" />
       <div className="grain" />
@@ -582,12 +756,17 @@ export default function OnboardingPhotos() {
       <div id="app">
         <div className="phone">
           <div className="topbar">
-            <button className="back-btn" onClick={() => router.back()}>← Back</button>
+            <button
+              className="back-btn"
+              onClick={() => router.push(withOnboardingContext('/onboarding/details', onboardingContext))}
+            >
+              <BackIcon size={12} /> Back
+            </button>
             <span className="logo">connexa</span>
           </div>
 
           <div className="stepbar">
-            <span className="step-lbl">Step 1 of 5 - Identity</span>
+            <span className="step-lbl">{stepLabel}</span>
             <div className="step-dots">
               <div className="sdot active" />
               <div className="sdot" />
@@ -598,16 +777,25 @@ export default function OnboardingPhotos() {
           </div>
 
           <div className="headline-block">
-            <h1>Let&apos;s map<br /><em>who you are.</em></h1>
-            <p>Your photos don&apos;t sit in a grid.<br />They form a constellation.</p>
+            {isPoolB ? (
+              <>
+                <h1>Let&apos;s map your<br /><em>study profile.</em></h1>
+                <p>Your photos form a focused study signal.<br />Built for calm, clear collaboration.</p>
+              </>
+            ) : (
+              <>
+                <h1>Let&apos;s map<br /><em>who you are.</em></h1>
+                <p>Your photos don&apos;t sit in a grid.<br />They form a constellation.</p>
+              </>
+            )}
           </div>
 
           <div className={`dob-card ${calOpen ? 'focused open' : ''}`} ref={dobCardRef}>
-            <div className="card-lbl">Date of birth</div>
+            <div className="card-lbl" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><CalendarIcon size={14} /> Date of birth</div>
             <div className="dob-display" onClick={() => { setCalOpen((o) => !o); if (!calOpen) setCalMode('days') }}>
               <span className={`dob-value ${dob ? 'has-val' : ''}`}>{dob ? `${dob.getDate()} ${MONTHS_SHORT[dob.getMonth()]} ${dob.getFullYear()}` : 'Select your date of birth'}</span>
               <span className="dob-chevron">
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5L7 9L11 5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                <ChevronDownIcon size={14} />
               </span>
             </div>
             <div className="card-hint">Your constellation is derived from this.</div>
@@ -627,12 +815,12 @@ export default function OnboardingPhotos() {
                     setCalYear((y) => Math.max(MIN_YEAR, y - 1))
                   }
                 }}>
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M8 2L4 6L8 10" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  <ChevronLeftIcon size={12} />
                 </button>
 
                 <div className="cal-header-center">
                   <button className="cal-month-btn" onClick={() => setCalMode((m) => m === 'months' ? 'days' : 'months')}>{MONTHS[calMonth]}</button>
-                  <span className="cal-sep">.</span>
+                  <span className="cal-sep">·</span>
                   <button className="cal-year-btn" onClick={() => setCalMode((m) => m === 'years' ? 'days' : 'years')}>{calYear}</button>
                 </div>
 
@@ -647,7 +835,7 @@ export default function OnboardingPhotos() {
                     setCalYear((y) => Math.min(MAX_YEAR, y + 1))
                   }
                 }}>
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4 2L8 6L4 10" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  <ChevronRightIcon size={12} />
                 </button>
               </div>
 
@@ -699,11 +887,11 @@ export default function OnboardingPhotos() {
             <div className="sign-left">
               <span className="sign-meta">Derived from your date of birth</span>
               <div className="sign-name-row">
-                <span className="sign-latin">{zodiac?.name ?? '-'}</span>
+                <span className="sign-latin">{zodiac?.name ?? '—'}</span>
                 <span className="sign-sanskrit">{zodiac?.sanskrit ?? ''}</span>
               </div>
             </div>
-            <div className="sign-sym">{zodiac?.sym ?? '-'}&zwj;</div>
+            <div className="sign-sym">{`${zodiac?.sym ?? '—'}\uFE0E`}</div>
           </div>
 
           <div className={`name-card ${nameFocused ? 'focused' : ''}`} ref={nameCardRef} onClick={handleNameCardClick}>
@@ -724,12 +912,12 @@ export default function OnboardingPhotos() {
 
           <div className="const-stage">
             <div className="const-header">
-              <span className="const-meta">{zodiac ? `${zodiac.const} - your constellation` : 'Awaiting date of birth'}</span>
+              <span className="const-meta">{zodiac ? `${zodiac.const} — your constellation` : 'Awaiting date of birth'}</span>
               <span className="const-counter"><b>{filledCount}</b>/5 lit</span>
             </div>
 
             <div className="const-box" ref={constBoxRef}>
-              <div className={`glyph-wm ${filledCount >= 2 ? 'lit' : ''}`}>{zodiac?.sym ?? ''}&zwj;</div>
+              <div className={`glyph-wm ${filledCount >= 2 ? 'lit' : ''}`}>{zodiac ? `${zodiac.sym}\uFE0E` : ''}</div>
               <canvas ref={lineCanvasRef} id="lineCanvas" />
 
               {zodiac?.stars.map((s, i) => {
@@ -746,9 +934,44 @@ export default function OnboardingPhotos() {
                       className={`pslot ${isFilled ? 'filled' : ''} ${isNext && !isFilled ? 'next-up' : ''} ${justLit === i ? 'just-lit' : ''}`}
                       data-role={s.role}
                       style={{ left, top, width: sz, height: sz }}
+                      draggable={isFilled}
+                      onDragStart={() => handleDragStart(i)}
+                      onDragOver={(e) => {
+                        if (dragFromIdx === null) return
+                        e.preventDefault()
+                      }}
+                      onDrop={() => handleDrop(i)}
+                      onDragEnd={() => setDragFromIdx(null)}
                       onClick={() => { setPendingSlot(i); fileInputRef.current?.click() }}>
                       <div className="pslot-inner">
-                        <img className="slot-photo" src={photos[i] || ''} alt="" />
+                        {photos[i] ? <img className="slot-photo" src={photos[i]} alt="" /> : null}
+                        {photos[i] ? (
+                          <button
+                            type="button"
+                            aria-label="Remove photo"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              handleRemovePhoto(i)
+                            }}
+                            style={{
+                              position: 'absolute',
+                              top: 4,
+                              right: 4,
+                              width: 18,
+                              height: 18,
+                              borderRadius: '50%',
+                              border: '1px solid rgba(255,255,255,0.22)',
+                              background: 'rgba(9,8,12,0.64)',
+                              color: 'rgba(244,240,232,0.9)',
+                              fontSize: 11,
+                              lineHeight: '16px',
+                              cursor: 'pointer',
+                              zIndex: 6,
+                            }}
+                          >
+                            x
+                          </button>
+                        ) : null}
                         <div className="slot-plus">+</div>
                         <div className="fill-flash" />
                         <div className="role-badge">{roleNames[s.role]}</div>
@@ -771,7 +994,7 @@ export default function OnboardingPhotos() {
           <div className="cta-wrap">
             <button className={`cta-btn ${isReady ? 'ready' : ''}`} onClick={handleContinue} disabled={saving || uploading}>
               <div className="cta-gold-bevel" />
-              <span>{saving ? 'Saving...' : uploading ? 'Uploading...' : 'Continue'} <span className="arr">→</span></span>
+              <span>{saving ? 'Saving...' : uploading ? 'Uploading...' : 'Continue'} <span className="arr"><OpenArrowIcon size={12} active tone={isReady ? 'dark' : 'light'} /></span></span>
             </button>
             <div className={`completion-copy ${isReady ? 'show' : ''}`}>
               <p>Your constellation is visible.</p>
@@ -783,14 +1006,36 @@ export default function OnboardingPhotos() {
             <div className="match-preview">
               <div className="match-hdr">
                 <div className="match-dot" />
-                <span className="match-hdr-txt">When you connect - what overlaps</span>
+                <span className="match-hdr-txt">When you connect — what overlaps</span>
               </div>
               <div className="match-desc">Two constellations align on a match. The shared geometry tells its own story.</div>
-              <div className="match-viz"><canvas id="matchCanvas" ref={matchCanvasRef} /></div>
+              <div className="match-viz">
+                <canvas id="matchCanvas" ref={matchCanvasRef} />
+                <div className="match-sign-row">
+                  <div className="match-sign-card">
+                    <div className="match-sign-head">Your constellation</div>
+                    <div className="match-sign-badge">
+                      <span className="match-sign-sym">{`${zodiac.sym}\uFE0E`}</span>
+                      <span className="match-sign-name">{zodiac.name}</span>
+                    </div>
+                  </div>
+
+                  <div className="match-sign-link">⋯</div>
+
+                  <div className="match-sign-card">
+                    <div className="match-sign-head">Astronomy-style pair</div>
+                    <div className="match-sign-badge">
+                      <span className="match-sign-sym">{`${compatZodiac?.sym ?? '—'}\uFE0E`}</span>
+                      <span className="match-sign-name">{compatZodiac?.name ?? '—'}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="match-caution">Display cue only. Real Connexa compatibility uses your profile signals and prompt resonance, not zodiac signs.</div>
               <div className="match-compat">
                 <span className="compat-lbl">Geometric affinity</span>
                 <div className="compat-track"><div className="compat-bar" style={{ width: zodiac ? `${zodiac.compat.score}%` : '0%' }} /></div>
-                <span className="compat-score">{zodiac?.compat.score ?? '-'}%</span>
+                <span className="compat-score">{zodiac?.compat.score ?? '—'}%</span>
               </div>
             </div>
           )}
