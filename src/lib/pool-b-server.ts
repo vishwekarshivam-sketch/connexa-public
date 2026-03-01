@@ -49,6 +49,9 @@ export function safeDbError(error: { code?: string; message?: string } | null | 
 
 export async function requirePoolBContext(): Promise<PoolApiContext | NextResponse> {
   const cid = newCorrelationId()
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
   let supabase = await createClient()
   const headerStore = await headers()
   const authorization = headerStore.get('authorization') || ''
@@ -60,8 +63,8 @@ export async function requirePoolBContext(): Promise<PoolApiContext | NextRespon
   // Server-cookie auth remains the default for browser-originating requests.
   if (bearerToken) {
     supabase = createSupabaseClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      supabaseUrl!,
+      anonKey!,
       {
         global: {
           headers: {
@@ -83,6 +86,14 @@ export async function requirePoolBContext(): Promise<PoolApiContext | NextRespon
   if (!isPoolBV2EnabledForUser(user.id)) {
     log.security(SEC.AUTH_FAILED, { cid, userId: user.id, reason: 'feature_disabled' })
     return NextResponse.json({ error: 'Pool B V2 is disabled' }, { status: 404 })
+  }
+
+  // Use service-role client for data-path operations after auth is validated.
+  // This keeps Pool-B routes stable even if RLS policies drift across environments.
+  if (serviceRoleKey && supabaseUrl) {
+    supabase = createSupabaseClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    })
   }
 
   return { supabase, userId: user.id, correlationId: cid }

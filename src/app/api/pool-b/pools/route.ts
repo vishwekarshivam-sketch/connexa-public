@@ -56,6 +56,9 @@ export async function POST(request: Request) {
     .single()
 
   if (poolError || !created) {
+    if (poolError) {
+      console.error('[pool-b/pools:create] study_pools insert failed', poolError)
+    }
     return NextResponse.json({ error: safeDbError(poolError, 'Could not create pool.') }, { status: 400 })
   }
 
@@ -69,6 +72,7 @@ export async function POST(request: Request) {
     })
 
   if (memberError) {
+    console.error('[pool-b/pools:create] pool_members insert failed', memberError)
     return NextResponse.json({ error: safeDbError(memberError) }, { status: 400 })
   }
 
