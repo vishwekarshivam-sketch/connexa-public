@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Whisper Current — Connexa</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap');
+
+        :root {
+            --river-deep: #050408;
+            --river-current: #0a0812;
+            --river-glow: rgba(168, 159, 212, 0.08);
+            --star-gold: #e8c96a;
+            --violet: #a89fd4;
+            --aqua: #7ab8c8;
+            --t1: #f4f0e8;
+            --t2: #c8c0b0;
+            --t3: #7a7268;
+            --ease-river: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--river-deep);
+            color: var(--t1);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Night River Aesthetic */
+        .river-container {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, #050408 0%, #0a0816 50%, #050408 100%);
+            z-index: 1;
+        }
+
+        .river-surface {
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse at 50% 50%, rgba(168, 159, 212, 0.05) 0%, transparent 70%),
+                radial-gradient(ellipse at 20% 30%, rgba(122, 184, 200, 0.03) 0%, transparent 50%);
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* Iridescent Shimmer */
+        .shimmer-layer {
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.015' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.05'/%3E%3C/svg%3E");
+            opacity: 0.3;
+            mix-blend-mode: overlay;
+            animation: drift-surface 60s linear infinite;
+        }
+
+        @keyframes drift-surface {
+            from { transform: translateX(0); }
+            to { transform: translateX(-512px); }
+        }
+
+        /* Header */
+        header {
+            position: absolute;
+            top: 40px;
+            left: 40px;
+            z-index: 100;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 48px;
+            font-weight: 300;
+            font-style: italic;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+            color: var(--t1);
+        }
+
+        .badge {
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            padding: 6px 14px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 100px;
+            color: var(--t3);
+            background: rgba(255,255,255,0.02);
+        }
+
+        /* The Current */
+        .the-current {
+            position: absolute;
+            top: 150px;
+            bottom: 0;
+            left: 0;
+            right: 0;
+        }
+
+        .post-lane {
+            position: relative;
+            height: 25%;
+            width: 100%;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+        }
+
+        /* Post Cards */
+        .whisper-card {
+            position: absolute;
+            background: rgba(20, 18, 30, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            padding: 20px;
+            border-radius: 20px;
+            width: 280px;
+            cursor: pointer;
+            transition: transform 0.4s var(--ease-river), box-shadow 0.4s var(--ease-river), border-color 0.4s var(--ease-river), background 0.4s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            user-select: none;
+            overflow: hidden;
+        }
+
+        .whisper-card:hover {
+            transform: scale(1.05) translateY(-5px);
+            border-color: rgba(168, 159, 212, 0.4);
+            background: rgba(25, 22, 40, 0.6);
+            box-shadow: 0 10px 30px rgba(168, 159, 212, 0.15);
+            z-index: 1000 !important;
+        }
+
+        .whisper-card.plucked {
+            position: fixed;
+            top: 50% !important;
+            left: 50% !important;
+            transform: translate(-50%, -50%) scale(1.2) !important;
+            width: 420px;
+            z-index: 9000 !important;
+            background: rgba(18, 16, 28, 0.98);
+            border-color: var(--star-gold);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9), 0 0 50px rgba(232, 201, 106, 0.15);
+        }
+
+        /* Heat Bar */
+        .heat-bar-wrap {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+        }
+
+        .heat-segment {
+            flex: 1;
+            height: 100%;
+            opacity: 0.2;
+            transition: opacity 0.3s ease;
+        }
+
+        .heat-segment.active {
+            opacity: 1;
+        }
+
+        .heat-lvl-1 { background: #7ab8c8; } /* Blue */
+        .heat-lvl-2 { background: #a89fd4; } /* Purple */
+        .heat-lvl-3 { background: #e09030; } /* Orange */
+        .heat-lvl-4 { background: #c87878; } /* Red */
+
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 4, 8, 0.85);
+            backdrop-filter: blur(4px);
+            z-index: 4000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .card-meta {
+            font-family: 'DM Mono', monospace;
+            font-size: 8px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--t3);
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .card-body {
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--t2);
+            margin-bottom: 16px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .action-btn {
+            font-family: 'DM Mono', monospace;
+            font-size: 9px;
+            color: var(--t3);
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .action-btn:hover { color: var(--t1); }
+        .action-btn.active-gold { color: var(--star-gold); }
+
+        /* Whisper Bubbles (Comments) */
+        .whisper-bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            color: var(--t3);
+            white-space: nowrap;
+            pointer-events: none;
+            animation: rise-and-fade 4s ease-out forwards;
+        }
+
+        @keyframes rise-and-fade {
+            0% { transform: translateY(0); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(-60px); opacity: 0; }
+        }
+
+        /* Floating UI Elements */
+        .controls {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            z-index: 100;
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn-prime {
+            background: var(--star-gold);
+            color: var(--river-deep);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 12px;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(232, 201, 106, 0.2);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="river-container">
+        <div class="river-surface"></div>
+        <div class="shimmer-layer"></div>
+    </div>
+
+    <div class="backdrop" id="river-backdrop"></div>
+
+    <header>
+        <h1>The Whisper Current</h1>
+        <span class="badge">STREAM CONSCIOUSNESS</span>
+    </header>
+
+    <div class="the-current" id="the-current">
+        <div class="post-lane"></div>
+        <div class="post-lane"></div>
+        <div class="post-lane"></div>
+        <div class="post-lane"></div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-prime" onclick="addPost()">SPILL TEA</button>
+    </div>
+
+    <script>
+        const current = document.getElementById('the-current');
+        const lanes = document.querySelectorAll('.post-lane');
+        const backdrop = document.getElementById('river-backdrop');
+        
+        let activePost = null;
+
+        backdrop.addEventListener('click', () => {
+            if (activePost) activePost.pluck();
+        });
+
+        const MOCK_POSTS = [
+            { title: "Study Room Stakes", body: "I keep booking the study room in RM just hoping you walk past the glass. You did today. You wore the green sweater." },
+            { title: "The Director Walk", body: "Someone from a club I will not name was doing the director-office walk down Main Street. We all know you are just dodging your prof." },
+            { title: "Fourier Apology", body: "I pretended to understand Fourier transforms for two years. I finally looked it up last week. It is beautiful. I owe Fourier an apology." },
+            { title: "Chaos Theory Placement", body: "Someone put the placement brochure on the Chaos Theory lecture slides. Nobody noticed for 20 minutes. Peak IITB." },
+            { title: "Lakeside Kafka", body: "To the girl reading Kafka at Lakeside: your bookmark is a metro ticket from 2022. I want to tell you yours is the best seat in the house." },
+            { title: "Laundry Sagas", body: "The H13 washing machine saga continues... why is there always one lone sock left behind? It feels like a glitch in the simulation." },
+            { title: "MA 106 Reality Check", body: "MA 106 midsems humbled me. I am now a humble seeker of partial marks and coffee. Mostly coffee." },
+            { title: "Rain & Deadlines", body: "The wind at the Rooftop Cafe tonight smells like rain and impending deadlines. The most IITB feeling there is." }
+        ];
+
+        class WhisperPost {
+            constructor(laneIndex) {
+                this.lane = lanes[laneIndex];
+                const postData = MOCK_POSTS[Math.floor(Math.random() * MOCK_POSTS.length)];
+                this.title = postData.title;
+                this.body = postData.body;
+                this.hotScore = Math.random() * 100; // Higher = slower
+                this.speed = 1.5 - (this.hotScore / 100); // Inverse speed logic
+                this.x = window.innerWidth + Math.random() * 500;
+                this.y = 10 + Math.random() * 40;
+                this.isPlucked = false;
+                
+                this.init();
+            }
+
+            init() {
+                this.el = document.createElement('div');
+                this.el.className = 'whisper-card';
+                
+                const heatLevel = Math.ceil(this.hotScore / 25); // 1, 2, 3, 4
+                
+                this.el.innerHTML = `
+                    <div class="card-meta">
+                        <span>LAKESIDE</span>
+                        <span>${this.hotScore.toFixed(0)} HEAT</span>
+                    </div>
+                    <div class="card-title" style="font-family: 'Cormorant Garamond', serif; font-size: 18px; font-style: italic; margin-bottom: 8px;">${this.title}</div>
+                    <div class="card-body" style="display: none; font-size: 13px; line-height: 1.6; color: var(--t2); margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 12px;">${this.body}</div>
+                    <div class="card-actions" style="margin-top: 12px;">
+                        <button class="action-btn">✦ STAR</button>
+                        <button class="action-btn">◎ KNOW</button>
+                    </div>
+                    <div class="heat-bar-wrap">
+                        <div class="heat-segment heat-lvl-1 ${heatLevel >= 1 ? 'active' : ''}"></div>
+                        <div class="heat-segment heat-lvl-2 ${heatLevel >= 2 ? 'active' : ''}"></div>
+                        <div class="heat-segment heat-lvl-3 ${heatLevel >= 3 ? 'active' : ''}"></div>
+                        <div class="heat-segment heat-lvl-4 ${heatLevel >= 4 ? 'active' : ''}"></div>
+                    </div>
+                `;
+                
+                this.el.style.left = `${this.x}px`;
+                this.el.style.top = `${this.y}px`;
+                this.el.style.zIndex = Math.floor(this.hotScore);
+                
+                this.el.addEventListener('mousedown', (e) => this.pluck(e));
+                this.lane.appendChild(this.el);
+                
+                this.animate();
+                
+                // Randomly sprout comments (whisper bubbles)
+                this.commentInterval = setInterval(() => {
+                    if (Math.random() > 0.7 && !this.isPlucked) {
+                        this.sproutComment();
+                    }
+                }, 3000);
+            }
+
+            pluck(e) {
+                if (activePost && activePost !== this) return; // Only one at a time
+
+                this.isPlucked = !this.isPlucked;
+                this.el.classList.toggle('plucked', this.isPlucked);
+                backdrop.classList.toggle('active', this.isPlucked);
+                
+                const body = this.el.querySelector('.card-body');
+                
+                if (this.isPlucked) {
+                    activePost = this;
+                    this.originalSpeed = this.speed;
+                    this.speed = 0;
+                    body.style.display = 'block';
+                } else {
+                    activePost = null;
+                    this.speed = this.originalSpeed;
+                    body.style.display = 'none';
+                }
+            }
+
+            sproutComment() {
+                const bubble = document.createElement('div');
+                bubble.className = 'whisper-bubble';
+                bubble.innerText = ["Same.", "Real.", "Actually me.", "I saw that!", "Wait, what?", "Lol"][Math.floor(Math.random() * 6)];
+                bubble.style.left = `${Math.random() * 80}%`;
+                bubble.style.top = `-20px`;
+                this.el.appendChild(bubble);
+                setTimeout(() => bubble.remove(), 4000);
+            }
+
+            animate() {
+                if (!this.isPlucked) {
+                    this.x -= this.speed;
+                    this.el.style.transform = `translateX(${this.x - window.innerWidth}px)`;
+                    
+                    // Recycle post
+                    if (this.x < -300) {
+                        this.x = window.innerWidth + 100;
+                        this.hotScore = Math.random() * 100;
+                        this.speed = 1.5 - (this.hotScore / 100);
+                        this.el.querySelector('.card-meta span:last-child').innerText = `${this.hotScore.toFixed(0)} HEAT`;
+                    }
+                }
+                
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+
+        // Initialize river
+        function initRiver() {
+            for (let i = 0; i < 12; i++) {
+                setTimeout(() => {
+                    new WhisperPost(i % 4);
+                }, i * 1500);
+            }
+        }
+
+        function addPost() {
+            new WhisperPost(Math.floor(Math.random() * 4));
+        }
+
+        initRiver();
+
+    </script>
+</body>
+</html>

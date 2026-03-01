@@ -1,0 +1,24 @@
+Pool B live recheck
+timestamp_utc=2026-02-27T08:00:56Z
+
+[migration idempotency]
+Initialising login role...
+Connecting to remote database...
+Remote database is up to date.
+
+[db checks]
+rls_enabled_tables=7
+policies_count=18
+invalid_session_status=0
+invalid_planned_minutes=0
+invalid_presence_state=0
+invalid_checkpoint_state=0
+seed_match_exists=1
+seed_session_exists=1
+seed_lobby_exists=1
+seed_reliability_rows=2
+open_sessions_for_seed_match=1
+
+[api probes]
+participant_get_session_status=200
+outsider_post_presence_status=400

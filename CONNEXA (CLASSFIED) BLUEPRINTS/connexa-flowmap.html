@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexa — App Flow Map</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --void:#09080c;--base:#0d0c11;--lift:#121118;--raised:#171622;--float:#1d1c2a;
+  --star-gold:#e8c96a;--star-mid:#c9a84c;--star-dim:#8a7040;--filament:#e09030;--ember:#c06820;
+  --t1:#f4f0e8;--t2:#c8c0b0;--t3:#7a7268;--t4:#4a4540;
+  --glass-bg:rgba(255,255,255,0.055);--glass-bd:rgba(255,255,255,0.10);
+  --glass-sh:rgba(255,255,255,0.07);--glass-bg-h:rgba(255,255,255,0.085);--glass-bd-h:rgba(255,255,255,0.18);
+  --shadow:0 8px 32px rgba(0,0,0,0.45),0 2px 8px rgba(0,0,0,0.3);
+  --gold-bg:rgba(232,201,106,0.12);--gold-bd:rgba(232,201,106,0.25);
+  --accent-b:#a89fd4;--accent-c:#7ab8c8;--accent-d:#c87878;--accent-e:#8ab87a;
+  --r1:6px;--r2:12px;--r3:16px;--r4:20px;--r6:100px;
+  --ease-out:cubic-bezier(0.16,1,0.3,1);--ease-spring:cubic-bezier(0.34,1.4,0.64,1);--ease-glass:cubic-bezier(0.25,0.46,0.45,0.94);
+}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;font-optical-sizing:auto;background:var(--void);color:var(--t1);min-height:100vh;overflow-x:hidden;line-height:1.6;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(168,159,212,0.06) 0%,transparent 55%),radial-gradient(ellipse 50% 60% at 85% 20%,rgba(232,201,106,0.05) 0%,transparent 55%),radial-gradient(ellipse 80% 40% at 50% 100%,rgba(192,104,32,0.07) 0%,transparent 50%),radial-gradient(ellipse 100% 100% at 50% 50%,var(--base) 0%,var(--void) 100%);pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.5;mix-blend-mode:overlay;}
+.wrap{max-width:1040px;margin:0 auto;padding:0 28px;position:relative;z-index:1;}
+
+/* HERO */
+.hero{padding:80px 0 72px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:80px;}
+.hero-eye{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.35em;text-transform:uppercase;color:var(--star-mid);margin-bottom:22px;display:flex;align-items:center;gap:12px;}
+.hero-eye::before{content:'';display:inline-block;width:20px;height:1px;background:var(--star-gold);}
+h1.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(48px,7.5vw,94px);font-weight:300;line-height:0.93;letter-spacing:-0.025em;color:var(--t1);margin-bottom:16px;}
+h1.hero-title em{font-style:italic;color:var(--star-gold);}
+.hero-sub{font-size:14px;font-weight:300;color:var(--t2);max-width:640px;line-height:1.85;margin-top:18px;margin-bottom:32px;}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.hero-chip{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;padding:7px 14px;border:1px solid rgba(255,255,255,0.08);color:var(--t3);background:rgba(255,255,255,0.03);border-radius:var(--r1);}
+
+/* SECTION */
+.section{margin-bottom:96px;}
+.sec-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--star-mid);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.sec-tag .n{color:var(--t4);}
+.sec-tag::after{content:'';flex:1;max-width:60px;height:1px;background:rgba(255,255,255,0.06);}
+h2.sec-head{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,4.5vw,54px);font-weight:300;line-height:1.05;letter-spacing:-0.015em;color:var(--t1);margin-bottom:18px;}
+h2.sec-head em{font-style:italic;color:var(--star-gold);}
+.sec-lead{font-size:13.5px;font-weight:300;color:var(--t2);max-width:680px;line-height:1.9;margin-bottom:44px;}
+.divider{height:1px;background:linear-gradient(90deg,var(--star-dim) 0%,rgba(255,255,255,0.04) 50%,transparent 100%);margin:80px 0;opacity:0.5;}
+
+/* INSIGHT */
+.insight{background:var(--glass-bg);border:1px solid var(--glass-bd);border-left:3px solid var(--accent-b);border-radius:var(--r2);padding:18px 22px;margin:20px 0;position:relative;overflow:hidden;}
+.insight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-sh) 50%,transparent);}
+.insight-lbl{font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.28em;text-transform:uppercase;color:var(--accent-b);margin-bottom:7px;}
+.insight p{font-size:12.5px;font-weight:300;color:var(--t2);line-height:1.85;}
+.insight p strong{color:var(--t1);font-weight:500;}
+.insight.gold{border-left-color:var(--star-mid);}.insight.gold .insight-lbl{color:var(--star-mid);}
+.insight.rose{border-left-color:var(--accent-d);}.insight.rose .insight-lbl{color:var(--accent-d);}
+.insight.sage{border-left-color:var(--accent-e);}.insight.sage .insight-lbl{color:var(--accent-e);}
+.insight.ember{border-left-color:var(--filament);}.insight.ember .insight-lbl{color:var(--filament);}
+
+/* ── FLOW DIAGRAM ── */
+/* Middleware decision block */
+.middleware-block{background:rgba(168,159,212,0.07);border:1px solid rgba(168,159,212,0.2);border-radius:var(--r3);padding:28px 28px 24px;margin:32px 0;position:relative;overflow:hidden;}
+.middleware-block::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(168,159,212,0.3) 50%,transparent);}
+.mw-title{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.28em;text-transform:uppercase;color:var(--accent-b);margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.mw-title::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent-b);box-shadow:0 0 8px rgba(168,159,212,0.5);}
+.mw-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;background:rgba(255,255,255,0.04);border-radius:var(--r2);overflow:hidden;}
+.mw-cell{background:var(--lift);padding:16px 18px;}
+.mw-condition{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.12em;color:var(--accent-b);margin-bottom:6px;}
+.mw-result{font-size:12px;font-weight:300;color:var(--t2);line-height:1.7;}
+.mw-result strong{color:var(--star-gold);font-family:'DM Mono',monospace;font-size:10px;font-weight:400;}
+
+/* Screen node */
+.screen-node{background:var(--glass-bg);border:1px solid var(--glass-bd);border-radius:var(--r4);padding:20px 22px;position:relative;overflow:hidden;transition:background 220ms var(--ease-glass),border-color 220ms,transform 220ms var(--ease-spring);}
+.screen-node::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-sh) 50%,transparent);}
+.screen-node:hover{background:var(--glass-bg-h);border-color:var(--glass-bd-h);transform:translateY(-1px);}
+.screen-node.active{background:var(--gold-bg);border-color:var(--gold-bd);}
+.screen-node.active::before{background:linear-gradient(90deg,transparent,rgba(255,240,180,0.15) 50%,transparent);}
+.node-route{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--t4);margin-bottom:6px;}
+.node-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-style:italic;color:var(--t1);margin-bottom:4px;line-height:1.2;}
+.node-step{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.18em;text-transform:uppercase;margin-bottom:10px;}
+.node-desc{font-size:11.5px;font-weight:300;color:var(--t3);line-height:1.7;margin-bottom:10px;}
+.node-fields{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+.node-field{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.12em;text-transform:uppercase;padding:3px 9px;border-radius:var(--r6);background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);color:var(--t4);}
+.node-field.db{border-color:rgba(122,184,200,0.25);color:var(--accent-c);}
+.node-field.gold{border-color:rgba(232,201,106,0.25);color:var(--star-mid);}
+.node-field.rose{border-color:rgba(200,120,120,0.25);color:var(--accent-d);}
+.node-field.sage{border-color:rgba(138,184,122,0.25);color:var(--accent-e);}
+.node-exit{border-top:1px solid rgba(255,255,255,0.04);padding-top:10px;margin-top:4px;}
+.node-exit-lbl{font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.22em;text-transform:uppercase;color:var(--t4);margin-bottom:5px;}
+.node-exit-row{display:flex;align-items:baseline;gap:8px;margin-bottom:3px;}
+.node-exit-cond{font-size:11px;font-weight:300;color:var(--t3);}
+.node-exit-dest{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.1em;color:var(--star-mid);}
+.arrow{color:var(--t4);font-size:10px;margin-right:2px;}
+
+/* Flow lane — vertical with connector */
+.flow-lane{display:flex;flex-direction:column;gap:0;position:relative;}
+.flow-connector{display:flex;justify-content:center;align-items:center;height:40px;position:relative;}
+.flow-connector::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,rgba(255,255,255,0.08),rgba(232,201,106,0.15),rgba(255,255,255,0.08));}
+.flow-connector-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--star-dim);background:var(--base);padding:0 10px;position:relative;z-index:1;}
+.flow-connector.branch{height:60px;}
+.flow-connector.branch::before{background:linear-gradient(to bottom,rgba(255,255,255,0.08),rgba(224,144,48,0.2),rgba(255,255,255,0.08));}
+
+/* Two-col flow for parallel paths */
+.flow-split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0;}
+.flow-split-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.22em;text-transform:uppercase;color:var(--t4);text-align:center;margin-bottom:12px;}
+.split-lane{display:flex;flex-direction:column;gap:0;}
+.split-header{background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.06);border-radius:var(--r2);padding:10px 14px;margin-bottom:8px;text-align:center;}
+.split-header-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.2em;text-transform:uppercase;}
+
+/* Edge case grid */
+.edge-grid{display:flex;flex-direction:column;gap:2px;margin:28px 0;}
+.edge-row{display:grid;grid-template-columns:220px 1fr 160px;gap:1px;background:rgba(255,255,255,0.04);}
+.edge-cell{background:var(--lift);padding:16px 20px;}
+.edge-cell.header{background:rgba(255,255,255,0.025);}
+.edge-lbl{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.24em;text-transform:uppercase;}
+.edge-scenario{font-family:'Cormorant Garamond',serif;font-size:16px;font-style:italic;color:var(--t1);margin-bottom:4px;}
+.edge-route{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.12em;color:var(--t4);}
+.edge-body{font-size:12px;font-weight:300;color:var(--t2);line-height:1.7;}
+.edge-body strong{color:var(--t1);font-weight:500;}
+.edge-result{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.1em;color:var(--star-mid);line-height:1.6;}
+
+/* Route index table */
+.route-table{border:1px solid rgba(255,255,255,0.06);border-radius:var(--r2);overflow:hidden;margin:28px 0;}
+.route-row{display:grid;grid-template-columns:200px 120px 1fr 100px;border-bottom:1px solid rgba(255,255,255,0.04);transition:background 120ms;}
+.route-row.header{background:rgba(255,255,255,0.025);}
+.route-row:last-child{border-bottom:none;}
+.route-row:not(.header):hover{background:rgba(255,255,255,0.02);}
+.route-cell{padding:13px 16px;border-right:1px solid rgba(255,255,255,0.04);font-size:12px;font-weight:300;color:var(--t2);}
+.route-cell:last-child{border-right:none;}
+.route-cell.head{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.24em;text-transform:uppercase;color:var(--star-dim);}
+.route-cell.mono{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.08em;color:var(--accent-c);}
+.route-cell.status{font-family:'DM Mono',monospace;font-size:8.5px;letter-spacing:0.12em;text-transform:uppercase;}
+.badge{display:inline-block;padding:2px 9px;border-radius:var(--r6);font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.14em;text-transform:uppercase;vertical-align:middle;}
+.badge.live{background:rgba(138,184,122,0.12);border:1px solid rgba(138,184,122,0.25);color:var(--accent-e);}
+.badge.partial{background:rgba(224,144,48,0.1);border:1px solid rgba(224,144,48,0.25);color:var(--filament);}
+.badge.planned{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:var(--t4);}
+.badge.protected{background:rgba(168,159,212,0.1);border:1px solid rgba(168,159,212,0.2);color:var(--accent-b);}
+
+/* DB schema strip */
+.schema-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0;}
+.schema-card{background:var(--glass-bg);border:1px solid var(--glass-bd);border-radius:var(--r3);padding:20px 18px;position:relative;overflow:hidden;}
+.schema-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-sh) 50%,transparent);}
+.schema-table-name{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--star-mid);margin-bottom:12px;}
+.schema-field{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:11px;}
+.schema-field:last-child{border-bottom:none;}
+.schema-key{font-family:'DM Mono',monospace;font-size:9.5px;color:var(--t2);}
+.schema-type{font-family:'DM Mono',monospace;font-size:8.5px;color:var(--t4);}
+.schema-type.pk{color:var(--star-gold);}
+.schema-type.fk{color:var(--accent-b);}
+.schema-type.imp{color:var(--accent-e);}
+
+/* Match drop explainer */
+.drop-timeline{display:flex;flex-direction:column;gap:0;border-left:1px solid rgba(255,255,255,0.07);margin:28px 0 28px 16px;}
+.drop-step{display:flex;gap:20px;padding:16px 0 16px 24px;position:relative;border-bottom:1px solid rgba(255,255,255,0.04);}
+.drop-step:last-child{border-bottom:none;}
+.drop-step::before{content:'';position:absolute;left:-5px;top:20px;width:9px;height:9px;border-radius:50%;background:var(--raised);border:1.5px solid var(--star-dim);}
+.drop-step.active::before{background:var(--star-dim);border-color:var(--star-gold);box-shadow:0 0 8px rgba(232,185,80,0.3);}
+.drop-time{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.1em;color:var(--star-dim);flex-shrink:0;width:100px;margin-top:2px;}
+.drop-content{}
+.drop-title{font-size:13px;font-weight:500;color:var(--t1);margin-bottom:3px;}
+.drop-body{font-size:11.5px;font-weight:300;color:var(--t3);line-height:1.7;}
+
+@keyframes fade-up{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.section{animation:fade-up 0.5s var(--ease-out) both;}
+.section:nth-child(1){animation-delay:.04s;}.section:nth-child(2){animation-delay:.08s;}
+.section:nth-child(3){animation-delay:.12s;}.section:nth-child(4){animation-delay:.16s;}
+.section:nth-child(5){animation-delay:.20s;}.section:nth-child(6){animation-delay:.24s;}
+.section:nth-child(7){animation-delay:.28s;}.section:nth-child(8){animation-delay:.32s;}
+.section:nth-child(9){animation-delay:.36s;}.section:nth-child(10){animation-delay:.40s;}
+
+.footer{border-top:1px solid rgba(255,255,255,0.06);padding:44px 0 64px;display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:80px;}
+.footer-brand{font-family:'Cormorant Garamond',serif;font-size:28px;font-style:italic;color:var(--star-gold);letter-spacing:-0.01em;}
+.footer-tagline{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--t4);margin-top:4px;}
+.footer-note{font-family:'DM Mono',monospace;font-size:9px;color:var(--t4);text-align:right;line-height:2;letter-spacing:0.08em;text-transform:uppercase;}
+
+@media(max-width:700px){
+  .mw-grid{grid-template-columns:1fr;}.flow-split{grid-template-columns:1fr;}.edge-row{grid-template-columns:1fr;}.route-row{grid-template-columns:1fr 1fr;}.schema-grid{grid-template-columns:1fr;}.footer{flex-direction:column;}.footer-note{text-align:left;}h1.hero-title{font-size:42px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eye">Connexa · IIT Bombay · App Flow Map v1.0</div>
+  <h1 class="hero-title">Every screen.<br>Every <em>decision.</em></h1>
+  <p class="hero-sub">
+    The complete user journey — from unauthenticated visitor to matched conversation — mapped from the actual codebase. Every route, every auth state, every redirect, every edge case. Built from <code style="font-family:'DM Mono',monospace;font-size:11px;color:var(--accent-b)">src/middleware.ts</code> outward.
+  </p>
+  <div class="hero-chips">
+    <div class="hero-chip">Middleware Logic</div>
+    <div class="hero-chip">Auth Flow</div>
+    <div class="hero-chip">Onboarding Steps 1–3</div>
+    <div class="hero-chip">Main App Screens</div>
+    <div class="hero-chip">Match Drop System</div>
+    <div class="hero-chip">Edge Cases</div>
+    <div class="hero-chip">Database Schema</div>
+    <div class="hero-chip">Route Index</div>
+  </div>
+</div>
+
+
+<!-- ══════════ 00: ROUTE INDEX ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">00</span> Route Index</div>
+  <h2 class="sec-head">Every route, <em>mapped.</em></h2>
+  <p class="sec-lead">Complete inventory of all routes in the application as of February 2026. Source of truth for middleware guard behaviour.</p>
+
+  <div class="route-table">
+    <div class="route-row header">
+      <div class="route-cell head">Route</div>
+      <div class="route-cell head">Guard Type</div>
+      <div class="route-cell head">Screen Name</div>
+      <div class="route-cell head">Status</div>
+    </div>
+    <div class="route-row">
+      <div class="route-cell mono">/</div>
+      <div class="route-cell"><span class="badge live">Public</span></div>
+      <div class="route-cell">Landing / Welcome</div>
+      <div class="route-cell status"><span class="badge live">Live</span></div>
+    </div>
+    <div class="route-row">
+      <div class="route-cell mono">/login</div>
+      <div class="route-cell"><span class="badge live">Public + redirect</span></div>
+      <div class="route-cell">Auth — LDAP ID + OTP</div>
+      <div class="route-cell status"><span class="badge live">Live</span></div>
+    </div>
+    <div class="route-row">
+      <div class="route-cell mono">/onboarding/photos</div>
+      <div class="route-cell"><span class="badge protected">Auth required</span></div>
+      <div class="route-cell">Step 1 — Photos & Name</div>
+      <div class="route-cell status"><span class="badge live">Live</span></div>
+    </div>
+    <div class="route-row">
+      <div class="route-cell mono">/onboarding/details</div>
+      <div class="route-cell"><span class="badge protected">Auth required</span></div>
+      <div class="route-cell">Step 2 — Dept, Year, Preferences</div>
+      <div class="route-cell status"><span class="badge live">Live</span></div>
+    </div>
+    <div class="route-row">
+      <div class="route-cell mono">/onboarding/prompts</div>
+      <div class="route-cell"><span class="badge protected">Auth required</span></div>
+      <div class="route-cell">Step 3 — Personality Prompts</div>
+      <div class="route-cell status"><span class="badge live">Live</span></div>
+    </div>
+    <div class="route-row">
+      <div class="route-cell mono">/discover</div>
+      <div class="route-cell"><span class="badge protected">Auth + onboarding</span></div>
+      <div class="route-cell">Discover — Profile Cards</div>
+      <div class="route-cell status"><span class="badge live">Live</span></div>
+    </div>
+    <div class="route-row">
+      <div class="route-cell mono">/matches</div>
+      <div class="route-cell"><span class="badge protected">Auth + onboarding</span></div>
+      <div class="route-cell">Matches — Pool A & B List</div>
+      <div class="route-cell status"><span class="badge live">Live</span></div>
+    </div>
+    <div class="route-row">
+      <div class="route-cell mono">/chat</div>
+      <div class="route-cell"><span class="badge protected">Auth + onboarding</span></div>
+      <div class="route-cell">Chat Inbox — Thread List</div>
+      <div class="route-cell status"><span class="badge live">Live</span></div>
+    </div>
+    <div class="route-row">
+      <div class="route-cell mono">/chat/[matchId]</div>
+      <div class="route-cell"><span class="badge protected">Auth + onboarding</span></div>
+      <div class="route-cell">Conversation — Realtime</div>
+      <div class="route-cell status"><span class="badge live">Live</span></div>
+    </div>
+    <div class="route-row">
+      <div class="route-cell mono">/settings</div>
+      <div class="route-cell"><span class="badge protected">Auth + onboarding</span></div>
+      <div class="route-cell">Settings / My Profile</div>
+      <div class="route-cell status"><span class="badge live">Live</span></div>
+    </div>
+    <div class="route-row">
+      <div class="route-cell mono">/profile/[id]</div>
+      <div class="route-cell"><span class="badge protected">Auth + onboarding</span></div>
+      <div class="route-cell">Other User's Profile View</div>
+      <div class="route-cell status"><span class="badge partial">Partial</span></div>
+    </div>
+    <div class="route-row">
+      <div class="route-cell mono">/onboarding/step4</div>
+      <div class="route-cell"><span class="badge planned">Planned</span></div>
+      <div class="route-cell">Step 4 — Hostel / Campus Map</div>
+      <div class="route-cell status"><span class="badge planned">Planned</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 01: MIDDLEWARE GUARD ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">01</span> Middleware Guard Logic</div>
+  <h2 class="sec-head">The gate before <em>every route.</em></h2>
+  <p class="sec-lead">Every request in the application passes through <code style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent-b)">src/middleware.ts</code> before reaching a page. This is the single source of routing truth. Understanding it prevents every re-entry, loop, and ghost session bug.</p>
+
+  <div class="middleware-block">
+    <div class="mw-title">middleware.ts — decision tree (runs on every request)</div>
+    <div class="mw-grid">
+      <div class="mw-cell">
+        <div class="mw-condition">Condition 01</div>
+        <div class="mw-result">No session + protected route?<br><strong>→ /login</strong><br><br>Protected = any route under <code style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent-c)">/onboarding</code> or <code style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent-c)">/discover /matches /chat /settings</code></div>
+      </div>
+      <div class="mw-cell">
+        <div class="mw-condition">Condition 02 · Has session</div>
+        <div class="mw-result">At <code style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent-c)">/login</code>?<br>onboarding_completed = true → <strong>→ /discover</strong><br>onboarding_completed = false → <strong>→ /onboarding/photos</strong><br><br>No profile row yet? Create it, set onboarding_completed = false → <strong>→ /onboarding/photos</strong></div>
+      </div>
+      <div class="mw-cell">
+        <div class="mw-condition">Condition 03 · Has session</div>
+        <div class="mw-result">onboarding_completed = false + app route?<br><strong>→ /onboarding/photos</strong><br><br>onboarding_completed = true + onboarding route?<br><strong>→ /discover</strong><br><br>Otherwise: pass through.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight">
+    <div class="insight-lbl">The Critical Flag</div>
+    <p><code style="font-family:'DM Mono',monospace;font-size:10px;color:var(--accent-b)">onboarding_completed</code> is a boolean column on the <code style="font-family:'DM Mono',monospace;font-size:10px;color:var(--accent-b)">profiles</code> table. <strong>It is set to <code style="font-family:'DM Mono',monospace;font-size:10px;color:var(--accent-e)">true</code> only at the end of Step 3 (prompts), when the user hits "Complete setup."</strong> Steps 1 and 2 save data but do not set this flag. This means a user who abandoned at Step 2 will always re-enter at Step 1 — because all three onboarding routes are treated as one guarded group, with <code style="font-family:'DM Mono',monospace;font-size:10px;color:var(--accent-c)">/onboarding/photos</code> as the only re-entry point.</p>
+  </div>
+
+  <div class="insight rose">
+    <div class="insight-lbl">Known Gap — Re-entry Mid-Onboarding</div>
+    <p>If a user completes Step 1 and Step 2 but abandons before Step 3, <strong>they re-enter at Step 1 every time</strong>, even though their photos and details are already saved in Supabase. The UI will reflect this (their photos will be there), but they experience the friction of re-confirming Step 1 data. Fix: add a <code style="font-family:'DM Mono',monospace;font-size:10px;color:var(--accent-d)">onboarding_step</code> integer column (1/2/3) and use it as the re-entry pointer in middleware.</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 02: AUTH FLOW ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">02</span> Authentication Flow</div>
+  <h2 class="sec-head">Verified IITB <em>entry.</em></h2>
+  <p class="sec-lead">Two-step OTP auth via LDAP ID and @iitb.ac.in email. Supabase Auth handles session persistence. The gate before the gate.</p>
+
+  <div class="flow-lane">
+
+    <div class="screen-node">
+      <div class="node-route">/ · public</div>
+      <div class="node-name">Landing Screen</div>
+      <div class="node-desc">IITB campus photography as full-bleed background. Brand headline. Single CTA: "Enter Connexa →" linking to /login. Tag: "Only for @iitb.ac.in email addresses."</div>
+      <div class="node-fields">
+        <span class="node-field">No auth needed</span>
+        <span class="node-field">No DB query</span>
+      </div>
+      <div class="node-exit">
+        <div class="node-exit-lbl">Exits to</div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">CTA tap</span><span class="node-exit-dest">/login</span></div>
+      </div>
+    </div>
+
+    <div class="flow-connector"><span class="flow-connector-label">Enter Connexa →</span></div>
+
+    <div class="screen-node active">
+      <div class="node-route">/login · public + session redirect</div>
+      <div class="node-name">Login / Register</div>
+      <div class="node-desc">Dual-tab UI: Register + Log In. LDAP ID input (25bxxxx) + @iitb.ac.in appended. OTP sent via Supabase Auth email. Step 1 of 2: LDAP ID → Step 2 of 2: OTP entry. On success: session cookie set, middleware fires.</div>
+      <div class="node-fields">
+        <span class="node-field db">supabase.auth.signInWithOtp()</span>
+        <span class="node-field db">supabase.auth.verifyOtp()</span>
+        <span class="node-field rose">Only @iitb.ac.in accepted</span>
+      </div>
+      <div class="node-exit">
+        <div class="node-exit-lbl">Exits to (middleware handles)</div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">New user / incomplete onboarding</span><span class="node-exit-dest">/onboarding/photos</span></div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">Returning user, onboarding complete</span><span class="node-exit-dest">/discover</span></div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">Non-IITB email</span><span class="node-exit-dest">Error state · stays on /login</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 03: ONBOARDING ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">03</span> Onboarding — Steps 1 to 3</div>
+  <h2 class="sec-head">From stranger to <em>signal.</em></h2>
+  <p class="sec-lead">Three screens collect the identity data that makes the discover experience work. Steps are linear. Mid-drop abandonment is recoverable. Completion sets <code style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent-e)">onboarding_completed = true</code> and opens the app.</p>
+
+  <div class="flow-lane">
+
+    <!-- STEP 1 -->
+    <div class="screen-node active">
+      <div class="node-route">/onboarding/photos · step 1 of 3</div>
+      <div class="node-name">Photos & Name</div>
+      <div class="node-step" style="color:var(--star-mid);">PROFILE SETUP — STEP 1 OF 4 (UI says 4; actual DB writes: 3 steps + complete)</div>
+      <div class="node-desc">User uploads up to 5 photos to Supabase Storage (avatars bucket). Rotating hint messages appear every 2.8s to inspire photo choice. Name text input. CTA disabled until name filled + minimum 2 photos uploaded.</div>
+      <div class="node-fields">
+        <span class="node-field db">storage: avatars/{userId}/{timestamp}.ext</span>
+        <span class="node-field db">profiles.upsert: name, photos[]</span>
+        <span class="node-field">onboarding_completed = false</span>
+        <span class="node-field rose">Min 2 photos + name to continue</span>
+      </div>
+      <div class="node-exit">
+        <div class="node-exit-lbl">Exits to</div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">CTA: "Continue"</span><span class="node-exit-dest">/onboarding/details</span></div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">Back (no back button — browser only)</span><span class="node-exit-dest">Browser back → /login (no session loss)</span></div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">Upload failure</span><span class="node-exit-dest">alert() · stays on screen</span></div>
+      </div>
+    </div>
+
+    <div class="flow-connector"><span class="flow-connector-label">router.push</span></div>
+
+    <!-- STEP 2 -->
+    <div class="screen-node">
+      <div class="node-route">/onboarding/details · step 2 of 3</div>
+      <div class="node-name">Details & Preferences</div>
+      <div class="node-step" style="color:var(--star-mid);">PROFILE SETUP — STEP 2 OF 4</div>
+      <div class="node-desc">Department selector (chips). Year selector (1st–5th+). "Looking for" selector: Dating/Friendship (Pool A) or Study Partner (Pool B). Interest tags (multi-select, max 5). Optional bio textarea. Step 2 of 4 visual indicator in header.</div>
+      <div class="node-fields">
+        <span class="node-field db">profiles.upsert: department, year, looking_for, interests, bio</span>
+        <span class="node-field db">is_visible: true</span>
+        <span class="node-field rose">All 4 required fields to enable CTA</span>
+        <span class="node-field">dept + year + looking_for + ≥1 interest</span>
+      </div>
+      <div class="node-exit">
+        <div class="node-exit-lbl">Exits to</div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">CTA: "Next: Prompts"</span><span class="node-exit-dest">/onboarding/prompts</span></div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">Save failure</span><span class="node-exit-dest">Toast error · stays on screen</span></div>
+      </div>
+    </div>
+
+    <div class="flow-connector"><span class="flow-connector-label">router.push</span></div>
+
+    <!-- STEP 3 -->
+    <div class="screen-node">
+      <div class="node-route">/onboarding/prompts · step 3 of 3</div>
+      <div class="node-name">Personality Prompts</div>
+      <div class="node-step" style="color:var(--star-mid);">PROFILE SETUP — STEP 3 OF 4</div>
+      <div class="node-desc">Category tabs (PERSONALITY, CAMPUS VIBE, etc.) with question lists. User selects exactly 3 prompts across categories. Each selected prompt reveals an answer textarea inline. CTA disabled until all 3 selected and all 3 answered. On complete: sets onboarding_completed = true and pushes to /discover.</div>
+      <div class="node-fields">
+        <span class="node-field db">profiles.upsert: prompt_responses[], onboarding_completed: true</span>
+        <span class="node-field sage">Exactly 3 prompts · all answered</span>
+        <span class="node-field gold">Sets onboarding_completed = TRUE</span>
+      </div>
+      <div class="node-exit">
+        <div class="node-exit-lbl">Exits to</div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">CTA: "Complete setup"</span><span class="node-exit-dest">/discover</span></div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">&lt; 3 prompts selected</span><span class="node-exit-dest">CTA disabled · toast: "Choose exactly 3 prompts"</span></div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">Save failure</span><span class="node-exit-dest">Toast: "Could not save prompts. Please retry." · stays</span></div>
+      </div>
+    </div>
+
+    <div class="flow-connector branch"><span class="flow-connector-label">onboarding_completed = true</span></div>
+
+    <div class="screen-node active" style="border-color:rgba(232,201,106,0.3);">
+      <div class="node-route">/discover · main app entry</div>
+      <div class="node-name">Discover</div>
+      <div class="node-desc">First screen of the main app. Onboarding complete. User is now a live signal in the field.</div>
+      <div class="node-fields"><span class="node-field gold">Full app unlocked</span></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 04: MAIN APP ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">04</span> Main App — Four Screens</div>
+  <h2 class="sec-head">The <em>live</em> experience.</h2>
+  <p class="sec-lead">All four main app screens share a persistent bottom nav (Discover, Matches, Chats, Profile). The nav hides on <code style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent-b)">/chat/[matchId]</code> for full-screen conversation mode. Each screen has two pools: Pool A (Dating/Friendship, Friday/Saturday 9pm IST match drop) and Pool B (Study Partner, instant match).</p>
+
+  <div class="flow-split">
+    <div class="split-lane">
+      <div class="split-header">
+        <div class="split-header-label" style="color:var(--accent-d);">Pool A · Dating / Friendship</div>
+        <div style="font-size:11px;color:var(--t4);margin-top:4px;font-weight:300;">Weekend Match Drop — Fri/Sat 9:00 PM IST</div>
+      </div>
+      <div class="screen-node">
+        <div class="node-route">/discover → handleLike('A')</div>
+        <div class="node-name">Dating pool like</div>
+        <div class="node-desc">Stored in <code style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent-c)">likes</code> table. Not immediately matched. Queued for Friday/Saturday 9pm IST drop via <code style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent-c)">run_due_match_drops()</code> RPC.</div>
+        <div class="node-fields"><span class="node-field db">likes.insert: user_id, liked_id, pool:'A'</span><span class="node-field">Queued — no instant match</span></div>
+      </div>
+      <div class="flow-connector"><span class="flow-connector-label">match drop fires</span></div>
+      <div class="screen-node">
+        <div class="node-route">Scheduled RPC</div>
+        <div class="node-name">Match Drop</div>
+        <div class="node-desc">Runs on schedule + manually on chat page load. Checks all mutual Pool A likes. Creates match rows for mutual pairs. Match overlay shows on discover screen.</div>
+        <div class="node-fields"><span class="node-field db">matches.insert: user1, user2, pool:'A'</span><span class="node-field gold">Match overlay → "Open Chats"</span></div>
+      </div>
+    </div>
+
+    <div class="split-lane">
+      <div class="split-header">
+        <div class="split-header-label" style="color:var(--accent-c);">Pool B · Study Partner</div>
+        <div style="font-size:11px;color:var(--t4);margin-top:4px;font-weight:300;">Instant match — no drop schedule</div>
+      </div>
+      <div class="screen-node">
+        <div class="node-route">/discover → handleLike('B')</div>
+        <div class="node-name">Study partner like</div>
+        <div class="node-desc">Checks for immediate mutual like. If other person already liked back → instant match created. If not → stored and waits.</div>
+        <div class="node-fields"><span class="node-field db">likes.insert: user_id, liked_id, pool:'B'</span><span class="node-field sage">Checks mutual instantly</span></div>
+      </div>
+      <div class="flow-connector"><span class="flow-connector-label">mutual check</span></div>
+      <div class="screen-node">
+        <div class="node-route">Instant match</div>
+        <div class="node-name">Instant Match</div>
+        <div class="node-desc">If mutual like detected: match row created immediately. Match overlay shows. No waiting for scheduled drop.</div>
+        <div class="node-fields"><span class="node-field db">matches.insert: user1, user2, pool:'B'</span><span class="node-field sage">Immediate</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- The 4 screens -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:32px;">
+
+    <div class="screen-node active">
+      <div class="node-route">/discover · bottom nav tab 1</div>
+      <div class="node-name">Discover</div>
+      <div class="node-desc">Profile card stack. Fetches unviewed profiles via Supabase query (excluding self, already liked, already passed). "Weekend Match Drop" header with freeze state indicator. Pool A freezes between Mon–Thu.</div>
+      <div class="node-fields">
+        <span class="node-field db">profiles.select (filtered)</span>
+        <span class="node-field db">drop_settings: is_frozen</span>
+        <span class="node-field">Pass / Dating / Study buttons</span>
+      </div>
+      <div class="node-exit">
+        <div class="node-exit-lbl">Actions</div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">Pass</span><span class="node-exit-dest">passes.insert → next card</span></div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">Like Pool A</span><span class="node-exit-dest">likes.insert pool:A → queued</span></div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">Like Pool B</span><span class="node-exit-dest">likes.insert pool:B → instant check</span></div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">Settings link</span><span class="node-exit-dest">/settings</span></div>
+      </div>
+    </div>
+
+    <div class="screen-node">
+      <div class="node-route">/matches · bottom nav tab 2</div>
+      <div class="node-name">Matches</div>
+      <div class="node-desc">Lists all matches from <code style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent-c)">matches</code> table where user1 or user2 = current user. Shows pool badge (Pool A · Dating/Friendship vs Pool B · Study Partner). Shows last message preview. Closed matches shown with "Closed" badge.</div>
+      <div class="node-fields">
+        <span class="node-field db">matches.select (user1/user2)</span>
+        <span class="node-field db">messages.select (last 1, per match)</span>
+        <span class="node-field">Pool A + Pool B in same list</span>
+      </div>
+      <div class="node-exit">
+        <div class="node-exit-lbl">Actions</div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">View profile tap</span><span class="node-exit-dest">/profile/[id]</span></div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">Message / View button</span><span class="node-exit-dest">/chat/[matchId]</span></div>
+      </div>
+    </div>
+
+    <div class="screen-node">
+      <div class="node-route">/chat · bottom nav tab 3</div>
+      <div class="node-name">Chat Inbox</div>
+      <div class="node-desc">All conversations ordered by last message timestamp. Realtime subscription on <code style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent-c)">messages</code> table for live updates. Triggers <code style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent-c)">run_due_match_drops()</code> on load. Closed matches show "Conversation closed" preview.</div>
+      <div class="node-fields">
+        <span class="node-field db">matches.select + messages.select</span>
+        <span class="node-field db">Realtime: postgres_changes on messages</span>
+        <span class="node-field">Calls run_due_match_drops() RPC</span>
+      </div>
+      <div class="node-exit">
+        <div class="node-exit-lbl">Actions</div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">Thread tap</span><span class="node-exit-dest">/chat/[matchId]</span></div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">Empty state CTA</span><span class="node-exit-dest">/matches</span></div>
+      </div>
+    </div>
+
+    <div class="screen-node">
+      <div class="node-route">/settings · bottom nav tab 4</div>
+      <div class="node-name">Settings / Profile</div>
+      <div class="node-desc">Edit profile, visibility toggle, preferences. Account deletion flow (GDPR). Sign out.</div>
+      <div class="node-fields">
+        <span class="node-field db">profiles.update</span>
+        <span class="node-field rose">Visibility: is_visible toggle</span>
+      </div>
+      <div class="node-exit">
+        <div class="node-exit-lbl">Actions</div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">Sign out</span><span class="node-exit-dest">supabase.auth.signOut() → /login</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Conversation screen -->
+  <div style="margin-top:12px;">
+    <div class="screen-node" style="border-color:rgba(232,201,106,0.18);">
+      <div class="node-route">/chat/[matchId] · full-screen · nav hidden</div>
+      <div class="node-name">Conversation</div>
+      <div class="node-desc">Full-screen realtime chat. Bottom nav hidden (BottomNav checks <code style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent-c)">path.startsWith('/chat/')</code> and returns null). Messages ordered ascending. Realtime INSERT subscription for live delivery. Closed matches show read-only "This conversation has been closed." banner. Back button returns to /chat inbox.</div>
+      <div class="node-fields">
+        <span class="node-field db">messages.select (asc) + INSERT subscription</span>
+        <span class="node-field db">messages.insert on send</span>
+        <span class="node-field rose">Closed status: read-only mode</span>
+        <span class="node-field">Nav: hidden</span>
+      </div>
+      <div class="node-exit">
+        <div class="node-exit-lbl">Actions</div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">Back button</span><span class="node-exit-dest">/chat</span></div>
+        <div class="node-exit-row"><span class="arrow">→</span><span class="node-exit-cond">Profile tap (if implemented)</span><span class="node-exit-dest">/profile/[otherId]</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 05: MATCH DROP SYSTEM ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">05</span> Match Drop System</div>
+  <h2 class="sec-head">Pool A: the <em>weekly ritual.</em></h2>
+  <p class="sec-lead">The most unique product mechanic in the app. Pool A (Dating/Friendship) does not match instantly — it batches and drops on Friday and Saturday at 9:00 PM IST. This creates anticipation, ritual, and shared experience across campus.</p>
+
+  <div class="drop-timeline">
+    <div class="drop-step">
+      <div class="drop-time">Mon–Thu</div>
+      <div class="drop-content">
+        <div class="drop-title">Pool A: frozen</div>
+        <div class="drop-body"><code style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent-c)">drop_settings.is_frozen = true</code>. Discover header shows "Swiping/Exploring freezed till Wednesday [freeze_until timestamp]." Spotlight profiles shown instead. Pool B remains fully active for instant Study Partner matching.</div>
+      </div>
+    </div>
+    <div class="drop-step active">
+      <div class="drop-time">Fri/Sat 9:00 PM IST</div>
+      <div class="drop-content">
+        <div class="drop-title">Drop fires</div>
+        <div class="drop-body"><code style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent-c)">run_due_match_drops()</code> Postgres RPC executes. Finds all mutual Pool A likes accumulated during the week. Creates match rows for every mutual pair simultaneously. All matched users see match overlays the next time they open the app (or in realtime if already open).</div>
+      </div>
+    </div>
+    <div class="drop-step active">
+      <div class="drop-time">Drop fires + user opens app</div>
+      <div class="drop-content">
+        <div class="drop-title">Match overlay</div>
+        <div class="drop-body">Discover screen checks for new matches on load. If a new match exists: full-screen match overlay renders with matched user's name. Two CTAs: "Open Chats" → /chat, "Keep Browsing" → dismisses overlay.</div>
+      </div>
+    </div>
+    <div class="drop-step">
+      <div class="drop-time">After drop</div>
+      <div class="drop-content">
+        <div class="drop-title">Pool A: re-opens</div>
+        <div class="drop-body">Drop settings updated. <code style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent-c)">is_frozen = false</code>. Discovering and liking resumes for the next week's batch. The cycle repeats.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight ember">
+    <div class="insight-lbl">Why This Mechanic Exists</div>
+    <p>Instant matching creates anxiety — you liked someone and now you're waiting for a response you may never get. <strong>By batching Pool A to a shared weekly moment, Connexa removes individual rejection anxiety and replaces it with collective anticipation.</strong> Everyone on campus is in the same position: they've sent their signals, and Friday night, the field responds. This is a social ritual, not a notification.</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 06: EDGE CASES ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">06</span> Edge Cases & Re-entry Scenarios</div>
+  <h2 class="sec-head">Every path that <em>breaks.</em></h2>
+  <p class="sec-lead">Every scenario where a user's state is unexpected. These are the bugs that appear at 2am before launch day. Every one mapped. Every one has a current behaviour and a recommended fix.</p>
+
+  <div class="edge-grid">
+    <div class="edge-row" style="background:rgba(255,255,255,0.025);">
+      <div class="edge-cell header"><div class="edge-lbl" style="color:var(--star-dim);">Scenario</div></div>
+      <div class="edge-cell header"><div class="edge-lbl" style="color:var(--star-dim);">Current Behaviour</div></div>
+      <div class="edge-cell header"><div class="edge-lbl" style="color:var(--star-dim);">Fix Priority</div></div>
+    </div>
+
+    <div class="edge-row">
+      <div class="edge-cell">
+        <div class="edge-scenario">Abandoned at Step 2</div>
+        <div class="edge-route">/onboarding/details → closed app</div>
+      </div>
+      <div class="edge-cell">
+        <div class="edge-body">Re-enters at <strong>/onboarding/photos</strong> every time. Photos and name already saved to DB — they'll still show. User must re-confirm Step 1 even though data exists.</div>
+      </div>
+      <div class="edge-cell"><div class="edge-result">HIGH<br>Add onboarding_step column<br>Re-enter at correct step</div></div>
+    </div>
+
+    <div class="edge-row">
+      <div class="edge-cell">
+        <div class="edge-scenario">Completed onboarding, visits /onboarding URL directly</div>
+        <div class="edge-route">/onboarding/photos typed in URL bar</div>
+      </div>
+      <div class="edge-cell">
+        <div class="edge-body">Middleware catches it: <code style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent-c)">onboarding_completed = true</code> + onboarding route → <strong>redirects to /discover</strong>. Correct behaviour.</div>
+      </div>
+      <div class="edge-cell"><div class="edge-result" style="color:var(--accent-e);">HANDLED ✓</div></div>
+    </div>
+
+    <div class="edge-row">
+      <div class="edge-cell">
+        <div class="edge-scenario">Session expired mid-onboarding</div>
+        <div class="edge-route">Cookie expires between steps</div>
+      </div>
+      <div class="edge-cell">
+        <div class="edge-body">Middleware detects no session on protected route. Redirects to <strong>/login</strong>. Supabase auto-refreshes sessions if refresh token valid — this scenario is rare but possible on long sessions.</div>
+      </div>
+      <div class="edge-cell"><div class="edge-result">LOW<br>Supabase handles token refresh<br>in middleware SSR client</div></div>
+    </div>
+
+    <div class="edge-row">
+      <div class="edge-cell">
+        <div class="edge-scenario">Profile row not found (new user)</div>
+        <div class="edge-route">First login, no profiles row exists</div>
+      </div>
+      <div class="edge-cell">
+        <div class="edge-body">Middleware creates a new profiles row: <code style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent-c)">upsert({id, is_visible:true})</code>, sets <code style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent-c)">onboarding_completed = false</code>, routes to <strong>/onboarding/photos</strong>. Correct.</div>
+      </div>
+      <div class="edge-cell"><div class="edge-result" style="color:var(--accent-e);">HANDLED ✓</div></div>
+    </div>
+
+    <div class="edge-row">
+      <div class="edge-cell">
+        <div class="edge-scenario">Non-IITB email on login</div>
+        <div class="edge-route">/login → OTP form</div>
+      </div>
+      <div class="edge-cell">
+        <div class="edge-body">Supabase Auth rejects non-@iitb.ac.in emails at the OTP send stage. UI shows error state. User stays on /login. The domain restriction is enforced server-side via Supabase config.</div>
+      </div>
+      <div class="edge-cell"><div class="edge-result" style="color:var(--accent-e);">HANDLED ✓</div></div>
+    </div>
+
+    <div class="edge-row">
+      <div class="edge-cell">
+        <div class="edge-scenario">Discover: all profiles exhausted</div>
+        <div class="edge-route">/discover → empty queue</div>
+      </div>
+      <div class="edge-cell">
+        <div class="edge-body">Query returns empty array. Discover currently has no explicit empty state — card stack just shows nothing. Needs: "You've seen everyone in the field right now. Check back soon." empty state UI.</div>
+      </div>
+      <div class="edge-cell"><div class="edge-result">MEDIUM<br>Add empty state card<br>to discover UI</div></div>
+    </div>
+
+    <div class="edge-row">
+      <div class="edge-cell">
+        <div class="edge-scenario">Match but user already deleted account / invisible</div>
+        <div class="edge-route">/matches or /chat</div>
+      </div>
+      <div class="edge-cell">
+        <div class="edge-body">Match row still exists. Profile query for other user returns null or empty. Thread shows "Someone" as name and no photo. Match remains in list. Chat is accessible but other party cannot reply if invisible.</div>
+      </div>
+      <div class="edge-cell"><div class="edge-result">MEDIUM<br>Handle null profile gracefully<br>Show "Unavailable" state</div></div>
+    </div>
+
+    <div class="edge-row">
+      <div class="edge-cell">
+        <div class="edge-scenario">Closed match — user tries to message</div>
+        <div class="edge-route">/chat/[matchId] · status:'closed'</div>
+      </div>
+      <div class="edge-cell">
+        <div class="edge-body">Chat screen currently shows conversation history as read-only when status = 'closed'. Input field should be disabled/hidden. Matches list shows "Closed" badge. "View" button instead of "Message."</div>
+      </div>
+      <div class="edge-cell"><div class="edge-result" style="color:var(--accent-e);">HANDLED ✓<br>Read-only enforced in UI</div></div>
+    </div>
+
+    <div class="edge-row">
+      <div class="edge-cell">
+        <div class="edge-scenario">Pool A frozen — user tries to like</div>
+        <div class="edge-route">/discover · is_frozen = true</div>
+      </div>
+      <div class="edge-cell">
+        <div class="edge-body">The freeze only applies to the match drop — likes can still be submitted during freeze. The "frozen" state UI communicates that the <em>results</em> are frozen, not the swiping. Pool B always active.</div>
+      </div>
+      <div class="edge-cell"><div class="edge-result">LOW<br>Clarify freeze copy<br>"Results freeze till Fri/Sat"</div></div>
+    </div>
+
+    <div class="edge-row">
+      <div class="edge-cell">
+        <div class="edge-scenario">Photo upload fails at Step 1</div>
+        <div class="edge-route">/onboarding/photos</div>
+      </div>
+      <div class="edge-cell">
+        <div class="edge-body">Currently: <code style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent-c)">alert()</code> on save failure. This is a legacy browser alert — jarring and unstyled. Should be replaced with branded in-UI toast message.</div>
+      </div>
+      <div class="edge-cell"><div class="edge-result">HIGH<br>Replace alert() with<br>branded toast system</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 07: DATABASE SCHEMA ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">07</span> Database Schema</div>
+  <h2 class="sec-head">What lives in <em>Supabase.</em></h2>
+  <p class="sec-lead">Core tables inferred from the codebase. Column types, relationships, and which screens write to which tables.</p>
+
+  <div class="schema-grid">
+    <div class="schema-card">
+      <div class="schema-table-name">profiles</div>
+      <div class="schema-field"><span class="schema-key">id</span><span class="schema-type pk">uuid · PK · FK→auth.users</span></div>
+      <div class="schema-field"><span class="schema-key">name</span><span class="schema-type">text</span></div>
+      <div class="schema-field"><span class="schema-key">photos</span><span class="schema-type">text[]</span></div>
+      <div class="schema-field"><span class="schema-key">department</span><span class="schema-type">text</span></div>
+      <div class="schema-field"><span class="schema-key">year</span><span class="schema-type">text</span></div>
+      <div class="schema-field"><span class="schema-key">looking_for</span><span class="schema-type">text</span></div>
+      <div class="schema-field"><span class="schema-key">interests</span><span class="schema-type">text[]</span></div>
+      <div class="schema-field"><span class="schema-key">bio</span><span class="schema-type">text · nullable</span></div>
+      <div class="schema-field"><span class="schema-key">hostel</span><span class="schema-type">text · nullable</span></div>
+      <div class="schema-field"><span class="schema-key">prompt_responses</span><span class="schema-type">jsonb[]</span></div>
+      <div class="schema-field"><span class="schema-key">onboarding_completed</span><span class="schema-type imp">boolean · KEY FLAG</span></div>
+      <div class="schema-field"><span class="schema-key">is_visible</span><span class="schema-type">boolean</span></div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-table-name">matches</div>
+      <div class="schema-field"><span class="schema-key">id</span><span class="schema-type pk">uuid · PK</span></div>
+      <div class="schema-field"><span class="schema-key">user1</span><span class="schema-type fk">uuid · FK→profiles</span></div>
+      <div class="schema-field"><span class="schema-key">user2</span><span class="schema-type fk">uuid · FK→profiles</span></div>
+      <div class="schema-field"><span class="schema-key">pool</span><span class="schema-type">'A' | 'B'</span></div>
+      <div class="schema-field"><span class="schema-key">status</span><span class="schema-type">'active' | 'closed'</span></div>
+      <div class="schema-field"><span class="schema-key">closed_reason</span><span class="schema-type">text · nullable</span></div>
+      <div class="schema-field"><span class="schema-key">created_at</span><span class="schema-type">timestamptz</span></div>
+      <div style="margin-top:12px;font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);letter-spacing:.12em;">WRITTEN BY</div>
+      <div style="font-size:11px;color:var(--t3);margin-top:4px;line-height:1.7;">run_due_match_drops() RPC (Pool A), discover page handleLike (Pool B)</div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-table-name">messages</div>
+      <div class="schema-field"><span class="schema-key">id</span><span class="schema-type pk">uuid · PK</span></div>
+      <div class="schema-field"><span class="schema-key">match_id</span><span class="schema-type fk">uuid · FK→matches</span></div>
+      <div class="schema-field"><span class="schema-key">sender_id</span><span class="schema-type fk">uuid · FK→profiles</span></div>
+      <div class="schema-field"><span class="schema-key">content</span><span class="schema-type">text</span></div>
+      <div class="schema-field"><span class="schema-key">created_at</span><span class="schema-type">timestamptz</span></div>
+      <div style="margin-top:12px;font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);letter-spacing:.12em;">REALTIME</div>
+      <div style="font-size:11px;color:var(--t3);margin-top:4px;line-height:1.7;">postgres_changes INSERT subscription on chat inbox + conversation screen</div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-table-name">likes</div>
+      <div class="schema-field"><span class="schema-key">id</span><span class="schema-type pk">uuid · PK</span></div>
+      <div class="schema-field"><span class="schema-key">user_id</span><span class="schema-type fk">uuid · FK→profiles</span></div>
+      <div class="schema-field"><span class="schema-key">liked_id</span><span class="schema-type fk">uuid · FK→profiles</span></div>
+      <div class="schema-field"><span class="schema-key">pool</span><span class="schema-type">'A' | 'B'</span></div>
+      <div class="schema-field"><span class="schema-key">created_at</span><span class="schema-type">timestamptz</span></div>
+      <div style="margin-top:12px;font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);letter-spacing:.12em;">NOTE</div>
+      <div style="font-size:11px;color:var(--t3);margin-top:4px;line-height:1.7;">Pool A likes accumulate. run_due_match_drops() processes mutual Pool A likes into matches.</div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-table-name">passes</div>
+      <div class="schema-field"><span class="schema-key">id</span><span class="schema-type pk">uuid · PK</span></div>
+      <div class="schema-field"><span class="schema-key">user_id</span><span class="schema-type fk">uuid · FK→profiles</span></div>
+      <div class="schema-field"><span class="schema-key">passed_id</span><span class="schema-type fk">uuid · FK→profiles</span></div>
+      <div class="schema-field"><span class="schema-key">created_at</span><span class="schema-type">timestamptz</span></div>
+      <div style="margin-top:12px;font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);letter-spacing:.12em;">USED BY</div>
+      <div style="font-size:11px;color:var(--t3);margin-top:4px;line-height:1.7;">Discover query excludes profiles where passed_id = profile.id</div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-table-name">drop_settings</div>
+      <div class="schema-field"><span class="schema-key">id</span><span class="schema-type pk">uuid · PK</span></div>
+      <div class="schema-field"><span class="schema-key">is_frozen</span><span class="schema-type imp">boolean · KEY FLAG</span></div>
+      <div class="schema-field"><span class="schema-key">freeze_until</span><span class="schema-type">timestamptz</span></div>
+      <div class="schema-field"><span class="schema-key">next_drop_at</span><span class="schema-type">timestamptz</span></div>
+      <div style="margin-top:12px;font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);letter-spacing:.12em;">READ BY</div>
+      <div style="font-size:11px;color:var(--t3);margin-top:4px;line-height:1.7;">Discover page header. Controls Pool A freeze UI + messaging.</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 08: IMMEDIATE FIXES ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">08</span> Immediate Fix List</div>
+  <h2 class="sec-head">Before the next <em>build.</em></h2>
+  <p class="sec-lead">Issues found from reading the codebase. Ranked by user impact. These should be resolved before any new feature is added.</p>
+
+  <div class="edge-grid">
+    <div class="edge-row" style="background:rgba(255,255,255,0.025);">
+      <div class="edge-cell header"><div class="edge-lbl" style="color:var(--star-dim);">Issue</div></div>
+      <div class="edge-cell header"><div class="edge-lbl" style="color:var(--star-dim);">Impact</div></div>
+      <div class="edge-cell header"><div class="edge-lbl" style="color:var(--star-dim);">Fix</div></div>
+    </div>
+    <div class="edge-row">
+      <div class="edge-cell"><div class="edge-scenario">alert() on save failure</div><div class="edge-route">Step 1 — handleContinue()</div></div>
+      <div class="edge-cell"><div class="edge-body">Browser-native <code style="font-family:'DM Mono',monospace;font-size:9px;">alert()</code> for upload failure. <strong>Breaks the entire brand experience at the most critical onboarding step.</strong> Looks like a 2004 web app error.</div></div>
+      <div class="edge-cell"><div class="edge-result">Replace with branded toast.<br>Already have toast system in prompts page — copy the pattern.</div></div>
+    </div>
+    <div class="edge-row">
+      <div class="edge-cell"><div class="edge-scenario">Mid-onboarding re-entry at Step 1</div><div class="edge-route">Middleware · onboarding_completed check</div></div>
+      <div class="edge-cell"><div class="edge-body">User who completed Step 2 but not Step 3 always re-enters at Step 1. <strong>Loses trust.</strong> Data is preserved but user doesn't know that — they think they lost everything.</div></div>
+      <div class="edge-cell"><div class="edge-result">Add onboarding_step: 1|2|3 column.<br>Middleware reads it and redirects to correct step URL.</div></div>
+    </div>
+    <div class="edge-row">
+      <div class="edge-cell"><div class="edge-scenario">Discover empty state missing</div><div class="edge-route">/discover · empty profile queue</div></div>
+      <div class="edge-cell"><div class="edge-body">When all profiles are exhausted or the campus is new, Discover shows a blank card area with no feedback. <strong>Looks broken.</strong></div></div>
+      <div class="edge-cell"><div class="edge-result">Add empty state card with campus photography and "The field is quiet right now" copy (from Voice Guide §10).</div></div>
+    </div>
+    <div class="edge-row">
+      <div class="edge-cell"><div class="edge-scenario">Pool A freeze copy unclear</div><div class="edge-route">/discover header</div></div>
+      <div class="edge-cell"><div class="edge-body">Current copy: "Swiping/Exploring freezed till Wednesday." The word "freezed" is grammatically incorrect. "Frozen" is the correct past participle. Also, likes can still be submitted during freeze — the copy implies they can't.</div></div>
+      <div class="edge-cell"><div class="edge-result">Copy fix: "Match results are frozen until Friday 9 PM. Keep liking — the drop will find you." (Voice Guide tone).</div></div>
+    </div>
+    <div class="edge-row">
+      <div class="edge-cell"><div class="edge-scenario">No back button in onboarding</div><div class="edge-route">Steps 1→2→3</div></div>
+      <div class="edge-cell"><div class="edge-body">Users can only go back via browser back button. No in-app back navigation between steps. If they need to change their department after hitting "Next: Prompts," they're stuck unless they use the browser.</div></div>
+      <div class="edge-cell"><div class="edge-result">Add ← back chevron on Steps 2 and 3. Step 1 back goes to landing/login.</div></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- FOOTER -->
+<div class="footer">
+  <div>
+    <div class="footer-brand">connexa</div>
+    <div class="footer-tagline">App Flow Map v1.0 · IIT Bombay</div>
+  </div>
+  <div class="footer-note">
+    Design System · connexa-design-system.html<br>
+    Product Blueprint · connexa-blueprint.html<br>
+    Voice & Copy Guide · connexa-voice.html<br>
+    App Flow Map · connexa-flowmap.html<br>
+    IIT Bombay · February 2026
+  </div>
+</div>
+
+</div>
+</body>
+</html>

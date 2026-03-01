@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Ink Map — Connexa</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap');
+
+        :root {
+            --paper: #fdfaf0;
+            --paper-grain: rgba(0, 0, 0, 0.03);
+            --ink-black: #0a0a0a;
+            --ink-sepia: #3d2b1f;
+            --ink-grey: #7a7a7a;
+            --ink-fade: rgba(0, 0, 0, 0.05);
+            
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+            --dur-slow: 1.2s;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--paper);
+            color: var(--ink-black);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* ── Paper Texture ── */
+        .paper-surface {
+            position: fixed;
+            inset: 0;
+            background-color: var(--paper);
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            z-index: 0;
+        }
+
+        /* ── Entry Animation: Ink Spill ── */
+        .ink-spill-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--ink-black);
+            z-index: 1000;
+            pointer-events: none;
+            clip-path: circle(150% at 100% 100%);
+            animation: ink-bleach var(--dur-slow) var(--ease-out) forwards;
+        }
+
+        @keyframes ink-bleach {
+            to { clip-path: circle(0% at 100% 100%); background: var(--paper); }
+        }
+
+        /* ── Header ── */
+        header {
+            position: absolute;
+            top: 60px;
+            left: 60px;
+            z-index: 100;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 52px;
+            font-weight: 300;
+            font-style: italic;
+            letter-spacing: -0.02em;
+            color: var(--ink-black);
+        }
+
+        .label {
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--ink-grey);
+            margin-bottom: 8px;
+        }
+
+        /* ── The Map (Scrollable Field) ── */
+        .map-field {
+            position: absolute;
+            inset: 0;
+            overflow: auto;
+            z-index: 10;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .map-field:active { cursor: grabbing; }
+
+        .map-content {
+            position: relative;
+            width: 3000px;
+            height: 3000px;
+            filter: url('#gooey'); /* The "Ink Bleed" Secret */
+        }
+
+        /* ── Ink Drops ── */
+        .ink-drop {
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            background: var(--ink-black);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.6s var(--ease-out), filter 0.6s ease;
+            box-shadow: 0 0 40px rgba(0,0,0,0.1);
+        }
+
+        .ink-drop:hover {
+            transform: scale(1.1);
+            z-index: 100;
+        }
+
+        .ink-drop.sepia { background: var(--ink-sepia); }
+        .ink-drop.grey { background: var(--ink-grey); }
+
+        .drop-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 18px;
+            font-style: italic;
+            line-height: 1.2;
+            pointer-events: none;
+        }
+
+        /* ── Expansion (Center) ── */
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(253, 250, 240, 0.8);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        .backdrop.active { opacity: 1; pointer-events: auto; }
+
+        .expansion-card {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            width: 460px;
+            max-width: 90vw;
+            background: var(--paper);
+            border: 1px solid var(--ink-fade);
+            border-radius: 32px;
+            padding: 48px;
+            z-index: 2100;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.6s var(--ease-out);
+            box-shadow: 0 50px 100px rgba(0,0,0,0.15);
+        }
+        .expansion-card.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .expansion-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 32px;
+            font-style: italic;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--ink-fade);
+            padding-bottom: 12px;
+        }
+
+        .expansion-body {
+            font-size: 16px;
+            line-height: 1.8;
+            color: var(--ink-sepia);
+        }
+
+        /* ── SVG Filters for Bleeding Effect ── */
+        svg { width: 0; height: 0; position: absolute; }
+
+    </style>
+</head>
+<body>
+
+    <div class="paper-surface"></div>
+    <div class="ink-spill-overlay"></div>
+
+    <header>
+        <div class="label">Collective Permanent Record</div>
+        <h1>The Ink Map</h1>
+    </header>
+
+    <div class="map-field" id="map-field">
+        <div class="map-content" id="map-content">
+            <!-- Ink drops injected here -->
+        </div>
+    </div>
+
+    <div class="backdrop" id="backdrop"></div>
+    <div class="expansion-card" id="card">
+        <div class="expansion-title" id="card-title">Title</div>
+        <div class="expansion-body" id="card-body">Content...</div>
+    </div>
+
+    <!-- Gooey filter for ink bleeding -->
+    <svg>
+        <defs>
+            <filter id="gooey">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="15" result="blur" />
+                <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 35 -15" result="goo" />
+                <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+            </filter>
+        </defs>
+    </svg>
+
+    <script>
+        const field = document.getElementById('map-field');
+        const content = document.getElementById('map-content');
+        const backdrop = document.getElementById('backdrop');
+        const card = document.getElementById('card');
+
+        const MOCK_DATA = [
+            { title: "Study Room Stakes", body: "I keep booking the study room in RM just hoping you walk past the glass. You did today. You wore the green sweater.", type: "black" },
+            { title: "The Director Walk", body: "Someone from a club I will not name was doing the director-office walk down Main Street. We all know you are just dodging your prof.", type: "grey" },
+            { title: "Fourier Apology", body: "I pretended to understand Fourier transforms for two years. I finally looked it up last week. It is beautiful. I owe Fourier an apology.", type: "sepia" },
+            { title: "Chaos Theory Placement", body: "Someone put the placement brochure on the Chaos Theory lecture slides. Nobody noticed for 20 minutes. Peak IITB.", type: "grey" },
+            { title: "Lakeside Kafka", body: "To the girl reading Kafka at Lakeside: your bookmark is a metro ticket from 2022. I want to tell you yours is the best seat in the house.", type: "sepia" },
+            { title: "Laundry Sagas", body: "The H13 washing machine saga continues... why is there always one lone sock left behind?", type: "black" },
+            { title: "MA 106 Reality Check", body: "MA 106 midsems humbled me. I am now a humble seeker of partial marks and coffee. Mostly coffee.", type: "black" },
+            { title: "Rain & Deadlines", body: "The wind at the Rooftop Cafe tonight smells like rain and impending deadlines.", type: "sepia" }
+        ];
+
+        function initMap() {
+            // Generate 40 drops
+            for (let i = 0; i < 40; i++) {
+                const data = MOCK_DATA[i % MOCK_DATA.length];
+                const drop = document.createElement('div');
+                drop.className = `ink-drop ${data.type}`;
+                
+                // Random position within 3000x3000px
+                const x = 500 + Math.random() * 2000;
+                const y = 500 + Math.random() * 2000;
+                
+                // Size based on importance (randomized here)
+                const size = 120 + Math.random() * 100;
+                
+                drop.style.left = `${x}px`;
+                drop.style.top = `${y}px`;
+                drop.style.width = `${size}px`;
+                drop.style.height = `${size}px`;
+                
+                drop.innerHTML = `<div class="drop-title">${data.title}</div>`;
+                
+                drop.onclick = () => {
+                    document.getElementById('card-title').innerText = data.title;
+                    document.getElementById('card-body').innerText = data.body;
+                    backdrop.classList.add('active');
+                    card.classList.add('active');
+                };
+                
+                content.appendChild(drop);
+            }
+            
+            // Center the view
+            field.scrollLeft = 1500 - window.innerWidth / 2;
+            field.scrollTop = 1500 - window.innerHeight / 2;
+        }
+
+        backdrop.onclick = () => {
+            backdrop.classList.remove('active');
+            card.classList.remove('active');
+        };
+
+        initMap();
+
+        // Drag to scroll functionality
+        let isDown = false;
+        let startX, scrollLeft, startY, scrollTop;
+
+        field.addEventListener('mousedown', (e) => {
+            isDown = true;
+            startX = e.pageX - field.offsetLeft;
+            startY = e.pageY - field.offsetTop;
+            scrollLeft = field.scrollLeft;
+            scrollTop = field.scrollTop;
+        });
+        field.addEventListener('mouseleave', () => isDown = false);
+        field.addEventListener('mouseup', () => isDown = false);
+        field.addEventListener('mousemove', (e) => {
+            if(!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - field.offsetLeft;
+            const y = e.pageY - field.offsetTop;
+            const walkX = (x - startX) * 2;
+            const walkY = (y - startY) * 2;
+            field.scrollLeft = scrollLeft - walkX;
+            field.scrollTop = scrollTop - walkY;
+        });
+
+    </script>
+</body>
+</html>

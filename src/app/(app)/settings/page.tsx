@@ -1,183 +1,680 @@
 'use client'
-import { useState, useEffect } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { useRouter } from 'next/navigation'
+
 import Link from 'next/link'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import AppTopBack from '@/components/AppTopBack'
+import { createClient } from '@/lib/supabase/client'
+import {
+  AiConsentOffIcon,
+  AiConsentOnIcon,
+  AiModeIcon,
+  BlockIcon,
+  CheckSuccessIcon,
+  DeleteIcon,
+  FaqIcon,
+  ManualModeIcon,
+  ModerationShieldIcon,
+  MuteActionIcon,
+  OpenArrowIcon,
+  PrivacyScopeIcon,
+  ReportIcon,
+  SafetyPolicyIcon,
+  SupportBeaconIcon,
+  TemporaryRetentionIcon,
+  TermsLedgerIcon,
+} from '@/components/icons'
+import styles from './settings.module.css'
 
-export default function SettingsPage() {
-  const [profile, setProfile] = useState<any>(null)
-  const [loading, setLoading] = useState(true)
-  const [hideFromDept, setHideFromDept] = useState(false)
-  const [hideFromHostel, setHideFromHostel] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const router = useRouter()
-  const supabase = createClient()
-  const primaryPhoto = typeof profile?.photos?.[0] === 'string' ? profile.photos[0] : ''
+type MatchMode = 'ai' | 'manual'
 
-  useEffect(() => {
-    async function load() {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
-      const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single()
-      if (data) {
-        setProfile(data)
-        setHideFromDept(data.hide_from_dept || false)
-        setHideFromHostel(data.hide_from_hostel || false)
-      }
-      setLoading(false)
-    }
-    load()
-  }, [])
+type UiOnlySettings = {
+  aiConsent: boolean
+  aiConsentEnabledAt: string | null
+  matchMode: MatchMode
+  disclosureOpen: boolean
+  disclosureGatePassed: boolean
+}
 
-  async function saveSettings() {
-    setSaving(true)
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return
-    await supabase.from('profiles').update({
-      hide_from_dept: hideFromDept,
-      hide_from_hostel: hideFromHostel
-    }).eq('id', user.id)
-    setSaving(false)
-    alert('Saved!')
-  }
+type FootprintSummary = {
+  profile: string
+  clubs: string
+  fieldActivity: string
+  prompts: string
+}
 
-  async function signOut() {
-    await supabase.auth.signOut()
-    router.push('/')
-  }
+type IdentityData = {
+  name: string
+  photo: string
+  department: string
+  programme: string
+  bio: string
+  interests: string[]
+}
 
-  function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
-    return (
+type Toast = {
+  kind: 'success' | 'error' | 'info'
+  message: string
+}
+
+const LOCAL_STORAGE_KEY = 'connexa_settings_ui_v1'
+
+const DEFAULT_UI_ONLY: UiOnlySettings = {
+  aiConsent: false,
+  aiConsentEnabledAt: null,
+  matchMode: 'manual',
+  disclosureOpen: false,
+  disclosureGatePassed: false,
+}
+
+function ToggleRow({
+  title,
+  description,
+  checked,
+  onChange,
+  icon,
+  synced = true,
+  toneVariant,
+}: {
+  title: string
+  description: string
+  checked: boolean
+  onChange: () => void
+  icon: React.ReactNode
+  synced?: boolean
+  toneVariant?: 'sage'
+}) {
+  const onClass = toneVariant === 'sage' ? styles.toggleOnSage : styles.toggleOn
+  return (
+    <div className={styles.toggleRow}>
+      <div className={styles.toggleMeta}>
+        <div className={styles.toggleTitleWrap}>
+          <span className={styles.iconWrap}>{icon}</span>
+          <p className={styles.toggleTitle}>{title}</p>
+          {!synced ? <span className={styles.unsyncedTag}>local only</span> : null}
+        </div>
+        <p className={styles.toggleDescription}>{description}</p>
+      </div>
       <button
-        onClick={onToggle}
-        className={`glass-toggle ${on ? 'is-on' : ''}`}
-        aria-label={on ? 'Disable setting' : 'Enable setting'}
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        className={`${styles.toggle} ${checked ? onClass : ''}`}
+        onClick={onChange}
       >
-        <div className="glass-toggle-knob" />
+        <span className={styles.toggleKnob} />
       </button>
+    </div>
+  )
+}
+
+function ActionRow({
+  label,
+  sub,
+  icon,
+  action,
+  href,
+  disabled,
+}: {
+  label: string
+  sub: string
+  icon: React.ReactNode
+  action?: () => void
+  href?: string
+  disabled?: boolean
+}) {
+  const content = (
+    <>
+      <div className={styles.actionLeft}>
+        <span className={styles.iconWrap}>{icon}</span>
+        <span>
+          <p className={styles.actionLabel}>{label}</p>
+          <p className={styles.actionSub}>{sub}</p>
+        </span>
+      </div>
+      <span className={styles.actionRight}>
+        {disabled ? 'Soon' : 'Open'} <OpenArrowIcon size={12} active={false} />
+      </span>
+    </>
+  )
+
+  if (href && !disabled) {
+    return (
+      <Link href={href} className={styles.actionRow}>
+        {content}
+      </Link>
     )
   }
 
-  if (loading) return (
-    <div className="min-h-screen flex items-center justify-center"
-      style={{
-        background:
-          'radial-gradient(circle at 10% 2%, rgba(247,185,132,0.26), transparent 24%), radial-gradient(circle at 92% 0%, rgba(123,28,28,0.16), transparent 30%), var(--warm-white)'
-      }}>
-      <p style={{ color: '#6f4d4d' }}>Loading...</p>
-    </div>
+  return (
+    <button type="button" onClick={action} className={styles.actionRow} disabled={disabled}>
+      {content}
+    </button>
   )
+}
+
+export default function SettingsPage() {
+  const router = useRouter()
+  const supabase = useMemo(() => createClient(), [])
+
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+  const [toast, setToast] = useState<Toast | null>(null)
+  const [showAiOffConfirm, setShowAiOffConfirm] = useState(false)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+
+  const [uiOnly, setUiOnly] = useState<UiOnlySettings>(DEFAULT_UI_ONLY)
+  const [initialUiOnly, setInitialUiOnly] = useState<UiOnlySettings>(DEFAULT_UI_ONLY)
+
+  const [footprint, setFootprint] = useState<FootprintSummary>({
+    profile: 'Ready',
+    clubs: '0 clubs linked',
+    fieldActivity: 'Not set',
+    prompts: '0 responses',
+  })
+
+  const [identity, setIdentity] = useState<IdentityData>({
+    name: '',
+    photo: '',
+    department: '',
+    programme: '',
+    bio: '',
+    interests: [],
+  })
+
+  const [hostelVisible, setHostelVisible] = useState(true) // inverted from hide_from_hostel
+  const [hostelSaving, setHostelSaving] = useState(false)
+
+  const disclosureRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    async function bootstrap() {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+
+      if (!user) {
+        setLoading(false)
+        router.replace('/login')
+        return
+      }
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('clubs,field_activity_type,prompt_responses,name,photos,department,programme,bio,interests,hide_from_hostel')
+        .eq('id', user.id)
+        .maybeSingle()
+
+      const localRaw = window.localStorage.getItem(LOCAL_STORAGE_KEY)
+      let storedUi = DEFAULT_UI_ONLY
+      if (localRaw) {
+        try {
+          storedUi = { ...DEFAULT_UI_ONLY, ...JSON.parse(localRaw) }
+        } catch {
+          storedUi = DEFAULT_UI_ONLY
+        }
+      }
+      setUiOnly(storedUi)
+      setInitialUiOnly(storedUi)
+
+      const clubsCount = Array.isArray(profile?.clubs) ? profile.clubs.length : 0
+      const promptCount = Array.isArray(profile?.prompt_responses) ? profile.prompt_responses.length : 0
+
+      setIdentity({
+        name: profile?.name || '',
+        photo: typeof profile?.photos?.[0] === 'string' ? profile.photos[0] : '',
+        department: profile?.department || '',
+        programme: profile?.programme || '',
+        bio: profile?.bio || '',
+        interests: Array.isArray(profile?.interests) ? profile.interests : [],
+      })
+
+      setHostelVisible(!(profile?.hide_from_hostel ?? false))
+
+      setFootprint({
+        profile: profile?.name ? 'Profile complete and active' : 'Profile is partially complete',
+        clubs: `${clubsCount} club${clubsCount === 1 ? '' : 's'} linked`,
+        fieldActivity: profile?.field_activity_type || 'Not set',
+        prompts: `${promptCount} prompt response${promptCount === 1 ? '' : 's'}`,
+      })
+
+      setLoading(false)
+    }
+
+    bootstrap()
+  }, [router, supabase])
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = window.setTimeout(() => setToast(null), 2200)
+    return () => window.clearTimeout(timer)
+  }, [toast])
+
+  const uiDirty = JSON.stringify(uiOnly) !== JSON.stringify(initialUiOnly)
+  const hasUnsavedChanges = uiDirty
+
+  const aiConsentStatus = uiOnly.aiConsent
+    ? `Active${uiOnly.aiConsentEnabledAt ? ` since ${new Date(uiOnly.aiConsentEnabledAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : ''}`
+    : 'Inactive'
+
+  async function saveChanges() {
+    if (!hasUnsavedChanges || saving) return
+
+    setSaving(true)
+    window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(uiOnly))
+    setInitialUiOnly(uiOnly)
+    setToast({ kind: 'success', message: 'Settings saved.' })
+
+    setSaving(false)
+  }
+
+  async function signOut() {
+    if (signingOut) return
+    setSigningOut(true)
+    await supabase.auth.signOut({ scope: 'local' })
+    router.replace('/')
+    router.refresh()
+  }
+
+  function tryEnableAiConsent() {
+    if (!uiOnly.disclosureGatePassed) {
+      setToast({ kind: 'info', message: 'Scroll through the disclosure to enable AI guidance.' })
+      return
+    }
+
+    setUiOnly((prev) => ({
+      ...prev,
+      aiConsent: true,
+      aiConsentEnabledAt: new Date().toISOString(),
+      matchMode: 'ai',
+      disclosureOpen: true,
+    }))
+  }
+
+  function onDisclosureScroll() {
+    const node = disclosureRef.current
+    if (!node) return
+    const reachedBottom = node.scrollTop + node.clientHeight >= node.scrollHeight - 6
+    if (reachedBottom) {
+      setUiOnly((prev) => ({ ...prev, disclosureGatePassed: true }))
+    }
+  }
+
+  function chooseMode(mode: MatchMode) {
+    if (mode === 'ai') {
+      if (!uiOnly.aiConsent) {
+        setUiOnly((prev) => ({ ...prev, disclosureOpen: true }))
+        setToast({ kind: 'info', message: 'Enable AI consent to activate AI guided mode.' })
+        return
+      }
+      setUiOnly((prev) => ({ ...prev, matchMode: 'ai' }))
+      return
+    }
+
+    setUiOnly((prev) => ({ ...prev, matchMode: 'manual' }))
+  }
+
+  function requestAiToggleOff() {
+    if (!uiOnly.aiConsent) return
+    setShowAiOffConfirm(true)
+  }
+
+  function confirmAiToggleOff() {
+    setUiOnly((prev) => ({
+      ...prev,
+      aiConsent: false,
+      matchMode: 'manual',
+      aiConsentEnabledAt: null,
+    }))
+    setShowAiOffConfirm(false)
+  }
+
+  async function toggleHostelVisibility() {
+    if (hostelSaving) return
+    const next = !hostelVisible
+    setHostelVisible(next) // optimistic
+    setHostelSaving(true)
+
+    const { error } = await supabase
+      .from('profiles')
+      .update({ hide_from_hostel: !next })
+      .eq('id', (await supabase.auth.getUser()).data.user?.id ?? '')
+
+    if (error) {
+      setHostelVisible(!next) // rollback
+      setToast({ kind: 'error', message: 'Could not update visibility. Try again.' })
+    } else {
+      setToast({ kind: 'success', message: next ? 'Visible to hostel mates.' : 'Hidden from hostel mates.' })
+    }
+    setHostelSaving(false)
+  }
+
+  if (loading) {
+    return (
+      <div className={styles.loadingWrap}>
+        <p className={styles.loadingText}>Loading observatory controls...</p>
+      </div>
+    )
+  }
 
   return (
-    <div
-      className="flex flex-col min-h-screen pb-24"
-      style={{
-        background:
-          'radial-gradient(circle at 10% 2%, rgba(247,185,132,0.26), transparent 24%), radial-gradient(circle at 92% 0%, rgba(123,28,28,0.16), transparent 30%), var(--warm-white)'
-      }}
-    >
-      <div className="px-4 pt-4 pb-3">
-        <div className="glass-ticket glass-ticket-head px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link href="/discover"
-              className="no-underline font-semibold text-xs px-3 py-1.5 rounded-full"
-              style={{ background: 'rgba(255,248,241,0.92)', border: '1px solid #e3c7b2', color: '#7a2b2b' }}>← Back</Link>
-            <h1 className="font-display-premium text-5xl leading-none" style={{ color: '#2f1515' }}>Profile</h1>
+    <>
+      <style jsx global>{`
+        .global-starfield {
+          display: none;
+        }
+      `}</style>
+      <div className={styles.scope}>
+        <AppTopBack label="Return to field" className={styles.leftBackCta} />
+
+      {toast ? (
+        <div className={`${styles.toast} ${toast.kind === 'success' ? styles.toastSuccess : toast.kind === 'error' ? styles.toastError : styles.toastInfo}`}>
+          {toast.kind === 'success' ? <CheckSuccessIcon size={13} /> : <TemporaryRetentionIcon size={13} />}
+          {toast.message}
+        </div>
+      ) : null}
+
+      <div className={styles.content}>
+        <header className={styles.heroCard}>
+          <p className={styles.eyebrow}>Settings · observatory controls</p>
+          <h1 className={styles.heroTitle}>Settings</h1>
+          <p className={styles.heroSub}>
+            Shape how your signal behaves in the field with transparent, readable controls.
+          </p>
+        </header>
+
+        {/* Zone 1 — Identity Surface */}
+        <section className={styles.sectionCard}>
+          <div className={styles.identityCard}>
+            <div className={styles.profilePhotoWrap}>
+              {identity.photo
+                ? <img src={identity.photo} alt="Profile" className={styles.profilePhoto} />
+                : <span className={styles.profileInitial}>{(identity.name || '?').trim().slice(0, 1).toUpperCase()}</span>}
+            </div>
+            <div className={styles.profileInfo}>
+              <p className={styles.profileName}>{identity.name || 'Your name'}</p>
+              <p className={styles.profileMeta}>
+                {[identity.department, identity.programme].filter(Boolean).join(' · ') || 'No dept set'}
+              </p>
+              {identity.bio ? <p className={styles.profileBio}>{identity.bio}</p> : null}
+              {identity.interests.length > 0 ? (
+                <div className={styles.interestChips}>
+                  {identity.interests.slice(0, 6).map((tag) => (
+                    <span key={tag} className={styles.interestChip}>{tag}</span>
+                  ))}
+                </div>
+              ) : null}
+            </div>
           </div>
-          <button onClick={saveSettings}
-            className="pearl-cta text-xs font-semibold px-4 py-2 rounded-xl">
-            {saving ? 'Saving...' : 'Save'}
+          <Link href="/my-profile" className={styles.editProfileLink}>
+            Edit profile →
+          </Link>
+        </section>
+
+        <section className={styles.sectionCard}>
+          <div className={styles.sectionHead}>
+            <h2>AI & matching</h2>
+            <p>Enable guidance only when you are comfortable with temporary pattern analysis.</p>
+          </div>
+
+          <ToggleRow
+            title="Let Connexa find signals for you"
+            description="When on, temporary activity patterns help improve ordering in discover."
+            checked={uiOnly.aiConsent}
+            onChange={() => (uiOnly.aiConsent ? requestAiToggleOff() : setUiOnly((prev) => ({ ...prev, disclosureOpen: true })))}
+            icon={uiOnly.aiConsent ? <AiConsentOnIcon size={16} /> : <AiConsentOffIcon size={16} />}
+            synced={false}
+          />
+
+          <div className={styles.statusRow}>
+            <span className={styles.statusLabel}>Consent status</span>
+            <span className={styles.statusValue}>{aiConsentStatus}</span>
+          </div>
+
+          <button
+            type="button"
+            className={styles.disclosureToggle}
+            onClick={() => setUiOnly((prev) => ({ ...prev, disclosureOpen: !prev.disclosureOpen }))}
+          >
+            <span className={styles.iconWrap}><TemporaryRetentionIcon size={14} /></span>
+            What this means
+          </button>
+
+          {uiOnly.disclosureOpen ? (
+            <div className={styles.disclosurePanel}>
+              <div className={styles.disclosureScroll} ref={disclosureRef} onScroll={onDisclosureScroll}>
+                <p>
+                  When AI guidance is on, Connexa can use temporary discover activity patterns to improve resonance ranking.
+                  This data is not treated as permanent profile memory and is used only for match quality behavior.
+                </p>
+                <p>
+                  You can disable this any time, and your field mode will switch back to manual. Safety and moderation rules
+                  still apply equally across both modes.
+                </p>
+                <p>
+                  To proceed, scroll through this note once. This disclosure is intentionally plain-language and non-technical.
+                </p>
+              </div>
+              <button
+                type="button"
+                className={styles.enableAiBtn}
+                disabled={!uiOnly.disclosureGatePassed || uiOnly.aiConsent}
+                onClick={tryEnableAiConsent}
+              >
+                {uiOnly.aiConsent ? 'AI guidance enabled' : 'Enable AI guidance'}
+              </button>
+            </div>
+          ) : null}
+        </section>
+
+        <section className={styles.sectionCard}>
+          <div className={styles.sectionHead}>
+            <h2>Match mode</h2>
+            <p>One source of truth shared with discover preferences.</p>
+          </div>
+
+          <div className={styles.modeGrid}>
+            <button
+              type="button"
+              className={`${styles.modeCard} ${uiOnly.matchMode === 'ai' ? styles.modeCardActive : ''}`}
+              onClick={() => chooseMode('ai')}
+            >
+              <AiModeIcon size={17} />
+              <span>AI guided</span>
+              <small>Pattern-aware ranking</small>
+            </button>
+            <button
+              type="button"
+              className={`${styles.modeCard} ${uiOnly.matchMode === 'manual' ? styles.modeCardActive : ''}`}
+              onClick={() => chooseMode('manual')}
+            >
+              <ManualModeIcon size={17} />
+              <span>Manual</span>
+              <small>Open field discovery</small>
+            </button>
+          </div>
+          <p className={styles.localOnlyHint}>Mode selection is local-only in this release.</p>
+        </section>
+
+        {/* Zone 2 — Privacy Tuning */}
+        <section className={styles.sectionCard}>
+          <div className={styles.sectionHead}>
+            <h2>Privacy tuning</h2>
+            <p>Control how your profile is visible to others.</p>
+          </div>
+
+          <ToggleRow
+            title="Visible to hostel mates"
+            description="When off, your profile is hidden from discover for people in the same hostel."
+            checked={hostelVisible}
+            onChange={() => void toggleHostelVisibility()}
+            icon={<PrivacyScopeIcon size={16} />}
+            synced={!hostelSaving}
+            toneVariant="sage"
+          />
+          <ToggleRow
+            title="Show department on profile"
+            description="Controls whether your department label appears on discover and profile views."
+            checked={true}
+            onChange={() => setToast({ kind: 'info', message: 'Department visibility coming in next release.' })}
+            icon={<TemporaryRetentionIcon size={16} />}
+            synced={false}
+          />
+        </section>
+
+        <section className={styles.sectionCard}>
+          <div className={styles.sectionHead}>
+            <h2>Safety center</h2>
+            <p>Review safety status, moderation posture, and quiet controls.</p>
+          </div>
+
+          <div className={styles.safetyGrid}>
+            <div className={styles.statCard}>
+              <BlockIcon size={16} />
+              <p>Blocked accounts</p>
+              <strong>0</strong>
+            </div>
+            <div className={styles.statCard}>
+              <MuteActionIcon size={16} />
+              <p>Muted accounts</p>
+              <strong>0</strong>
+            </div>
+            <div className={styles.statCard}>
+              <ReportIcon size={16} />
+              <p>Reports</p>
+              <strong>0</strong>
+            </div>
+            <div className={styles.statCard}>
+              <ModerationShieldIcon size={16} />
+              <p>Moderation status</p>
+              <strong>Clear</strong>
+            </div>
+          </div>
+          <p className={styles.localOnlyHint}>Safety detail surfaces are staged for upcoming releases.</p>
+        </section>
+
+        <section className={styles.sectionCard}>
+          <div className={styles.sectionHead}>
+            <h2>Signal footprint</h2>
+            <p>Your data map in plain language.</p>
+          </div>
+
+          <div className={styles.footprintList}>
+            <div className={styles.footprintRow}><span>Profile</span><strong>{footprint.profile}</strong></div>
+            <div className={styles.footprintRow}><span>Clubs</span><strong>{footprint.clubs}</strong></div>
+            <div className={styles.footprintRow}><span>Field activity</span><strong>{footprint.fieldActivity}</strong></div>
+            <div className={styles.footprintRow}><span>Prompt responses</span><strong>{footprint.prompts}</strong></div>
+            {uiOnly.aiConsent ? (
+              <div className={`${styles.footprintRow} ${styles.footprintAccent}`}>
+                <span>Discover activity patterns</span>
+                <strong>Temporary while AI guidance is active</strong>
+              </div>
+            ) : null}
+          </div>
+        </section>
+
+        <section className={styles.sectionCard}>
+          <div className={styles.sectionHead}>
+            <h2>Support & legal</h2>
+            <p>Get help and open legal references.</p>
+          </div>
+
+          <div className={styles.actionList}>
+            <ActionRow
+              label="FAQs"
+              sub="Common answers about matching and safety"
+              icon={<FaqIcon size={16} />}
+              action={() => setToast({ kind: 'info', message: 'FAQs page is coming soon.' })}
+            />
+            <ActionRow
+              label="Contact support"
+              sub="Reach the Connexa support channel"
+              icon={<SupportBeaconIcon size={16} />}
+              href="/contact"
+            />
+            <ActionRow
+              label="Privacy policy"
+              sub="Read policy terms for data and moderation"
+              icon={<PrivacyScopeIcon size={16} />}
+              action={() => setToast({ kind: 'info', message: 'Privacy policy page is coming soon.' })}
+            />
+            <ActionRow
+              label="Terms"
+              sub="Read product terms and account conditions"
+              icon={<TermsLedgerIcon size={16} />}
+              action={() => setToast({ kind: 'info', message: 'Terms page is coming soon.' })}
+            />
+          </div>
+        </section>
+
+        <section className={styles.sectionCard}>
+          <div className={styles.sectionHead}>
+            <h2>Account actions</h2>
+            <p>Session controls and destructive account entry point.</p>
+          </div>
+
+          <div className={styles.accountActions}>
+            <button type="button" className={styles.signOutBtn} onClick={signOut} disabled={signingOut}>
+              {signingOut ? 'Signing out...' : 'Log out'}
+            </button>
+            <button type="button" className={styles.deleteBtn} onClick={() => setShowDeleteConfirm(true)}>
+              <DeleteIcon size={14} />
+              Delete account request
+            </button>
+          </div>
+        </section>
+      </div>
+
+      {hasUnsavedChanges ? (
+        <div className={styles.saveRail}>
+          <div>
+            <p className={styles.saveTitle}>Unsaved settings</p>
+            <p className={styles.saveSub}>Local preference updates are pending.</p>
+          </div>
+          <button type="button" className={styles.saveBtn} onClick={saveChanges} disabled={saving}>
+            {saving ? 'Saving...' : 'Save changes'}
           </button>
         </div>
-      </div>
+      ) : null}
 
-      <div className="mx-4 mt-4 p-4 rounded-2xl flex items-center gap-3 glass-ticket glass-ticket-row">
-        <div
-          className="rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
-          style={{
-            width: 64,
-            height: 64,
-            minWidth: 64,
-            minHeight: 64,
-            backgroundColor: '#C4956A',
-            backgroundImage: primaryPhoto ? `url("${primaryPhoto}")` : 'linear-gradient(135deg, #C4956A, #7B3F2A)',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat'
-          }}
-        >
-          {!primaryPhoto && <span className="text-3xl">🧑‍🎓</span>}
-        </div>
-        <div className="flex-1">
-          <p className="font-semibold text-base m-0" style={{ color: '#2f1717' }}>{profile?.name || 'Your Name'}</p>
-          <p className="text-sm m-0 mt-0.5" style={{ color: '#6f4d4d' }}>
-            {profile?.department || '—'} · {profile?.year || '—'}
-          </p>
-          {profile?.looking_for && (
-            <p className="text-xs mt-0.5 m-0" style={{ color: '#7a2a22' }}>
-              Looking for: {profile.looking_for}
-            </p>
-          )}
-        </div>
-        <Link href="/onboarding/details"
-          className="text-xs font-semibold px-3 py-2 rounded-xl no-underline pearl-secondary"
-          style={{ background: 'rgba(255,245,236,0.95)', border: '1px solid #e3c8b2', color: '#6f4b4b' }}>
-          Edit
-        </Link>
-      </div>
-
-      {profile?.bio && (
-        <div className="mx-4 mt-3 p-4 rounded-2xl glass-ticket">
-          <p className="text-xs font-bold uppercase tracking-wide mb-1.5" style={{ color: '#7a5656' }}>Bio</p>
-          <p className="text-sm leading-relaxed m-0" style={{ color: '#4e3232' }}>{profile.bio}</p>
-        </div>
-      )}
-
-      {profile?.interests?.length > 0 && (
-        <div className="mx-4 mt-3 p-4 rounded-2xl glass-ticket">
-          <p className="text-xs font-bold uppercase tracking-wide mb-2" style={{ color: '#7a5656' }}>Interests</p>
-          <div className="flex flex-wrap gap-2">
-            {profile.interests.map((t: string) => (
-              <span key={t} className="px-3 py-1 rounded-full text-xs"
-                style={{ background: 'rgba(255,246,236,0.98)', border: '1px solid #e2c8b0', color: '#6f4b4b' }}>{t}</span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <p className="text-xs font-bold uppercase tracking-wide px-4 pt-5 pb-2"
-        style={{ color: '#7a5656' }}>Privacy</p>
-      <div className="mx-4 rounded-2xl overflow-hidden glass-ticket frosted-conversation-rail">
-        {[
-          { label: 'Hide from my department', sub: `People in ${profile?.department || 'your dept'} won't see you`, val: hideFromDept, set: setHideFromDept },
-          { label: 'Hide from my hostel', sub: 'People in your hostel won\'t see you', val: hideFromHostel, set: setHideFromHostel },
-        ].map((item, i) => (
-          <div key={i} className="flex items-center justify-between px-4 py-3.5"
-            style={{ background: 'transparent', borderBottom: i === 0 ? '1px solid #ead8c8' : 'none' }}>
-            <div>
-              <p className="text-sm font-medium m-0" style={{ color: '#2f1717' }}>{item.label}</p>
-              <p className="text-xs m-0 mt-1" style={{ color: '#6f4d4d' }}>{item.sub}</p>
+      {showAiOffConfirm ? (
+        <div className={styles.modalWrap}>
+          <div className={styles.modalCard}>
+            <h3>Turn off AI guidance?</h3>
+            <p>Your field will switch to manual mode immediately.</p>
+            <div className={styles.modalActions}>
+              <button type="button" onClick={() => setShowAiOffConfirm(false)} className={styles.modalNeutral}>Keep it on</button>
+              <button type="button" onClick={confirmAiToggleOff} className={styles.modalDanger}>Turn off AI guidance</button>
             </div>
-            <Toggle on={item.val} onToggle={() => item.set(p => !p)} />
           </div>
-        ))}
-      </div>
+        </div>
+      ) : null}
 
-      <div className="mx-4 mt-4 p-4 rounded-2xl glass-warning-card">
-        <p className="text-xs font-bold mb-1 m-0" style={{ color: '#7a2a22' }}>Your data is yours</p>
-        <p className="text-xs leading-relaxed m-0 mt-2" style={{ color: '#6f4d4d' }}>
-          Your email is never shown to other users. Delete your account anytime to erase all data permanently.
-        </p>
+      {showDeleteConfirm ? (
+        <div className={styles.modalWrap}>
+          <div className={styles.modalCard}>
+            <h3>Delete account request</h3>
+            <p>
+              This opens the destructive account flow. No immediate deletion happens in this step.
+            </p>
+            <div className={styles.modalActions}>
+              <button type="button" onClick={() => setShowDeleteConfirm(false)} className={styles.modalNeutral}>Cancel</button>
+              <button
+                type="button"
+                className={styles.modalDanger}
+                onClick={() => {
+                  setShowDeleteConfirm(false)
+                  setToast({ kind: 'info', message: 'Delete request flow will be connected in next release.' })
+                }}
+              >
+                Continue
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       </div>
-
-      <div className="px-4 mt-4 flex flex-col gap-3 pb-8">
-        <button onClick={signOut} className="w-full py-3.5 rounded-2xl font-semibold text-sm pearl-secondary">
-          Sign Out
-        </button>
-        <button className="w-full py-3.5 rounded-2xl font-semibold text-sm glass-danger-btn">
-          Delete Account
-        </button>
-      </div>
-    </div>
+    </>
   )
 }

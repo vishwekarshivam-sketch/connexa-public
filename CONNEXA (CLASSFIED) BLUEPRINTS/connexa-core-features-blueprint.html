@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexa — Core Features Blueprint</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root {
+  --void:#09080c; --base:#0d0c11; --lift:#121118; --raised:#171622; --float:#1d1c2a;
+  --wall:#13110f; --plaster:#1a1714; --amber-deep:#1e1810;
+  --star-gold:#e8c96a; --star-mid:#c9a84c; --star-dim:#8a7040; --filament:#e09030; --ember:#c06820;
+  --t1:#f4f0e8; --t2:#c8c0b0; --t3:#7a7268; --t4:#4a4540;
+  --glass-bg:rgba(255,255,255,0.055); --glass-bg-hover:rgba(255,255,255,0.085); --glass-bg-active:rgba(255,255,255,0.11);
+  --glass-border:rgba(255,255,255,0.10); --glass-border-hover:rgba(255,255,255,0.18);
+  --glass-shine:rgba(255,255,255,0.07);
+  --glass-shadow:0 8px 32px rgba(0,0,0,0.45),0 2px 8px rgba(0,0,0,0.3);
+  --glass-shadow-sm:0 4px 16px rgba(0,0,0,0.35),0 1px 4px rgba(0,0,0,0.25);
+  --gold-glass-bg:rgba(232,201,106,0.12); --gold-glass-border:rgba(232,201,106,0.25); --gold-glass-shine:rgba(255,240,180,0.10);
+  --gold-glow:0 0 24px rgba(232,185,80,0.18),0 4px 16px rgba(0,0,0,0.4);
+  --accent-a:#e8c96a; --accent-b:#a89fd4; --accent-c:#7ab8c8; --accent-d:#c87878; --accent-e:#8ab87a;
+  --r1:6px; --r2:12px; --r3:16px; --r4:20px; --r5:26px; --r6:100px;
+  --ease-out:cubic-bezier(0.16,1,0.3,1); --ease-in:cubic-bezier(0.4,0,1,1);
+  --ease-spring:cubic-bezier(0.34,1.4,0.64,1); --ease-glass:cubic-bezier(0.25,0.46,0.45,0.94);
+  --dur-micro:120ms; --dur-fast:220ms; --dur-mid:380ms; --dur-slow:600ms; --dur-scene:900ms;
+}
+
+html{scroll-behavior:smooth;}
+body{
+  font-family:'DM Sans',sans-serif;
+  font-optical-sizing:auto;
+  background:var(--void);
+  color:var(--t1);
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.6;
+}
+body::before{
+  content:''; position:fixed; inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 5%, rgba(168,159,212,0.06) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 60% at 85% 20%, rgba(232,201,106,0.05) 0%, transparent 55%),
+    radial-gradient(ellipse 80% 40% at 50% 100%, rgba(192,104,32,0.07) 0%, transparent 50%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, var(--base) 0%, var(--void) 100%);
+  pointer-events:none; z-index:0;
+}
+body::after{
+  content:''; position:fixed; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:0; opacity:0.5; mix-blend-mode:overlay;
+}
+
+.wrap{max-width:1040px;margin:0 auto;padding:0 28px;position:relative;z-index:1;}
+
+.hero{padding:80px 0 72px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:80px;}
+.hero-eye{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.35em;text-transform:uppercase;color:var(--star-mid);margin-bottom:22px;display:flex;align-items:center;gap:12px;}
+.hero-eye::before{content:'';display:inline-block;width:20px;height:1px;background:var(--star-gold);}
+h1.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(48px,7.5vw,94px);font-weight:300;line-height:0.93;letter-spacing:-0.025em;color:var(--t1);margin-bottom:16px;}
+h1.hero-title em{font-style:italic;color:var(--star-gold);}
+.hero-sub{font-size:14px;font-weight:300;color:var(--t2);max-width:680px;line-height:1.85;margin-top:18px;margin-bottom:32px;}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.hero-chip{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;padding:7px 14px;border:1px solid rgba(255,255,255,0.08);color:var(--t3);background:rgba(255,255,255,0.03);border-radius:var(--r1);}
+
+.section{margin-bottom:96px;}
+.sec-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--star-mid);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.sec-tag .n{color:var(--t4);}
+.sec-tag::after{content:'';flex:1;max-width:60px;height:1px;background:rgba(255,255,255,0.06);}
+h2.sec-head{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,4.5vw,54px);font-weight:300;line-height:1.05;letter-spacing:-0.015em;color:var(--t1);margin-bottom:18px;}
+h2.sec-head em{font-style:italic;color:var(--star-gold);}
+.sec-lead{font-size:13.5px;font-weight:300;color:var(--t2);max-width:760px;line-height:1.9;margin-bottom:44px;}
+.divider{height:1px;background:linear-gradient(90deg,var(--star-dim) 0%,rgba(255,255,255,0.04) 50%,transparent 100%);margin:80px 0;opacity:0.5;}
+
+.legend-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.legend-card{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--r3);padding:14px;position:relative;overflow:hidden;}
+.legend-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-shine) 50%,transparent);}
+.legend-k{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:8px;color:var(--t4);}
+.legend-v{font-family:'Cormorant Garamond',serif;font-size:18px;font-style:italic;color:var(--t1);line-height:1.2;margin-bottom:6px;}
+.legend-desc{font-size:11.5px;color:var(--t3);line-height:1.7;}
+
+.badge{display:inline-block;padding:2px 9px;border-radius:var(--r6);font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.14em;text-transform:uppercase;vertical-align:middle;}
+.badge.live{background:rgba(138,184,122,0.12);border:1px solid rgba(138,184,122,0.25);color:var(--accent-e);}
+.badge.add{background:rgba(224,144,48,0.1);border:1px solid rgba(224,144,48,0.25);color:var(--filament);}
+.badge.defer{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:var(--t4);}
+.badge.v2{background:rgba(168,159,212,0.1);border:1px solid rgba(168,159,212,0.2);color:var(--accent-b);}
+
+.route-table{border:1px solid rgba(255,255,255,0.06);border-radius:var(--r2);overflow:hidden;margin:28px 0;}
+.route-row{display:grid;grid-template-columns:240px 220px 1fr 130px;border-bottom:1px solid rgba(255,255,255,0.04);transition:background var(--dur-micro);} 
+.route-row.header{background:rgba(255,255,255,0.025);} 
+.route-row:last-child{border-bottom:none;} 
+.route-row:not(.header):hover{background:rgba(255,255,255,0.02);} 
+.route-cell{padding:13px 16px;border-right:1px solid rgba(255,255,255,0.04);font-size:12px;font-weight:300;color:var(--t2);} 
+.route-cell:last-child{border-right:none;} 
+.route-cell.head{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.24em;text-transform:uppercase;color:var(--star-dim);} 
+.route-cell.mono{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.08em;color:var(--accent-c);} 
+
+.plan-card{background:var(--glass-bg);border:1px solid var(--glass-border);border-left:3px solid var(--accent-b);border-radius:var(--r3);padding:20px 22px;margin:20px 0;position:relative;overflow:hidden;}
+.plan-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-shine) 50%,transparent);} 
+.plan-title{font-family:'Cormorant Garamond',serif;font-size:28px;font-style:italic;line-height:1.2;color:var(--t1);margin-bottom:6px;}
+.plan-sub{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:12px;color:var(--t4);} 
+.plan-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px;} 
+.plan-box{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:var(--r2);padding:12px;} 
+.plan-box h4{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--star-dim);margin-bottom:6px;} 
+.plan-box p{font-size:11.5px;color:var(--t2);line-height:1.75;} 
+.plan-box ul{padding-left:16px;} 
+.plan-box li{font-size:11.5px;color:var(--t2);line-height:1.7;margin:2px 0;} 
+
+.insight{background:var(--glass-bg);border:1px solid var(--glass-border);border-left:3px solid var(--accent-b);border-radius:var(--r2);padding:18px 22px;margin:20px 0;position:relative;overflow:hidden;}
+.insight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-shine) 50%,transparent);} 
+.insight-lbl{font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.28em;text-transform:uppercase;color:var(--accent-b);margin-bottom:7px;} 
+.insight p{font-size:12.5px;font-weight:300;color:var(--t2);line-height:1.85;} 
+.insight.gold{border-left-color:var(--star-mid);} .insight.gold .insight-lbl{color:var(--star-mid);} 
+.insight.rose{border-left-color:var(--accent-d);} .insight.rose .insight-lbl{color:var(--accent-d);} 
+.insight.sage{border-left-color:var(--accent-e);} .insight.sage .insight-lbl{color:var(--accent-e);} 
+.insight.ember{border-left-color:var(--filament);} .insight.ember .insight-lbl{color:var(--filament);} 
+
+.api-table{border:1px solid rgba(255,255,255,0.06);border-radius:var(--r2);overflow:hidden;margin:20px 0;}
+.api-row{display:grid;grid-template-columns:220px 1fr 180px;border-bottom:1px solid rgba(255,255,255,0.04);} 
+.api-row:last-child{border-bottom:none;} 
+.api-cell{padding:12px 14px;border-right:1px solid rgba(255,255,255,0.04);} 
+.api-cell:last-child{border-right:none;} 
+.api-cell.head{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.22em;text-transform:uppercase;color:var(--star-dim);background:rgba(255,255,255,0.02);} 
+.api-key{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.08em;color:var(--accent-c);} 
+.api-val{font-size:12px;color:var(--t2);line-height:1.7;} 
+
+.phase-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0;} 
+.phase{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--r3);padding:16px;position:relative;overflow:hidden;} 
+.phase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-shine) 50%,transparent);} 
+.phase h3{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.24em;text-transform:uppercase;color:var(--star-mid);margin-bottom:10px;} 
+.phase ul{padding-left:16px;} 
+.phase li{font-size:11.5px;color:var(--t2);line-height:1.7;margin:4px 0;} 
+
+.checklist{display:flex;flex-direction:column;gap:2px;margin:20px 0;} 
+.check-row{display:grid;grid-template-columns:280px 1fr;background:rgba(255,255,255,0.04);gap:1px;} 
+.check-cell{background:var(--lift);padding:14px 16px;} 
+.check-key{font-family:'DM Mono',monospace;font-size:8.5px;letter-spacing:0.2em;text-transform:uppercase;color:var(--star-dim);margin-bottom:6px;} 
+.check-val{font-size:12px;color:var(--t2);line-height:1.75;} 
+
+.footer{border-top:1px solid rgba(255,255,255,0.06);padding:44px 0 64px;display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:80px;}
+.footer-brand{font-family:'Cormorant Garamond',serif;font-size:28px;font-style:italic;color:var(--star-gold);letter-spacing:-0.01em;}
+.footer-tagline{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--t4);margin-top:4px;}
+.footer-note{font-family:'DM Mono',monospace;font-size:9px;color:var(--t4);text-align:right;line-height:2;letter-spacing:0.08em;text-transform:uppercase;}
+
+@keyframes fade-up{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.section{animation:fade-up 0.5s var(--ease-out) both;}
+.section:nth-child(1){animation-delay:.04s;} .section:nth-child(2){animation-delay:.08s;} .section:nth-child(3){animation-delay:.12s;}
+.section:nth-child(4){animation-delay:.16s;} .section:nth-child(5){animation-delay:.20s;} .section:nth-child(6){animation-delay:.24s;}
+.section:nth-child(7){animation-delay:.28s;} .section:nth-child(8){animation-delay:.32s;} .section:nth-child(9){animation-delay:.36s;}
+
+@media(max-width:900px){
+  .legend-grid,.phase-grid,.plan-grid{grid-template-columns:1fr 1fr;}
+  .route-row{grid-template-columns:1fr 1fr;}
+  .api-row{grid-template-columns:1fr;}
+  .api-cell.head{background:rgba(255,255,255,0.03);} 
+  .check-row{grid-template-columns:1fr;}
+}
+@media(max-width:700px){
+  .legend-grid,.phase-grid,.plan-grid{grid-template-columns:1fr;}
+  h1.hero-title{font-size:42px;}
+  .footer{flex-direction:column;}
+  .footer-note{text-align:left;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="hero-eye">Connexa · Core Features Blueprint · v1.0</div>
+    <h1 class="hero-title">Decision-complete product<br><em>blueprint.</em></h1>
+    <p class="hero-sub">
+      Unified blueprint for Connexa core and upcoming feature roadmap. This document preserves the Connexa design language while locking product intent, behavior rules, moderation policy, interface contracts, and rollout priorities.
+    </p>
+    <div class="hero-chips">
+      <div class="hero-chip">Auth</div>
+      <div class="hero-chip">Onboarding</div>
+      <div class="hero-chip">Discovery</div>
+      <div class="hero-chip">Pools A/B</div>
+      <div class="hero-chip">Chat</div>
+      <div class="hero-chip">Tea</div>
+      <div class="hero-chip">AI Match</div>
+      <div class="hero-chip">Study Pooling</div>
+      <div class="hero-chip">Moderation</div>
+      <div class="hero-chip">Avatars</div>
+      <div class="hero-chip">Roadmap</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="n">01</span> Status Legend</div>
+    <h2 class="sec-head">Execution status, <em>explicitly encoded.</em></h2>
+    <p class="sec-lead">All sections in this blueprint use these tags so delivery, scope, and priority remain unambiguous across product, design, and engineering.</p>
+
+    <div class="legend-grid">
+      <div class="legend-card">
+        <div class="legend-k"><span class="badge live">Live</span></div>
+        <div class="legend-v">Implemented in app</div>
+        <div class="legend-desc">Feature behavior exists in current Connexa codebase and schema.</div>
+      </div>
+      <div class="legend-card">
+        <div class="legend-k"><span class="badge add">Additional</span></div>
+        <div class="legend-v">Planned for build</div>
+        <div class="legend-desc">Feature is approved and required in upcoming delivery windows.</div>
+      </div>
+      <div class="legend-card">
+        <div class="legend-k"><span class="badge defer">Not Necessary Before Production</span></div>
+        <div class="legend-v">Deferred scope</div>
+        <div class="legend-desc">Feature intentionally postponed; not required for production readiness.</div>
+      </div>
+      <div class="legend-card">
+        <div class="legend-k"><span class="badge v2">V2</span></div>
+        <div class="legend-v">Second-wave depth</div>
+        <div class="legend-desc">Enhancements like advanced prompts/icebreakers after baseline launch.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="n">02</span> Core Features Matrix</div>
+    <h2 class="sec-head">Current system, <em>route by route.</em></h2>
+    <p class="sec-lead">Operational map of existing product capabilities grouped by domain. Each entry includes behavior summary, primary data dependencies, and current state.</p>
+
+    <div class="route-table">
+      <div class="route-row header">
+        <div class="route-cell head">Feature</div>
+        <div class="route-cell head">Current Behavior</div>
+        <div class="route-cell head">Data Dependencies</div>
+        <div class="route-cell head">Status</div>
+      </div>
+
+      <div class="route-row">
+        <div class="route-cell mono">OTP auth + route middleware</div>
+        <div class="route-cell">Freshers-pattern IITB OTP login/signup, guarded redirects, onboarding gating, protected app routes.</div>
+        <div class="route-cell">`auth.users`, `profiles`, middleware session refresh.</div>
+        <div class="route-cell"><span class="badge live">Live</span></div>
+      </div>
+
+      <div class="route-row">
+        <div class="route-cell mono">Onboarding (photos → campus → curriculars → prompts)</div>
+        <div class="route-cell">4-step pipeline with DOB/zodiac, photo uploads, academic/campus mapping, clubs/field activity, prompt responses, completion flag.</div>
+        <div class="route-cell">`profiles`, `profile_birthdates`, storage `avatars`.</div>
+        <div class="route-cell"><span class="badge live">Live</span></div>
+      </div>
+
+      <div class="route-row">
+        <div class="route-cell mono">Discover deep field</div>
+        <div class="route-cell">Galaxy-based discovery, profile reveal panes, pass/pulse/super-like actions, pool-aware likes, frozen-cycle handling.</div>
+        <div class="route-cell">`profiles`, `likes`, `blocks`, `matches`, drop RPC.</div>
+        <div class="route-cell"><span class="badge live">Live</span></div>
+      </div>
+
+      <div class="route-row">
+        <div class="route-cell mono">Pool A + Pool B model</div>
+        <div class="route-cell">Pool B creates immediate mutual matches; Pool A uses weekend drop scheduling, freeze windows, compatibility suggestions.</div>
+        <div class="route-cell">`likes.pool`, `matches.pool/status`, drop functions, cron jobs.</div>
+        <div class="route-cell"><span class="badge live">Live</span></div>
+      </div>
+
+      <div class="route-row">
+        <div class="route-cell mono">Matches + chat inbox + realtime chat</div>
+        <div class="route-cell">Match list, thread list, live message updates, pool labels, close-policy handling for Pool A chats.</div>
+        <div class="route-cell">`matches`, `messages`, realtime channel subscriptions.</div>
+        <div class="route-cell"><span class="badge live">Live</span></div>
+      </div>
+
+      <div class="route-row">
+        <div class="route-cell mono">Profile/settings/privacy toggles</div>
+        <div class="route-cell">Self profile preview, edit path into onboarding, hide-from-dept/hostel toggles, signout flow.</div>
+        <div class="route-cell">`profiles.hide_from_dept`, `profiles.hide_from_hostel`.</div>
+        <div class="route-cell"><span class="badge live">Live</span></div>
+      </div>
+
+      <div class="route-row">
+        <div class="route-cell mono">RLS, policy, and scheduled hygiene</div>
+        <div class="route-cell">Table-level RLS, participant-only access, unverified-user cleanup jobs, drop automation, storage policies.</div>
+        <div class="route-cell">Supabase policies/functions/cron.</div>
+        <div class="route-cell"><span class="badge live">Live</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="n">03</span> New Features Blueprint</div>
+    <h2 class="sec-head">Planned additions, <em>decision-complete.</em></h2>
+    <p class="sec-lead">Each block below includes intent, flow, decision rules, data contract outline, moderation/safety hooks, rollout phase, and release tag.</p>
+
+    <div class="plan-card">
+      <div class="plan-title">AI Match Mode + Manual Preference Mode</div>
+      <div class="plan-sub">Feature 01 · Matching Intelligence · <span class="badge add">Additional</span></div>
+      <div class="plan-grid">
+        <div class="plan-box"><h4>Product Intent</h4><p>Give users two discover controls: AI-curated partner finding and self-driven soft preference filters.</p></div>
+        <div class="plan-box"><h4>User Flow</h4><p>User toggles mode anytime from discover settings. Manual mode applies non-hard filters; AI mode ranks candidates.</p></div>
+        <div class="plan-box"><h4>Decision Rules</h4><ul><li>Toggle is reversible anytime.</li><li>No hard exclusions; year/age/interests weighted softly.</li><li>AI can use profile + chat behavior when consented.</li></ul></div>
+        <div class="plan-box"><h4>Data + Safety + Phase</h4><ul><li>`match_mode`: `ai | manual`</li><li>`ai_consent` required for behavior analysis</li><li>Temporary AI signal storage only</li><li>Rollout: P0 baseline, P1 ranking sophistication</li></ul></div>
+      </div>
+    </div>
+
+    <div class="plan-card" style="border-left-color:var(--accent-c)">
+      <div class="plan-title">Animated Avatar Layer (AI/Preset Generated)</div>
+      <div class="plan-sub">Feature 02 · Identity Layer · <span class="badge add">Additional</span></div>
+      <div class="plan-grid">
+        <div class="plan-box"><h4>Product Intent</h4><p>Add lightweight identity expression without replacing primary profile photo.</p></div>
+        <div class="plan-box"><h4>User Flow</h4><p>User picks preset traits or uses AI assist. Avatar appears in chat bubbles and profile surfaces with subtle motion.</p></div>
+        <div class="plan-box"><h4>Decision Rules</h4><ul><li>Primary header remains real photo.</li><li>Avatar is dynamic but non-intrusive.</li><li>Engine accepts JSON/TypeScript schema placeholder.</li></ul></div>
+        <div class="plan-box"><h4>Data + Safety + Phase</h4><ul><li>`avatar_profile` JSON contract (structure to be finalized)</li><li>Moderation check for generated visual traits not required unless custom media added later</li><li>Rollout: P0 base renderer, P1 richer animations</li></ul></div>
+      </div>
+    </div>
+
+    <div class="plan-card" style="border-left-color:var(--accent-d)">
+      <div class="plan-title">Tea Feed (Anonymous Confessions + Gossip)</div>
+      <div class="plan-sub">Feature 03 · Community Layer · <span class="badge add">Additional</span></div>
+      <div class="plan-grid">
+        <div class="plan-box"><h4>Product Intent</h4><p>Create an in-app anonymous social stream to replace external confession pages.</p></div>
+        <div class="plan-box"><h4>User Flow</h4><p>User posts tea (text + image/GIF). Feed ranks by decayed hot score. Comments can be anonymous or attributed.</p></div>
+        <div class="plan-box"><h4>Decision Rules</h4><ul><li>No videos in V1.</li><li>Public anonymity, internal safety traceability.</li><li>Realtime hot sorting with time decay.</li></ul></div>
+        <div class="plan-box"><h4>Data + Safety + Phase</h4><ul><li>`tea_post`, `tea_comment`, `tea_vote` models</li><li>AI moderation on tea text + media</li><li>Report/block/mute from day 1</li><li>Rollout: P0 core feed, P1 richer filters</li></ul></div>
+      </div>
+    </div>
+
+    <div class="plan-card" style="border-left-color:var(--filament)">
+      <div class="plan-title">Pool-Specific Chat UI Modes</div>
+      <div class="plan-sub">Feature 04 · Chat Experience · <span class="badge add">Additional</span></div>
+      <div class="plan-grid">
+        <div class="plan-box"><h4>Product Intent</h4><p>Visually separate contexts so tone matches user intent from first message.</p></div>
+        <div class="plan-box"><h4>User Flow</h4><p>Pool A intent selected at like-time: friendship or dating. Pool B receives study-distinct UI shell.</p></div>
+        <div class="plan-box"><h4>Decision Rules</h4><ul><li>Dating mode: red/pink romantic visual system.</li><li>Friendship mode: neutral social visual system.</li><li>Prompts/icebreakers depth marked V2.</li></ul></div>
+        <div class="plan-box"><h4>Data + Safety + Phase</h4><ul><li>`relationship_intent`: `friendship | dating`</li><li>Pool B flagged for study UI treatment</li><li>Rollout: P0 visual theming, P2 advanced assists</li></ul></div>
+      </div>
+    </div>
+
+    <div class="plan-card" style="border-left-color:var(--accent-b)">
+      <div class="plan-title">Hostel Route Reveal After Conversation Quality Gate</div>
+      <div class="plan-sub">Feature 05 · Match Context · <span class="badge add">Additional</span></div>
+      <div class="plan-grid">
+        <div class="plan-box"><h4>Product Intent</h4><p>Reveal proximity only when conversation quality indicates meaningful rapport.</p></div>
+        <div class="plan-box"><h4>User Flow</h4><p>Post-match chat progresses. AI confidence crosses threshold. App reveals approximate walking path between hostels.</p></div>
+        <div class="plan-box"><h4>Decision Rules</h4><ul><li>No ETA required.</li><li>Approximate walking/road-like path.</li><li>Reveal is delayed, not immediate at match creation.</li></ul></div>
+        <div class="plan-box"><h4>Data + Safety + Phase</h4><ul><li>`route_reveal_state` + confidence marker</li><li>No exact live location sharing</li><li>Rollout: P1 after AI confidence models stabilize</li></ul></div>
+      </div>
+    </div>
+
+    <div class="plan-card" style="border-left-color:var(--accent-e)">
+      <div class="plan-title">Friends ↔ Date Mutual Shift Protocol</div>
+      <div class="plan-sub">Feature 06 · Relationship Intent Control · <span class="badge add">Additional</span></div>
+      <div class="plan-grid">
+        <div class="plan-box"><h4>Product Intent</h4><p>Let relationship context evolve transparently without forcing exits or rematches.</p></div>
+        <div class="plan-box"><h4>User Flow</h4><p>Either user can propose shift. Other user accepts/declines. Mode changes only on mutual acceptance.</p></div>
+        <div class="plan-box"><h4>Decision Rules</h4><ul><li>Either side can initiate at any time.</li><li>Decline keeps current mode active.</li><li>No lockout or penalty on decline.</li></ul></div>
+        <div class="plan-box"><h4>Data + Safety + Phase</h4><ul><li>`conversation_mode_shift` proposal lifecycle</li><li>Audit event trail for transparency</li><li>Rollout: P0 core mutual acceptance flow</li></ul></div>
+      </div>
+    </div>
+
+    <div class="plan-card" style="border-left-color:var(--accent-c)">
+      <div class="plan-title">Study Partner Sub-Mode in Pool B</div>
+      <div class="plan-sub">Feature 07 · Academic Utility Layer · <span class="badge add">Additional</span></div>
+      <div class="plan-grid">
+        <div class="plan-box"><h4>Product Intent</h4><p>Enable short-horizon, low-commitment collaboration for exam prep and topic exchange.</p></div>
+        <div class="plan-box"><h4>User Flow</h4><p>User enters topic/help intent. System pairs complementary candidates. Session auto-closes by configured condition unless mutually extended.</p></div>
+        <div class="plan-box"><h4>Decision Rules</h4><ul><li>Sub-mode inside Pool B, not separate pool.</li><li>Topic + help orientation supported.</li><li>Rematch allowed if both agree.</li></ul></div>
+        <div class="plan-box"><h4>Data + Safety + Phase</h4><ul><li>`study_pooling_session` state model</li><li>Optional exam-time closure trigger</li><li>Extension requires mutual consent</li><li>Rollout: P0 baseline pairing + closure</li></ul></div>
+      </div>
+    </div>
+
+    <div class="plan-card" style="border-left-color:var(--t4)">
+      <div class="plan-title">Spotify Connect</div>
+      <div class="plan-sub">Feature 08 · Lifestyle Integration · <span class="badge defer">Not Necessary Before Production</span></div>
+      <div class="plan-grid">
+        <div class="plan-box"><h4>Product Intent</h4><p>Shared listening compatibility and profile music identity expansion.</p></div>
+        <div class="plan-box"><h4>Rollout Position</h4><p>Deferred to post-production phase. No production dependency.</p></div>
+        <div class="plan-box"><h4>Dependency Risk</h4><p>External OAuth, third-party rate limits, and additional privacy scope.</p></div>
+        <div class="plan-box"><h4>Phase</h4><p>P2+ optional roadmap only.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="n">04</span> Moderation & Safety Policy</div>
+    <h2 class="sec-head">Trust model, <em>codified early.</em></h2>
+    <p class="sec-lead">Policy rules locked from product discussions and mapped to platform behavior for launch readiness.</p>
+
+    <div class="insight rose">
+      <div class="insight-lbl">Policy Rule · Strike System</div>
+      <p>Moderation policy enforces <strong>one warning, then full app ban</strong> on subsequent severe or repeated violations. This applies especially to Tea section abuse and defamatory/obscene unverified references.</p>
+    </div>
+
+    <div class="insight ember">
+      <div class="insight-lbl">AI Safety Layer</div>
+      <p>Tea posts, comments, and attached image/GIF media are processed by AI moderation before or during feed visibility ranking, with report-driven escalation support.</p>
+    </div>
+
+    <div class="insight sage">
+      <div class="insight-lbl">User Controls Day-1</div>
+      <p>Users must have immediate controls for <strong>Report</strong>, <strong>Block</strong>, and <strong>Mute</strong> on Tea and chat surfaces at production launch.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="n">05</span> Consent & AI Data Policy</div>
+    <h2 class="sec-head">AI signal usage, <em>consent-first.</em></h2>
+    <p class="sec-lead">AI can analyze profile and chat behavior only under explicit user consent. Storage of AI-derived behavioral signals remains temporary by policy.</p>
+
+    <div class="api-table">
+      <div class="api-row">
+        <div class="api-cell head">Contract Field</div>
+        <div class="api-cell head">Semantics</div>
+        <div class="api-cell head">Policy</div>
+      </div>
+      <div class="api-row">
+        <div class="api-cell"><div class="api-key">ai_consent.enabled</div></div>
+        <div class="api-cell"><div class="api-val">Explicit toggle controlling AI use of behavioral/chat data.</div></div>
+        <div class="api-cell"><span class="badge add">Additional</span></div>
+      </div>
+      <div class="api-row">
+        <div class="api-cell"><div class="api-key">ai_signal_ttl</div></div>
+        <div class="api-cell"><div class="api-val">Temporary retention window for derived ranking/compatibility signals.</div></div>
+        <div class="api-cell"><span class="badge add">Additional</span></div>
+      </div>
+      <div class="api-row">
+        <div class="api-cell"><div class="api-key">ai_scope</div></div>
+        <div class="api-cell"><div class="api-val">Profile + chat behavior/personality cues when consented; disabled pathways fallback to manual signals.</div></div>
+        <div class="api-cell"><span class="badge add">Additional</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="n">06</span> Data / Interface Additions</div>
+    <h2 class="sec-head">Documentation-level contracts, <em>implementation-ready.</em></h2>
+    <p class="sec-lead">These contracts are not runtime code yet; they define shared naming and state boundaries for DB/API/UI workstreams.</p>
+
+    <div class="api-table">
+      <div class="api-row">
+        <div class="api-cell head">Interface / Type</div>
+        <div class="api-cell head">Outline</div>
+        <div class="api-cell head">Status</div>
+      </div>
+
+      <div class="api-row"><div class="api-cell"><div class="api-key">match_mode</div></div><div class="api-cell"><div class="api-val">`ai | manual` with reversible toggle; manual mode uses soft preference weighting.</div></div><div class="api-cell"><span class="badge add">Additional</span></div></div>
+      <div class="api-row"><div class="api-cell"><div class="api-key">relationship_intent</div></div><div class="api-cell"><div class="api-val">`friendship | dating`, selected at like-time for Pool A.</div></div><div class="api-cell"><span class="badge add">Additional</span></div></div>
+      <div class="api-row"><div class="api-cell"><div class="api-key">tea_post / tea_comment / tea_vote</div></div><div class="api-cell"><div class="api-val">Anonymous post model, optional anonymous comments, realtime decayed hot-score ranking fields.</div></div><div class="api-cell"><span class="badge add">Additional</span></div></div>
+      <div class="api-row"><div class="api-cell"><div class="api-key">avatar_profile</div></div><div class="api-cell"><div class="api-val">JSON avatar metadata contract (schema placeholder; detailed structure to be finalized later).</div></div><div class="api-cell"><span class="badge add">Additional</span></div></div>
+      <div class="api-row"><div class="api-cell"><div class="api-key">conversation_mode_shift</div></div><div class="api-cell"><div class="api-val">Proposal lifecycle states: requested, accepted, declined, cancelled; mutual acceptance required for switch.</div></div><div class="api-cell"><span class="badge add">Additional</span></div></div>
+      <div class="api-row"><div class="api-cell"><div class="api-key">study_pooling_session</div></div><div class="api-cell"><div class="api-val">Pool B sub-mode session state, topic intent, optional closure trigger, optional mutual extension/rematch.</div></div><div class="api-cell"><span class="badge add">Additional</span></div></div>
+      <div class="api-row"><div class="api-cell"><div class="api-key">moderation_strike_state</div></div><div class="api-cell"><div class="api-val">Tracks warning issuance and one-step escalation to full ban on subsequent major violation.</div></div><div class="api-cell"><span class="badge add">Additional</span></div></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="n">07</span> Rollout Phasing</div>
+    <h2 class="sec-head">Delivery sequence, <em>risk-balanced.</em></h2>
+    <p class="sec-lead">Phases are arranged for production safety first, UX differentiation second, and external integrations last.</p>
+
+    <div class="phase-grid">
+      <div class="phase">
+        <h3>Phase P0 · Production-near</h3>
+        <ul>
+          <li>AI/manual matching toggle + consent rail</li>
+          <li>Tea core feed (post/comment/vote/hot score)</li>
+          <li>AI moderation + report/block/mute + strike policy</li>
+          <li>Pool A/B visual chat split baseline</li>
+          <li>Pool B study sub-mode baseline</li>
+          <li>Friends↔Date mutual shift protocol</li>
+          <li>Avatar baseline placement + lightweight animation</li>
+        </ul>
+      </div>
+
+      <div class="phase">
+        <h3>Phase P1 · Intelligence expansion</h3>
+        <ul>
+          <li>Hostel route reveal quality gate</li>
+          <li>AI ranking improvements from richer behavior signals</li>
+          <li>Study-mode matching refinements</li>
+          <li>Avatar motion polish and fallbacks</li>
+        </ul>
+      </div>
+
+      <div class="phase">
+        <h3>Phase P2 · Deferred / V2</h3>
+        <ul>
+          <li>Advanced prompts + contextual icebreakers</li>
+          <li>Enhanced social/Tea moderation tooling</li>
+          <li>Spotify connect integration</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="n">08</span> Blueprint Acceptance Checklist</div>
+    <h2 class="sec-head">Quality gates, <em>for this artifact.</em></h2>
+    <p class="sec-lead">Checklist used to validate documentation completeness and visual parity with canonical Connexa reference docs.</p>
+
+    <div class="checklist">
+      <div class="check-row">
+        <div class="check-cell"><div class="check-key">Style Parity</div><div class="check-val">Typography stack, token naming, glass-card language, section rhythm, and hero architecture match reference style system.</div></div>
+        <div class="check-cell"><div class="check-key">Result</div><div class="check-val"><span class="badge live">Live</span> aligned</div></div>
+      </div>
+      <div class="check-row">
+        <div class="check-cell"><div class="check-key">Content Completeness</div><div class="check-val">Core + newly agreed features all listed, each tagged exactly by roadmap status.</div></div>
+        <div class="check-cell"><div class="check-key">Result</div><div class="check-val"><span class="badge live">Live</span> complete</div></div>
+      </div>
+      <div class="check-row">
+        <div class="check-cell"><div class="check-key">Policy Fidelity</div><div class="check-val">One-warning-then-ban, AI moderation, and consent/temporary storage rules included without contradictions.</div></div>
+        <div class="check-cell"><div class="check-key">Result</div><div class="check-val"><span class="badge live">Live</span> consistent</div></div>
+      </div>
+      <div class="check-row">
+        <div class="check-cell"><div class="check-key">Responsive Readability</div><div class="check-val">Desktop and mobile breakpoints supported; no collapsed content blocks.</div></div>
+        <div class="check-cell"><div class="check-key">Result</div><div class="check-val"><span class="badge live">Live</span> responsive</div></div>
+      </div>
+      <div class="check-row">
+        <div class="check-cell"><div class="check-key">Deferred Scope Marking</div><div class="check-val">Spotify connect explicitly tagged as not required before production.</div></div>
+        <div class="check-cell"><div class="check-key">Result</div><div class="check-val"><span class="badge live">Live</span> explicit</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>
+      <div class="footer-brand">Connexa</div>
+      <div class="footer-tagline">Core Features Blueprint · Core + New Scope</div>
+    </div>
+    <div class="footer-note">
+      DOCUMENT TYPE: PRODUCT BLUEPRINT<br>
+      STYLE BASELINE: CONNEXA DS / BLUEPRINT / FLOWMAP<br>
+      STATUS TAXONOMY: LIVE / ADDITIONAL / NOT NECESSARY BEFORE PRODUCTION
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

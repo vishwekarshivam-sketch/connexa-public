@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexa - Pool B Study Color Blueprint</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400;1,600&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --void: #09080c;
+  --base: #0d0c11;
+  --lift: #121118;
+  --raised: #171622;
+  --float: #1d1c2a;
+
+  --t1: #f4f0e8;
+  --t2: #c8c0b0;
+  --t3: #7a7268;
+  --t4: #4a4540;
+
+  --star-gold: #e8c96a;
+  --star-mid: #c9a84c;
+  --star-dim: #8a7040;
+
+  --sage: #8ab87a;
+  --aqua: #7ab8c8;
+  --filament: #e09030;
+
+  --pool-b-primary: #8ab87a;
+  --pool-b-secondary: #7ab8c8;
+  --pool-b-glow: rgba(138, 184, 122, 0.32);
+  --pool-b-glow-alt: rgba(122, 184, 200, 0.24);
+  --pool-b-border-soft: rgba(138, 184, 122, 0.18);
+  --pool-b-border-strong: rgba(138, 184, 122, 0.34);
+  --pool-b-surface: rgba(18, 17, 24, 0.88);
+  --pool-b-chip: rgba(138, 184, 122, 0.1);
+  --pool-b-chip-border: rgba(138, 184, 122, 0.3);
+  --pool-b-ambient: rgba(138, 184, 122, 0.05);
+  --pool-b-focus: rgba(138, 184, 122, 0.85);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--void);
+  color: var(--t1);
+  min-height: 100vh;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 62% 44% at 10% 0%, rgba(138, 184, 122, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 46% 30% at 92% 10%, rgba(122, 184, 200, 0.06) 0%, transparent 58%),
+    radial-gradient(ellipse 84% 46% at 50% 100%, rgba(80, 140, 100, 0.06) 0%, transparent 52%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, var(--base) 0%, var(--void) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity: 0.45;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 28px 64px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero {
+  padding: 80px 0 54px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  margin-bottom: 44px;
+}
+
+.eye {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--star-mid);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.eye::before {
+  content: '';
+  width: 20px;
+  height: 1px;
+  background: var(--star-gold);
+}
+
+h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(46px, 8vw, 84px);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 0.94;
+  margin-bottom: 12px;
+}
+
+h1 em {
+  color: var(--pool-b-primary);
+  font-style: italic;
+}
+
+.sub {
+  max-width: 620px;
+  color: var(--t2);
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.85;
+}
+
+.meta {
+  margin-top: 18px;
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--t3);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.chip.study {
+  border-color: var(--pool-b-chip-border);
+  background: var(--pool-b-chip);
+  color: var(--pool-b-primary);
+}
+
+.table-wrap {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(18, 17, 24, 0.72);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.34);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead th {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--t4);
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 13px 14px;
+  text-align: left;
+}
+
+tbody td {
+  font-size: 12px;
+  color: var(--t2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  padding: 12px 14px;
+  vertical-align: middle;
+}
+
+tbody tr:last-child td { border-bottom: 0; }
+
+.group td {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--star-mid);
+  background: rgba(255, 255, 255, 0.02);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 10px 14px;
+}
+
+.token {
+  font-family: 'DM Mono', monospace;
+  color: var(--t1);
+  font-size: 11px;
+}
+
+.value {
+  font-family: 'DM Mono', monospace;
+  color: var(--pool-b-primary);
+  font-size: 11px;
+}
+
+.swatch {
+  width: 28px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+.note {
+  margin-top: 14px;
+  color: var(--t3);
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+@media (max-width: 720px) {
+  .wrap { padding: 0 14px 52px; }
+  .hero { padding-top: 54px; }
+  h1 { font-size: clamp(34px, 12vw, 56px); line-height: 0.98; }
+  thead th:nth-child(4), tbody td:nth-child(4) { display: none; }
+}
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eye">Pool B Corridor Color System</div>
+      <h1>Calmer Academic <em>Study Palette</em></h1>
+      <p class="sub">
+        Token-only blueprint for Pool B study experiences. Built on existing Connexa dark glass language with
+        sage-aqua emphasis for focus, clarity, and low-fatigue reading. Accessibility baseline is WCAG AA for primary
+        foreground on base surfaces.
+      </p>
+      <div class="meta">
+        <span class="chip study">Pool B Study</span>
+        <span class="chip">Token Table</span>
+        <span class="chip">AA Baseline</span>
+      </div>
+    </section>
+
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Value</th>
+            <th>Role</th>
+            <th>Usage</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="group"><td colspan="4">Foundation Surfaces</td></tr>
+          <tr>
+            <td class="token">--void</td>
+            <td class="value"><span class="swatch" style="background:#09080c;"></span>#09080c</td>
+            <td>Global backdrop</td>
+            <td>App shell and immersive scene background.</td>
+          </tr>
+          <tr>
+            <td class="token">--base</td>
+            <td class="value"><span class="swatch" style="background:#0d0c11;"></span>#0d0c11</td>
+            <td>Primary surface</td>
+            <td>Main page canvas under content layers.</td>
+          </tr>
+          <tr>
+            <td class="token">--lift</td>
+            <td class="value"><span class="swatch" style="background:#121118;"></span>#121118</td>
+            <td>Raised base</td>
+            <td>Cards and blocks with soft separation.</td>
+          </tr>
+          <tr>
+            <td class="token">--raised</td>
+            <td class="value"><span class="swatch" style="background:#171622;"></span>#171622</td>
+            <td>High-elevation base</td>
+            <td>Menus, sheets, and interactive containers.</td>
+          </tr>
+          <tr>
+            <td class="token">--pool-b-surface</td>
+            <td class="value"><span class="swatch" style="background:rgba(18,17,24,0.88);"></span>rgba(18,17,24,0.88)</td>
+            <td>Study card fill</td>
+            <td>Pool B discover and session cards.</td>
+          </tr>
+
+          <tr class="group"><td colspan="4">Text Spectrum</td></tr>
+          <tr>
+            <td class="token">--t1</td>
+            <td class="value"><span class="swatch" style="background:#f4f0e8;"></span>#f4f0e8</td>
+            <td>Primary text</td>
+            <td>Headlines and critical labels on dark surfaces.</td>
+          </tr>
+          <tr>
+            <td class="token">--t2</td>
+            <td class="value"><span class="swatch" style="background:#c8c0b0;"></span>#c8c0b0</td>
+            <td>Secondary text</td>
+            <td>Body copy, supporting stats, metadata.</td>
+          </tr>
+          <tr>
+            <td class="token">--t3</td>
+            <td class="value"><span class="swatch" style="background:#7a7268;"></span>#7a7268</td>
+            <td>Tertiary text</td>
+            <td>Hints, labels, low-priority helper copy.</td>
+          </tr>
+          <tr>
+            <td class="token">--t4</td>
+            <td class="value"><span class="swatch" style="background:#4a4540;"></span>#4a4540</td>
+            <td>Muted text</td>
+            <td>Disabled states and subtle separators.</td>
+          </tr>
+
+          <tr class="group"><td colspan="4">Pool B Study Accents</td></tr>
+          <tr>
+            <td class="token">--pool-b-primary</td>
+            <td class="value"><span class="swatch" style="background:#8ab87a;"></span>#8ab87a</td>
+            <td>Primary accent</td>
+            <td>Active chips, presence "now", study highlight.</td>
+          </tr>
+          <tr>
+            <td class="token">--pool-b-secondary</td>
+            <td class="value"><span class="swatch" style="background:#7ab8c8;"></span>#7ab8c8</td>
+            <td>Secondary accent</td>
+            <td>Context gradients, secondary emphasis, neutral-cool balance.</td>
+          </tr>
+          <tr>
+            <td class="token">--pool-b-chip</td>
+            <td class="value"><span class="swatch" style="background:rgba(138,184,122,0.1);"></span>rgba(138,184,122,0.1)</td>
+            <td>Active chip fill</td>
+            <td>Selected filter chips and focused toggles.</td>
+          </tr>
+          <tr>
+            <td class="token">--pool-b-chip-border</td>
+            <td class="value"><span class="swatch" style="background:rgba(138,184,122,0.3);"></span>rgba(138,184,122,0.3)</td>
+            <td>Active chip border</td>
+            <td>Boundary definition for selected controls.</td>
+          </tr>
+          <tr>
+            <td class="token">--pool-b-ambient</td>
+            <td class="value"><span class="swatch" style="background:rgba(138,184,122,0.05);"></span>rgba(138,184,122,0.05)</td>
+            <td>Ambient wash</td>
+            <td>Low-contrast overlays for calm scene shaping.</td>
+          </tr>
+
+          <tr class="group"><td colspan="4">Feedback, Borders, and Focus</td></tr>
+          <tr>
+            <td class="token">--pool-b-border-soft</td>
+            <td class="value"><span class="swatch" style="background:rgba(138,184,122,0.18);"></span>rgba(138,184,122,0.18)</td>
+            <td>Soft border</td>
+            <td>Ambient bars and passive study surfaces.</td>
+          </tr>
+          <tr>
+            <td class="token">--pool-b-border-strong</td>
+            <td class="value"><span class="swatch" style="background:rgba(138,184,122,0.34);"></span>rgba(138,184,122,0.34)</td>
+            <td>Strong border</td>
+            <td>Knocked card state and selected high-attention boundary.</td>
+          </tr>
+          <tr>
+            <td class="token">--pool-b-focus</td>
+            <td class="value"><span class="swatch" style="background:rgba(138,184,122,0.85);"></span>rgba(138,184,122,0.85)</td>
+            <td>Focus ring</td>
+            <td>Keyboard focus and accessibility-visible outline.</td>
+          </tr>
+          <tr>
+            <td class="token">--pool-b-glow</td>
+            <td class="value"><span class="swatch" style="background:rgba(138,184,122,0.32);"></span>rgba(138,184,122,0.32)</td>
+            <td>Primary glow</td>
+            <td>Pulses and presence dots, max one glow element per card.</td>
+          </tr>
+          <tr>
+            <td class="token">--pool-b-glow-alt</td>
+            <td class="value"><span class="swatch" style="background:rgba(122,184,200,0.24);"></span>rgba(122,184,200,0.24)</td>
+            <td>Secondary glow</td>
+            <td>Background halos and supportive atmospheric highlights.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <p class="note">
+      Note: Keep readable content on <code>--void</code>, <code>--base</code>, and <code>--lift</code> using
+      <code>--t1</code> or <code>--t2</code> for WCAG AA-friendly contrast in Pool B study flows.
+    </p>
+  </main>
+</body>
+</html>

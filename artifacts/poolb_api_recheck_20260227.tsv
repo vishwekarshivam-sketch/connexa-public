@@ -1,0 +1,9 @@
+step\tendpoint\tstatus
+1\t/api/study/session propose_start\t200
+2\t/api/study/session accept_start\t200
+3\t/api/study/checkpoint\t200
+4\t/api/study/presence\t200
+5\t/api/study/rematch\t200
+6\t/api/study/lobby/join\t200
+7\t/api/study/lobby/leave\t200
+NEG\t/api/study/presence outsider\t400

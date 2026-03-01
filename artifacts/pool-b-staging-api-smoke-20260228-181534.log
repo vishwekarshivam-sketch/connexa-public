@@ -1,0 +1,12 @@
+[1/6] weekly stats GET
+{"error":"Unauthorized"}
+[2/6] boss GET
+{"error":"Unauthorized"}
+[3/6] boss progress (+5) POST
+{"error":"Unauthorized"}
+[4/6] existing sessions route smoke GET (expect app-specific response)
+{"error":"Unauthorized"}
+[5/6] boss archive POST (anchor-only; non-anchor should fail cleanly)
+{"error":"Unauthorized"}
+[6/6] boss GET (post-action state)
+{"error":"Unauthorized"}

@@ -1,8 +1,13 @@
 'use client'
+
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import type { RealtimePostgresInsertPayload } from '@supabase/supabase-js'
+import AppTopDiscoverCta from '@/components/AppTopDiscoverCta'
+import { OpenArrowIcon } from '@/components/icons'
+import { PoolBAccentChip, PoolBGlassPanel, PoolBSectionHeader } from '@/components/poolb'
+import styles from './chat-inbox.module.css'
 
 type ChatThread = {
   matchId: string
@@ -12,22 +17,39 @@ type ChatThread = {
   lastAt: string
   pool: 'A' | 'B'
   status: 'active' | 'closed'
+  studyStatus?: 'proposed' | 'active' | 'closed' | 'declined' | 'expired' | null
+  studyTopic?: string | null
+  unreadCount: number
+}
+
+type Pool = 'A' | 'B'
+
+const POOL_KEY = 'connexa_active_pool'
+
+function formatTime(iso: string): string {
+  const d = new Date(iso)
+  const now = new Date()
+  const diffDays = Math.floor((now.getTime() - d.getTime()) / 86400000)
+  if (diffDays === 0) return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+  if (diffDays === 1) return 'Yesterday'
+  if (diffDays < 7) return d.toLocaleDateString('en-US', { weekday: 'short' })
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
 export default function ChatInboxPage() {
   const supabase = createClient()
   const [threads, setThreads] = useState<ChatThread[]>([])
   const [loading, setLoading] = useState(true)
-  const [currentUserId, setCurrentUserId] = useState('')
+  const [activePool, setActivePool] = useState<Pool>('A')
 
-  async function loadThreads() {
-    const { data: { user } } = await supabase.auth.getUser()
+  const loadThreads = async () => {
+    const { data: authData } = await supabase.auth.getUser()
+    const user = authData.user
     if (!user) {
       setLoading(false)
       return
     }
 
-    setCurrentUserId(user.id)
     await supabase.rpc('run_due_match_drops')
 
     const { data: matches } = await supabase
@@ -41,10 +63,17 @@ export default function ChatInboxPage() {
       return
     }
 
-    const built = await Promise.all(matches.map(async (match: any) => {
+    const built = await Promise.all(matches.map(async (match: {
+      id: string
+      created_at: string
+      user1: string
+      user2: string
+      pool: 'A' | 'B'
+      status: 'active' | 'closed'
+    }) => {
       const otherId = match.user1 === user.id ? match.user2 : match.user1
 
-      const [{ data: profile }, { data: lastMessage }] = await Promise.all([
+      const [{ data: profile }, { data: lastMessage }, { data: latestSession }, { count: unreadCount }] = await Promise.all([
         supabase
           .from('profiles')
           .select('name, photos')
@@ -56,7 +85,22 @@ export default function ChatInboxPage() {
           .eq('match_id', match.id)
           .order('created_at', { ascending: false })
           .limit(1)
-          .maybeSingle()
+          .maybeSingle(),
+        match.pool === 'B'
+          ? supabase
+              .from('study_pool_sessions')
+              .select('status, topic, auto_close_at, created_at')
+              .eq('match_id', match.id)
+              .order('created_at', { ascending: false })
+              .limit(1)
+              .maybeSingle()
+          : Promise.resolve({ data: null } as { data: null }),
+        supabase
+          .from('messages')
+          .select('id', { count: 'exact', head: true })
+          .eq('match_id', match.id)
+          .neq('sender_id', user.id)
+          .is('seen_at', null),
       ])
 
       return {
@@ -65,10 +109,17 @@ export default function ChatInboxPage() {
         photo: typeof profile?.photos?.[0] === 'string' ? profile.photos[0] : '',
         preview: match.status === 'closed'
           ? 'Conversation closed'
-          : (lastMessage?.content || 'You matched. Start the conversation!'),
-        lastAt: lastMessage?.created_at || match.created_at,
+          : match.pool === 'B' && latestSession?.status === 'active'
+            ? `Study live · ${latestSession.topic || 'Topic not set'}`
+            : match.pool === 'B' && latestSession?.status === 'proposed'
+              ? `Session proposal · ${latestSession.topic || 'Topic not set'}`
+              : (lastMessage?.content || 'The corridor opens. Start with a signal.'),
+        lastAt: lastMessage?.created_at || latestSession?.created_at || match.created_at,
         pool: match.pool,
-        status: match.status
+        status: match.status,
+        studyStatus: latestSession?.status || null,
+        studyTopic: latestSession?.topic || null,
+        unreadCount: unreadCount || 0,
       } as ChatThread
     }))
 
@@ -78,123 +129,114 @@ export default function ChatInboxPage() {
   }
 
   useEffect(() => {
-    loadThreads()
+    void loadThreads()
 
     const channel = supabase
-      .channel('chat-inbox-live')
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'messages' },
-        (_payload: RealtimePostgresInsertPayload<{ [key: string]: any }>) => {
-          loadThreads()
-        }
-      )
+      .channel('chat-inbox-v3-live')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (_payload: RealtimePostgresInsertPayload<{ [key: string]: unknown }>) => {
+        void loadThreads()
+      })
       .subscribe()
 
     return () => {
       supabase.removeChannel(channel)
     }
+  }, [supabase])
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem(POOL_KEY)
+    if (saved === 'A' || saved === 'B') {
+      setActivePool(saved)
+    }
+
+    const onPoolChange = (event: Event) => {
+      const next = (event as CustomEvent<Pool>).detail
+      if (next === 'A' || next === 'B') {
+        setActivePool(next)
+      }
+    }
+
+    window.addEventListener('connexa:pool-change', onPoolChange as EventListener)
+    return () => window.removeEventListener('connexa:pool-change', onPoolChange as EventListener)
   }, [])
 
+  const filteredThreads = useMemo(
+    () => threads.filter((thread) => thread.pool === activePool),
+    [activePool, threads],
+  )
+
   const title = useMemo(() => {
-    if (loading) return 'Loading chats...'
-    return `${threads.length} active conversation${threads.length === 1 ? '' : 's'}`
-  }, [loading, threads.length])
+    if (loading) return 'Aligning your signal ledger…'
+    return `${filteredThreads.length} active threads`
+  }, [filteredThreads.length, loading])
 
   return (
-    <div
-      className="flex flex-col min-h-screen pb-24"
-      style={{
-        background:
-          'radial-gradient(circle at 10% 2%, rgba(247,185,132,0.26), transparent 24%), radial-gradient(circle at 92% 0%, rgba(123,28,28,0.16), transparent 30%), var(--warm-white)'
-      }}
-    >
-      <div className="px-4 pt-4 pb-3">
-        <div className="glass-ticket glass-ticket-head px-4 py-3">
-          <h1 className="font-display-premium text-5xl leading-none" style={{ color: '#2f1515' }}>Chats</h1>
-          <p className="text-sm mt-1" style={{ color: '#755151' }}>{title}</p>
-        </div>
-      </div>
+    <div className={styles.page}>
+      <AppTopDiscoverCta />
 
-      <div className="flex-1 px-4 py-4">
+      <header className={styles.header}>
+        <PoolBGlassPanel size="md" className={styles.headerPanel}>
+          <p className={styles.eyebrow}>CLUSTER · /chat</p>
+          <PoolBSectionHeader title="Signal threads" meta={title} />
+        </PoolBGlassPanel>
+      </header>
+
+      <main className={styles.main}>
         {loading ? (
-          <div className="h-full flex items-center justify-center rounded-2xl glass-ticket">
-            <p style={{ color: '#6f4d4d' }}>Syncing conversations...</p>
-          </div>
-        ) : threads.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center rounded-2xl glass-ticket">
-            <div className="text-6xl mb-4">💬</div>
-            <h2 className="font-display-premium text-4xl leading-none mb-2" style={{ color: '#2d1414' }}>No chats yet</h2>
-            <p className="text-sm mb-6" style={{ color: '#6f4d4d' }}>
-              Your matches will appear here once someone sends a message.
-            </p>
-            <Link
-              href="/matches"
-              className="pearl-cta px-6 py-3 rounded-xl font-semibold text-sm text-white no-underline"
-            >
-              Go to Matches
-            </Link>
-          </div>
+          <PoolBGlassPanel className={styles.emptyBox}>
+            <p className={styles.emptyCopy}>Syncing conversations…</p>
+          </PoolBGlassPanel>
+        ) : filteredThreads.length === 0 ? (
+          <PoolBGlassPanel className={styles.emptyBox}>
+            <h2 className={styles.emptyTitle}>No threads yet</h2>
+            <p className={styles.emptyCopy}>Your matches appear here once someone sends the first signal.</p>
+            <Link href="/matches" className={styles.cta}>Go to Matches</Link>
+          </PoolBGlassPanel>
         ) : (
-          <div className="frosted-conversation-rail flex flex-col gap-2">
-            {threads.map(thread => (
-              <Link
-                key={thread.matchId}
-                href={`/chat/${thread.matchId}`}
-                className="glass-ticket glass-ticket-row p-3 rounded-2xl flex items-center gap-3 no-underline"
-              >
-                <div
-                  className="rounded-full overflow-hidden flex items-center justify-center flex-shrink-0 text-2xl"
-                  style={{
-                    width: 54,
-                    height: 54,
-                    minWidth: 54,
-                    minHeight: 54,
-                    background: 'linear-gradient(135deg, #C4956A, #7B3F2A)'
-                  }}
+          <div className={styles.list}>
+            {filteredThreads.map((thread, index) => {
+              const isUnread = thread.unreadCount > 0 && thread.status !== 'closed'
+              return (
+                <Link
+                  key={thread.matchId}
+                  href={`/chat/${thread.matchId}`}
+                  className={`${styles.row} ${isUnread ? styles.rowUnread : ''}`}
+                  style={{ animationDelay: `${index * 30}ms` }}
                 >
-                  {thread.photo
-                    ? <img src={thread.photo} alt={`${thread.name} avatar`} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                    : '🧑‍🎓'}
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="font-semibold text-sm truncate m-0" style={{ color: '#2f1717' }}>{thread.name}</p>
-                    <p className="text-xs whitespace-nowrap m-0" style={{ color: '#775353' }}>
-                      {new Date(thread.lastAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
-                    </p>
+                  <span className={`${styles.rowRail} ${thread.pool === 'B' ? styles.railB : styles.railA}`} />
+                  <div className={styles.avatar}>
+                    {thread.photo
+                      ? <img src={thread.photo} alt={`${thread.name} avatar`} className={styles.avatarImg} />
+                      : <span className={styles.avatarInitial}>{(thread.name || '?').trim().slice(0, 1).toUpperCase()}</span>}
+                    {isUnread ? <span className={styles.unreadDot} /> : null}
                   </div>
-                  <div className="flex items-center gap-2 mt-0.5">
-                    <span
-                      className="text-[10px] px-2 py-0.5 rounded-full font-semibold"
-                      style={{
-                        background: thread.pool === 'A' ? 'rgba(123,28,28,0.12)' : 'rgba(31,63,102,0.12)',
-                        color: thread.pool === 'A' ? '#7d241d' : '#1f3f66'
-                      }}
-                    >
-                      {thread.pool === 'A' ? 'Pool A' : 'Pool B'}
-                    </span>
-                    {thread.status === 'closed' && (
-                      <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold"
-                        style={{ background: 'rgba(0,0,0,0.08)', color: '#5f3f3f' }}>
-                        Closed
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs truncate mt-0.5 m-0" style={{ color: '#6f4d4d' }}>
-                    {thread.preview}
-                  </p>
-                </div>
 
-                <span className="text-xs font-semibold chat-open-pill">Open →</span>
-              </Link>
-            ))}
+                  <div className={styles.copyBlock}>
+                    <div className={styles.rowTop}>
+                      <p className={styles.name}>{thread.name}</p>
+                      <p className={styles.time}>{formatTime(thread.lastAt)}</p>
+                    </div>
+
+                    <div className={styles.badgeRow}>
+                      <PoolBAccentChip tone={thread.pool === 'B' ? 'sage' : 'rose'}>
+                        {thread.pool === 'B' ? 'Pool B' : 'Pool A'}
+                      </PoolBAccentChip>
+                      {thread.pool === 'B' && thread.studyStatus === 'active' && (
+                        <PoolBAccentChip tone="aqua">Study Live</PoolBAccentChip>
+                      )}
+                      {thread.status === 'closed' && <PoolBAccentChip tone="neutral">Closed</PoolBAccentChip>}
+                    </div>
+
+                    <p className={styles.preview}>{thread.preview}</p>
+                  </div>
+
+                  <span className={styles.openPill}>Open <OpenArrowIcon size={12} /></span>
+                </Link>
+              )
+            })}
           </div>
         )}
-      </div>
-
-      {currentUserId ? null : null}
+      </main>
     </div>
   )
 }

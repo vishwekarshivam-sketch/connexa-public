@@ -1,0 +1,4 @@
+interface:
+  display_name: "Astronomical UI Architect"
+  short_description: "Design astronomy-driven Connexa UI systems"
+  default_prompt: "Use $connexa-astronomical-ui-architect to propose astronomy-driven UI concepts, motion systems, and interaction patterns for Connexa."

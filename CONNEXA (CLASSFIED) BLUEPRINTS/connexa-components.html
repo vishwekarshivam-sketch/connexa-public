@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexa — Component Behaviour Spec</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --void:#09080c;--base:#0d0c11;--lift:#121118;--raised:#171622;--float:#1d1c2a;
+  --gold:#e8c96a;--gold-mid:#c9a84c;--gold-dim:#8a7040;--ember:#c06820;--filament:#e09030;
+  --t1:#f4f0e8;--t2:#c8c0b0;--t3:#7a7268;--t4:#4a4540;
+  --g-bg:rgba(255,255,255,0.055);--g-bd:rgba(255,255,255,0.10);--g-sh:rgba(255,255,255,0.07);
+  --g-bgh:rgba(255,255,255,0.085);--g-bdh:rgba(255,255,255,0.18);
+  --ab:#a89fd4;--ac:#7ab8c8;--ad:#c87878;--ae:#8ab87a;
+  --r2:12px;--r3:16px;--r4:20px;--r6:100px;
+  --ease-out:cubic-bezier(0.16,1,0.3,1);
+  --ease-spring:cubic-bezier(0.34,1.4,0.64,1);
+  --ease-glass:cubic-bezier(0.25,0.46,0.45,0.94);
+  --ease-in:cubic-bezier(0.4,0,1,1);
+}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--void);color:var(--t1);min-height:100vh;overflow-x:hidden;line-height:1.6;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(168,159,212,0.06),transparent 55%),radial-gradient(ellipse 50% 60% at 85% 20%,rgba(232,201,106,0.05),transparent 55%),radial-gradient(ellipse 80% 40% at 50% 100%,rgba(192,104,32,0.07),transparent 50%),radial-gradient(ellipse 100% 100% at 50% 50%,var(--base),var(--void));pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.5;mix-blend-mode:overlay;}
+.wrap{max-width:1040px;margin:0 auto;padding:0 28px;position:relative;z-index:1;}
+
+/* ── HERO ── */
+.hero{padding:80px 0 72px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:80px;}
+.hero-eye{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.35em;text-transform:uppercase;color:var(--gold-mid);margin-bottom:22px;display:flex;align-items:center;gap:12px;}
+.hero-eye::before{content:'';display:inline-block;width:20px;height:1px;background:var(--gold);}
+h1.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(46px,7vw,90px);font-weight:300;line-height:.93;letter-spacing:-.025em;margin-bottom:16px;}
+h1.hero-title em{font-style:italic;color:var(--gold);}
+.hero-sub{font-size:14px;font-weight:300;color:var(--t2);max-width:640px;line-height:1.85;margin-top:18px;margin-bottom:32px;}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.hero-chip{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;padding:7px 14px;border:1px solid rgba(255,255,255,.08);color:var(--t3);background:rgba(255,255,255,.03);border-radius:4px;}
+
+/* ── SECTION ── */
+.section{margin-bottom:96px;}
+.sec-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-mid);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.sec-tag .n{color:var(--t4);}
+.sec-tag::after{content:'';flex:1;max-width:60px;height:1px;background:rgba(255,255,255,.06);}
+h2.sec-head{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4vw,52px);font-weight:300;line-height:1.05;letter-spacing:-.015em;margin-bottom:18px;}
+h2.sec-head em{font-style:italic;color:var(--gold);}
+.sec-lead{font-size:13.5px;font-weight:300;color:var(--t2);max-width:680px;line-height:1.9;margin-bottom:44px;}
+.divider{height:1px;background:linear-gradient(90deg,var(--gold-dim),rgba(255,255,255,.04) 50%,transparent);margin:80px 0;opacity:.5;}
+
+/* ── COMPONENT BLOCK ── */
+.comp-block{margin-bottom:48px;}
+.comp-name{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-mid);margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.comp-name::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold-mid);box-shadow:0 0 6px rgba(201,168,76,.4);}
+.comp-name .class{color:var(--ac);font-size:8px;letter-spacing:.14em;}
+.comp-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-style:italic;color:var(--t1);margin-bottom:16px;line-height:1.1;}
+
+/* State grid */
+.state-grid{display:flex;flex-direction:column;gap:2px;border-radius:var(--r3);overflow:hidden;}
+.state-row{display:grid;grid-template-columns:140px 1fr 1fr;gap:1px;background:rgba(255,255,255,.04);}
+.state-row.header{background:rgba(255,255,255,.025);}
+.state-cell{background:var(--lift);padding:16px 20px;}
+.state-cell.header-cell{background:rgba(255,255,255,.02);}
+.state-lbl{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.24em;text-transform:uppercase;color:var(--t4);}
+.state-name{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;color:var(--t2);margin-bottom:4px;}
+.state-visual{font-size:12px;font-weight:300;color:var(--t3);line-height:1.7;}
+.state-visual strong{color:var(--t1);font-weight:500;}
+.state-visual code{font-family:'DM Mono',monospace;font-size:9.5px;color:var(--ac);background:rgba(122,184,200,.08);padding:1px 6px;border-radius:3px;}
+.state-timing{font-family:'DM Mono',monospace;font-size:8.5px;letter-spacing:.1em;color:var(--gold-dim);line-height:1.8;}
+.state-timing .fast{color:var(--ae);}
+.state-timing .mid{color:var(--gold-mid);}
+.state-timing .slow{color:var(--ember);}
+.state-timing .micro{color:var(--ac);}
+
+/* Transition arrow */
+.trans-row{display:flex;align-items:center;gap:10px;padding:8px 20px;background:rgba(255,255,255,.015);border-top:1px solid rgba(255,255,255,.04);}
+.trans-from{font-family:'DM Mono',monospace;font-size:8.5px;color:var(--t4);}
+.trans-arrow{color:var(--gold-dim);font-size:10px;flex-shrink:0;}
+.trans-to{font-family:'DM Mono',monospace;font-size:8.5px;color:var(--gold-mid);}
+.trans-detail{font-size:11.5px;font-weight:300;color:var(--t3);margin-left:auto;}
+
+/* Gesture table */
+.gesture-grid{display:flex;flex-direction:column;gap:1px;background:rgba(255,255,255,.04);border-radius:var(--r2);overflow:hidden;margin-top:20px;}
+.gesture-row{display:grid;grid-template-columns:120px 160px 1fr;gap:1px;background:rgba(255,255,255,.04);}
+.gesture-row.hd{background:rgba(255,255,255,.025);}
+.gesture-cell{background:var(--lift);padding:14px 18px;}
+.gesture-cell.hd-cell{background:rgba(255,255,255,.02);}
+
+/* Insight */
+.insight{background:var(--g-bg);border:1px solid var(--g-bd);border-left:3px solid var(--ab);border-radius:var(--r2);padding:18px 22px;margin:20px 0;position:relative;overflow:hidden;}
+.insight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--g-sh) 50%,transparent);}
+.insight-lbl{font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--ab);margin-bottom:7px;}
+.insight p{font-size:12.5px;font-weight:300;color:var(--t2);line-height:1.85;}
+.insight p strong{color:var(--t1);font-weight:500;}
+.insight.gold{border-left-color:var(--gold-mid);}.insight.gold .insight-lbl{color:var(--gold-mid);}
+.insight.rose{border-left-color:var(--ad);}.insight.rose .insight-lbl{color:var(--ad);}
+.insight.sage{border-left-color:var(--ae);}.insight.sage .insight-lbl{color:var(--ae);}
+.insight.ember{border-left-color:var(--filament);}.insight.ember .insight-lbl{color:var(--filament);}
+
+/* CSS block */
+.css-block{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.07);border-radius:var(--r2);padding:20px 22px;margin:16px 0;overflow-x:auto;}
+.css-block pre{font-family:'DM Mono',monospace;font-size:10.5px;line-height:2;color:var(--t3);letter-spacing:.04em;}
+.css-block pre .prop{color:var(--ac);}
+.css-block pre .val{color:var(--gold-mid);}
+.css-block pre .cmt{color:var(--t4);}
+.css-block pre .sel{color:var(--ab);}
+
+/* Motion ref pill strip */
+.motion-pills{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0;}
+.mpill{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.14em;text-transform:uppercase;padding:5px 12px;border-radius:var(--r6);border:1px solid;}
+.mpill.micro{color:var(--ac);border-color:rgba(122,184,200,.25);background:rgba(122,184,200,.06);}
+.mpill.fast{color:var(--ae);border-color:rgba(138,184,122,.25);background:rgba(138,184,122,.06);}
+.mpill.mid{color:var(--gold-mid);border-color:rgba(201,168,76,.25);background:rgba(201,168,76,.06);}
+.mpill.slow{color:var(--ember);border-color:rgba(192,104,32,.25);background:rgba(192,104,32,.06);}
+.mpill.scene{color:var(--ad);border-color:rgba(200,120,120,.25);background:rgba(200,120,120,.06);}
+
+/* FOOTER */
+.footer{border-top:1px solid rgba(255,255,255,.06);padding:44px 0 64px;display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:80px;}
+.footer-brand{font-family:'Cormorant Garamond',serif;font-size:28px;font-style:italic;color:var(--gold);letter-spacing:-.01em;}
+.footer-tagline{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--t4);margin-top:4px;}
+.footer-note{font-family:'DM Mono',monospace;font-size:9px;color:var(--t4);text-align:right;line-height:2;letter-spacing:.08em;text-transform:uppercase;}
+
+@keyframes fade-up{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.section{animation:fade-up .5s var(--ease-out) both;}
+.section:nth-child(1){animation-delay:.04s;}.section:nth-child(2){animation-delay:.08s;}
+.section:nth-child(3){animation-delay:.12s;}.section:nth-child(4){animation-delay:.16s;}
+.section:nth-child(5){animation-delay:.20s;}.section:nth-child(6){animation-delay:.24s;}
+.section:nth-child(7){animation-delay:.28s;}.section:nth-child(8){animation-delay:.32s;}
+.section:nth-child(9){animation-delay:.36s;}.section:nth-child(10){animation-delay:.40s;}
+
+@media(max-width:700px){
+  .state-row{grid-template-columns:100px 1fr;}.state-row.header .state-cell:last-child{display:none;}.state-row .state-cell:last-child{display:none;}.gesture-row{grid-template-columns:1fr 1fr;}.gesture-row .gesture-cell:last-child{grid-column:1/-1;}.footer{flex-direction:column;}.footer-note{text-align:left;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eye">Connexa · IIT Bombay · Component Behaviour Spec v1.0</div>
+  <h1 class="hero-title">Every state.<br>Every <em>transition.</em></h1>
+  <p class="hero-sub">How every component in the live codebase moves, responds, and fails. Built from the actual class names, motion tokens, and interaction patterns. The DS tells you what things look like. This tells you how they behave.</p>
+  <div class="hero-chips">
+    <div class="hero-chip">Buttons — 4 types</div>
+    <div class="hero-chip">Inputs & Textareas</div>
+    <div class="hero-chip">Toggle Switch</div>
+    <div class="hero-chip">Chip / Tag Select</div>
+    <div class="hero-chip">Toast System</div>
+    <div class="hero-chip">Bottom Nav</div>
+    <div class="hero-chip">Profile Card</div>
+    <div class="hero-chip">Chat Composer</div>
+    <div class="hero-chip">Chat Bubble</div>
+    <div class="hero-chip">Progress Indicator</div>
+    <div class="hero-chip">Match Overlay</div>
+    <div class="hero-chip">Photo Upload Slot</div>
+  </div>
+</div>
+
+<!-- MOTION REFERENCE — pinned at top -->
+<div class="section">
+  <div class="sec-tag"><span class="n">00</span> Motion Reference</div>
+  <h2 class="sec-head">The five <em>durations.</em></h2>
+  <p class="sec-lead">Every timing value in this document maps to one of these five tiers. Nothing is arbitrary. Every component section references these tokens by name.</p>
+
+  <div class="motion-pills">
+    <span class="mpill micro">Micro · 120ms · ease-spring · touch feedback</span>
+    <span class="mpill fast">Fast · 220ms · ease-glass · hover, chip select, tab slide</span>
+    <span class="mpill mid">Mid · 380ms · ease-out · card entrance, sheet open, modal</span>
+    <span class="mpill slow">Slow · 600ms · ease-out · star ignite, OTP success, line draw</span>
+    <span class="mpill scene">Scene · 900ms · ease-out · match reveal, corridor form</span>
+  </div>
+
+  <div class="css-block">
+    <pre><span class="cmt">/* Four easing curves — use these exact values */</span>
+<span class="sel">--ease-out</span>:   <span class="val">cubic-bezier(0.16, 1, 0.3, 1)</span>;      <span class="cmt">/* entrances */</span>
+<span class="sel">--ease-spring</span>: <span class="val">cubic-bezier(0.34, 1.4, 0.64, 1)</span>;   <span class="cmt">/* clicks, chip select */</span>
+<span class="sel">--ease-glass</span>:  <span class="val">cubic-bezier(0.25, 0.46, 0.45, 0.94)</span>; <span class="cmt">/* glass hover, focus */</span>
+<span class="sel">--ease-in</span>:     <span class="val">cubic-bezier(0.4, 0, 1, 1)</span>;          <span class="cmt">/* exits only */</span></pre>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 01: PRIMARY CTA BUTTON ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">01</span> Buttons</div>
+  <h2 class="sec-head">Four types, one <em>standard.</em></h2>
+  <p class="sec-lead">Four button variants live in the codebase: <code style="font-family:'DM Mono',monospace;font-size:11px;color:var(--ac)">powai-cta</code> (onboarding primary), <code style="font-family:'DM Mono',monospace;font-size:11px;color:var(--ac)">pearl-cta</code> (app primary), <code style="font-family:'DM Mono',monospace;font-size:11px;color:var(--ac)">glass pill</code> (nav/back), and <code style="font-family:'DM Mono',monospace;font-size:11px;color:var(--ac)">chat-send</code> (composer). All share the same press physics. They differ in visual language only.</p>
+
+  <!-- powai-cta -->
+  <div class="comp-block">
+    <div class="comp-name"><span class="class">.powai-cta</span> Onboarding Primary CTA</div>
+    <div class="comp-title">The gate to the next step.</div>
+    <div class="state-grid">
+      <div class="state-row header">
+        <div class="state-cell header-cell"><div class="state-lbl">State</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Visual</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Timing & CSS</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Locked / Disabled</div></div>
+        <div class="state-cell"><div class="state-visual">Opacity <strong>0.40</strong>. Background: warm-maroon gradient muted. Cursor: <code>default</code>. No hover response. Label text reflects missing condition — <strong>"Add at least one photo to continue"</strong> or <strong>"Continue"</strong> greyed.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="micro">transition: none</span><br>opacity: 0.40<br>pointer-events: none<br>cursor: not-allowed</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Unlocked / Ready</div></div>
+        <div class="state-cell"><div class="state-visual">Full opacity. Gradient: <code>from-[#7B1C1C] to-[#9B2C2C]</code>. Box shadow: <code>0 16px 32px rgba(123,28,28,0.30)</code>. Label at full weight. Slight <strong>glow breathe</strong> animation — shadow pulses 0→+4px at 3s loop.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">opacity transition: 220ms ease-glass</span><br><span class="fast">shadow transition: 220ms ease-glass</span><br>glow-breathe: 3s ease-in-out infinite</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Hover</div></div>
+        <div class="state-cell"><div class="state-visual">Shadow deepens by +4px spread. Background lightens by +5% brightness. No transform on desktop hover — transform reserved for :active only.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">220ms ease-glass</span><br>filter: brightness(1.05)<br>box-shadow: +4px spread</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">:active / Tap</div></div>
+        <div class="state-cell"><div class="state-visual">Scale <strong>0.98</strong> instantly. Shadow collapses to near-zero. Creates physical "push" feel. Releases on touchend.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="micro">scale: 0.98 — 120ms ease-spring</span><br>shadow: collapse 120ms<br>release: 220ms ease-out</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Loading / Saving</div></div>
+        <div class="state-cell"><div class="state-visual">Label crossfades to <strong>"Saving…"</strong> or <strong>"Creating Profile…"</strong>. Button becomes disabled (pointer-events: none). No spinner — the label IS the loading indicator. Opacity stays full.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">label crossfade: 150ms ease-glass</span><br>pointer-events: none<br>opacity: 1 (stays full)</div></div>
+      </div>
+    </div>
+
+    <div class="trans-row">
+      <span class="trans-from">disabled</span><span class="trans-arrow">→</span><span class="trans-to">ready</span>
+      <span class="trans-detail">Triggered by form validation passing. Opacity 0.40→1.0, shadow 0→full. <span style="font-family:'DM Mono',monospace;font-size:9px;color:var(--ae)">220ms ease-glass</span>. Smooth — not a snap.</span>
+    </div>
+    <div class="trans-row">
+      <span class="trans-from">ready</span><span class="trans-arrow">→</span><span class="trans-to">loading</span>
+      <span class="trans-detail">On tap. Label text crossfades. Button locks. <span style="font-family:'DM Mono',monospace;font-size:9px;color:var(--ae)">150ms ease-glass</span>.</span>
+    </div>
+    <div class="trans-row">
+      <span class="trans-from">loading</span><span class="trans-arrow">→</span><span class="trans-to">success / page transition</span>
+      <span class="trans-detail">On DB write success: <code>router.push()</code> fires. Page slides out. Button never returns to idle — it's gone with the screen.</span>
+    </div>
+    <div class="trans-row">
+      <span class="trans-from">loading</span><span class="trans-arrow">→</span><span class="trans-to">error</span>
+      <span class="trans-detail">On DB write failure: label returns to ready text, toast fires. Button re-enables. <span style="font-family:'DM Mono',monospace;font-size:9px;color:var(--ae)">220ms ease-glass</span>.</span>
+    </div>
+
+    <div class="insight gold" style="margin-top:20px;">
+      <div class="insight-lbl">Why no spinner</div>
+      <p>Connexa's loading state uses label text, not spinners. A spinner creates a dissociation — the button becomes a widget waiting for a system. A label change keeps the human connection: <strong>"Saving…" means something is happening because of you.</strong> The button stays warm. Reserve spinners for page-level loading states only.</p>
+    </div>
+  </div>
+
+  <!-- pearl-cta -->
+  <div class="comp-block">
+    <div class="comp-name"><span class="class">.pearl-cta</span> App Primary CTA</div>
+    <div class="comp-title">The action inside the app.</div>
+    <div class="state-grid">
+      <div class="state-row header">
+        <div class="state-cell header-cell"><div class="state-lbl">State</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Visual</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Timing</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Default</div></div>
+        <div class="state-cell"><div class="state-visual">Warm cream gradient. <code>background: linear-gradient(136deg, #6f1919, #b35f44)</code>. No external shadow. Pill shape: <code>border-radius: 100px</code> or contextual rounded-xl.</div></div>
+        <div class="state-cell"><div class="state-timing">Static</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">:active</div></div>
+        <div class="state-cell"><div class="state-visual">Scale <strong>0.97</strong>. Same physics as powai-cta. Slightly less travel because smaller button.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="micro">120ms ease-spring</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Loading (Save)</div></div>
+        <div class="state-cell"><div class="state-visual">Label: <strong>"Save"</strong> → <strong>"Saving…"</strong>. Disabled. Full opacity maintained.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">label: 150ms crossfade</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Glass pill back button -->
+  <div class="comp-block">
+    <div class="comp-name"><span class="class">glass pill</span> Back / Navigation Button</div>
+    <div class="comp-title">Return without losing context.</div>
+    <div class="state-grid">
+      <div class="state-row header">
+        <div class="state-cell header-cell"><div class="state-lbl">State</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Visual</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Timing</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Default</div></div>
+        <div class="state-cell"><div class="state-visual">Glass surface. <code>bg-white/10 backdrop-blur-md border-white/20</code>. Inner shine via ::before gradient. Text: t2 (muted white).</div></div>
+        <div class="state-cell"><div class="state-timing">Static</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Hover</div></div>
+        <div class="state-cell"><div class="state-visual">Background opacity +0.03 (→ <code>bg-white/13</code>). Border +0.08. Text brightens to t1. The glass gets slightly more opaque — like breathing in.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">220ms ease-glass</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">:active</div></div>
+        <div class="state-cell"><div class="state-visual">Scale <strong>0.97</strong>. Ripple origin from tap point.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="micro">120ms ease-spring</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- chat-send -->
+  <div class="comp-block">
+    <div class="comp-name"><span class="class">.chat-send</span> Composer Send Button</div>
+    <div class="comp-title">The moment a message becomes real.</div>
+    <div class="state-grid">
+      <div class="state-row header">
+        <div class="state-cell header-cell"><div class="state-lbl">State</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Visual</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Timing</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Disabled (empty input)</div></div>
+        <div class="state-cell"><div class="state-visual">Opacity <strong>0.40</strong>. Label: <strong>"Send"</strong>. Cursor: not-allowed. Triggered by <code>!input.trim()</code> or <code>sending</code> or closed match.</div></div>
+        <div class="state-cell"><div class="state-timing">Static</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Ready (input has text)</div></div>
+        <div class="state-cell"><div class="state-visual">Full opacity. Warm maroon. Cursor: pointer. Transition from disabled is immediate to feel responsive.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">opacity: 120ms ease-glass</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Sending</div></div>
+        <div class="state-cell"><div class="state-visual">Label: <strong>"Send"</strong> → <strong>"Sending…"</strong>. Optimistic message already appears in list. Button locks until DB confirms or fails.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">label: 150ms</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Closed match</div></div>
+        <div class="state-cell"><div class="state-visual">Permanently disabled. Input placeholder: <strong>"This Pool A chat is closed"</strong>. Both input and send remain visually present but non-interactive. Never hidden — users can still read history.</div></div>
+        <div class="state-cell"><div class="state-timing">Static disabled</div></div>
+      </div>
+    </div>
+    <div class="insight rose" style="margin-top:16px;">
+      <div class="insight-lbl">Optimistic UI rule</div>
+      <p>The message appears in the list <strong>before</strong> the DB confirms. A temp ID (negative timestamp) is assigned. On DB failure: the optimistic message is removed, input text is restored, notice fires. <strong>Never show "Sending…" without the message already being visible.</strong> The user should always see their words land first.</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 02: INPUT FIELDS ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">02</span> Input Fields & Textareas</div>
+  <h2 class="sec-head">Where the user <em>speaks.</em></h2>
+  <p class="sec-lead">Three input contexts: onboarding forms (light surface, <code style="font-family:'DM Mono',monospace;font-size:11px;color:var(--ac)">powai-input</code>), auth (dark glass), and chat composer (<code style="font-family:'DM Mono',monospace;font-size:11px;color:var(--ac)">chat-input</code>). All share the same focus ring logic.</p>
+
+  <div class="comp-block">
+    <div class="comp-name"><span class="class">.powai-input</span> Onboarding / Settings Text Input</div>
+    <div class="comp-title">The field that shapes a signal.</div>
+    <div class="state-grid">
+      <div class="state-row header">
+        <div class="state-cell header-cell"><div class="state-lbl">State</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Visual</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Timing</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Empty / Idle</div></div>
+        <div class="state-cell"><div class="state-visual">Background: <code>bg-black/[0.04]</code>. Border: <code>border-black/[0.03]</code>. Placeholder text: <code>text-black/10</code>. Very quiet — almost invisible until touched.</div></div>
+        <div class="state-cell"><div class="state-timing">Static</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Focus</div></div>
+        <div class="state-cell"><div class="state-visual">Background lifts to <code>bg-white</code> (full white). Focus ring: <code>ring-4 ring-[#7B1C1C]/10</code> — 4px maroon ring at 10% opacity. Border sharpens slightly. Text becomes full black. The field "comes alive."</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">background: 220ms ease-glass</span><br><span class="micro">ring: 120ms ease-out</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Filled</div></div>
+        <div class="state-cell"><div class="state-visual">White background maintained when blurred. Text at full opacity. Small dot indicator (<code>bg-[#7B1C1C] h-1 w-1 rounded-full</code>) appears next to field label — signals "answered."</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">dot fade-in: 220ms</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Error (inline)</div></div>
+        <div class="state-cell"><div class="state-visual">Border becomes <code>border-[#7B1C1C]/40</code> (visible maroon). Ring shifts to <code>ring-[#7B1C1C]/20</code>. Error message appears below as small muted text. No shake animation — Connexa doesn't rattle users.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">border: 220ms ease-glass</span><br>message: fade-up 220ms</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Char counter</div></div>
+        <div class="state-cell"><div class="state-visual">Appears in bio/answer textareas. Format: <strong>"140/200"</strong>. Color: <code>text-black/30</code> normally. At limit: <code>text-[#7B1C1C]</code> (maroon). Counter transitions colour at 90% of max — warns before wall.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">color: 220ms ease-glass</span><br>threshold: 90% of max</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="comp-block">
+    <div class="comp-name"><span class="class">.chat-input</span> Conversation Composer</div>
+    <div class="comp-title">Where silence breaks.</div>
+    <div class="state-grid">
+      <div class="state-row header">
+        <div class="state-cell header-cell"><div class="state-lbl">State</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Visual</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Timing</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Idle</div></div>
+        <div class="state-cell"><div class="state-visual">Glass surface. Placeholder: <strong>"Type a message…"</strong> Transparent bg. No border ring.</div></div>
+        <div class="state-cell"><div class="state-timing">Static</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Focused + typing</div></div>
+        <div class="state-cell"><div class="state-visual">Send button unlocks (opacity 0.40 → 1.0) as soon as <code>input.trim()</code> is truthy. The send button change is the focus affordance — the composer itself doesn't change visually.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="micro">send unlock: 120ms</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Disabled (closed match)</div></div>
+        <div class="state-cell"><div class="state-visual">Placeholder text changes to <strong>"This Pool A chat is closed"</strong>. Input and send both <code>disabled</code>. Composer row stays visible — reading history still possible.</div></div>
+        <div class="state-cell"><div class="state-timing">Static disabled state</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 03: TOGGLE ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">03</span> Toggle Switch</div>
+  <h2 class="sec-head">Binary, but never <em>cold.</em></h2>
+
+  <div class="comp-block">
+    <div class="comp-name"><span class="class">.glass-toggle</span> Privacy / Settings Toggle</div>
+    <div class="comp-title">The switch that controls visibility.</div>
+    <div class="state-grid">
+      <div class="state-row header">
+        <div class="state-cell header-cell"><div class="state-lbl">State</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Visual</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Timing</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Off (default)</div></div>
+        <div class="state-cell"><div class="state-visual">Track: glass surface <code>bg-white/10</code>, border <code>border-white/20</code>. Knob: <code>.glass-toggle-knob</code> — small circle, left position. Track: muted / cool.</div></div>
+        <div class="state-cell"><div class="state-timing">Static</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">On (.is-on)</div></div>
+        <div class="state-cell"><div class="state-visual">Track shifts to warm maroon: <code>background: rgba(123,28,28,0.35)</code>. Border: <code>rgba(123,28,28,0.5)</code>. Knob slides to right position. Knob gains slight glow.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">track color: 220ms ease-glass</span><br><span class="fast">knob translate: 220ms ease-spring</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">:active (tap)</div></div>
+        <div class="state-cell"><div class="state-visual">Knob scales to <strong>0.88</strong> on press, springs back on release. Creates compression feel before slide.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="micro">scale: 120ms ease-spring</span><br>release: 220ms ease-spring</div></div>
+      </div>
+    </div>
+
+    <div class="trans-row">
+      <span class="trans-from">off</span><span class="trans-arrow">→</span><span class="trans-to">on</span>
+      <span class="trans-detail">Tap: knob compresses (120ms) → slides right + track warms (220ms) → knob springs to full size (220ms). Three-beat sequence.</span>
+    </div>
+    <div class="trans-row">
+      <span class="trans-from">on</span><span class="trans-arrow">→</span><span class="trans-to">off</span>
+      <span class="trans-detail">Same sequence reversed. Track cools while knob slides left.</span>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 04: CHIPS ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">04</span> Selection Chips</div>
+  <h2 class="sec-head">Choices that <em>light up.</em></h2>
+
+  <div class="comp-block">
+    <div class="comp-name"><span class="class">chip-btn / interest chip / dept chip</span> Multi-select Chips</div>
+    <div class="comp-title">Department, year, interests, looking-for.</div>
+    <div class="state-grid">
+      <div class="state-row header">
+        <div class="state-cell header-cell"><div class="state-lbl">State</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Visual</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Timing</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Unselected</div></div>
+        <div class="state-cell"><div class="state-visual"><code>bg-black/[0.04] text-black/40 border-black/[0.03]</code>. Very low contrast — waiting.</div></div>
+        <div class="state-cell"><div class="state-timing">Static</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Hover</div></div>
+        <div class="state-cell"><div class="state-visual"><code>hover:bg-black/[0.08]</code>. Slightly more present. No transform.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">bg: 220ms ease-glass</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">:active tap</div></div>
+        <div class="state-cell"><div class="state-visual">Scale <strong>0.95</strong>. Physical press confirmation before state commits.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="micro">scale: 120ms ease-spring</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Selected</div></div>
+        <div class="state-cell"><div class="state-visual"><code>bg-[#7B1C1C] text-white border-[#7B1C1C] shadow-lg scale-[1.02]</code>. Checkmark icon (<code>Check w-3 h-3 stroke-[3]</code>) appears left of label. Scale is permanent when selected — chip is "lifted."</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">all: 220ms ease-spring</span><br>check icon: fade-in 150ms<br>scale to 1.02: 220ms ease-spring</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Max reached</div></div>
+        <div class="state-cell"><div class="state-visual">Unselected chips reduce to <code>opacity-0.30</code>. Toast fires: <strong>"4 clubs maximum. Swap one out."</strong> Tapping unselected when maxed has no effect — no visual feedback on the chip itself, only toast.</div></div>
+        <div class="state-cell"><div class="state-timing">toast: see §07<br><span class="fast">opacity dim: 220ms ease-glass</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 05: PROMPT QUESTION CARD ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">05</span> Prompt Question Cards</div>
+  <h2 class="sec-head">Questions that <em>expand.</em></h2>
+
+  <div class="comp-block">
+    <div class="comp-name"><span class="class">.powai-question-card</span> Prompt Selector</div>
+    <div class="comp-title">Select → answer inline.</div>
+    <div class="state-grid">
+      <div class="state-row header">
+        <div class="state-cell header-cell"><div class="state-lbl">State</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Visual</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Timing</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Idle</div></div>
+        <div class="state-cell"><div class="state-visual">Glass card. Index indicator: <strong>"?"</strong> in small left badge. Question text at full opacity. Cursor: pointer.</div></div>
+        <div class="state-cell"><div class="state-timing">Static</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Selected (.is-active)</div></div>
+        <div class="state-cell"><div class="state-visual">Border shifts to maroon. Background warms. Index badge changes <strong>"?"</strong> → <strong>"✓"</strong>. Answer textarea (<code>.powai-answer-card</code>) slides in below the question in the answer section. <strong>Answer and question are spatially linked.</strong></div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">border + bg: 220ms ease-glass</span><br><span class="mid">answer card: slideDown 380ms ease-out</span><br>badge swap: 150ms crossfade</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Deselected</div></div>
+        <div class="state-cell"><div class="state-visual">Returns to idle. Badge: <strong>"✓"</strong> → <strong>"?"</strong>. Answer card slides out. <strong>Answer text is lost</strong> — this is by design, forces commitment to selected prompts.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">border + bg: 220ms ease-glass</span><br><span class="fast">answer card: slideUp 220ms ease-in</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Max (3 selected)</div></div>
+        <div class="state-cell"><div class="state-visual">Unselected cards reduce opacity. Toast: <strong>"Choose exactly 3 prompts."</strong> Tapping a 4th unselected card does nothing.</div></div>
+        <div class="state-cell"><div class="state-timing">toast: see §07</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 06: PHOTO UPLOAD SLOT ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">06</span> Photo Upload Slots</div>
+  <h2 class="sec-head">Five positions, <em>one constellation.</em></h2>
+
+  <div class="comp-block">
+    <div class="comp-name"><span class="class">photo slot (label + input[file])</span> Upload Slot</div>
+    <div class="comp-title">Each slot is a star position.</div>
+    <div class="state-grid">
+      <div class="state-row header">
+        <div class="state-cell header-cell"><div class="state-lbl">State</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Visual</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Timing</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Empty / Available</div></div>
+        <div class="state-cell"><div class="state-visual">Dashed border: <code>border-dashed border-black/10</code>. Background: <code>bg-black/[0.06]</code>. Center: ✦ glyph at <code>opacity-20</code> + label <strong>"Add photo"</strong> (or <strong>"Best solo portrait"</strong> for slot 0). File input overlaid at <code>opacity-0</code> — entire area is clickable.</div></div>
+        <div class="state-cell"><div class="state-timing">Static</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Next-up only</div></div>
+        <div class="state-cell"><div class="state-visual">Only the next unfilled slot accepts clicks (<code>i === photos.length</code> condition). All other empty slots have no file input — tapping them does nothing. Forces sequential filling.</div></div>
+        <div class="state-cell"><div class="state-timing">Logic: conditional render</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Uploading</div></div>
+        <div class="state-cell"><div class="state-visual">Full screen text appears: <strong>"Uploading your moment…"</strong>. Slot shows nothing — photo hasn't landed yet. CTA button remains disabled. Text is the only uploading affordance.</div></div>
+        <div class="state-cell"><div class="state-timing">Static text, no spinner</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Filled</div></div>
+        <div class="state-cell"><div class="state-visual"><code>&lt;img&gt;</code> renders via <code>object-cover</code>. Fills slot completely. Dashed border disappears (covered by image). Glyph and label hidden. No delete button currently — locked in.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">img fade-in: 220ms ease-glass</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Upload failure</div></div>
+        <div class="state-cell"><div class="state-visual">Slot stays empty. Toast fires: <strong>"That one didn't make it through. Try another."</strong> Uploading state clears. Slot becomes available again.</div></div>
+        <div class="state-cell"><div class="state-timing">toast: see §07</div></div>
+      </div>
+    </div>
+
+    <div class="insight rose" style="margin-top:16px;">
+      <div class="insight-lbl">Known gap — no delete</div>
+      <p>Currently there is no way to remove a photo once uploaded. The slot fills and locks. This is acceptable at MVP but will cause frustration if a user uploads the wrong photo. <strong>Fix: long-press or tap-to-replace gesture on filled slots.</strong> Slot should enter a "replace" state showing an X overlay on press-and-hold (500ms).</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 07: TOAST ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">07</span> Toast Notification</div>
+  <h2 class="sec-head">The voice that <em>doesn't shout.</em></h2>
+
+  <div class="comp-block">
+    <div class="comp-name"><span class="class">.powai-toast</span> In-app Toast</div>
+    <div class="comp-title">Feedback without interruption.</div>
+    <div class="state-grid">
+      <div class="state-row header">
+        <div class="state-cell header-cell"><div class="state-lbl">State</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Visual</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Timing</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Hidden</div></div>
+        <div class="state-cell"><div class="state-visual">Not rendered. State string is empty. Component conditionally renders: <code>{toastMessage ? &lt;div className="powai-toast"&gt; : null}</code></div></div>
+        <div class="state-cell"><div class="state-timing">Not in DOM</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Entering</div></div>
+        <div class="state-cell"><div class="state-visual">Slides up from bottom + fades in. Fixed position, centered horizontally. Glass surface with subtle border. DM Sans, uppercase, small tracking. Appears over all content.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">translateY 20px→0 + opacity 0→1: 220ms ease-out</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Visible</div></div>
+        <div class="state-cell"><div class="state-visual">Static. No auto-dismiss animation — stays until <code>setTimeout</code> fires. Duration: <strong>1800ms</strong> (prompts pattern) or <strong>2200ms</strong> (photos/settings pattern).</div></div>
+        <div class="state-cell"><div class="state-timing">1800ms (prompts)<br>2200ms (photos, settings)</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Exiting</div></div>
+        <div class="state-cell"><div class="state-visual">State string set to empty via <code>setToastMessage('')</code>. Component unmounts. No explicit exit animation currently — just disappears. <strong>Recommended: add fade-out 150ms before unmount.</strong></div></div>
+        <div class="state-cell"><div class="state-timing">Instant unmount (current)<br>Recommended: 150ms fade-out</div></div>
+      </div>
+    </div>
+
+    <div class="css-block" style="margin-top:16px;">
+      <pre><span class="cmt">/* showToast() — canonical pattern across all files */</span>
+<span class="sel">function</span> <span class="prop">showToast</span>(message: string) {
+  <span class="prop">setToastMessage</span>(message)
+  window.<span class="prop">setTimeout</span>(() => <span class="prop">setToastMessage</span>(''), <span class="val">1800</span>) <span class="cmt">// or 2200ms</span>
+}
+
+<span class="cmt">/* In JSX — always at bottom of return, never inline */</span>
+{toastMessage ? (
+  &lt;<span class="sel">div</span> className=<span class="val">"powai-toast"</span> role=<span class="val">"status"</span> aria-live=<span class="val">"polite"</span>&gt;
+    {toastMessage}
+  &lt;/<span class="sel">div</span>&gt;
+) : null}</pre>
+    </div>
+
+    <div class="insight gold" style="margin-top:0;">
+      <div class="insight-lbl">Toast message vocabulary</div>
+      <p>All toasts use sentence case, no exclamation marks, and match the Voice Guide. Success: <strong>"Transmission saved."</strong> / <strong>"Settings saved."</strong> Error: <strong>"Couldn't reach the field. Try again."</strong> / <strong>"That one didn't make it through. Try another."</strong> Limits: <strong>"4 clubs maximum. Swap one out."</strong> The pattern is: state what happened, then optionally state what to do. Never apologise.</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 08: BOTTOM NAV ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">08</span> Bottom Navigation</div>
+  <h2 class="sec-head">Four tabs, <em>one home.</em></h2>
+
+  <div class="comp-block">
+    <div class="comp-name"><span class="class">.bottom-nav / .bottom-nav-item</span> App Navigation</div>
+    <div class="comp-title">Always present, except in conversation.</div>
+    <div class="state-grid">
+      <div class="state-row header">
+        <div class="state-cell header-cell"><div class="state-lbl">State</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Visual</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Timing</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Inactive tab</div></div>
+        <div class="state-cell"><div class="state-visual">Icon: Lucide at 17px, strokeWidth 2.1. Color: <code>var(--text-soft)</code> muted. Label: 10px, muted. No background on icon wrap.</div></div>
+        <div class="state-cell"><div class="state-timing">Static</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Active tab (.is-active)</div></div>
+        <div class="state-cell"><div class="state-visual">Icon wrap gains background pill: warm maroon at low opacity. Icon and label shift to warm maroon / full colour. <strong>No underline, no badge count currently.</strong></div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">color + bg: 220ms ease-glass</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">:active tap</div></div>
+        <div class="state-cell"><div class="state-visual">Item scales to <strong>0.93</strong> on tap. Springs back. Provides physical feedback before navigation fires.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="micro">scale: 120ms ease-spring</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Hidden</div></div>
+        <div class="state-cell"><div class="state-visual">Returns <code>null</code> when <code>path.startsWith('/chat/')</code>. Full-screen conversation mode. Nav does not animate out — it was never present on that route. No transition needed.</div></div>
+        <div class="state-cell"><div class="state-timing">Conditional render (not animated)</div></div>
+      </div>
+    </div>
+
+    <div class="insight" style="margin-top:16px;">
+      <div class="insight-lbl">Tab order rule</div>
+      <p>Order is fixed: <strong>Discover → Matches → Chats → Profile.</strong> This is the user's journey condensed: find → match → talk → be yourself. The order should never change. Matches is second because it's the reward for Discover. Chats follows because matched conversations are the next action. Profile last — it's the least urgent destination.</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 09: CHAT BUBBLE ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">09</span> Chat Bubbles</div>
+  <h2 class="sec-head">Sent and received, <em>never equal.</em></h2>
+
+  <div class="comp-block">
+    <div class="comp-name"><span class="class">.chat-bubble.is-me / .chat-bubble.is-other</span></div>
+    <div class="comp-title">The shape of a conversation.</div>
+    <div class="state-grid">
+      <div class="state-row header">
+        <div class="state-cell header-cell"><div class="state-lbl">Variant</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Visual</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Timing</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Sent (.is-me)</div></div>
+        <div class="state-cell"><div class="state-visual">Right-aligned. Warm maroon background. White text. Timestamp below text at reduced opacity. No avatar.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">fade-up 220ms ease-out on enter</span><br>translateY 8px→0</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Received (.is-other)</div></div>
+        <div class="state-cell"><div class="state-visual">Left-aligned. Glass surface / light background. Muted text. Timestamp below. No avatar currently — name is established in header.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">fade-in from left: translateX -10px→0 + opacity, 220ms ease-out, 100ms delay</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Optimistic (temp id)</div></div>
+        <div class="state-cell"><div class="state-visual">Visually identical to sent. ID is negative timestamp. If DB confirms: real ID replaces temp, no visual change. If DB fails: bubble removed + input text restored. User never sees a "failed" state — it just disappears with toast.</div></div>
+        <div class="state-cell"><div class="state-timing">Remove: instant<br>toast: 220ms enter</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 10: PROGRESS INDICATOR ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">10</span> Progress Indicator</div>
+  <h2 class="sec-head">You're becoming <em>something.</em></h2>
+
+  <div class="comp-block">
+    <div class="comp-name"><span class="class">step dots + progress pill</span> Onboarding Progress</div>
+    <div class="comp-title">Step 1 of 4 — the count that builds anticipation.</div>
+    <div class="state-grid">
+      <div class="state-row header">
+        <div class="state-cell header-cell"><div class="state-lbl">Element</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Visual</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Timing</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Progress pill (header)</div></div>
+        <div class="state-cell"><div class="state-visual"><code>.powai-progress-pill</code> — small glass pill, top-right. Text: <strong>"Step N of 4"</strong> in DM Mono, uppercase, 10px. Static on each page. Does not animate between steps — it's just a label.</div></div>
+        <div class="state-cell"><div class="state-timing">Static per page</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Step dots (prompts page)</div></div>
+        <div class="state-cell"><div class="state-visual">4 dots. Active: wide pill <code>w-[34px] h-1.5</code> in maroon. Inactive: small circle <code>w-[16px] h-1.5</code> in <code>#EACFBA</code> (muted warm). Active dot is visually dominant by width ratio.</div></div>
+        <div class="state-cell"><div class="state-timing">Static — no animation between steps (full page transitions instead)</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">CTA locked copy</div></div>
+        <div class="state-cell"><div class="state-visual">When disabled, CTA text communicates what's missing. <strong>"Add at least one photo"</strong> / <strong>"Answer N more to continue"</strong> — the button itself is the progress indicator. This is the Zeigarnik Effect in practice.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">label crossfade: 220ms</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 11: MATCH OVERLAY ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">11</span> Match Overlay</div>
+  <h2 class="sec-head">The most important <em>moment.</em></h2>
+
+  <div class="comp-block">
+    <div class="comp-name"><span class="class">showMatch state / match overlay div</span></div>
+    <div class="comp-title">You're in orbit.</div>
+    <div class="state-grid">
+      <div class="state-row header">
+        <div class="state-cell header-cell"><div class="state-lbl">Phase</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Visual</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Timing</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Hidden</div></div>
+        <div class="state-cell"><div class="state-visual"><code>showMatch === false</code>. Not rendered. Discover card stack is visible underneath.</div></div>
+        <div class="state-cell"><div class="state-timing">Not in DOM</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Entering</div></div>
+        <div class="state-cell"><div class="state-visual">Full-screen overlay. Warm gradient background. Match name centered. Pool badge. Two CTAs: <strong>"Open Chats"</strong> (primary) and <strong>"Keep Browsing"</strong> (ghost). Overlay enters from below.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="mid">overlay: translateY 100%→0 + opacity, 380ms ease-out</span><br><span class="slow">name + badge: staggered fade-up, 600ms</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">"Open Chats" tap</div></div>
+        <div class="state-cell"><div class="state-visual">Overlay dismisses. Router navigates to <code>/chat</code>. Transition: overlay fades out as page slides in.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">overlay fade-out: 220ms ease-in</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">"Keep Browsing" tap</div></div>
+        <div class="state-cell"><div class="state-visual"><code>setShowMatch(false)</code>. Overlay slides down and out. Discover card stack re-appears.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">overlay: translateY 0→60px + opacity 0, 220ms ease-in</span></div></div>
+      </div>
+    </div>
+
+    <div class="insight ember" style="margin-top:16px;">
+      <div class="insight-lbl">Copy rule — this screen only</div>
+      <p>The match overlay uses the most constrained copy in the entire app. <strong>"You're in orbit."</strong> — three words, full stop, no exclamation mark. The matched user's name appears above or below, also no punctuation. The two CTAs are the only other words. <strong>Nothing else should ever be added to this screen.</strong> Its power comes from what it doesn't say.</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 12: GLASS TICKET / PROFILE CARD ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">12</span> Glass Ticket / Profile Card</div>
+  <h2 class="sec-head">The surface everything <em>lives on.</em></h2>
+
+  <div class="comp-block">
+    <div class="comp-name"><span class="class">.glass-ticket</span> Universal Card Surface</div>
+    <div class="comp-title">Matches, chats, settings, discover — one card language.</div>
+    <div class="state-grid">
+      <div class="state-row header">
+        <div class="state-cell header-cell"><div class="state-lbl">State</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Visual</div></div>
+        <div class="state-cell header-cell"><div class="state-lbl">Timing</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Default</div></div>
+        <div class="state-cell"><div class="state-visual">Background: <code>rgba(255,255,255,0.84)</code> — light frosted. Border: <code>1px solid #ead8c8</code>. Rounded-2xl or rounded-3xl. Top inner shine via ::before. Shadow: <code>0 4px 16px rgba(73,34,22,0.08)</code>.</div></div>
+        <div class="state-cell"><div class="state-timing">Static</div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Hover (tappable cards)</div></div>
+        <div class="state-cell"><div class="state-visual">Background brightens to <code>rgba(255,255,255,0.92)</code>. Border warms slightly. Shadow deepens by +2px. <strong>Only applies to .glass-ticket-row</strong> — list row cards. Static cards like the header don't respond to hover.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="fast">all: 220ms ease-glass</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">:active (tappable)</div></div>
+        <div class="state-cell"><div class="state-visual">Scale <strong>0.99</strong>. Very slight — these are large surface areas, full 0.97 would be jarring.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="micro">scale: 120ms ease-spring</span></div></div>
+      </div>
+      <div class="state-row">
+        <div class="state-cell"><div class="state-name">Entrance</div></div>
+        <div class="state-cell"><div class="state-visual">On page load: cards stagger in with fade-up. Each card: <code>translateY 14px→0, opacity 0→1</code>. Stagger: 60ms per item. Max stagger: 300ms total for long lists.</div></div>
+        <div class="state-cell"><div class="state-timing"><span class="mid">each card: 380ms ease-out</span><br>stagger: 60ms per item</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- FOOTER -->
+<div class="footer">
+  <div>
+    <div class="footer-brand">connexa</div>
+    <div class="footer-tagline">Component Behaviour Spec v1.0 · IIT Bombay</div>
+  </div>
+  <div class="footer-note">
+    Design System · connexa-design-system.html<br>
+    Blueprint · connexa-blueprint.html<br>
+    Voice Guide · connexa-voice.html<br>
+    App Flow Map · connexa-flowmap.html<br>
+    Component Spec · connexa-components.html
+  </div>
+</div>
+
+</div>
+</body>
+</html>

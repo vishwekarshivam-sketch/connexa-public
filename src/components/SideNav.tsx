@@ -1,0 +1,96 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+import { CloseIcon, MySignalIcon, PreferenceFilterIcon, SafetyPolicyIcon, TeaNavIcon } from '@/components/icons/nav-icons'
+import NotificationDropdown from '@/components/notifications/NotificationDropdown'
+
+export default function SideNav() {
+  const pathname = usePathname()
+  const [open, setOpen] = useState(false)
+  const [notifOpen, setNotifOpen] = useState(false)
+  const notifRef = useRef<HTMLDivElement | null>(null)
+  const notifPanelId = 'connexa-notification-panel'
+
+  useEffect(() => {
+    function onPointerDown(event: MouseEvent) {
+      if (!notifOpen) return
+      if (!notifRef.current?.contains(event.target as Node)) {
+        setNotifOpen(false)
+      }
+    }
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setNotifOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [notifOpen])
+
+  return (
+    <>
+      <div ref={notifRef} className="side-notif-wrap">
+        <button
+          type="button"
+          className={`side-notif-toggle ${notifOpen ? 'is-active' : ''}`}
+          aria-label="Open notifications"
+          aria-expanded={notifOpen}
+          aria-controls={notifPanelId}
+          onClick={() => setNotifOpen((prev) => !prev)}
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path className="side-notif-icon-path" d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path className="side-notif-icon-path" d="M13.73 21a2 2 0 0 1-3.46 0" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <span className="side-notif-badge" aria-hidden="true" />
+        </button>
+        {notifOpen ? <NotificationDropdown id={notifPanelId} /> : null}
+      </div>
+
+      <button type="button" className="side-menu-toggle" onClick={() => setOpen(true)} aria-label="Open side menu">
+        <PreferenceFilterIcon size={14} />
+      </button>
+
+      <div className={`side-menu-overlay ${open ? 'open' : ''}`} onClick={() => setOpen(false)} aria-hidden={!open}>
+        <aside className={`side-menu-drawer ${open ? 'open' : ''}`} onClick={(e) => e.stopPropagation()}>
+          <div className="side-menu-head">
+            <p className="side-menu-title">Menu</p>
+            <button type="button" className="side-menu-close" onClick={() => setOpen(false)} aria-label="Close side menu">
+              <CloseIcon size={14} />
+            </button>
+          </div>
+
+          <div className="side-menu-links">
+            <Link href="/tea" className={`side-menu-item ${pathname.startsWith('/tea') ? 'is-active' : ''}`} onClick={() => setOpen(false)}>
+              <TeaNavIcon size={16} />
+              <span>Tea</span>
+            </Link>
+
+            <Link href="/my-profile" className={`side-menu-item ${pathname.startsWith('/my-profile') ? 'is-active' : ''}`} onClick={() => setOpen(false)}>
+              <MySignalIcon size={16} active={pathname.startsWith('/my-profile')} />
+              <span>My Signal</span>
+            </Link>
+
+            <Link href="/settings" className={`side-menu-item ${pathname.startsWith('/settings') ? 'is-active' : ''}`} onClick={() => setOpen(false)}>
+              <PreferenceFilterIcon size={16} />
+              <span>Settings</span>
+            </Link>
+
+            <Link href="/contact" className={`side-menu-item ${pathname.startsWith('/contact') ? 'is-active' : ''}`} onClick={() => setOpen(false)}>
+              <SafetyPolicyIcon size={16} />
+              <span>Contact Us</span>
+            </Link>
+          </div>
+        </aside>
+      </div>
+    </>
+  )
+}

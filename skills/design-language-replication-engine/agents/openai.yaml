@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design Language Replication Engine"
+  short_description: "Clone an existing UI design system with strict fidelity"
+  default_prompt: "Use $design-language-replication-engine to reverse engineer this source design system and produce new screens that match its visual, structural, and motion language exactly."

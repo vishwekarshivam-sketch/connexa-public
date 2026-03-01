@@ -1,0 +1,13 @@
+[1/6] weekly stats GET
+[1/6] weekly stats GET (http 404)
+{"error":"Pool B V2 is disabled"}
+[2/6] boss GET (http 404)
+{"error":"Pool B V2 is disabled"}
+[3/6] boss progress (+5) POST (http 404)
+{"error":"Pool B V2 is disabled"}
+[4/6] existing sessions route smoke GET (expect app-specific response) (http 404)
+{"error":"Pool B V2 is disabled"}
+[5/6] boss archive POST (anchor-only; non-anchor should fail cleanly) (http 404)
+{"error":"Pool B V2 is disabled"}
+[6/6] boss GET (post-action state) (http 404)
+{"error":"Pool B V2 is disabled"}

@@ -5,7 +5,9 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft } from 'lucide-react'
+import { BackIcon, CheckSuccessIcon, IntentDatingIcon, OpenArrowIcon, RouteLockedIcon } from '@/components/icons'
+import { MuteButton, useSFX } from '@/lib/sfx'
+import { nextRouteForProfile } from '@/lib/pool-onboarding'
 
 type Lane = 'signup' | 'login'
 type Step = 'forms' | 'otp'
@@ -52,6 +54,7 @@ const SUBS: Record<Lane, Record<Step, string>> = {
 }
 
 export default function LoginPage() {
+  const sfx = useSFX()
   const [signupEmail, setSignupEmail]   = useState('')
   const [loginEmail, setLoginEmail]     = useState('')
   const [otpEmail, setOtpEmail]         = useState('')
@@ -61,6 +64,8 @@ export default function LoginPage() {
   const [lane, setLane]                 = useState<Lane>('signup')
   const [loading, setLoading]           = useState(true)
   const [sending, setSending]           = useState(false)
+  const [otpVerified, setOtpVerified]   = useState(false)
+  const [isIgniting, setIsIgniting]     = useState(false)
   const [error, setError]               = useState('')
   const [shake, setShake]               = useState(false)
   const [motionOffset, setMotionOffset] = useState(0)
@@ -91,7 +96,6 @@ export default function LoginPage() {
           return
         }
 
-        // Validate the user against Supabase Auth. A deleted user can leave a stale local session.
         const { data: userData, error: userError } = await supabase.auth.getUser()
         if (userError || !userData.user) {
           await supabase.auth.signOut()
@@ -145,18 +149,79 @@ export default function LoginPage() {
     try {
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
-        .select('id, onboarding_completed')
+        .select('id, onboarding_completed, primary_pool, pool_onboarding, looking_for, photos, year, department, hostel, interests, prompt_responses, corridor_prefs')
         .eq('id', userId)
         .maybeSingle()
 
+      let resolvedProfile = profile as {
+        onboarding_completed?: boolean | null
+        primary_pool?: string | null
+        pool_onboarding?: unknown
+        looking_for?: string | null
+        photos?: unknown
+        year?: string | null
+        department?: string | null
+        hostel?: string | null
+        interests?: unknown
+        prompt_responses?: unknown
+        corridor_prefs?: unknown
+      } | null
+
       if (profileError) {
-        return false
+        const missingColumn =
+          profileError.code === '42703' ||
+          profileError.code === 'PGRST204' ||
+          (typeof profileError.message === 'string' &&
+            (
+              (profileError.message.toLowerCase().includes('column') &&
+                profileError.message.toLowerCase().includes('does not exist')) ||
+              (profileError.message.toLowerCase().includes('schema cache') &&
+                profileError.message.toLowerCase().includes('column'))
+            ))
+
+        if (!missingColumn) return false
+
+        const { data: fallback, error: fallbackError } = await supabase
+          .from('profiles')
+          .select('id, onboarding_completed, looking_for, photos, year, department, hostel, interests, prompt_responses, corridor_prefs')
+          .eq('id', userId)
+          .maybeSingle()
+
+        if (fallbackError) return false
+        resolvedProfile = fallback as {
+          onboarding_completed?: boolean | null
+          primary_pool?: string | null
+          pool_onboarding?: unknown
+          looking_for?: string | null
+          photos?: unknown
+          year?: string | null
+          department?: string | null
+          hostel?: string | null
+          interests?: unknown
+          prompt_responses?: unknown
+          corridor_prefs?: unknown
+        } | null
       }
 
-      if (profile?.onboarding_completed) {
-        router.replace('/discover')
+      const next = nextRouteForProfile(
+        {
+          primary_pool: resolvedProfile?.primary_pool ?? null,
+          looking_for: resolvedProfile?.looking_for ?? null,
+          onboarding_completed: resolvedProfile?.onboarding_completed ?? null,
+          pool_onboarding: resolvedProfile?.pool_onboarding ?? null,
+          photos: resolvedProfile?.photos ?? null,
+          year: resolvedProfile?.year ?? null,
+          department: resolvedProfile?.department ?? null,
+          hostel: resolvedProfile?.hostel ?? null,
+          interests: resolvedProfile?.interests ?? null,
+          prompt_responses: resolvedProfile?.prompt_responses ?? null,
+          corridor_prefs: resolvedProfile?.corridor_prefs ?? null,
+        },
+      )
+      if (typeof window !== 'undefined') {
+        window.location.assign(next)
       } else {
-        router.replace('/onboarding/photos')
+        router.replace(next)
       }
 
       return true
@@ -174,8 +239,9 @@ export default function LoginPage() {
   }
 
   function triggerShake() {
+    sfx.loginError()
     setShake(true)
-    setTimeout(() => setShake(false), 400)
+    setTimeout(() => setShake(false), 350)
   }
 
   async function resolveAccountExistence(email: string): Promise<{
@@ -201,14 +267,8 @@ export default function LoginPage() {
             error: typeof payload?.error === 'string' ? payload.error : undefined,
           }
         }
-
         if (payload?.exists === null && typeof payload?.error === 'string') {
-          return {
-            exists: null,
-            emailConfirmed: null,
-            otpAlreadySent: false,
-            error: payload.error,
-          }
+          return { exists: null, emailConfirmed: null, otpAlreadySent: false, error: payload.error }
         }
       }
     } catch {}
@@ -219,12 +279,6 @@ export default function LoginPage() {
   async function sendOTP(rawEmail: string, selectedLane: Lane) {
     if (otpSendInFlightRef.current) return
 
-    // Strict auth state machine:
-    // 1) Register + existing confirmed user => block
-    // 2) Login + non-existing user => block
-    // 3) Login + existing unconfirmed user => block
-    // 4) Register + new user => send OTP
-    // 5) Login + existing confirmed user => send OTP
     setError('')
     const emailPrefix = normalizePrefix(rawEmail)
     if (!/^25b[0-9]{4}$/.test(emailPrefix)) {
@@ -234,6 +288,7 @@ export default function LoginPage() {
     }
 
     otpSendInFlightRef.current = true
+    sfx.loginOtpSend()
     setLane(selectedLane)
     setOtpEmail(emailPrefix)
     setOtpLane(selectedLane)
@@ -273,10 +328,7 @@ export default function LoginPage() {
 
       const { error: authError } = await supabase.auth.signInWithOtp({
         email: fullEmail,
-        options: {
-          shouldCreateUser: selectedLane === 'signup',
-          // No emailRedirectTo = forces 6-digit OTP
-        },
+        options: { shouldCreateUser: selectedLane === 'signup' },
       })
 
       if (authError) {
@@ -296,9 +348,13 @@ export default function LoginPage() {
         return
       }
 
-      setStep('otp')
-      setOtp('')
-      startResendTimer()
+      setIsIgniting(true)
+      setTimeout(() => {
+        setIsIgniting(false)
+        setStep('otp')
+        setOtp('')
+        startResendTimer()
+      }, 2000)
     } finally {
       otpSendInFlightRef.current = false
       setSending(false)
@@ -306,76 +362,85 @@ export default function LoginPage() {
   }
 
   async function verifyOTP() {
-  if (otpVerifyInFlightRef.current) return
+    if (otpVerifyInFlightRef.current) return
 
-  setError('')
-  if (otp.length !== 6) {
-    setError('Please enter the 6-digit code.')
-    triggerShake()
-    return
-  }
+    setError('')
 
-  otpVerifyInFlightRef.current = true
-  setSending(true)
+    if (otpVerified) {
+      otpVerifyInFlightRef.current = true
+      setSending(true)
+      try {
+        const { data: userData, error: userError } = await supabase.auth.getUser()
+        if (userError || !userData.user) {
+          setOtpVerified(false)
+          setError('Session expired. Please request OTP again.')
+          triggerShake()
+          return
+        }
 
-  try {
-    const emailPrefix = normalizePrefix(otpEmail)
-    const email = `${emailPrefix}@iitb.ac.in`
+        const redirected = await checkProfileAndRedirect(userData.user.id)
+        if (!redirected && typeof window !== 'undefined') {
+          window.location.assign('/discover')
+        }
+      } finally {
+        otpVerifyInFlightRef.current = false
+        setSending(false)
+      }
+      return
+    }
 
-    // `signInWithOtp` email codes should be verified as `email` for both lanes.
- 
-    const verifyType = otpLane === 'signup' ? 'signup' : 'email'
-
-    const { data, error: verifyError } = await supabase.auth.verifyOtp({
-      email,
-      token: otp,
-      type: verifyType,
-    })
-
-    if (verifyError) {
-      const lower = verifyError.message.toLowerCase()
-      const clearlyExpired =
-        lower.includes('expired') &&
-        !lower.includes('invalid') &&
-        !lower.includes('incorrect') &&
-        !lower.includes('wrong')
-
-      setError(clearlyExpired 
-        ? 'OTP expired. Please request a new one.' 
-        : 'Wrong OTP entered.'
-      )
+    if (otp.length !== 6) {
+      setError('Please enter the 6-digit code.')
       triggerShake()
       return
     }
 
-    if (!data.user) {
-      setError('Login failed. Please request OTP again.')
-      return
-    }
+    setOtpVerified(false)
+    otpVerifyInFlightRef.current = true
+    setSending(true)
 
-    const redirected = await checkProfileAndRedirect(data.user.id)
-    if (!redirected) {
-      setError('Unable to finish sign-in right now. Please try again.')
+    try {
+      const emailPrefix = normalizePrefix(otpEmail)
+      const email = `${emailPrefix}@iitb.ac.in`
+      const verifyType = otpLane === 'signup' ? 'signup' : 'email'
+
+      const { data, error: verifyError } = await supabase.auth.verifyOtp({
+        email,
+        token: otp,
+        type: verifyType,
+      })
+
+      if (verifyError) {
+        const lower = verifyError.message.toLowerCase()
+        const clearlyExpired = lower.includes('expired') && !lower.includes('invalid') && !lower.includes('incorrect') && !lower.includes('wrong')
+        setError(clearlyExpired ? 'OTP expired. Please request a new one.' : 'Wrong OTP entered.')
+        triggerShake()
+        return
+      }
+
+      if (!data.user) {
+        setError('Login failed. Please request OTP again.')
+        return
+      }
+
+      sfx.loginOtpSuccess()
+      setOtpVerified(true)
+      sfx.loginStarRun()
+      await new Promise((resolve) => setTimeout(resolve, 280))
+      const redirected = await checkProfileAndRedirect(data.user.id)
+      if (!redirected && typeof window !== 'undefined') {
+        window.location.assign('/discover')
+      }
+    } finally {
+      otpVerifyInFlightRef.current = false
+      setSending(false)
     }
-  } finally {
-    otpVerifyInFlightRef.current = false
-    setSending(false)
   }
-}
 
-  // ── Loading screen ──
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: '#1a1510' }}>
-        <span style={{
-          fontFamily: "'Playfair Display', Georgia, serif",
-          fontSize: '2.5rem',
-          fontWeight: 400,
-          color: '#F5F0E8',
-          letterSpacing: '0.01em',
-        }}>
-          connexa
-        </span>
+      <div className="min-h-screen flex items-center justify-center bg-[#09080c]">
+        <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '32px', fontStyle: 'italic', color: '#e8c96a' }}>connexa</span>
       </div>
     )
   }
@@ -383,11 +448,12 @@ export default function LoginPage() {
   const currentEmail = lane === 'signup' ? signupEmail : loginEmail
   const isFormsStep  = step === 'forms'
   const pip1Done     = step === 'otp'
-  const promptLift   = Math.min(motionOffset * 0.78, 92)
-  const cardLift     = Math.min(motionOffset, 118)
-  const promptFade   = Math.max(0, 1 - motionOffset / 64)
+  const MAX_MOTION = 168
+  const promptLift   = Math.min(motionOffset * 0.82, 124)
+  const cardLift     = Math.min(motionOffset, 162)
+  const promptFade   = Math.max(0, 1 - motionOffset / 82)
 
-  const clampMotion = (value: number) => Math.min(118, Math.max(0, value))
+  const clampMotion = (value: number) => Math.min(MAX_MOTION, Math.max(0, value))
 
   function onWheelMotion(e: WheelEvent<HTMLDivElement>) {
     e.preventDefault()
@@ -408,581 +474,308 @@ export default function LoginPage() {
     setMotionOffset(prev => clampMotion(prev + delta))
   }
 
-  // Build headline with italic gold word
   function Headline() {
     const full   = HEADLINES[lane][step]
     const italic = HEADLINES_ITALIC[lane][step]
     const parts  = full.split(italic)
     return (
-      <h2 style={{
-        fontFamily: "'Playfair Display', Georgia, serif",
-        fontSize: '1.65rem',
-        fontWeight: 400,
-        lineHeight: 1.2,
-        color: '#F5F0E8',
-        margin: 0,
-        letterSpacing: '-0.01em',
-      }}>
-        {parts[0]}
-        <em style={{ fontStyle: 'italic', color: '#E8B84B' }}>{italic}</em>
-        {parts[1]}
+      <h2 className="t-display-sm" style={{ marginBottom: '8px', transform: 'translateZ(0)', WebkitBackfaceVisibility: 'hidden', backfaceVisibility: 'hidden' }}>
+        {parts[0]}<em>{italic}</em>{parts[1]}
       </h2>
     )
   }
 
   return (
-    <div
-      onWheel={onWheelMotion}
-      onTouchStart={onTouchStartMotion}
-      onTouchMove={onTouchMoveMotion}
-      onTouchEnd={() => { touchYRef.current = null }}
-      style={{
-      minHeight: '100vh',
-      height: '100dvh',
-      background: '#1a1510',
-      fontFamily: "'DM Sans', sans-serif",
-      color: '#F5F0E8',
-      display: 'flex',
-      flexDirection: 'column',
-      position: 'relative',
-      overflow: 'hidden',
-      overflowX: 'hidden',
-      overscrollBehavior: 'none',
-      touchAction: 'pan-x',
-    }}>
+    <>
+      <style dangerouslySetInnerHTML={{ __html: `
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap');
 
-      {/* ── Carousel ── */}
-      <div style={{ position: 'relative', height: '52vh', overflow: 'hidden', flexShrink: 0 }}>
-        {CAROUSEL_SLIDES.map((slide, i) => (
-          <div
-            key={i}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              opacity: i === slideIndex ? 1 : 0,
-              transition: 'opacity 1.4s ease',
-            }}
-          >
-            <Image
-              src={slide.src}
-              alt={slide.alt}
-              fill
-              style={{ objectFit: 'cover', objectPosition: 'center top' }}
-              priority={i === 0}
-            />
-          </div>
-        ))}
+        :root {
+          /* Colors */
+          --void: #09080c; --base: #0d0c11; --lift: #121118;
+          --star-gold: #e8c96a; --star-mid: #c9a84c; --star-dim: #8a7040;
+          --t1: #f4f0e8; --t2: #c8c0b0; --t3: #7a7268; --t4: #4a4540;
+          --accent-d: #c87878; /* Rose star for errors */
+          
+          /* Liquid Glass */
+          --glass-bg: rgba(255, 255, 255, 0.055);
+          --glass-border: rgba(255, 255, 255, 0.10);
+          --glass-shadow: 0 8px 32px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.3);
+          --glass-shadow-sm: 0 4px 16px rgba(0,0,0,0.35), 0 1px 4px rgba(0,0,0,0.25);
+          
+          /* Motion */
+          --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+          --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+          --ease-glass: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+          --dur-fast: 220ms; --dur-mid: 380ms;
+        }
 
-        {/* Gradient fade to dark */}
-        <div style={{
-          position: 'absolute',
-          inset: 0,
-          background: 'linear-gradient(to bottom, rgba(18,14,8,0.25) 0%, rgba(18,14,8,0.1) 35%, rgba(18,14,8,0.7) 65%, #1a1510 100%)',
-          zIndex: 1,
-        }} />
+        body { font-family: 'DM Sans', sans-serif; background: var(--void); color: var(--t1); margin: 0 auto; }
 
-        {/* Dots */}
-        <div style={{
-          position: 'absolute',
-          bottom: 48,
-          left: 0, right: 0,
-          display: 'flex',
-          justifyContent: 'center',
-          gap: 5,
-          zIndex: 2,
-        }}>
-          {CAROUSEL_SLIDES.map((_, i) => (
-            <div key={i} style={{
-              height: 4,
-              width: i === slideIndex ? 16 : 4,
-              borderRadius: 2,
-              background: i === slideIndex ? 'rgba(245,240,232,0.85)' : 'rgba(245,240,232,0.3)',
-              transition: 'width 0.35s, background 0.35s',
-            }} />
+        /* Typography Components */
+        .t-display-sm { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 300; line-height: 1.05; letter-spacing: -0.015em; color: var(--t1); }
+        .t-display-sm em { font-style: italic; color: var(--star-gold); }
+        .t-label { font-family: 'DM Mono', monospace; font-size: 9px; font-weight: 400; letter-spacing: 0.28em; text-transform: uppercase; color: var(--star-mid); }
+        .t-body { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 400; color: var(--t2); line-height: 1.8; }
+        .t-caption { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 400; color: var(--t3); line-height: 1.6; font-style: italic; letter-spacing: 0.02em; }
+
+        /* Overlay */
+        .ds-overlay { position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(9,8,12,1) 0%, rgba(9,8,12,0.85) 45%, rgba(9,8,12,0.3) 100%); pointer-events: none; }
+        .ds-overlay::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 50% at 15% 5%, rgba(168,159,212,0.06) 0%, transparent 55%), radial-gradient(ellipse 50% 60% at 85% 20%, rgba(232,201,106,0.05) 0%, transparent 55%); pointer-events: none; }
+        .ds-overlay::after { content: ''; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E"); opacity: 0.5; mix-blend-mode: overlay; pointer-events: none; }
+
+        /* Liquid Glass Card */
+        .glass-card {
+          background: var(--glass-bg); border: 1px solid var(--glass-border);
+          backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5);
+          border-radius: 26px; position: relative; overflow: hidden; box-shadow: var(--glass-shadow);
+        }
+        .glass-card::before {
+          content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12) 30%, rgba(255,255,255,0.12) 70%, transparent); z-index: 2;
+        }
+
+        /* Buttons */
+        .btn-glass-pill {
+          display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 100px;
+          font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
+          color: var(--t1); background: var(--glass-bg); border: 1px solid var(--glass-border);
+          backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4);
+          box-shadow: var(--glass-shadow-sm), inset 0 1px 0 rgba(255,255,255,0.07); text-decoration: none; position: relative; overflow: hidden;
+        }
+        .btn-glass-pill::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.14) 40%, rgba(255,255,255,0.14) 60%, transparent); }
+
+        .btn-primary {
+          display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 15px 32px; border-radius: 100px;
+          font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+          border: none; outline: none; color: #1a1510; background: linear-gradient(145deg, #f0d880 0%, #e8b840 40%, #d49020 100%);
+          box-shadow: 0 0 0 1px rgba(232,185,80,0.3), 0 4px 20px rgba(200,140,30,0.3), inset 0 1px 0 rgba(255,240,160,0.4);
+          transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-glass), opacity var(--dur-fast);
+          position: relative; overflow: hidden; cursor: pointer; width: 100%;
+        }
+        .btn-primary::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50%; background: linear-gradient(to bottom, rgba(255,255,255,0.18) 0%, transparent 100%); pointer-events: none; }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+        /* Tabs */
+        .tab-bar { display: flex; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 100px; padding: 3px; position: relative; backdrop-filter: blur(16px); width: 100%; }
+        .tab-pill { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.12); border-radius: 98px; box-shadow: 0 2px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.10); transition: transform 300ms var(--ease-spring); pointer-events: none; z-index: 1; }
+        .tab-pill.right { transform: translateX(100%); }
+        .tab-btn { position: relative; z-index: 2; flex: 1; padding: 11px 0; border-radius: 98px; border: none; background: transparent; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: color var(--dur-fast) var(--ease-glass); color: var(--t3); text-align: center; }
+        .tab-btn.active { color: var(--t1); }
+
+        /* Inputs */
+        .field-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--t3); display: block; margin-bottom: 8px; }
+        .field-input { width: 100%; padding: 14px 18px; border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(12px); color: var(--t1); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 300; outline: none; transition: border-color var(--dur-fast) var(--ease-glass), background var(--dur-fast) var(--ease-glass), box-shadow var(--dur-fast) var(--ease-glass); }
+        .field-input::placeholder { color: var(--t4); }
+        .field-input:focus { border-color: rgba(232,201,106,0.45); background: rgba(232,201,106,0.04); box-shadow: 0 0 0 3px rgba(232,201,106,0.08), 0 4px 16px rgba(0,0,0,0.3); }
+
+        /* Animations */
+        @keyframes connexa-shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+        .connexa-shake { animation: connexa-shake 350ms ease; }
+
+        @keyframes star-ignite {
+          0% { transform: scale(0); opacity: 0; filter: blur(12px); }
+          30% { transform: scale(1.6); opacity: 1; filter: blur(4px); }
+          60% { transform: scale(0.9); opacity: 0.8; filter: blur(0px); }
+          100% { transform: scale(1); opacity: 0.9; filter: blur(0px); }
+        }
+
+        @keyframes fade-in-out {
+          0% { opacity: 0; transform: translateY(10px); }
+          20% { opacity: 1; transform: translateY(0); }
+          80% { opacity: 1; transform: translateY(0); }
+          100% { opacity: 0; transform: translateY(-10px); }
+        }
+
+        .ignition-overlay {
+          position: fixed; top: 32px; right: 32px; z-index: 100;
+          display: flex; flex-direction: column; align-items: flex-end; gap: 12px;
+          pointer-events: none;
+        }
+        .ignition-star {
+          width: 24px; height: 24px; background: var(--star-gold);
+          clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+          box-shadow: 0 0 20px var(--star-gold);
+          animation: star-ignite 1s var(--ease-spring) forwards;
+        }
+        .ignition-label {
+          font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.1em;
+          color: var(--star-gold); text-transform: uppercase;
+          animation: fade-in-out 2s var(--ease-out) forwards;
+        }
+      `}} />
+
+      <div
+        onWheel={onWheelMotion}
+        onTouchStart={onTouchStartMotion}
+        onTouchMove={onTouchMoveMotion}
+        onTouchEnd={() => { touchYRef.current = null }}
+        style={{ minHeight: '100vh', height: '100dvh', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden', overscrollBehavior: 'none', touchAction: 'pan-x' }}
+      >
+        {/* ── Carousel ── */}
+        <div style={{ position: 'relative', height: '52vh', overflow: 'hidden', flexShrink: 0, zIndex: 0 }}>
+          {CAROUSEL_SLIDES.map((slide, i) => (
+            <div key={i} style={{ position: 'absolute', inset: 0, opacity: i === slideIndex ? 1 : 0, transition: 'opacity 1.4s var(--ease-out)' }}>
+              <Image src={slide.src} alt={slide.alt} fill style={{ objectFit: 'cover', objectPosition: 'center top' }} priority={i === 0} />
+            </div>
           ))}
+          <div className="ds-overlay" />
+          
+          {/* Back Button */}
+          <Link href="/" className="btn-glass-pill" style={{ position: 'absolute', top: 20, left: 20, zIndex: 10 }} onClick={() => sfx.navigateBack()}>
+            <BackIcon size={14} active /> Back
+          </Link>
+          <div style={{ position: 'absolute', top: 20, right: 16, zIndex: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '22px', fontStyle: 'italic', color: 'var(--t1)', textShadow: '0 2px 12px rgba(0,0,0,0.6)' }}>
+              connexa
+            </span>
+            <MuteButton />
+          </div>
         </div>
 
-        {/* Back + Brand */}
-        <div style={{
-          position: 'absolute',
-          top: 18, left: 0, right: 0,
-          zIndex: 10,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '0 20px',
-        }}>
-          <Link href="/" style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 5,
-            background: 'rgba(18,14,8,0.48)',
-            border: '1px solid rgba(245,240,232,0.14)',
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
-            borderRadius: 100,
-            padding: '7px 13px 7px 9px',
-            color: '#F5F0E8',
-            fontSize: 12,
-            textDecoration: 'none',
-          }}>
-            <ArrowLeft size={14} /> Back
-          </Link>
-          <span style={{
-            fontFamily: "'Playfair Display', Georgia, serif",
-            fontSize: 19,
-            fontWeight: 400,
-            color: '#F5F0E8',
-            textShadow: '0 1px 10px rgba(0,0,0,0.5)',
-          }}>
-            connexa
+        {/* ── Caption row ── */}
+        <div style={{ padding: '0 24px 12px', display: 'flex', zIndex: 5, transform: `translateY(-${promptLift}px)`, opacity: promptFade, transitionProperty: 'transform, opacity', willChange: 'transform' }}>
+          <span className="t-caption" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)', backdropFilter: 'blur(12px)', borderRadius: '100px', padding: '7px 16px', opacity: captionVisible ? 1 : 0, transition: 'opacity 0.7s var(--ease-out)' }}>
+            {CAROUSEL_SLIDES[slideIndex].caption}
           </span>
         </div>
-      </div>
 
-      {/* ── Caption row (travels with scroll, stays above card) ── */}
-      <div style={{
-        padding: '0 20px 12px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 10,
-        marginTop: -8,
-        zIndex: 5,
-        transform: `translateY(-${promptLift}px)`,
-        transition: 'transform 120ms linear',
-        opacity: promptFade,
-        transitionProperty: 'transform, opacity',
-        willChange: 'transform',
-      }}>
-        <span style={{
-          display: 'inline-block',
-          background: 'rgba(14,11,7,0.52)',
-          border: '1px solid rgba(245,240,232,0.13)',
-          backdropFilter: 'blur(10px)',
-          WebkitBackdropFilter: 'blur(10px)',
-          borderRadius: 100,
-          padding: '7px 15px',
-          fontSize: 11,
-          fontStyle: 'italic',
-          color: 'rgba(245,240,232,0.78)',
-          letterSpacing: '0.02em',
-          opacity: captionVisible ? 1 : 0,
-          transition: 'opacity 0.7s ease',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          maxWidth: '100%',
-        }}>
-          {CAROUSEL_SLIDES[slideIndex].caption}
-        </span>
-      </div>
-
-      {/* ── Auth card ── */}
-      <div style={{
-        padding: '0 16px 48px',
-        zIndex: 5,
-        transform: `translateY(-${cardLift}px)`,
-        transition: 'transform 120ms linear',
-        willChange: 'transform',
-      }}>
-        <div style={{
-          background: 'rgba(14,11,7,0.90)',
-          border: '1px solid rgba(245,240,232,0.10)',
-          borderRadius: 26,
-          padding: '26px 22px 22px',
-          backdropFilter: 'blur(32px)',
-          WebkitBackdropFilter: 'blur(32px)',
-          boxShadow: 'inset 0 1px 0 rgba(245,240,232,0.06)',
-        }}>
-
-          {/* Verified badge */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 7,
-            marginBottom: 16,
-          }}>
-            <div style={{
-              width: 20, height: 20,
-              border: '1px solid rgba(245,240,232,0.28)',
-              borderRadius: '50%',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: 10, flexShrink: 0,
-            }}>♡</div>
-            <span style={{
-              fontSize: 10,
-              letterSpacing: '0.17em',
-              textTransform: 'uppercase',
-              color: 'rgba(245,240,232,0.5)',
-            }}>
-              Verified IIT Bombay Only
-            </span>
-          </div>
-
-          {/* Headline */}
-          <Headline />
-          <p style={{
-            fontSize: 12,
-            color: 'rgba(245,240,232,0.5)',
-            margin: '5px 0 22px',
-            lineHeight: 1.5,
-          }}>
-            {SUBS[lane][step]}
-          </p>
-
-          {/* Tab switcher */}
-          <div style={{
-            display: 'flex',
-            background: 'rgba(245,240,232,0.06)',
-            borderRadius: 14,
-            padding: 3,
-            marginBottom: 20,
-            position: 'relative',
-          }}>
-            {/* Sliding pill */}
-            <div style={{
-              position: 'absolute',
-              top: 3, bottom: 3, left: 3,
-              width: 'calc(50% - 3px)',
-              background: '#F5F0E8',
-              borderRadius: 11,
-              transition: 'transform 0.3s cubic-bezier(0.34,1.4,0.64,1)',
-              transform: lane === 'signup' ? 'translateX(0)' : 'translateX(100%)',
-              pointerEvents: 'none',
-            }} />
-            {(['signup', 'login'] as Lane[]).map(l => (
-              <button
-                key={l}
-                onClick={() => {
-                  setError('')
-                  if (step === 'otp') {
-                    setStep('forms')
-                    setOtp('')
-                  }
-                  setLane(l)
-                }}
-                style={{
-                  flex: 1,
-                  padding: '11px',
-                  border: 'none',
-                  background: 'none',
-                  color: lane === l ? '#1a1510' : 'rgba(245,240,232,0.5)',
-                  fontFamily: "'DM Sans', sans-serif",
-                  fontSize: 13,
-                  fontWeight: 500,
-                  borderRadius: 11,
-                  cursor: 'pointer',
-                  position: 'relative',
-                  zIndex: 1,
-                  transition: 'color 0.25s',
-                }}
-              >
-                {l === 'signup' ? 'Register' : 'Log In'}
-              </button>
-            ))}
-          </div>
-
-          {/* Step row */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: 18,
-          }}>
-            <span style={{
-              fontSize: 10,
-              letterSpacing: '0.1em',
-              textTransform: 'uppercase',
-              color: 'rgba(245,240,232,0.5)',
-            }}>
-              {isFormsStep ? 'Step 1 of 2' : 'Step 2 of 2'}
-            </span>
-            <div style={{ display: 'flex', gap: 5 }}>
-              {[0, 1].map(i => (
-                <div key={i} style={{
-                  height: 3,
-                  width: (!pip1Done && i === 0) || (pip1Done && i === 1) ? 42 : 28,
-                  borderRadius: 2,
-                  background: pip1Done && i === 0
-                    ? '#C9922A'
-                    : (!pip1Done && i === 0) || (pip1Done && i === 1)
-                      ? '#F5F0E8'
-                      : 'rgba(245,240,232,0.13)',
-                  transition: 'width 0.3s, background 0.3s',
-                }} />
-              ))}
-            </div>
-          </div>
-
-          {/* ── Step 1: Email ── */}
-          {isFormsStep && (
-            <div>
-              {/* Notice */}
-              <div style={{
-                display: 'flex',
-                gap: 9,
-                alignItems: 'flex-start',
-                background: 'rgba(201,146,42,0.07)',
-                border: '1px solid rgba(201,146,42,0.16)',
-                borderRadius: 11,
-                padding: '11px 12px',
-                fontSize: 11.5,
-                color: 'rgba(232,184,75,0.78)',
-                lineHeight: 1.5,
-                marginBottom: 16,
-              }}>
-                <span>🔒</span>
-                <span>Only <strong>@iitb.ac.in</strong> addresses are accepted.</span>
+        {/* ── Auth card ── */}
+        <div style={{ padding: '0 16px 48px', zIndex: 5, transform: `translateY(-${cardLift}px)`, willChange: 'transform', width: '100%', maxWidth: '440px', margin: '0 auto' }}>
+          <div className="glass-card" style={{ padding: '32px 28px' }}>
+            
+            {/* Verified badge */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+              <div style={{ width: 19, height: 19, border: '1px solid var(--glass-border)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <IntentDatingIcon size={12} />
               </div>
+              <span className="t-label" style={{ letterSpacing: '0.15em', color: 'var(--t3)' }}>Verified IIT Bombay Only</span>
+            </div>
 
-              {/* Email input */}
-              <div style={{ marginBottom: 13 }}>
-                <label style={{
-                  display: 'block',
-                  fontSize: 10,
-                  letterSpacing: '0.1em',
-                  textTransform: 'uppercase',
-                  color: 'rgba(245,240,232,0.5)',
-                  marginBottom: 7,
-                }}>
-                  LDAP / Institute ID
-                </label>
-                <div style={{ position: 'relative' }}>
+            {/* Headline */}
+            <Headline />
+            <p className="t-body" style={{ marginBottom: '24px' }}>{SUBS[lane][step]}</p>
+
+            {/* Tab switcher */}
+            <div className="tab-bar" style={{ marginBottom: '24px' }}>
+              <div className={`tab-pill ${lane === 'login' ? 'right' : ''}`} />
+              <button className={`tab-btn ${lane === 'signup' ? 'active' : ''}`} onClick={() => { sfx.loginTabRegister(); setError(''); if(step==='otp'){setStep('forms'); setOtp('')}; setLane('signup') }}>Register</button>
+              <button className={`tab-btn ${lane === 'login' ? 'active' : ''}`} onClick={() => { sfx.loginTabLogin(); setError(''); if(step==='otp'){setStep('forms'); setOtp('')}; setLane('login') }}>Log In</button>
+            </div>
+
+            {/* Step row */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+              <span className="t-label">Step {isFormsStep ? '1' : '2'} of 2</span>
+              <div style={{ display: 'flex', gap: '4px' }}>
+                {[0, 1].map(i => (
+                  <div key={i} style={{
+                    height: '2px',
+                    width: (!pip1Done && i === 0) || (pip1Done && i === 1) ? '40px' : '24px',
+                    borderRadius: '2px',
+                    background: pip1Done && i === 0 ? 'var(--star-gold)' : (!pip1Done && i === 0) || (pip1Done && i === 1) ? 'var(--t1)' : 'rgba(255,255,255,0.1)',
+                    transition: 'width var(--dur-mid) var(--ease-glass), background var(--dur-mid) var(--ease-glass)',
+                  }} />
+                ))}
+              </div>
+            </div>
+
+            {/* ── Step 1: Forms ── */}
+            {isFormsStep && (
+              <div>
+                <div style={{ background: 'rgba(232,201,106,0.05)', border: '1px solid rgba(232,201,106,0.14)', borderLeft: '3px solid var(--star-mid)', padding: '12px 16px', borderRadius: '12px', marginBottom: '20px', display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
+                  <RouteLockedIcon size={13} />
+                  <span className="t-body" style={{ fontSize: '12.5px', color: 'var(--star-gold)' }}>Only <strong style={{ color: 'var(--t1)', fontWeight: 500 }}>@iitb.ac.in</strong> addresses are accepted.</span>
+                </div>
+
+                <div style={{ marginBottom: '16px', position: 'relative' }}>
+                  <label className="field-label">LDAP / Institute ID</label>
                   <input
                     type="text"
                     placeholder="25bxxxx"
                     value={currentEmail}
-                    onChange={e => {
-                      const val = sanitizePrefix(e.target.value)
-                      lane === 'signup' ? setSignupEmail(val) : setLoginEmail(val)
-                    }}
+                    onChange={e => { const val = sanitizePrefix(e.target.value); lane === 'signup' ? setSignupEmail(val) : setLoginEmail(val) }}
+                    onFocus={() => sfx.loginInputFocus()}
                     onKeyDown={e => e.key === 'Enter' && sendOTP(currentEmail, lane)}
-                    className={shake ? 'connexa-shake' : ''}
-                    style={{
-                      width: '100%',
-                      background: 'rgba(245,240,232,0.07)',
-                      border: '1px solid rgba(245,240,232,0.13)',
-                      borderRadius: 13,
-                      padding: '14px 90px 14px 16px',
-                      fontFamily: "'DM Sans', sans-serif",
-                      fontSize: 15,
-                      color: '#F5F0E8',
-                      outline: 'none',
-                      WebkitAppearance: 'none',
-                    }}
+                    className={`field-input ${shake ? 'connexa-shake' : ''}`}
+                    style={{ paddingRight: '90px' }}
                   />
-                  <span style={{
-                    position: 'absolute',
-                    right: 14,
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    fontSize: 12,
-                    color: 'rgba(201,146,42,0.42)',
-                    pointerEvents: 'none',
-                    fontStyle: 'italic',
-                    opacity: currentEmail.includes('@') ? 0 : 1,
-                    transition: 'opacity 0.2s',
-                  }}>
+                  <span style={{ position: 'absolute', right: 16, top: 41, fontSize: '12px', color: 'var(--t4)', pointerEvents: 'none', fontStyle: 'italic', opacity: currentEmail.includes('@') ? 0 : 1, transition: 'opacity var(--dur-fast)' }}>
                     @iitb.ac.in
                   </span>
                 </div>
+
+                {error && <p style={{ color: 'var(--accent-d)', fontSize: '11px', fontFamily: "'DM Mono', monospace", marginBottom: '12px', paddingLeft: '4px' }}>{error}</p>}
+
+                <button onClick={() => sendOTP(currentEmail, lane)} disabled={sending || !currentEmail} className="btn-primary" style={{ marginTop: '8px' }}>
+                  {sending ? 'Your light is incoming…' : 'Send OTP'} <span style={{ marginLeft: 4, display: 'inline-flex' }}><OpenArrowIcon size={14} active tone="dark" /></span>
+                </button>
               </div>
+            )}
 
-              {/* Error */}
-              {error && (
-                <p style={{ fontSize: 11, color: '#e07070', margin: '-6px 0 10px', paddingLeft: 2 }}>
-                  {error}
-                </p>
-              )}
-
-              {/* CTA */}
-              <button
-                onClick={() => sendOTP(currentEmail, lane)}
-                disabled={sending || !currentEmail}
-                style={{
-                  width: '100%',
-                  padding: 16,
-                  background: sending || !currentEmail ? 'rgba(245,240,232,0.4)' : '#F5F0E8',
-                  color: '#1a1510',
-                  border: 'none',
-                  borderRadius: 100,
-                  fontFamily: "'DM Sans', sans-serif",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  letterSpacing: '0.14em',
-                  textTransform: 'uppercase',
-                  cursor: sending || !currentEmail ? 'not-allowed' : 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 8,
-                  marginTop: 6,
-                  transition: 'background 0.2s, transform 0.15s',
-                }}
-              >
-                {sending ? 'Sending…' : 'Send OTP'} <span>→</span>
-              </button>
-            </div>
-          )}
-
-          {/* ── Step 2: OTP ── */}
-          {!isFormsStep && (
-            <div>
-              <div style={{ marginBottom: 13 }}>
-                <label style={{
-                  display: 'block',
-                  fontSize: 10,
-                  letterSpacing: '0.1em',
-                  textTransform: 'uppercase',
-                  color: 'rgba(245,240,232,0.5)',
-                  marginBottom: 7,
-                }}>
-                  One-Time Password
-                </label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  placeholder="······"
-                  value={otp}
-                  onChange={e => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  onKeyDown={e => e.key === 'Enter' && verifyOTP()}
-                  className={shake ? 'connexa-shake' : ''}
-                  style={{
-                    width: '100%',
-                    background: 'rgba(245,240,232,0.07)',
-                    border: '1px solid rgba(245,240,232,0.13)',
-                    borderRadius: 13,
-                    padding: '16px',
-                    fontFamily: "'DM Sans', sans-serif",
-                    fontSize: 26,
-                    fontWeight: 500,
-                    color: '#F5F0E8',
-                    textAlign: 'center',
-                    letterSpacing: '0.3em',
-                    outline: 'none',
-                    WebkitAppearance: 'none',
-                    MozAppearance: 'textfield',
-                  }}
-                  autoFocus
-                />
-                {/* Sent to + resend */}
-                <div style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  marginTop: 9,
-                  fontSize: 11,
-                  color: 'rgba(245,240,232,0.5)',
-                }}>
-                  <span>Sent to {otpEmail}@iitb.ac.in</span>
-                  <button
-                    onClick={() => { sendOTP(otpEmail, otpLane) }}
-                    disabled={!canResend}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      borderBottom: canResend ? '1px solid rgba(232,184,75,0.28)' : '1px solid transparent',
-                      color: canResend ? '#E8B84B' : 'rgba(245,240,232,0.35)',
-                      fontFamily: "'DM Sans', sans-serif",
-                      fontSize: 11,
-                      cursor: canResend ? 'pointer' : 'default',
-                      padding: 0,
-                    }}
-                  >
-                    {canResend ? 'Resend OTP' : `Resend (${resendTimer}s)`}
-                  </button>
+            {/* ── Step 2: OTP ── */}
+            {!isFormsStep && (
+              <div>
+                <div style={{ marginBottom: '16px' }}>
+                  <label className="field-label">One-Time Password</label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    placeholder="······"
+                    value={otp}
+                    onChange={e => { setOtp(e.target.value.replace(/\D/g, '').slice(0, 6)); setOtpVerified(false) }}
+                    onFocus={() => sfx.loginInputFocus()}
+                    onKeyDown={e => e.key === 'Enter' && verifyOTP()}
+                    className={`field-input ${shake ? 'connexa-shake' : ''}`}
+                    style={{ fontSize: '24px', textAlign: 'center', letterSpacing: '0.3em', padding: '16px' }}
+                    autoFocus
+                  />
+                  
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '12px' }}>
+                    <span className="t-caption" style={{ fontStyle: 'normal' }}>Sent to {otpEmail}@iitb.ac.in</span>
+                    <button onClick={() => sendOTP(otpEmail, otpLane)} disabled={!canResend} style={{ background: 'none', border: 'none', color: canResend ? 'var(--star-gold)' : 'var(--t4)', fontFamily: "'DM Mono', monospace", fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.08em', cursor: canResend ? 'pointer' : 'default', padding: 0, borderBottom: canResend ? '1px solid rgba(232,201,106,0.3)' : 'none' }}>
+                      {canResend ? 'Resend OTP' : `Resend (${resendTimer}s)`}
+                    </button>
+                  </div>
+                  {otpVerified && (
+                    <div style={{ marginTop: 10, display: 'inline-flex', alignItems: 'center', gap: 6, color: '#8ab87a', fontFamily: "'DM Mono', monospace", fontSize: '10px', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                      <CheckSuccessIcon size={12} />
+                      Verified
+                    </div>
+                  )}
                 </div>
+
+                {error && <p style={{ color: 'var(--accent-d)', fontSize: '11px', fontFamily: "'DM Mono', monospace", marginBottom: '12px', paddingLeft: '4px' }}>{error}</p>}
+
+                <button onClick={verifyOTP} disabled={sending || otp.length !== 6} className="btn-primary" style={{ marginTop: '8px' }}>
+                  {sending ? 'Verifying…' : 'Verify & Enter'} <span style={{ marginLeft: 4, display: 'inline-flex' }}><OpenArrowIcon size={14} active tone="dark" /></span>
+                </button>
+
+                <button onClick={() => { sfx.navigateBack(); setStep('forms'); setError(''); setOtp('') }} style={{ background: 'none', border: 'none', color: 'var(--t3)', fontSize: '12px', cursor: 'pointer', fontFamily: "'DM Sans', sans-serif", display: 'block', margin: '20px auto 0', padding: 0, borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                  <span style={{ marginRight: 6, display: 'inline-flex', verticalAlign: 'middle' }}><BackIcon size={12} /></span>
+                  Change email
+                </button>
               </div>
+            )}
 
-              {/* Error */}
-              {error && (
-                <p style={{ fontSize: 11, color: '#e07070', margin: '-6px 0 10px', paddingLeft: 2 }}>
-                  {error}
-                </p>
-              )}
+            {/* Bottom note */}
+            <p style={{ marginTop: '24px', fontSize: '12px', color: 'var(--t3)' }}>
+              {lane === 'signup'
+                ? <>Have an account? <button onClick={() => { sfx.loginTabLogin(); setLane('login'); setError('') }} style={{ background: 'none', border: 'none', borderBottom: '1px solid rgba(232,201,106,0.3)', color: 'var(--star-gold)', fontSize: '12px', cursor: 'pointer', fontFamily: "'DM Sans', sans-serif", padding: 0, marginLeft: '4px' }}>Log in</button></>
+                : <>New here? <button onClick={() => { sfx.loginTabRegister(); setLane('signup'); setError('') }} style={{ background: 'none', border: 'none', borderBottom: '1px solid rgba(232,201,106,0.3)', color: 'var(--star-gold)', fontSize: '12px', cursor: 'pointer', fontFamily: "'DM Sans', sans-serif", padding: 0, marginLeft: '4px' }}>Register</button></>
+              }
+            </p>
 
-              {/* Verify CTA */}
-              <button
-                onClick={verifyOTP}
-                disabled={sending || otp.length !== 6}
-                style={{
-                  width: '100%',
-                  padding: 16,
-                  background: sending || otp.length !== 6 ? 'rgba(245,240,232,0.4)' : '#F5F0E8',
-                  color: '#1a1510',
-                  border: 'none',
-                  borderRadius: 100,
-                  fontFamily: "'DM Sans', sans-serif",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  letterSpacing: '0.14em',
-                  textTransform: 'uppercase',
-                  cursor: sending || otp.length !== 6 ? 'not-allowed' : 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 8,
-                  marginTop: 6,
-                  transition: 'background 0.2s, transform 0.15s',
-                }}
-              >
-                {sending ? 'Verifying…' : 'Verify & Enter'} <span>→</span>
-              </button>
-
-              {/* Change email */}
-              <button
-                onClick={() => { setStep('forms'); setError(''); setOtp('') }}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  borderBottom: '1px solid rgba(245,240,232,0.15)',
-                  color: 'rgba(245,240,232,0.5)',
-                  fontSize: 12,
-                  cursor: 'pointer',
-                  fontFamily: "'DM Sans', sans-serif",
-                  display: 'block',
-                  margin: '13px auto 0',
-                  padding: 0,
-                }}
-              >
-                ← Change email
-              </button>
-            </div>
-          )}
-
-          {/* Bottom note */}
-          <p style={{
-            marginTop: 18,
-            fontSize: 12,
-            color: 'rgba(245,240,232,0.5)',
-            textAlign: 'left',
-          }}>
-            {lane === 'signup'
-              ? <>Have an account? <button onClick={() => { setLane('login'); setError('') }} style={{ background: 'none', border: 'none', borderBottom: '1px solid rgba(232,184,75,0.28)', color: '#E8B84B', fontSize: 12, cursor: 'pointer', fontFamily: "'DM Sans', sans-serif", padding: 0 }}>Log in</button></>
-              : <>New here? <button onClick={() => { setLane('signup'); setError('') }} style={{ background: 'none', border: 'none', borderBottom: '1px solid rgba(232,184,75,0.28)', color: '#E8B84B', fontSize: 12, cursor: 'pointer', fontFamily: "'DM Sans', sans-serif", padding: 0 }}>Register</button></>
-            }
-          </p>
-
+          </div>
         </div>
+
+        {isIgniting && (
+          <div className="ignition-overlay">
+            <div className="ignition-star" />
+            <div className="ignition-label">Your star is being verified</div>
+          </div>
+        )}
       </div>
-
-      {/* Shake keyframe injected once */}
-      <style>{`
-        @keyframes connexa-shake {
-          0%,100% { transform: translateX(0); }
-          20% { transform: translateX(-6px); }
-          40% { transform: translateX(6px); }
-          60% { transform: translateX(-4px); }
-          80% { transform: translateX(4px); }
-        }
-        .connexa-shake { animation: connexa-shake 0.35s ease; }
-
-        input:focus {
-          border-color: rgba(201,146,42,0.55) !important;
-          background: rgba(245,240,232,0.09) !important;
-        }
-      `}</style>
-    </div>
+    </>
   )
 }

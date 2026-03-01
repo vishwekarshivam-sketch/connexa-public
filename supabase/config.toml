@@ -210,7 +210,7 @@ max_frequency = "1s"
 # Number of characters used in the email OTP.
 otp_length = 6
 # Number of seconds before the email OTP expires (defaults to 1 hour).
-otp_expiry = 3600
+otp_expiry = 600
 
 # Use a production-ready SMTP server
 [auth.email.smtp]
@@ -223,9 +223,9 @@ admin_email = "vishwekarshivam@gmail.com"
 sender_name = "Connexa"
 
 # OTP and magic links share this template.
-# Using {{ .Token }} in this file forces code-based OTP emails.
+# Keep {{ .Token }} in this file for OTP-only flow (no clickable sign-in link).
 [auth.email.template.magic_link]
-subject = "Connexa OTP Code"
+subject = "Your Connexa OTP Code"
 content_path = "./supabase/templates/magic_link.html"
 
 # Uncomment to customize notification email template

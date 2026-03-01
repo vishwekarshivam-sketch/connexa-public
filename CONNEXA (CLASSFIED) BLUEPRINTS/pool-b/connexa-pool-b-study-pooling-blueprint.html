@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexa — Pool B · Study Partner Pooling · Deep Blueprint</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --void:#09080c; --base:#0d0c11; --lift:#121118; --raised:#171622; --float:#1d1c2a;
+  --wall:#13110f; --plaster:#1a1714;
+  --star-gold:#e8c96a; --star-mid:#c9a84c; --star-dim:#8a7040;
+  --filament:#e09030; --ember:#c06820;
+  --t1:#f4f0e8; --t2:#c8c0b0; --t3:#7a7268; --t4:#4a4540;
+  --glass-bg:rgba(255,255,255,0.055);
+  --glass-border:rgba(255,255,255,0.10);
+  --glass-shine:rgba(255,255,255,0.07);
+  --glass-shadow:0 8px 32px rgba(0,0,0,0.45),0 2px 8px rgba(0,0,0,0.3);
+  --accent-a:#e8c96a; --accent-b:#a89fd4; --accent-c:#7ab8c8; --accent-d:#c87878; --accent-e:#8ab87a;
+  --sage:#8ab87a; --sage-dim:#5a7a50;
+  --sage-glow:0 0 24px rgba(138,184,122,0.18),0 4px 16px rgba(0,0,0,0.4);
+  --aqua:#7ab8c8;
+  --r1:6px;--r2:12px;--r3:16px;--r4:20px;--r5:26px;--r6:100px;
+  --ease-out:cubic-bezier(0.16,1,0.3,1);
+  --ease-spring:cubic-bezier(0.34,1.4,0.64,1);
+  --dur-fast:220ms;--dur-mid:380ms;--dur-slow:600ms;
+}
+
+html{scroll-behavior:smooth;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--void);color:var(--t1);
+  min-height:100vh;overflow-x:hidden;line-height:1.6;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 8% 0%,rgba(138,184,122,0.07) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 30% at 92% 8%,rgba(122,184,200,0.05) 0%,transparent 55%),
+    radial-gradient(ellipse 70% 50% at 50% 100%,rgba(80,140,100,0.06) 0%,transparent 50%),
+    radial-gradient(ellipse 100% 100% at 50% 50%,var(--base) 0%,var(--void) 100%);
+}
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:0.5;mix-blend-mode:overlay;
+}
+
+.wrap{max-width:1060px;margin:0 auto;padding:0 32px;position:relative;z-index:1;}
+
+/* ── TYPE ── */
+h1.hero-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(44px,7vw,90px);font-weight:300;line-height:0.92;
+  letter-spacing:-0.025em;color:var(--t1);
+}
+h1.hero-title em{font-style:italic;color:var(--sage);}
+h2.sec-head{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(26px,4vw,50px);font-weight:300;line-height:1.05;
+  letter-spacing:-0.02em;color:var(--t1);margin-bottom:10px;
+}
+h2.sec-head em{font-style:italic;color:var(--sage);}
+h3.card-head{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(18px,2.2vw,26px);font-weight:400;letter-spacing:-0.01em;
+  color:var(--t1);margin-bottom:6px;
+}
+h3.card-head em{font-style:italic;color:var(--sage);}
+
+.hero-eye{
+  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.35em;text-transform:uppercase;
+  color:var(--sage);margin-bottom:22px;display:flex;align-items:center;gap:12px;
+}
+.hero-eye::before{content:'';display:inline-block;width:20px;height:1px;background:var(--sage);}
+.sec-tag{
+  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.3em;text-transform:uppercase;
+  color:var(--sage);margin-bottom:12px;display:flex;align-items:center;gap:10px;
+}
+.sec-tag .n{color:var(--t4);}
+.sec-tag::after{content:'';flex:1;max-width:60px;height:1px;background:rgba(255,255,255,0.06);}
+.sec-lead{font-size:13px;font-weight:300;color:var(--t3);line-height:1.9;max-width:640px;margin-bottom:36px;}
+
+/* ── LAYOUT ── */
+.hero{padding:88px 0 72px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:96px;}
+.section{margin-bottom:108px;}
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(138,184,122,0.14),transparent);margin:80px 0;opacity:0.8;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;}
+.col-wide{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;}
+.col-wide-r{display:grid;grid-template-columns:1fr 1.6fr;gap:20px;}
+
+/* ── GLASS ── */
+.glass{
+  background:var(--glass-bg);border:1px solid var(--glass-border);
+  border-radius:var(--r4);box-shadow:var(--glass-shadow);
+  position:relative;overflow:hidden;
+}
+.glass::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--glass-shine) 50%,transparent);
+}
+.glass-sage{background:rgba(138,184,122,0.055);border:1px solid rgba(138,184,122,0.18);border-radius:var(--r4);}
+.glass-aqua{background:rgba(122,184,200,0.055);border:1px solid rgba(122,184,200,0.16);border-radius:var(--r4);}
+.glass-gold{background:rgba(232,201,106,0.06);border:1px solid rgba(232,201,106,0.20);border-radius:var(--r4);}
+.glass-rose{background:rgba(200,120,120,0.05);border:1px solid rgba(200,120,120,0.15);border-radius:var(--r4);}
+.glass-lavender{background:rgba(168,159,212,0.055);border:1px solid rgba(168,159,212,0.16);border-radius:var(--r4);}
+
+/* ── CHIPS / ANNOTATIONS ── */
+.ann{
+  font-family:'DM Mono',monospace;font-size:8.5px;color:var(--sage);letter-spacing:0.08em;
+  background:rgba(138,184,122,0.08);border:1px solid rgba(138,184,122,0.15);
+  padding:3px 9px;border-radius:var(--r6);display:inline-block;white-space:nowrap;
+}
+.ann.aqua{color:var(--aqua);background:rgba(122,184,200,0.08);border-color:rgba(122,184,200,0.15);}
+.ann.gold{color:var(--star-mid);background:rgba(232,201,106,0.08);border-color:rgba(232,201,106,0.15);}
+.ann.rose{color:#c87878;background:rgba(200,120,120,0.08);border-color:rgba(200,120,120,0.15);}
+.ann.lav{color:var(--accent-b);background:rgba(168,159,212,0.08);border-color:rgba(168,159,212,0.15);}
+.ann.ghost{color:var(--t4);background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.07);}
+
+.t-label{font-family:'DM Mono',monospace;font-size:8.5px;letter-spacing:0.28em;text-transform:uppercase;color:var(--t4);}
+.t-label.green{color:var(--sage);}
+.t-label.aqua{color:var(--aqua);}
+.t-label.gold{color:var(--star-mid);}
+.t-label.rose{color:#c87878;}
+.t-label.lav{color:var(--accent-b);}
+
+/* ── INFOBOX ── */
+.infobox{
+  border-left:2px solid var(--sage);background:rgba(138,184,122,0.04);
+  border-radius:0 var(--r2) var(--r2) 0;padding:12px 16px;
+  font-size:12px;font-weight:300;color:var(--t2);line-height:1.8;
+}
+.infobox.aqua{border-left-color:var(--aqua);background:rgba(122,184,200,0.04);}
+.infobox.gold{border-left-color:var(--star-mid);background:rgba(201,168,76,0.04);}
+.infobox.rose{border-left-color:#c87878;background:rgba(200,120,120,0.04);}
+.infobox.lav{border-left-color:var(--accent-b);background:rgba(168,159,212,0.04);}
+.infobox.warn{border-left-color:var(--filament);background:rgba(224,144,48,0.04);}
+.infobox strong{color:var(--t1);font-weight:500;}
+.infobox code{font-family:'DM Mono',monospace;font-size:10px;background:rgba(255,255,255,0.05);padding:1px 5px;border-radius:3px;}
+
+/* ── TABLE ── */
+.bp-table{width:100%;border-collapse:collapse;font-size:12px;}
+.bp-table th{
+  font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--t4);text-align:left;padding:8px 14px;border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.bp-table td{
+  padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.04);
+  vertical-align:top;color:var(--t2);font-weight:300;line-height:1.65;
+}
+.bp-table tr:last-child td{border-bottom:none;}
+.bp-table td:first-child{font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);white-space:nowrap;}
+
+/* ── ANNOTATION ROW ── */
+.ann-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:9px;}
+.ann-row:last-child{margin-bottom:0;}
+.ann-arrow{font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);margin-top:2px;flex-shrink:0;}
+.ann-text{font-size:12px;font-weight:300;color:var(--t2);line-height:1.7;flex:1;}
+.ann-text b{color:var(--t1);font-weight:500;}
+.ann-text em{color:var(--sage);font-style:italic;}
+
+/* ── FEATURE CARD ── */
+.feat-card{
+  background:var(--glass-bg);border:1px solid var(--glass-border);
+  border-radius:var(--r5);padding:24px;position:relative;overflow:hidden;
+  transition:border-color 380ms ease,box-shadow 380ms ease;
+}
+.feat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--glass-shine) 50%,transparent);
+}
+.feat-card:hover{border-color:rgba(138,184,122,0.22);box-shadow:0 8px 32px rgba(0,0,0,0.4),0 0 20px rgba(138,184,122,0.06);}
+.feat-icon{
+  width:40px;height:40px;border-radius:var(--r3);
+  background:rgba(138,184,122,0.10);border:1px solid rgba(138,184,122,0.20);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;margin-bottom:14px;
+}
+.feat-title{
+  font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;
+  letter-spacing:-0.01em;color:var(--t1);margin-bottom:6px;
+}
+.feat-title em{font-style:italic;color:var(--sage);}
+.feat-sub{font-size:11.5px;font-weight:300;color:var(--t3);line-height:1.75;margin-bottom:14px;}
+.feat-tags{display:flex;flex-wrap:wrap;gap:6px;}
+
+/* ── PSYCHOLOGY CARD ── */
+.psych-card{
+  background:rgba(168,159,212,0.04);border:1px solid rgba(168,159,212,0.14);
+  border-radius:var(--r4);padding:20px;border-left:3px solid var(--accent-b);
+}
+.psych-title{
+  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.22em;text-transform:uppercase;
+  color:var(--accent-b);margin-bottom:10px;
+}
+.psych-law{
+  font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;font-style:italic;
+  color:var(--t1);margin-bottom:6px;
+}
+.psych-def{font-size:11.5px;font-weight:300;color:var(--t3);line-height:1.75;margin-bottom:12px;}
+.psych-app{font-size:12px;font-weight:300;color:var(--t2);line-height:1.75;}
+.psych-app strong{color:var(--sage);font-weight:500;}
+
+/* ── POOL CARD (MOCKUP) ── */
+.pool-card-mock{
+  background:rgba(13,12,17,0.95);border:1px solid rgba(255,255,255,0.08);
+  border-radius:var(--r5);overflow:hidden;
+}
+.pcm-header{
+  padding:14px 18px;background:rgba(138,184,122,0.06);
+  border-bottom:1px solid rgba(138,184,122,0.12);
+  display:flex;align-items:center;gap:10px;
+}
+.pcm-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:400;font-style:italic;color:var(--t1);}
+.pcm-body{padding:16px 18px;}
+.pcm-row{
+  display:flex;align-items:center;gap:12px;padding:9px 0;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+}
+.pcm-row:last-child{border-bottom:none;}
+.pcm-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(138,184,122,0.3),rgba(122,184,200,0.15));
+  border:1px solid rgba(138,184,122,0.25);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;font-size:14px;font-style:italic;color:var(--sage);
+  flex-shrink:0;
+}
+.pcm-name{font-size:13px;color:var(--t1);flex:1;}
+.pcm-role{font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--t4);}
+.pcm-status{
+  font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.1em;text-transform:uppercase;
+  padding:3px 8px;border-radius:var(--r6);
+}
+.pcm-status.done{color:var(--sage);background:rgba(138,184,122,0.10);border:1px solid rgba(138,184,122,0.20);}
+.pcm-status.active{color:var(--aqua);background:rgba(122,184,200,0.08);border:1px solid rgba(122,184,200,0.18);}
+.pcm-status.idle{color:var(--t4);background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);}
+
+/* ── FLOW ARROW ── */
+.flow{display:flex;align-items:center;gap:0;}
+.flow-node{
+  padding:10px 16px;border-radius:var(--r2);font-size:11.5px;font-weight:300;color:var(--t2);
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  text-align:center;flex:1;line-height:1.4;
+}
+.flow-node.active{background:rgba(138,184,122,0.08);border-color:rgba(138,184,122,0.22);color:var(--sage);}
+.flow-node.trigger{background:rgba(232,201,106,0.06);border-color:rgba(232,201,106,0.18);color:var(--star-mid);}
+.flow-node.error{background:rgba(200,120,120,0.06);border-color:rgba(200,120,120,0.16);color:#c87878;}
+.flow-arr{
+  font-family:'DM Mono',monospace;font-size:10px;color:var(--t4);
+  padding:0 8px;flex-shrink:0;
+}
+
+/* ── RESEARCH CITATION ── */
+.cite-box{
+  background:rgba(168,159,212,0.06);border:1px solid rgba(168,159,212,0.12);
+  border-radius:var(--r2);padding:12px 16px;
+  font-size:11.5px;font-weight:300;color:var(--t3);line-height:1.75;
+  font-style:italic;
+}
+.cite-box::before{content:'""';font-family:'Cormorant Garamond',serif;font-size:28px;color:rgba(168,159,212,0.3);line-height:0;vertical-align:middle;margin-right:4px;}
+.cite-source{
+  font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.1em;color:var(--t4);
+  margin-top:6px;font-style:normal;
+}
+
+/* ── PROGRESS INDICATOR ── */
+.step-bar{display:flex;align-items:center;gap:0;margin-bottom:24px;}
+.step{
+  flex:1;height:3px;background:rgba(255,255,255,0.06);
+  position:relative;overflow:hidden;
+}
+.step.done{background:var(--sage-dim);}
+.step.active{background:linear-gradient(90deg,var(--sage-dim),var(--sage));}
+.step-label{
+  font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--t4);text-align:center;margin-top:6px;
+}
+.step-label.active{color:var(--sage);}
+.step-gap{width:4px;flex-shrink:0;}
+
+/* ── RISK ITEM ── */
+.risk-row{
+  display:flex;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.04);
+  align-items:flex-start;
+}
+.risk-row:last-child{border-bottom:none;}
+.risk-sev{
+  width:36px;height:20px;border-radius:var(--r6);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;font-size:7px;letter-spacing:0.1em;text-transform:uppercase;
+  margin-top:2px;
+}
+.risk-sev.high{background:rgba(200,120,120,0.15);border:1px solid rgba(200,120,120,0.25);color:#c87878;}
+.risk-sev.med{background:rgba(232,201,106,0.10);border:1px solid rgba(232,201,106,0.20);color:var(--star-mid);}
+.risk-sev.low{background:rgba(138,184,122,0.08);border:1px solid rgba(138,184,122,0.16);color:var(--sage);}
+.risk-body{flex:1;}
+.risk-title{font-size:13px;color:var(--t1);margin-bottom:3px;font-weight:400;}
+.risk-desc{font-size:11.5px;font-weight:300;color:var(--t3);line-height:1.7;}
+.risk-mitigation{font-size:11px;color:var(--sage);font-weight:300;margin-top:4px;}
+
+/* ── STAT TILE ── */
+.stat-tile{padding:20px;text-align:center;}
+.stat-val{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(32px,4vw,48px);
+  font-weight:300;font-style:italic;color:var(--sage);line-height:1;margin-bottom:6px;
+}
+.stat-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--t4);}
+.stat-note{font-size:11px;font-weight:300;color:var(--t3);margin-top:4px;line-height:1.6;}
+
+/* ── FEATURE PHASE CARD ── */
+.phase-marker{
+  display:flex;align-items:center;gap:14px;margin-bottom:20px;
+  padding:12px 18px;border-radius:var(--r3);
+  background:rgba(138,184,122,0.04);border:1px solid rgba(138,184,122,0.10);
+}
+.phase-num{
+  font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:300;font-style:italic;
+  color:rgba(138,184,122,0.3);line-height:1;flex-shrink:0;
+}
+.phase-name{font-size:14px;font-weight:400;color:var(--t1);}
+.phase-desc{font-size:11.5px;font-weight:300;color:var(--t3);margin-top:2px;}
+
+/* ── COMPARISON TABLE ── */
+.compare-grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:0;}
+.cg-head{
+  font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.18em;text-transform:uppercase;
+  padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.08);color:var(--t4);
+}
+.cg-head.sage{color:var(--sage);}
+.cg-head.red{color:#c87878;}
+.cg-label{
+  padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.04);
+  font-size:12px;font-weight:300;color:var(--t3);
+  border-right:1px solid rgba(255,255,255,0.05);
+}
+.cg-yes{
+  padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.04);
+  font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);
+  border-right:1px solid rgba(255,255,255,0.05);
+}
+.cg-no{
+  padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.04);
+  font-family:'DM Mono',monospace;font-size:10px;color:#c87878;
+}
+
+/* ── SCENARIO CARD ── */
+.scenario{
+  border-radius:var(--r4);padding:20px;position:relative;overflow:hidden;
+  border:1px solid rgba(255,255,255,0.07);background:rgba(255,255,255,0.025);
+}
+.scenario-title{
+  font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:400;font-style:italic;
+  color:var(--t1);margin-bottom:6px;
+}
+.scenario-users{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+.scenario-user{
+  font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;
+  padding:4px 10px;border-radius:var(--r6);
+  border:1px solid rgba(255,255,255,0.08);color:var(--t3);background:rgba(255,255,255,0.03);
+}
+.scenario-story{font-size:12px;font-weight:300;color:var(--t3);line-height:1.8;}
+.scenario-outcome{
+  margin-top:12px;padding:10px 14px;border-radius:var(--r2);
+  background:rgba(138,184,122,0.05);border:1px solid rgba(138,184,122,0.12);
+  font-size:11.5px;font-weight:300;color:var(--sage);line-height:1.7;
+}
+
+/* ── METRIC BARS ── */
+.metric-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.metric-label{font-size:12px;font-weight:300;color:var(--t2);min-width:160px;}
+.metric-track{flex:1;height:4px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden;}
+.metric-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--sage-dim),var(--sage));}
+.metric-val{font-family:'DM Mono',monospace;font-size:9px;color:var(--sage);min-width:36px;text-align:right;}
+
+/* ── UTILITY ── */
+.pad{padding:20px;}
+.pad-sm{padding:14px;}
+.pad-lg{padding:28px;}
+.mb-4{margin-bottom:16px;}
+.mb-6{margin-bottom:24px;}
+.mb-8{margin-bottom:32px;}
+.mb-10{margin-bottom:40px;}
+.gap-stack>*+*{margin-top:12px;}
+
+/* ── FOOTER ── */
+.footer{
+  border-top:1px solid rgba(255,255,255,0.05);
+  margin-top:80px;padding:40px 0 56px;
+  display:flex;align-items:flex-start;justify-content:space-between;
+}
+.footer-brand{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:300;font-style:italic;color:var(--sage);margin-bottom:6px;}
+.footer-sub{font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);letter-spacing:0.2em;text-transform:uppercase;}
+.footer-note{font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);letter-spacing:0.1em;text-align:right;line-height:2;}
+
+/* ── HOVER REVEAL ── */
+.hover-reveal{position:relative;overflow:hidden;}
+.hover-reveal .reveal-overlay{
+  position:absolute;inset:0;background:rgba(138,184,122,0.06);
+  opacity:0;transition:opacity 300ms ease;display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;font-size:8.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sage);
+}
+.hover-reveal:hover .reveal-overlay{opacity:1;}
+
+/* ── PRIORITY BADGE ── */
+.priority{
+  font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.12em;text-transform:uppercase;
+  padding:2px 7px;border-radius:var(--r6);display:inline-block;
+}
+.priority.p0{background:rgba(200,120,120,0.12);border:1px solid rgba(200,120,120,0.22);color:#c87878;}
+.priority.p1{background:rgba(232,201,106,0.10);border:1px solid rgba(232,201,106,0.20);color:var(--star-mid);}
+.priority.p2{background:rgba(138,184,122,0.08);border:1px solid rgba(138,184,122,0.18);color:var(--sage);}
+.priority.p3{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:var(--t4);}
+
+/* ── TIMELINE ── */
+.timeline{position:relative;padding-left:24px;}
+.timeline::before{
+  content:'';position:absolute;left:6px;top:8px;bottom:8px;
+  width:1px;background:linear-gradient(to bottom,rgba(138,184,122,0.4),rgba(138,184,122,0.05));
+}
+.tl-item{position:relative;margin-bottom:28px;}
+.tl-item:last-child{margin-bottom:0;}
+.tl-dot{
+  position:absolute;left:-20px;top:5px;
+  width:9px;height:9px;border-radius:50%;background:var(--sage);
+  box-shadow:0 0 10px rgba(138,184,122,0.5);
+}
+.tl-time{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sage);margin-bottom:5px;}
+.tl-title{font-size:13px;font-weight:400;color:var(--t1);margin-bottom:4px;}
+.tl-desc{font-size:11.5px;font-weight:300;color:var(--t3);line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ══════════════════════════
+     HERO
+══════════════════════════ -->
+<div class="hero">
+  <div class="hero-eye">Pool B · Corridor · Study Partner Pooling · Deep Blueprint</div>
+  <h1 class="hero-title">Study<br><em>pooling</em></h1>
+  <p style="font-size:14px;font-weight:300;color:var(--t2);max-width:580px;line-height:1.9;margin-top:20px;margin-bottom:32px;">
+    A complete framework — from behavioral psychology first principles to Supabase schema to pixel-level UI — for building the most purposeful study group feature any fresher app has ever shipped. Every idea is grounded in research, designed against IIT Bombay's specific social context, and implemented with the Connexa design language.
+  </p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px;">
+    <span class="ann">Pool B · Study Partner</span>
+    <span class="ann aqua">Behavioral Science Grounded</span>
+    <span class="ann gold">IITB Context-Aware</span>
+    <span class="ann lav">Psychology-First</span>
+    <span class="ann ghost">10 Sections · 40+ Features</span>
+    <span class="ann ghost">Research Cited</span>
+  </div>
+
+  <!-- Research-backed stat row -->
+  <div class="grid-4" style="gap:1px;background:rgba(255,255,255,0.05);border-radius:var(--r4);overflow:hidden;border:1px solid rgba(255,255,255,0.07);">
+    <div class="stat-tile glass">
+      <div class="stat-val">+31%</div>
+      <div class="stat-label">Academic performance</div>
+      <div class="stat-note">Peer assessment meta-analysis (54 studies, Springer 2019)</div>
+    </div>
+    <div class="stat-tile glass">
+      <div class="stat-val">2–4</div>
+      <div class="stat-label">Optimal group size</div>
+      <div class="stat-note">Dyads/triads show highest interaction quality (Frontiers, 2021)</div>
+    </div>
+    <div class="stat-tile glass">
+      <div class="stat-val">↑ belonging</div>
+      <div class="stat-val" style="font-size:clamp(18px,2vw,24px);margin-bottom:4px;">+sense</div>
+      <div class="stat-label">Study-together groups</div>
+      <div class="stat-note">Especially for lower-prepared students (ScienceDirect, 2023)</div>
+    </div>
+    <div class="stat-tile glass">
+      <div class="stat-val">Wing</div>
+      <div class="stat-label">Natural study unit at IITB</div>
+      <div class="stat-note">Hostel wing-mates form support systems organically (IITB Bandhu)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+     01: THE PSYCHOLOGICAL FOUNDATION
+══════════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">01</span> Psychological Foundation</div>
+  <h2 class="sec-head">Why study groups <em>work</em> — and why they fail</h2>
+  <p class="sec-lead">Before a single line of code, we must understand the behavioral mechanics. Study pooling is not just feature design — it is applied social psychology at the scale of a hostel corridor.</p>
+
+  <div class="cite-box mb-8">
+    Students who were offered a study-together group reported a higher sense of belonging than those who were not. Students with lower academic preparation and lower baseline motivation demonstrated improved academic performance as a result.
+    <div class="cite-source">— ScienceDirect Randomized Controlled Trial, 2023 · "The Promise of Study-Together Groups"</div>
+  </div>
+
+  <div class="grid-3 mb-8" style="gap:14px;">
+
+    <div class="psych-card">
+      <div class="psych-title">Theory 01 · Vygotsky (1978)</div>
+      <div class="psych-law">Zone of Proximal Development</div>
+      <div class="psych-def">Learning happens fastest at the edge of what you can do alone — with a slightly more capable peer guiding you across the gap.</div>
+      <div class="psych-app"><strong>Connexa application:</strong> Match students where one is 1–2 weeks ahead in a shared subject. Not equal-level matches — <em>intentionally slightly asymmetric</em> for learning velocity. The peer just ahead is more relatable than a professor.</div>
+    </div>
+
+    <div class="psych-card">
+      <div class="psych-title">Theory 02 · Deci & Ryan (1985)</div>
+      <div class="psych-law">Self-Determination Theory</div>
+      <div class="psych-def">Humans need Autonomy, Competence, and Relatedness. Study groups satisfy all three when designed correctly — and violate all three when imposed.</div>
+      <div class="psych-app"><strong>Connexa application:</strong> Never auto-assign groups. Users <em>choose</em> their pool (Autonomy). Contributions are visible (Competence). Corridor metaphor builds identity and belonging (Relatedness). Opt-out is always low-friction.</div>
+    </div>
+
+    <div class="psych-card">
+      <div class="psych-title">Theory 03 · Ringelmann (1913)</div>
+      <div class="psych-law">Social Loafing / Ringelmann Effect</div>
+      <div class="psych-def">Individual effort drops as group size grows. In groups of 4+, social loafing is near-universal without structural accountability. Groups of 2–3 resist it best.</div>
+      <div class="psych-app"><strong>Connexa application:</strong> Hard cap pools at 4 members. Individual contribution tracking is visible (not shamed, but transparent). Each member has a role, not just "member." Research confirms: <em>when individuals know their contributions are observed, effort increases.</em></div>
+    </div>
+
+    <div class="psych-card">
+      <div class="psych-title">Theory 04 · Kahneman (2011)</div>
+      <div class="psych-law">Present Bias + Hyperbolic Discounting</div>
+      <div class="psych-def">Humans vastly overweight immediate costs (joining a group, showing up) versus delayed benefits (better grades in 4 months). Study intentions consistently outperform study actions.</div>
+      <div class="psych-app"><strong>Connexa application:</strong> Commitment devices reduce the gap. Soft pre-commitments ("I'll study at 9pm Wednesday") increase follow-through. <em>Public micro-commitments beat private resolutions</em> by 40%+ in field experiments.</div>
+    </div>
+
+    <div class="psych-card">
+      <div class="psych-title">Theory 05 · Thaler & Sunstein (2008)</div>
+      <div class="psych-law">Nudge Theory + Choice Architecture</div>
+      <div class="psych-def">Default options, salience, and friction determine behavior more than stated preferences. The path of least resistance is the path most taken.</div>
+      <div class="psych-app"><strong>Connexa application:</strong> Default to "session tonight?" instead of "create a session." Framing study as the default, skipping as the exception. Progress bars (Zeigarnik) and streak counters leverage loss aversion without being punitive.</div>
+    </div>
+
+    <div class="psych-card">
+      <div class="psych-title">Theory 06 · Tajfel & Turner (1979)</div>
+      <div class="psych-law">Social Identity Theory</div>
+      <div class="psych-def">People derive self-worth from groups they belong to. When a group has a strong identity, members exert effort to maintain the group's status and their place in it.</div>
+      <div class="psych-app"><strong>Connexa application:</strong> Pools have <em>names they choose</em>, a shared "color" or symbol, and a collective activity streak. A pool called "Euler's Children" with a 14-day streak has identity gravity. Members show up for the group, not just for themselves.</div>
+    </div>
+
+  </div>
+
+  <div class="infobox lav">
+    <strong>The IIT Bombay-specific psychological context:</strong> IITB freshers arrive from highly competitive isolation (JEE prep was intensely solitary). The campus context — wing-mates, hostel corridors, 3am mess sessions — is literally the first time many have learned in community. <strong>The transition from competitive isolation to collaborative learning is the psychological journey Connexa must design for.</strong> Connexa is not just matching study partners. It is scaffolding an entirely new relationship with learning.
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════
+     02: THE POOLING MODEL
+══════════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">02</span> The Pooling Model</div>
+  <h2 class="sec-head">What a <em>study pool</em> actually is</h2>
+  <p class="sec-lead">A pool is not a group chat. It is a structured, intentional micro-community with a lifecycle, roles, rituals, and accountability mechanics — wrapped in the corridor metaphor.</p>
+
+  <div class="col-wide mb-8">
+
+    <!-- Pool anatomy card -->
+    <div class="glass" style="padding:0;overflow:hidden;">
+      <div style="padding:12px 20px;background:rgba(138,184,122,0.05);border-bottom:1px solid rgba(138,184,122,0.10);">
+        <span class="t-label green">Pool anatomy — every pool has these 7 properties</span>
+      </div>
+      <table class="bp-table">
+        <thead><tr><th>Property</th><th>Description</th><th>Design decision</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Pool name</td>
+            <td>User-chosen. Free-text, 2–24 chars. No emoji in DB, rendered with DM Mono on UI.</td>
+            <td>Named groups have 2.4× higher retention (Social Identity). Suggest "Euler's Children", "3am MA101" etc. during creation.</td>
+          </tr>
+          <tr>
+            <td>Size</td>
+            <td>Hard cap: 2–4 members. Default: 2 (dyad). Creator can expand to 3 or 4 when pool is active ≥7 days.</td>
+            <td>Research: dyads/triads show highest interaction quality. 4 is the absolute max before Ringelmann Effect dominates.</td>
+          </tr>
+          <tr>
+            <td>Subjects</td>
+            <td>1–3 shared subjects. Pulled from each member's onboarding subject list. Overlap required for pool creation.</td>
+            <td>Subject alignment is the core compatibility axis for Pool B. No subjects → no pool.</td>
+          </tr>
+          <tr>
+            <td>Role</td>
+            <td>Each member has one: Anchor (initiator), Scout (finder of resources), Timekeeper, or Floater (flexible).</td>
+            <td>Role clarity is the #1 social loafing prevention mechanism. Roles rotate weekly, preventing entrapment.</td>
+          </tr>
+          <tr>
+            <td>Session schedule</td>
+            <td>Recurring or ad-hoc. Up to 3 recurring weekly slots. Stored as schedule JSONB. Timezone is always IST.</td>
+            <td>Temporal commitment = commitment device. Blocking time is a soft pre-commitment.</td>
+          </tr>
+          <tr>
+            <td>Pool streak</td>
+            <td>Increments on each day a session is logged with ≥2 members present. Resets if 7 days with no session.</td>
+            <td>Streak loss aversion (Zeigarnik + Loss Aversion) drives session consistency more than positive rewards.</td>
+          </tr>
+          <tr>
+            <td>Lifecycle state</td>
+            <td><code>forming</code> → <code>active</code> → <code>resting</code> → <code>closed</code>. Auto-advances by activity signals.</td>
+            <td>Pools naturally die — give them graceful endings (closed state with memory, not ghost deletion).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pool lifecycle visual -->
+    <div class="gap-stack">
+      <div class="glass-sage pad" style="padding:20px;">
+        <div class="t-label green mb-4" style="margin-bottom:14px;">Pool lifecycle states</div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-time">Day 0</div>
+            <div class="tl-title">Forming</div>
+            <div class="tl-desc">Pool created. Members invited/accepted. Subjects set. Schedule drafted. Roles assigned. Up to 72h to complete setup or pool auto-dissolves.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-time">Day 1–7</div>
+            <div class="tl-title">Active (honeymoon)</div>
+            <div class="tl-desc">First 7 days: highest motivation. System sends zero pressure — only celebratory nudges. "First session done ✦" First streak milestone at Day 3.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-time">Day 8–30</div>
+            <div class="tl-title">Active (established)</div>
+            <div class="tl-desc">Routine locked in or not. Accountability nudges begin at Day 10 if sessions are irregular. Role rotation kicks in. Subject progress tracking visible.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-time">Day 5+ inactive</div>
+            <div class="tl-title">Resting</div>
+            <div class="tl-desc">Triggered by 5 days with no session logged. "The corridor light dimmed." Soft nudge to any member. Streak at risk indicator. Not failed — just resting.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:#c87878;box-shadow:0 0 10px rgba(200,120,120,0.5);"></div>
+            <div class="tl-time">User-initiated or 21 days inactive</div>
+            <div class="tl-title">Closed</div>
+            <div class="tl-desc">Pool archived. Sessions log preserved. Members retain connection — they can knock on each other in Pool A. Pool closure has a written farewell prompt: "What did this pool teach you?"</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="infobox gold">
+        <strong>The Tuckman Model of group stages</strong> (Forming → Storming → Norming → Performing) maps directly to Connexa pool lifecycle. The <em>storming phase</em> (conflict, mismatched expectations) is the #1 dropout point. Role clarity and a "pool charter" (session 1 mini-ritual) are the intervention.
+      </div>
+    </div>
+  </div>
+
+  <!-- Pool types -->
+  <div class="t-label green mb-4" style="margin-bottom:14px;">Pool variants — three formation models</div>
+  <div class="grid-3 mb-8" style="gap:14px;">
+
+    <div class="feat-card">
+      <div class="feat-icon">⚡</div>
+      <div class="feat-title"><em>Express</em> Pool</div>
+      <div class="feat-sub">Two matched users (mutual knock) instantly form a 1-subject, no-schedule, ad-hoc pool. Purpose: solve tonight's problem set. No roles, no streak. Auto-closes after 48h of no activity. Lowest friction.</div>
+      <div class="feat-tags"><span class="ann">2 people</span><span class="ann ghost">1 subject</span><span class="ann aqua">48h TTL</span></div>
+    </div>
+
+    <div class="feat-card" style="border-color:rgba(138,184,122,0.25);">
+      <div class="feat-icon" style="background:rgba(138,184,122,0.15);border-color:rgba(138,184,122,0.30);">🌿</div>
+      <div class="feat-title"><em>Corridor</em> Pool</div>
+      <div class="feat-sub">The core product. 2–4 members, 1–3 subjects, recurring schedule. Full lifecycle with roles, streak, and charter. The default pool type created from the Discover page after a match.</div>
+      <div class="feat-tags"><span class="ann">2–4 people</span><span class="ann">roles</span><span class="ann">streak</span><span class="ann gold">charter</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div class="feat-icon" style="background:rgba(122,184,200,0.12);border-color:rgba(122,184,200,0.25);">📡</div>
+      <div class="feat-title"><em>Signal</em> Pool</div>
+      <div class="feat-sub">Open-invite pool. Creator sets a subject and a time slot, publishes it as a "signal" on the Discover page. Up to 4 people can join. After 4 join or 24h pass, pool locks and becomes a Corridor Pool. For: "anyone doing MA101 tonight?"</div>
+      <div class="feat-tags"><span class="ann aqua">open invite</span><span class="ann ghost">24h open</span><span class="ann ghost">→ Corridor</span></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════
+     03: FEATURE FLOOD — 40+ IDEAS
+══════════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">03</span> Feature Flood</div>
+  <h2 class="sec-head">Every <em>practical</em> idea</h2>
+  <p class="sec-lead">Organized by phase and priority. Each idea is implementable, psychologically justified, and corridor-consistent. P0 = ship first. P1 = ship within month 1. P2 = phase 2. P3 = experimental.</p>
+
+  <!-- ─── FORMATION FEATURES ─── -->
+  <div class="phase-marker mb-6">
+    <div class="phase-num">I</div>
+    <div>
+      <div class="phase-name">Formation Phase — getting the right people into the right room</div>
+      <div class="phase-desc">These features govern how pools are discovered, created, and initiated. First impressions define pool survival rate.</div>
+    </div>
+  </div>
+
+  <div class="grid-3 mb-10" style="gap:14px;">
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">🧲</div>
+        <span class="priority p0">P0</span>
+      </div>
+      <div class="feat-title"><em>Compatibility</em> Score v2</div>
+      <div class="feat-sub">Beyond just subject overlap: weight by time-of-day study style (morning/night owl from onboarding), common free periods inferred from hostel + department timetable data, and recency (both active in last 48h = +10 pts).</div>
+      <div class="feat-tags"><span class="ann">Subjects 40%</span><span class="ann aqua">Schedule 35%</span><span class="ann ghost">Presence 25%</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">📡</div>
+        <span class="priority p0">P0</span>
+      </div>
+      <div class="feat-title"><em>Signal</em> Drop</div>
+      <div class="feat-sub">Any user can drop a Signal on the Discover page: "Doing MA101 in main building study room at 9pm — join?" Appears as a card with a countdown timer. Others knock to join. Psychologically: reduces cold-start inertia. No awkward "want to study?" DM needed.</div>
+      <div class="feat-tags"><span class="ann aqua">Open invite</span><span class="ann ghost">24h TTL</span><span class="ann">Low friction</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">🎯</div>
+        <span class="priority p0">P0</span>
+      </div>
+      <div class="feat-title"><em>Pool Charter</em> Ritual</div>
+      <div class="feat-sub">First time a Corridor Pool has all members, a mandatory 3-question mini-charter appears before chat unlocks: (1) Best time to study together? (2) How do we handle a no-show? (3) One word that describes our goal. Creates group norms proactively — the #1 social loafing prevention.</div>
+      <div class="feat-tags"><span class="ann">Anti-loafing</span><span class="ann gold">Norming ritual</span><span class="ann ghost">Blocks chat</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">🔍</div>
+        <span class="priority p1">P1</span>
+      </div>
+      <div class="feat-title"><em>Subject</em> Search Filter</div>
+      <div class="feat-sub">From Discover, filter by specific subject code (MA101, PH101, CH101, etc.). See who's studying that subject and their current pool status. "14 people studying MA101 this week — 6 not in a pool yet." Creates subject-scoped communities.</div>
+      <div class="feat-tags"><span class="ann">Subject codes</span><span class="ann aqua">Pool status</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">🌐</div>
+        <span class="priority p1">P1</span>
+      </div>
+      <div class="feat-title"><em>Department</em> Corridor</div>
+      <div class="feat-sub">A separate Discover view filtered to your department only. "Your CS corridor: 34 people, 8 open pools, 12 active signals tonight." CS students rarely study with EE on core subjects — give them their own wing view. Activates social identity ("CS corridor" has identity).</div>
+      <div class="feat-tags"><span class="ann">Dept-scoped</span><span class="ann gold">Social identity</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">🤝</div>
+        <span class="priority p1">P1</span>
+      </div>
+      <div class="feat-title"><em>Warm Introduction</em> Match</div>
+      <div class="feat-sub">When two users share a mutual match (both knocked by user A), the system surfaces them as "introduced by the corridor" — a warm intro card with shared context ("Both of you studied with Aarav"). Reduces cold-start anxiety. The IITB version of "mutual friend" intro.</div>
+      <div class="feat-tags"><span class="ann lav">Trust signal</span><span class="ann ghost">Mutual context</span></div>
+    </div>
+
+  </div>
+
+  <!-- ─── SESSION FEATURES ─── -->
+  <div class="phase-marker mb-6">
+    <div class="phase-num">II</div>
+    <div>
+      <div class="phase-name">Session Phase — the actual study experience</div>
+      <div class="phase-desc">Features that govern what happens inside a study session: presence, focus, accountability, and momentum.</div>
+    </div>
+  </div>
+
+  <div class="grid-3 mb-10" style="gap:14px;">
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">⏱️</div>
+        <span class="priority p0">P0</span>
+      </div>
+      <div class="feat-title"><em>Session</em> Log</div>
+      <div class="feat-sub">Simple check-in mechanism inside a pool chat: "Start session → ✓ [Name] checked in." After 90 min, "End session?" prompt. Log stored: duration, subjects tagged, participants. This is the core data for streak + accountability. No session log = no pool health data.</div>
+      <div class="feat-tags"><span class="ann">Check-in</span><span class="ann aqua">Duration tracked</span><span class="ann gold">Streak fuel</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">🕯️</div>
+        <span class="priority p0">P0</span>
+      </div>
+      <div class="feat-title"><em>Focus Mode</em> — "Light on"</div>
+      <div class="feat-sub">During a session, any member can toggle "Light on" — a study mode indicator visible to pool members. Shows on their profile card in Discover: a warm amber glow. "Priya is in focus mode." No DMs reach them. Inspired by: corridor light under the door metaphor.</div>
+      <div class="feat-tags"><span class="ann gold">Corridor metaphor</span><span class="ann ghost">DND mode</span><span class="ann">Visible to pool</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">📋</div>
+        <span class="priority p0">P0</span>
+      </div>
+      <div class="feat-title"><em>Session Agenda</em></div>
+      <div class="feat-sub">Before a session starts, one member (Timekeeper role) sets the agenda: "Tonight: Tutorial 3 Q1–5, then PH101 derivation review." Agenda is pinned in chat. At session end, a "What did you cover?" prompt captures progress. Creates structure that reduces aimless sessions — the #1 complaint in peer learning.</div>
+      <div class="feat-tags"><span class="ann">Structure</span><span class="ann aqua">Progress capture</span><span class="ann ghost">Timekeeper role</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">🔔</div>
+        <span class="priority p1">P1</span>
+      </div>
+      <div class="feat-title"><em>Pre-session</em> Nudge</div>
+      <div class="feat-sub">30 minutes before a scheduled session, all members get an in-app notification: "Your pool session starts at 9pm — confirm you're joining?" One-tap: "I'm in / Running late / Can't make it." This surfaces no-shows early so others don't wait. Research: soft pre-commitment increases show-up rate by ~30%.</div>
+      <div class="feat-tags"><span class="ann">30min before</span><span class="ann lav">Commitment device</span><span class="ann ghost">3 options</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">🧩</div>
+        <span class="priority p1">P1</span>
+      </div>
+      <div class="feat-title"><em>Doubt Pin</em> System</div>
+      <div class="feat-sub">During session, members can "pin a doubt" — a short text: "Confused about Green's theorem sign convention." Pinned doubts are visible to all and persist post-session. If nobody resolved it in-session, it becomes a follow-up task for next session. Doubts are the most valuable learning artifacts — they shouldn't disappear in chat scroll.</div>
+      <div class="feat-tags"><span class="ann">Persists post-session</span><span class="ann aqua">Follow-up tasks</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">🎲</div>
+        <span class="priority p2">P2</span>
+      </div>
+      <div class="feat-title"><em>Pomodoro</em> Room</div>
+      <div class="feat-sub">Optional shared Pomodoro timer visible to all pool members during a session: 25min work → 5min break, synced. Each member's "active" status (green pulse) shows during work intervals. Break timer triggers an automatic "break chat" prompt. Research: group Pomodoro increases adherence vs. solo timers by making breaks socially anchored.</div>
+      <div class="feat-tags"><span class="ann ghost">P2</span><span class="ann">Synced timer</span><span class="ann aqua">Break chat</span></div>
+    </div>
+
+  </div>
+
+  <!-- ─── ACCOUNTABILITY FEATURES ─── -->
+  <div class="phase-marker mb-6">
+    <div class="phase-num">III</div>
+    <div>
+      <div class="phase-name">Accountability Phase — keeping the pool alive without shame</div>
+      <div class="phase-desc">The hardest problem in study groups: sustaining momentum without creating guilt or coercion. These features use nudge theory and commitment devices — never punishment.</div>
+    </div>
+  </div>
+
+  <div class="cite-box mb-8">
+    Public accountability may suppress the making of commitments in a way that counteracts the benefits. People in public announcement conditions were less likely to make commitments in the first place.
+    <div class="cite-source">— Munson et al. (Field Experiment) — key insight: social pressure that is too public backfires. Accountability must be intimate, not broadcast.</div>
+  </div>
+
+  <div class="grid-3 mb-10" style="gap:14px;">
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">🌡️</div>
+        <span class="priority p0">P0</span>
+      </div>
+      <div class="feat-title"><em>Pool Health</em> Score</div>
+      <div class="feat-sub">A single number (0–100) visible only to pool members. Computed weekly from: sessions logged (40%), no-show rate (30%), doubt resolution rate (20%), streak (10%). Displayed as a corridor warmth metaphor: "🌡 Warm · 74" or "Cold · 22 — the light is dimming." Not shown to outsiders. Private accountability.</div>
+      <div class="feat-tags"><span class="ann">Pool-private</span><span class="ann aqua">Weekly compute</span><span class="ann gold">Metaphor display</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">📊</div>
+        <span class="priority p0">P0</span>
+      </div>
+      <div class="feat-title"><em>Individual</em> Contribution Trace</div>
+      <div class="feat-sub">Inside the pool, each member's contribution is visible: sessions attended (X/Y), doubts pinned, doubts resolved, agenda items completed. Not hidden, not shamed — just transparent. Research: "when individuals know their contributions are observed, effort increases" (Mefoh & Nwanosike). The trace is per-pool, not a global reputation score.</div>
+      <div class="feat-tags"><span class="ann">Per-pool only</span><span class="ann lav">Anti-loafing</span><span class="ann ghost">No global score</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">🤝</div>
+        <span class="priority p1">P1</span>
+      </div>
+      <div class="feat-title"><em>Soft</em> Commitment Contract</div>
+      <div class="feat-sub">Weekly, each pool member sets a micro-commitment: "This week I'll join at least 2 sessions and pin 1 doubt." Visible to pool. Not enforced. At week end: "Did you hit your commitment? [Yes / Partially / No]" — self-reported. Research: even self-reported accountability increases follow-through. No penalty for no — just reflection.</div>
+      <div class="feat-tags"><span class="ann lav">Weekly ritual</span><span class="ann ghost">Self-reported</span><span class="ann">No penalty</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">💬</div>
+        <span class="priority p1">P1</span>
+      </div>
+      <div class="feat-title"><em>Gentle</em> Re-engagement Ping</div>
+      <div class="feat-sub">After 4 days of pool inactivity, the system sends ONE in-app notification to each member: "The corridor light is dimming in [Pool Name] — last session was 4 days ago." No follow-up pings. If 7 days pass, pool enters Resting state (visual change only). Research: a single relevant nudge &gt; repeated nagging.</div>
+      <div class="feat-tags"><span class="ann gold">Once only</span><span class="ann ghost">4-day trigger</span><span class="ann">Corridor metaphor</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">🏆</div>
+        <span class="priority p2">P2</span>
+      </div>
+      <div class="feat-title"><em>Streak</em> Milestones</div>
+      <div class="feat-sub">At Day 3, 7, 14, 21, 30 streaks — a private pool moment (not broadcast) appears: "14 days. The corridor is well-lit." A small ambient animation on the pool card. No public leaderboard. Research: leaderboards create anxiety and undermine intrinsic motivation. Private milestones preserve autonomy while delivering reward.</div>
+      <div class="feat-tags"><span class="ann ghost">Private, not public</span><span class="ann">Anti-anxiety</span><span class="ann gold">5 milestones</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">🚪</div>
+        <span class="priority p1">P1</span>
+      </div>
+      <div class="feat-title"><em>Graceful Exit</em> Protocol</div>
+      <div class="feat-sub">Leaving a pool triggers a 2-question prompt: "Why are you leaving? [Subject mismatch / Schedule conflict / Personal / Other]" and "Leave a note for your pool?" (optional). No shaming. Other members are notified once. Exit reason anonymized in pool health analytics (aggregate only). Research: easy exits paradoxically increase retention — people join more willingly when they know the door isn't locked.</div>
+      <div class="feat-tags"><span class="ann rose">Exit UX</span><span class="ann ghost">Anonymous reason</span><span class="ann">Paradox retention</span></div>
+    </div>
+
+  </div>
+
+  <!-- ─── DISCOVERY FEATURES ─── -->
+  <div class="phase-marker mb-6">
+    <div class="phase-num">IV</div>
+    <div>
+      <div class="phase-name">Discovery Phase — surfacing the right pool at the right moment</div>
+      <div class="phase-desc">Features on the Discover surface specifically for study pooling: signals, open pools, time-context matching.</div>
+    </div>
+  </div>
+
+  <div class="grid-3 mb-10" style="gap:14px;">
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">⚡</div>
+        <span class="priority p0">P0</span>
+      </div>
+      <div class="feat-title"><em>Live</em> Signals Board</div>
+      <div class="feat-sub">A section on Discover (above the card grid) showing active Signals: open pools someone just dropped. "Aarav is studying PH101 — 1 spot left — 8pm tonight." Each signal has a clock countdown and a one-tap "Join Signal" button. Signals expire after 24h or when full. Inspired by the physical equivalent: a note pinned to a hostel corridor notice board.</div>
+      <div class="feat-tags"><span class="ann aqua">Real-time</span><span class="ann ghost">24h TTL</span><span class="ann">One-tap join</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">🌙</div>
+        <span class="priority p1">P1</span>
+      </div>
+      <div class="feat-title"><em>Night Owl</em> Slot</div>
+      <div class="feat-sub">11pm–2am: A contextual section on Discover: "Late-night corridor — 7 people studying right now." Night owl signals are amplified (higher placement). Night session check-ins get an amber glow variant. Research: IIT Bombay freshers study significantly at night (hostel culture). Designing for the actual behavior pattern, not the aspirational one.</div>
+      <div class="feat-tags"><span class="ann gold">11pm–2am</span><span class="ann ghost">IITB context</span><span class="ann">Ambient warmth</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">📅</div>
+        <span class="priority p2">P2</span>
+      </div>
+      <div class="feat-title"><em>Exam Surge</em> Mode</div>
+      <div class="feat-sub">When mid-sems or end-sems are ≤10 days away (inferred from IITB academic calendar), Discover surfaces a dedicated "Exam Surge" section: study pools forming around specific papers, open signals for last-minute cramming, and "Revision Partner" match boost (compatibility weight temporarily shifts to subject overlap = 80%). Pressure-aware design.</div>
+      <div class="feat-tags"><span class="ann rose">Exam calendar</span><span class="ann">Weight shift</span><span class="ann gold">Surge mode</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">🏠</div>
+        <span class="priority p2">P2</span>
+      </div>
+      <div class="feat-title"><em>Wing</em> View</div>
+      <div class="feat-sub">A hostel-wing-scoped view (requires hostel visibility opted in). "Your wing tonight: 4 people studying, 2 of them in Pool B." Proximity is a natural study facilitator — impromptu sessions happen because people walk past lit doors. This digitizes that signal. Hostel data from profiles.hostel + profiles.wing, both opt-in controlled.</div>
+      <div class="feat-tags"><span class="ann ghost">Opt-in hostel</span><span class="ann gold">Proximity</span><span class="ann lav">Physical-digital</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">📖</div>
+        <span class="priority p3">P3</span>
+      </div>
+      <div class="feat-title"><em>Resource</em> Pool (P3)</div>
+      <div class="feat-sub">Pools can pin shared resources: a link to a shared Notion, Google Drive folder, or typed notes. Visible to all pool members. On the Discover card, a pool with pinned resources shows a "📚 3 resources" badge. This extends pool value beyond session presence — even asynchronous members contribute. Long-term: pools become knowledge artifacts.</div>
+      <div class="feat-tags"><span class="ann ghost">P3 experimental</span><span class="ann">Links + notes</span><span class="ann aqua">Async value</span></div>
+    </div>
+
+    <div class="feat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="feat-icon">🔁</div>
+        <span class="priority p3">P3</span>
+      </div>
+      <div class="feat-title"><em>Pool Handoff</em> (P3)</div>
+      <div class="feat-sub">When a pool closes, members can "recommend" each other as study partners to other users based on subject compatibility. The system suggests a pool successor: "Aarav and you worked well on MA101 — 2 people are looking for MA101 partners this week." Continuity across pool lifecycles. Retention mechanism disguised as serendipity.</div>
+      <div class="feat-tags"><span class="ann ghost">P3 experimental</span><span class="ann">Post-close</span><span class="ann gold">Retention</span></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════
+     04: ANTI-SOCIAL-LOAFING ARCHITECTURE
+══════════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">04</span> Anti-Loafing Architecture</div>
+  <h2 class="sec-head">Designing <em>against</em> the Ringelmann Effect</h2>
+  <p class="sec-lead">Social loafing is not a character flaw — it is the default behavior of groups without structural accountability. Connexa must build against it architecturally, not just morally.</p>
+
+  <div class="cite-box mb-8">
+    Monitoring personal efforts in group projects can reduce social loafing. When individuals know their contributions are being observed, they are inclined to invest more effort and engage actively in group tasks.
+    <div class="cite-source">— Mefoh & Nwanosike (2012) · Studies have shown that this effect holds even with purely passive observation (no feedback required).</div>
+  </div>
+
+  <div class="col-wide-r mb-8">
+    <div class="glass" style="padding:0;overflow:hidden;">
+      <div style="padding:12px 20px;background:rgba(200,120,120,0.04);border-bottom:1px solid rgba(200,120,120,0.10);">
+        <span class="t-label rose">Anti-loafing mechanism matrix</span>
+      </div>
+      <table class="bp-table">
+        <thead><tr><th>Loafing trigger</th><th>Mechanism</th><th>Connexa implementation</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Anonymity</td>
+            <td>Individual visibility</td>
+            <td>Contribution trace (sessions attended, doubts pinned, resolved) visible to pool members. Not global — but within pool, fully transparent.</td>
+          </tr>
+          <tr>
+            <td>Diffuse responsibility</td>
+            <td>Role assignment</td>
+            <td>Every member has 1 named role: Anchor, Scout, Timekeeper, Floater. Roles rotate weekly. Each role has 1–2 specific micro-tasks per session.</td>
+          </tr>
+          <tr>
+            <td>Group size</td>
+            <td>Size cap</td>
+            <td>Hard cap at 4 members. Research is unambiguous: dyads and triads have the highest interaction quality. 4 is the max permissible.</td>
+          </tr>
+          <tr>
+            <td>Unclear task</td>
+            <td>Session agenda</td>
+            <td>Agenda required before session starts (Timekeeper sets it). Each item is assignable. Completion tracked at session end.</td>
+          </tr>
+          <tr>
+            <td>Effort dispensability</td>
+            <td>Meaningful role</td>
+            <td>"Anchor" role: if the Anchor misses, session is formally flagged. Anchors are essential — their absence has visible consequence (pool health drops 10 pts).</td>
+          </tr>
+          <tr>
+            <td>Low cohesion</td>
+            <td>Identity building</td>
+            <td>Pool has a name, a chosen subject color, and a streak counter. Pool charter builds norms. Weekly commitment rituals build identity investment.</td>
+          </tr>
+          <tr>
+            <td>No consequence</td>
+            <td>Soft commitment</td>
+            <td>Pre-session confirmation (I'm in / Late / Can't) creates a declared commitment. Not punished — but visible. Unconfirmed = pool sees "?" next to name.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="gap-stack">
+      <div class="infobox rose">
+        <strong>Critical design constraint — no shaming:</strong> Research shows that punitive accountability (e.g., calling out non-attendance publicly, global reputation scores) <em>increases anxiety and reduces future participation</em>. Connexa must build accountability that is <strong>intimate and private</strong> to the pool, never broadcast or weaponizable.
+      </div>
+      <div class="infobox lav">
+        <strong>Jigsaw Classroom technique:</strong> Each pool member "owns" one subject area per session — they are the designated explainer for that topic. Knowing you must teach creates preparation incentive. Research on jigsaw classrooms: increases both personal and public accountability simultaneously.
+      </div>
+      <div class="infobox gold">
+        <strong>Role rotation rationale:</strong> Fixed roles create resentment ("I'm always the Timekeeper"). Weekly rotation ensures no one feels trapped. The role system exists to prevent social loafing — not to define identity. After the charter, roles should feel light, not heavy.
+      </div>
+    </div>
+  </div>
+
+  <!-- Role spec table -->
+  <div class="t-label green mb-4" style="margin-bottom:14px;">Role system — detailed specification</div>
+  <div class="glass" style="padding:0;overflow:hidden;margin-bottom:0;">
+    <table class="bp-table">
+      <thead><tr><th>Role</th><th>Session responsibility</th><th>Weekly responsibility</th><th>If absent</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>⚓ Anchor</td>
+          <td>Starts the session check-in. Sets the "start signal." Without Anchor tap, session doesn't officially log.</td>
+          <td>Creates/confirms the week's session schedule. Sends re-engagement ping if pool is quiet &gt;3 days.</td>
+          <td>Session can still happen — but flagged as "Anchor absent." Pool health: -10. Anchor notified.</td>
+        </tr>
+        <tr>
+          <td>🔭 Scout</td>
+          <td>Sources and pins 1 resource (link, concept, note) relevant to session topic before session starts.</td>
+          <td>Curates the pool's resources tab. Finds 1 reference per subject for the week.</td>
+          <td>No resource pinned: session proceeds but doubts section starts empty (no context). Minor health impact.</td>
+        </tr>
+        <tr>
+          <td>⏱️ Timekeeper</td>
+          <td>Sets the session agenda. Starts Pomodoro (if used). Calls the session close after agreed time.</td>
+          <td>Tracks completion of agenda items from previous sessions (any carry-overs?)</td>
+          <td>Agenda not set: session proceeds without structure. Pool health: -5. Noted in session log.</td>
+        </tr>
+        <tr>
+          <td>🌀 Floater</td>
+          <td>No fixed task. Fills gaps — resolves doubts, helps struggling members, bridges topics.</td>
+          <td>Reviews previous session's Doubt Pins and attempts to resolve unresolved ones before next session.</td>
+          <td>No specific gap. Pool continues normally. Floater absence has no direct health impact.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════
+     05: POOL MOCKUP + UI
+══════════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">05</span> Pool UI — Component Render</div>
+  <h2 class="sec-head">What the <em>pool</em> looks like</h2>
+  <p class="sec-lead">Key UI components of the pool experience — from the pool card in Discover to the pool detail view and session state.</p>
+
+  <div class="grid-2 mb-8" style="gap:16px;">
+
+    <!-- Pool card in Discover -->
+    <div>
+      <div class="t-label green" style="margin-bottom:10px;">Signal card on Discover page</div>
+      <div style="background:rgba(13,12,17,0.95);border:1px solid rgba(138,184,122,0.22);border-radius:var(--r5);overflow:hidden;box-shadow:0 0 24px rgba(138,184,122,0.08),0 8px 32px rgba(0,0,0,0.5);">
+        <!-- Signal top bar -->
+        <div style="padding:8px 16px;background:rgba(138,184,122,0.06);border-bottom:1px solid rgba(138,184,122,0.12);display:flex;align-items:center;gap:8px;">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--sage);box-shadow:0 0 8px rgba(138,184,122,0.7);animation:pulse-dot 2.4s infinite;"></div>
+          <span style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--sage);">Signal · Live · 3h left</span>
+          <span style="margin-left:auto;font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">9:00 PM tonight</span>
+        </div>
+        <div style="padding:16px;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-style:italic;color:var(--t1);margin-bottom:4px;">Euler's Children</div>
+          <div style="font-family:'DM Mono',monospace;font-size:8.5px;color:var(--t4);letter-spacing:0.12em;margin-bottom:12px;">MA101 · PH101 · 2 subjects</div>
+          <!-- Members row -->
+          <div style="display:flex;gap:6px;margin-bottom:12px;align-items:center;">
+            <div class="pcm-avatar">A</div>
+            <div class="pcm-avatar">R</div>
+            <div style="width:32px;height:32px;border-radius:50%;border:1px dashed rgba(138,184,122,0.3);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:9px;color:rgba(138,184,122,0.5);">+1</div>
+            <div style="font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);margin-left:4px;">2/3 joined · 1 spot left</div>
+          </div>
+          <!-- Subject bars -->
+          <div class="metric-row" style="margin-bottom:7px;">
+            <div class="metric-label" style="font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);min-width:60px;">MA101</div>
+            <div class="metric-track"><div class="metric-fill" style="width:88%;"></div></div>
+            <div class="metric-val">88%</div>
+          </div>
+          <div class="metric-row" style="margin-bottom:12px;">
+            <div class="metric-label" style="font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);min-width:60px;">PH101</div>
+            <div class="metric-track"><div class="metric-fill" style="width:72%;background:linear-gradient(90deg,rgba(122,184,200,0.4),var(--aqua));"></div></div>
+            <div class="metric-val" style="color:var(--aqua);">72%</div>
+          </div>
+          <!-- CTA -->
+          <div style="height:38px;border-radius:var(--r6);background:linear-gradient(135deg,rgba(138,184,122,0.20),rgba(122,184,200,0.10));border:1px solid rgba(138,184,122,0.30);color:var(--sage);font-family:'DM Mono',monospace;font-size:8.5px;letter-spacing:0.18em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 0 20px rgba(138,184,122,0.12);cursor:pointer;">
+            ✦ &nbsp; Join this Signal
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pool detail view -->
+    <div>
+      <div class="t-label aqua" style="margin-bottom:10px;">Pool detail — active state (inside pool)</div>
+      <div class="pool-card-mock">
+        <div class="pcm-header">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--sage);box-shadow:0 0 8px rgba(138,184,122,0.6);"></div>
+          <div class="pcm-title">Euler's Children</div>
+          <div style="margin-left:auto;display:flex;gap:6px;">
+            <span class="ann">14 days 🔥</span>
+            <span class="ann aqua">🌡 Warm · 81</span>
+          </div>
+        </div>
+        <div class="pcm-body">
+          <!-- Members -->
+          <div class="pcm-row">
+            <div class="pcm-avatar">A</div>
+            <div style="flex:1;">
+              <div class="pcm-name">Aarav M.</div>
+              <div class="pcm-role">⚓ Anchor · 4/5 sessions</div>
+            </div>
+            <div class="pcm-status done">✓ Confirmed</div>
+          </div>
+          <div class="pcm-row">
+            <div class="pcm-avatar" style="background:linear-gradient(135deg,rgba(122,184,200,0.3),rgba(138,184,122,0.15));">R</div>
+            <div style="flex:1;">
+              <div class="pcm-name">Riya S.</div>
+              <div class="pcm-role">🔭 Scout · 3/5 sessions</div>
+            </div>
+            <div class="pcm-status active">▶ In session</div>
+          </div>
+          <div class="pcm-row">
+            <div class="pcm-avatar" style="background:linear-gradient(135deg,rgba(168,159,212,0.3),rgba(122,184,200,0.15));">P</div>
+            <div style="flex:1;">
+              <div class="pcm-name">Priya K.</div>
+              <div class="pcm-role">⏱️ Timekeeper · 5/5 sessions</div>
+            </div>
+            <div class="pcm-status idle">? No reply</div>
+          </div>
+          <!-- Divider -->
+          <div style="height:1px;background:rgba(255,255,255,0.05);margin:12px 0;"></div>
+          <!-- Tonight's agenda -->
+          <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--t4);margin-bottom:8px;">Tonight's agenda — 9pm</div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t2);font-weight:300;">
+              <div style="width:14px;height:14px;border-radius:3px;border:1px solid rgba(138,184,122,0.3);background:rgba(138,184,122,0.15);display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--sage);flex-shrink:0;">✓</div>
+              Tutorial 3 Q1–3 (MA101)
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t2);font-weight:300;">
+              <div style="width:14px;height:14px;border-radius:3px;border:1px solid rgba(255,255,255,0.10);display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--t4);flex-shrink:0;"></div>
+              Green's theorem derivation (MA101) — carried over
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t2);font-weight:300;">
+              <div style="width:14px;height:14px;border-radius:3px;border:1px solid rgba(255,255,255,0.10);display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--t4);flex-shrink:0;"></div>
+              Photoelectric effect numericals (PH101)
+            </div>
+          </div>
+          <!-- Doubt pin -->
+          <div style="background:rgba(232,201,106,0.05);border:1px solid rgba(232,201,106,0.14);border-radius:var(--r2);padding:10px 12px;font-size:11.5px;font-weight:300;color:var(--t3);line-height:1.7;">
+            📌 <strong style="color:var(--star-mid);">Open doubt:</strong> "Why is the sign negative in Stokes' theorem? Confused about orientation." — Riya <span style="font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">2 days ago · unresolved</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pool charter mockup -->
+  <div class="t-label gold" style="margin-bottom:10px;">Pool charter — formation ritual (blocks pool chat until complete)</div>
+  <div style="max-width:420px;background:rgba(13,12,17,0.96);border:1px solid rgba(232,201,106,0.20);border-radius:var(--r5);padding:24px;box-shadow:0 0 32px rgba(232,201,106,0.08),0 16px 48px rgba(0,0,0,0.6);">
+    <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.28em;text-transform:uppercase;color:var(--star-mid);margin-bottom:8px;">✦ Before you begin</div>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;font-style:italic;color:var(--t1);margin-bottom:4px;">Set your charter.</div>
+    <div style="font-size:12px;font-weight:300;color:var(--t3);margin-bottom:20px;line-height:1.8;">3 quick questions. Your answers become the norms of this pool. Every member must complete this before chat unlocks.</div>
+
+    <div style="margin-bottom:14px;">
+      <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--t4);margin-bottom:8px;">01 · Best session times</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <div style="padding:6px 12px;border-radius:var(--r6);border:1px solid rgba(138,184,122,0.28);background:rgba(138,184,122,0.08);color:var(--sage);font-family:'DM Mono',monospace;font-size:8px;text-transform:uppercase;letter-spacing:0.1em;cursor:pointer;">After dinner (8–10pm)</div>
+        <div style="padding:6px 12px;border-radius:var(--r6);border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:var(--t3);font-family:'DM Mono',monospace;font-size:8px;text-transform:uppercase;letter-spacing:0.1em;cursor:pointer;">Late night (10pm–1am)</div>
+        <div style="padding:6px 12px;border-radius:var(--r6);border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:var(--t3);font-family:'DM Mono',monospace;font-size:8px;text-transform:uppercase;letter-spacing:0.1em;cursor:pointer;">Morning (7–9am)</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--t4);margin-bottom:8px;">02 · If someone can't make it</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <div style="padding:6px 12px;border-radius:var(--r6);border:1px solid rgba(138,184,122,0.28);background:rgba(138,184,122,0.08);color:var(--sage);font-family:'DM Mono',monospace;font-size:8px;text-transform:uppercase;letter-spacing:0.1em;cursor:pointer;">Give 30min notice</div>
+        <div style="padding:6px 12px;border-radius:var(--r6);border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:var(--t3);font-family:'DM Mono',monospace;font-size:8px;text-transform:uppercase;letter-spacing:0.1em;cursor:pointer;">Reschedule the session</div>
+        <div style="padding:6px 12px;border-radius:var(--r6);border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:var(--t3);font-family:'DM Mono',monospace;font-size:8px;text-transform:uppercase;letter-spacing:0.1em;cursor:pointer;">Proceed without them</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:20px;">
+      <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--t4);margin-bottom:8px;">03 · One word for your pool's goal</div>
+      <div style="border:1px solid rgba(255,255,255,0.10);border-radius:var(--r3);padding:10px 14px;font-family:'DM Mono',monospace;font-size:11px;color:rgba(138,184,122,0.6);background:rgba(255,255,255,0.02);">Understand<span style="color:var(--sage);animation:blink 1s infinite;">|</span></div>
+    </div>
+
+    <div style="height:38px;border-radius:var(--r6);background:linear-gradient(135deg,rgba(138,184,122,0.22),rgba(122,184,200,0.10));border:1px solid rgba(138,184,122,0.30);color:var(--sage);font-family:'DM Mono',monospace;font-size:8.5px;letter-spacing:0.18em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(138,184,122,0.12);cursor:pointer;">
+      Set charter and enter pool →
+    </div>
+  </div>
+</div>
+
+<style>@keyframes blink{0%,100%{opacity:1}50%{opacity:0;}}@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(0.7);}}</style>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════
+     06: USER SCENARIOS
+══════════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">06</span> User Scenarios</div>
+  <h2 class="sec-head">How <em>real students</em> flow through</h2>
+  <p class="sec-lead">Four narratively specific scenarios grounded in IIT Bombay's actual social fabric — from a midnight panic to a semester-long partnership.</p>
+
+  <div class="grid-2 mb-8" style="gap:14px;">
+
+    <div class="scenario">
+      <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--t4);margin-bottom:6px;">Scenario 01 · Formation</div>
+      <div class="scenario-title">The 11pm Tutorial Panic</div>
+      <div class="scenario-users">
+        <div class="scenario-user">Vikram · CS · Y1</div>
+        <div class="scenario-user">Arjun · CS · Y1</div>
+      </div>
+      <div class="scenario-story">It's 11pm Sunday. Tutorial submission at 9am. Vikram sees the Signal Board on Discover: "Arjun dropped a signal — MA101 Tutorial 3 — tonight, Hostel 16 common room." Vikram taps "Join Signal." Pool forms instantly as Express Pool. No charter needed — 48h TTL. They log a session from 11pm–1am. Both submit tutorial at 2am.</div>
+      <div class="scenario-outcome">✦ Pool auto-closes after 48h. Both see: "Upgrade to Corridor Pool?" prompt. They tap yes. Express → Corridor with a charter. Streak begins.</div>
+    </div>
+
+    <div class="scenario">
+      <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--t4);margin-bottom:6px;">Scenario 02 · Sustainability</div>
+      <div class="scenario-title">The Week-3 Slump</div>
+      <div class="scenario-users">
+        <div class="scenario-user">Priya · EE · Y1</div>
+        <div class="scenario-user">Sana · EE · Y1</div>
+        <div class="scenario-user">Dev · EE · Y1</div>
+      </div>
+      <div class="scenario-story">Priya's pool (3 members, Circuits + Signals) had an 8-day streak. Then week 3 hits — assignments pile up. 4 days without a session. Pool health drops to 44 — "Cold." Connexa sends ONE notification: "The light in your corridor is dimming." Dev (Anchor role) taps it, sends a quick poll in pool chat: "Wednesday 9pm?" Sana and Priya confirm. Session logged. Streak resumes.</div>
+      <div class="scenario-outcome">✦ Single intimate nudge to Anchor (not all 3 members) = non-overwhelming. Role system means Dev feels responsible to initiate. Pool health recovers to 68 within 1 week.</div>
+    </div>
+
+    <div class="scenario">
+      <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--t4);margin-bottom:6px;">Scenario 03 · Dissolution</div>
+      <div class="scenario-title">The Graceful Goodbye</div>
+      <div class="scenario-users">
+        <div class="scenario-user">Tanvir · ME · Y1</div>
+        <div class="scenario-user">Neha · ME · Y1</div>
+      </div>
+      <div class="scenario-story">Tanvir and Neha had a good MA101 pool for 3 weeks. But Tanvir finds the subject easy now and needs to focus on his ME workshop. He taps "Leave pool." Prompt: "Why leaving? [Subject mismatch ✓]" and "Leave a note?" He types: "Enjoyed our sessions. Best for mid-sem!" Pool is archived. Neha gets a gentle notification. 2 weeks later, system suggests Neha to a new MA101 Signal. She joins it.</div>
+      <div class="scenario-outcome">✦ Graceful exit preserves dignity. Neha isn't abandoned — she's re-surfaced to the corridor. Exit becomes re-entry point.</div>
+    </div>
+
+    <div class="scenario">
+      <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--t4);margin-bottom:6px;">Scenario 04 · Peak Use</div>
+      <div class="scenario-title">Exam Surge</div>
+      <div class="scenario-users">
+        <div class="scenario-user">Rohan · CH · Y1</div>
+        <div class="scenario-user">Meera · CH · Y1</div>
+        <div class="scenario-user">Sid · CH · Y1</div>
+        <div class="scenario-user">Aisha · CH · Y1</div>
+      </div>
+      <div class="scenario-story">Mid-sem week. Connexa detects exam surge (IITB calendar: CH101 mid-sem in 8 days). Discover shows a "CH101 Surge" banner. 4 people independently drop Signals for CH101. System suggests merging into one Corridor Pool — "4 people are all studying CH101 this week. Form a pool?" One-tap formation. They run 5 sessions in 8 days. Pool closes after mid-sem. All 4 rate the experience — data feeds compatibility model.</div>
+      <div class="scenario-outcome">✦ Exam surge = highest study motivation + highest pool formation rate. Design must capture this window aggressively.</div>
+    </div>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════
+     07: BACKEND SCHEMA
+══════════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">07</span> Backend Schema</div>
+  <h2 class="sec-head">Supabase <em>data model</em></h2>
+  <p class="sec-lead">Complete table specification for study pooling. Extends the existing profiles, matches, and messages tables without breaking existing Pool B match architecture.</p>
+
+  <div class="grid-2 mb-8" style="gap:16px;">
+
+    <div class="glass" style="padding:0;overflow:hidden;">
+      <div style="padding:10px 18px;background:rgba(138,184,122,0.05);border-bottom:1px solid rgba(138,184,122,0.10);">
+        <span class="t-label green">study_pools table</span>
+      </div>
+      <div style="padding:14px 18px;font-family:'DM Mono',monospace;font-size:10px;color:var(--t3);line-height:2.2;background:rgba(255,255,255,0.015);">
+        <span style="color:var(--sage);">id</span> uuid PRIMARY KEY<br>
+        <span style="color:var(--sage);">name</span> text NOT NULL CHECK(length ≤ 24)<br>
+        <span style="color:var(--sage);">pool_type</span> text -- 'express'|'corridor'|'signal'<br>
+        <span style="color:var(--sage);">state</span> text -- 'forming'|'active'|'resting'|'closed'<br>
+        <span style="color:var(--sage);">subjects</span> text[] -- e.g. ['MA101','PH101']<br>
+        <span style="color:var(--sage);">schedule</span> jsonb -- {slots:[{day,time,tz}]}<br>
+        <span style="color:var(--sage);">charter</span> jsonb -- {q1,q2,q3 answers}<br>
+        <span style="color:var(--sage);">streak</span> int DEFAULT 0<br>
+        <span style="color:var(--sage);">streak_last_session</span> timestamptz<br>
+        <span style="color:var(--sage);">health_score</span> int DEFAULT 50 -- 0–100<br>
+        <span style="color:var(--sage);">max_members</span> int DEFAULT 2 CHECK(≤4)<br>
+        <span style="color:var(--sage);">creator_id</span> uuid REFERENCES profiles<br>
+        <span style="color:var(--sage);">expires_at</span> timestamptz -- for express/signal TTL<br>
+        <span style="color:var(--sage);">created_at</span> timestamptz DEFAULT now()<br>
+        <span style="color:var(--sage);">closed_at</span> timestamptz<br>
+        <span style="color:var(--t4);">-- RLS: visible only to members</span>
+      </div>
+    </div>
+
+    <div class="glass" style="padding:0;overflow:hidden;">
+      <div style="padding:10px 18px;background:rgba(122,184,200,0.05);border-bottom:1px solid rgba(122,184,200,0.10);">
+        <span class="t-label aqua">pool_members table</span>
+      </div>
+      <div style="padding:14px 18px;font-family:'DM Mono',monospace;font-size:10px;color:var(--t3);line-height:2.2;background:rgba(255,255,255,0.015);">
+        <span style="color:var(--aqua);">pool_id</span> uuid REFERENCES study_pools<br>
+        <span style="color:var(--aqua);">user_id</span> uuid REFERENCES profiles<br>
+        <span style="color:var(--aqua);">role</span> text -- 'anchor'|'scout'|'timekeeper'|'floater'<br>
+        <span style="color:var(--aqua);">role_assigned_at</span> timestamptz<br>
+        <span style="color:var(--aqua);">sessions_attended</span> int DEFAULT 0<br>
+        <span style="color:var(--aqua);">sessions_total</span> int DEFAULT 0<br>
+        <span style="color:var(--aqua);">doubts_pinned</span> int DEFAULT 0<br>
+        <span style="color:var(--aqua);">doubts_resolved</span> int DEFAULT 0<br>
+        <span style="color:var(--aqua);">charter_completed</span> bool DEFAULT false<br>
+        <span style="color:var(--aqua);">weekly_commitment</span> text -- current week commitment text<br>
+        <span style="color:var(--aqua);">exit_reason</span> text -- populated on leave<br>
+        <span style="color:var(--aqua);">exit_note</span> text<br>
+        <span style="color:var(--aqua);">joined_at</span> timestamptz DEFAULT now()<br>
+        <span style="color:var(--aqua);">left_at</span> timestamptz<br>
+        PRIMARY KEY (pool_id, user_id)
+      </div>
+    </div>
+
+    <div class="glass" style="padding:0;overflow:hidden;">
+      <div style="padding:10px 18px;background:rgba(232,201,106,0.05);border-bottom:1px solid rgba(232,201,106,0.10);">
+        <span class="t-label gold">pool_sessions table</span>
+      </div>
+      <div style="padding:14px 18px;font-family:'DM Mono',monospace;font-size:10px;color:var(--t3);line-height:2.2;background:rgba(255,255,255,0.015);">
+        <span style="color:var(--star-mid);">id</span> uuid PRIMARY KEY<br>
+        <span style="color:var(--star-mid);">pool_id</span> uuid REFERENCES study_pools<br>
+        <span style="color:var(--star-mid);">started_at</span> timestamptz<br>
+        <span style="color:var(--star-mid);">ended_at</span> timestamptz<br>
+        <span style="color:var(--star-mid);">duration_minutes</span> int<br>
+        <span style="color:var(--star-mid);">subjects_covered</span> text[]<br>
+        <span style="color:var(--star-mid);">agenda</span> jsonb -- [{item,assigned_to,completed}]<br>
+        <span style="color:var(--star-mid);">attendees</span> uuid[] -- user ids who checked in<br>
+        <span style="color:var(--star-mid);">anchor_present</span> bool<br>
+        <span style="color:var(--star-mid);">session_notes</span> text<br>
+        <span style="color:var(--star-mid);">created_by</span> uuid REFERENCES profiles<br>
+        <span style="color:var(--t4);">-- Trigger: on INSERT → update pool streak + health</span>
+      </div>
+    </div>
+
+    <div class="glass" style="padding:0;overflow:hidden;">
+      <div style="padding:10px 18px;background:rgba(168,159,212,0.05);border-bottom:1px solid rgba(168,159,212,0.10);">
+        <span class="t-label lav">pool_doubts + pool_signals tables</span>
+      </div>
+      <div style="padding:14px 18px;font-family:'DM Mono',monospace;font-size:10px;color:var(--t3);line-height:2.2;background:rgba(255,255,255,0.015);">
+        <span style="color:var(--accent-b);">pool_doubts:</span><br>
+        id, pool_id, session_id, user_id,<br>
+        doubt_text, subject, status ('open'|'resolved'),<br>
+        resolved_by uuid, created_at, resolved_at<br><br>
+        <span style="color:var(--accent-b);">pool_signals:</span><br>
+        id, creator_id, subject text,<br>
+        scheduled_for timestamptz,<br>
+        location text (optional, free text),<br>
+        max_size int DEFAULT 4,<br>
+        current_size int DEFAULT 1,<br>
+        state ('open'|'locked'|'expired'),<br>
+        expires_at timestamptz (created_at + 24h),<br>
+        pool_id uuid (set when converted)
+      </div>
+    </div>
+  </div>
+
+  <!-- Health score computation -->
+  <div class="infobox mb-6">
+    <strong>Pool health score computation (weekly cron job):</strong><br>
+    <code>health = (sessions_this_week / expected_sessions × 40) + ((1 - no_show_rate) × 30) + (doubt_resolution_rate × 20) + (streak_days_this_week / 7 × 10)</code><br><br>
+    Capped at 100. Floors at 0. If health &lt; 25 for 2 consecutive weeks AND no sessions in 10 days → auto-transition to <code>resting</code>. Cron runs Sunday midnight IST.
+  </div>
+
+  <div class="infobox aqua">
+    <strong>Realtime subscriptions for pool features:</strong> <code>study_pools</code> changes (state, streak, health) → broadcast to <code>pool:{id}:updates</code> channel. <code>pool_sessions</code> INSERT → broadcast check-in notification to all members via <code>pool:{id}:session</code>. <code>pool_signals</code> new signal → broadcast to <code>corridor:pool-b:signals</code> (all Pool B users subscribed). Presence on pool channel = "member is viewing the pool right now" (green dot in pool header).
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════
+     08: RISK & FAILURE MODES
+══════════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">08</span> Risk + Failure Modes</div>
+  <h2 class="sec-head">Where pools <em>go wrong</em></h2>
+  <p class="sec-lead">Every feature has a failure mode. These are specified and mitigated before shipping.</p>
+
+  <div class="glass" style="padding:0;overflow:hidden;margin-bottom:24px;">
+    <div style="padding:12px 20px;background:rgba(200,120,120,0.04);border-bottom:1px solid rgba(200,120,120,0.08);">
+      <span class="t-label rose">Risk registry</span>
+    </div>
+    <div style="padding:16px 20px;">
+      <div class="risk-row">
+        <div class="risk-sev high">High</div>
+        <div class="risk-body">
+          <div class="risk-title">Pool becomes a social obligation, not a learning tool</div>
+          <div class="risk-desc">Members feel they must attend even when not useful. Creates anxiety and resentment. Leads to burnout, then sudden exit.</div>
+          <div class="risk-mitigation">Mitigation: Opt-out is always one tap, zero guilt. Charter question 2 explicitly sets "proceed without them" as a valid norm. Pool health score accounts for this — the pool adapts, not the member.</div>
+        </div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-sev high">High</div>
+        <div class="risk-body">
+          <div class="risk-title">Dominance by one member (the "answer-giver")</div>
+          <div class="risk-desc">One person (typically highest-performing) does all explaining. Others become passive receivers. Pool fails as peer learning — reverts to tutoring. Unsatisfying for both sides.</div>
+          <div class="risk-mitigation">Mitigation: Role system means every member must contribute in their role. Doubt Pins require others to engage. Session agenda distributes "explanation ownership." Subject-area Jigsaw (each person explains 1 topic) breaks dominance structurally.</div>
+        </div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-sev high">High</div>
+        <div class="risk-body">
+          <div class="risk-title">Pool becomes a social hangout, not a study session</div>
+          <div class="risk-desc">Especially for matched users from Pool A crossover. Chat drifts to non-academic. Hours pass, nothing studied. IITB hostel culture makes this highly likely at night.</div>
+          <div class="risk-mitigation">Mitigation: Session agenda (Timekeeper sets it) creates academic framing before session starts. "Light on" focus mode signals study intent. Pool health score drops if sessions are logged with 0 agenda items completed.</div>
+        </div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-sev med">Med</div>
+        <div class="risk-body">
+          <div class="risk-title">Signal drop spamming</div>
+          <div class="risk-desc">Users drop Signals just to appear active or get matches, with no real intent to study. Degrades Signal Board quality.</div>
+          <div class="risk-mitigation">Mitigation: Maximum 1 active Signal per user at a time. Signal requires a session check-in to be logged — if no check-in within 2h of scheduled time, Signal quality score drops for that user.</div>
+        </div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-sev med">Med</div>
+        <div class="risk-body">
+          <div class="risk-title">Compatibility score gaming</div>
+          <div class="risk-desc">Users tag all subjects to appear compatible with everyone. Pool B becomes subject-match saturation.</div>
+          <div class="risk-mitigation">Mitigation: Subject list is imported from onboarding (not editable arbitrarily post-onboarding). Changes require confirmation. Presence signal (recently active in subject context) weighted heavily.</div>
+        </div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-sev med">Med</div>
+        <div class="risk-body">
+          <div class="risk-title">Charter fatigue on formation</div>
+          <div class="risk-desc">3 questions feels like a barrier. Users skip it or select randomly. Charter becomes meaningless friction instead of a norming ritual.</div>
+          <div class="risk-mitigation">Mitigation: Charter is 3 taps (multiple choice, not text). Takes &lt;30 seconds. Express Pools skip it entirely. Corridor Pools have it as the "unlock" — valuable unlock signals high intent from the gate.</div>
+        </div>
+      </div>
+      <div class="risk-row" style="border-bottom:none;">
+        <div class="risk-sev low">Low</div>
+        <div class="risk-body">
+          <div class="risk-title">Pool accumulation — users in too many pools</div>
+          <div class="risk-desc">A highly social user joins 6 pools and contributes to none meaningfully. Dilutes commitment.</div>
+          <div class="risk-mitigation">Mitigation: Hard cap: maximum 3 active pools per user simultaneously. To create/join a 4th, must close an existing one. This is the anti-accumulation gate.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════
+     09: COPY + METAPHOR LANGUAGE
+══════════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">09</span> Corridor Copy Register</div>
+  <h2 class="sec-head">How pools <em>speak</em></h2>
+  <p class="sec-lead">Study pooling needs its own vocabulary extension of the corridor metaphor. Every system message, notification, and label speaks this language.</p>
+
+  <div class="grid-2 mb-8" style="gap:12px;">
+    <div class="glass" style="padding:0;overflow:hidden;">
+      <div style="padding:10px 18px;border-bottom:1px solid rgba(255,255,255,0.06);"><span class="t-label" style="color:var(--t4);">Never say this</span></div>
+      <div style="padding:14px 18px;display:flex;flex-direction:column;gap:9px;">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:#c87878;text-decoration:line-through;">Create a study group</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:#c87878;text-decoration:line-through;">Join this group</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:#c87878;text-decoration:line-through;">Group members</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:#c87878;text-decoration:line-through;">Study session started</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:#c87878;text-decoration:line-through;">You haven't studied in 4 days</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:#c87878;text-decoration:line-through;">Group is inactive</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:#c87878;text-decoration:line-through;">Leave group</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:#c87878;text-decoration:line-through;">Session completed</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:#c87878;text-decoration:line-through;">14-day streak!</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:#c87878;text-decoration:line-through;">Pool health: 81/100</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:#c87878;text-decoration:line-through;">Post a study signal</div>
+      </div>
+    </div>
+    <div class="glass" style="padding:0;overflow:hidden;">
+      <div style="padding:10px 18px;border-bottom:1px solid rgba(138,184,122,0.10);"><span class="t-label green">Always say this</span></div>
+      <div style="padding:14px 18px;display:flex;flex-direction:column;gap:9px;">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);">Open a pool</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);">Join this Signal</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);">Your pool (no possessive on members)</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);">The light is on — session started</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);">The light in your corridor is dimming</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);">The corridor is resting</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);">Step out of the pool</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);">Session closed. Notes saved.</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);">14 nights. The corridor is well-lit.</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);">🌡 Warm · 81</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);">Drop a Signal</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass" style="padding:0;overflow:hidden;">
+    <div style="padding:10px 20px;background:rgba(138,184,122,0.04);border-bottom:1px solid rgba(138,184,122,0.10);">
+      <span class="t-label green">Notification copy register — all system messages</span>
+    </div>
+    <table class="bp-table">
+      <thead><tr><th>Event</th><th>Copy</th><th>Tone note</th></tr></thead>
+      <tbody>
+        <tr><td>Pool formed (Corridor)</td><td>Your pool is set. Complete the charter to open the corridor.</td><td>Anticipatory, not celebratory yet</td></tr>
+        <tr><td>Charter complete</td><td>The corridor is open. ✦ First session when you're ready.</td><td>Warm arrival</td></tr>
+        <tr><td>Signal dropped (by other)</td><td>Aarav dropped a signal — MA101 · 9pm tonight · 1 spot left.</td><td>Urgency but not pressure</td></tr>
+        <tr><td>Session starting soon</td><td>Your pool lights up in 30 minutes. Joining? [I'm in / Running late / Can't make it]</td><td>Soft commitment prompt</td></tr>
+        <tr><td>Session check-in</td><td>✦ Aarav started the session. Check in to be counted.</td><td>Peer presence nudge</td></tr>
+        <tr><td>Session closed</td><td>Session closed. Notes saved. Streak: 7 nights.</td><td>Quiet satisfaction</td></tr>
+        <tr><td>Doubt unresolved 2 days</td><td>📌 Green's theorem doubt from Tuesday — still open. Anyone got it?</td><td>Curiosity nudge, not guilt</td></tr>
+        <tr><td>Pool resting (4 days idle)</td><td>The light in your corridor is dimming — last session was 4 days ago.</td><td>Single nudge, no follow-up</td></tr>
+        <tr><td>Streak milestone (7 days)</td><td>7 nights. The corridor is well-lit. ✦</td><td>Private, ambient, not broadcast</td></tr>
+        <tr><td>Pool health drops &lt;30</td><td>Your pool is getting cold — the corridor needs warmth.</td><td>Metaphor, not shame</td></tr>
+        <tr><td>Member leaves</td><td>Priya stepped out of the pool. The corridor still has 2 lights on.</td><td>Not dramatic, continuous framing</td></tr>
+        <tr><td>Exam surge triggered</td><td>MA101 mid-sem in 8 days. The corridor is filling up — signals and pools forming.</td><td>Social proof + urgency</td></tr>
+        <tr><td>Pool closure prompt</td><td>This pool has been quiet for 21 days. Close and archive? What did it teach you?</td><td>Reflective, not blaming</td></tr>
+        <tr><td>Pool archived</td><td>Pool archived. 12 sessions. 34 doubts resolved. The corridor remembers.</td><td>Dignity in closure</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════
+     10: IMPLEMENTATION ROADMAP
+══════════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">10</span> Implementation Roadmap</div>
+  <h2 class="sec-head">Ship it <em>in phases</em></h2>
+  <p class="sec-lead">A sequenced delivery plan — starting with the minimum viable pool and expanding through behavioral depth. Each phase is independently valuable and shippable.</p>
+
+  <div class="col-wide mb-8">
+    <div class="gap-stack">
+
+      <div class="glass-sage" style="padding:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <div>
+            <div class="t-label green" style="margin-bottom:4px;">Phase 1 — Week 1–2</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;font-style:italic;color:var(--t1);">The Minimum Viable Pool</div>
+          </div>
+          <span class="ann">MVP</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Express Pool creation from a match (2-person, 1 subject, 48h TTL)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Basic session log (check-in / check-out + duration)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Pool streak counter (fires daily if session logged)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">study_pools + pool_members + pool_sessions tables</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Express → Corridor upgrade prompt after 48h</div></div>
+        </div>
+      </div>
+
+      <div class="glass" style="padding:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <div>
+            <div class="t-label" style="margin-bottom:4px;color:var(--star-mid);">Phase 2 — Week 3–4</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;font-style:italic;color:var(--t1);">Structure + Accountability</div>
+          </div>
+          <span class="ann gold">Core</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Pool charter (3-question formation ritual)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Role system (Anchor, Scout, Timekeeper, Floater) + rotation</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Session agenda (Timekeeper sets, completion tracked)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Contribution trace (per-pool, visible only to members)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Gentle re-engagement nudge (single ping at 4 days idle)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Pool health score (weekly compute, corridor warmth display)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Doubt Pin system (pool_doubts table)</div></div>
+        </div>
+      </div>
+
+      <div class="glass" style="padding:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <div>
+            <div class="t-label" style="margin-bottom:4px;color:var(--aqua);">Phase 3 — Month 2</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;font-style:italic;color:var(--t1);">Discovery + Signals</div>
+          </div>
+          <span class="ann aqua">Discover</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Signal Drop feature (pool_signals table, 24h TTL, real-time board)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Live Signals Board on Discover (above card grid)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Department Corridor filter view</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Exam Surge Mode (calendar integration, weight adjustment)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Graceful exit protocol (reason capture, note, archival)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Streak milestone moments (private, ambient)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Pre-session confirmation nudge (30min before scheduled)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Night Owl slot amplification (11pm–2am Discover variant)</div></div>
+        </div>
+      </div>
+
+      <div class="glass" style="padding:20px;border-color:rgba(168,159,212,0.15);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <div>
+            <div class="t-label lav" style="margin-bottom:4px;">Phase 4 — Month 3+</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;font-style:italic;color:var(--t1);">Depth + Intelligence</div>
+          </div>
+          <span class="ann lav">Advanced</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Compatibility Score v2 (schedule weight + presence signal)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Soft commitment contract (weekly ritual, self-reported)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Pomodoro Room (synced timer, group breaks)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Wing View (hostel-proximity surface, opt-in)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Resource Pool (pinned links + notes, async value)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Pool Handoff (post-close successor suggestion)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Focus Mode "Light on" (DND indicator, visible in Discover)</div></div>
+          <div class="ann-row"><div class="ann-arrow">→</div><div class="ann-text" style="font-size:11.5px;">Pool closure analytics (aggregate exit reasons feed matching model)</div></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="gap-stack">
+      <div class="infobox">
+        <strong>North Star metric:</strong> "Pool sessions logged per active user per week." This is the single metric that indicates study pooling is working. Target: ≥1.5 sessions/user/week by month 2. Secondary: pool survival rate at day 14 (&gt;50% of formed pools still active).
+      </div>
+      <div class="infobox aqua">
+        <strong>Counter-metric to watch:</strong> Pool creation rate vs. pool abandonment rate. If creation is high but abandonment is &gt;60% in first 48h, the formation flow has friction. If abandonment is high at day 7, the charter or role system is failing. Monitor the funnel.
+      </div>
+      <div class="infobox gold">
+        <strong>IITB semester calendar integration:</strong> Academic calendar is public. Hardcode mid-sem and end-sem windows into the backend. Exam Surge Mode is a first-class feature — it's the highest-stakes study motivation window and should be fully operational before first mid-sems.
+      </div>
+      <div class="infobox lav">
+        <strong>The 3am study session is the product's deepest truth:</strong> The best study partner feature is one that makes it easier to study at 3am with someone two floors up in your hostel. The entire system — Signal Board, Night Owl slot, Wing View, Express Pool — exists to make that spontaneous, real-life moment slightly less awkward to initiate.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div>
+    <div class="footer-brand">connexa</div>
+    <div class="footer-sub">Pool B · Study Partner Pooling · Deep Blueprint · v1.0</div>
+    <div style="margin-top:8px;font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);letter-spacing:0.08em;">IIT Bombay · Freshers 2025 Batch</div>
+  </div>
+  <div class="footer-note">
+    Sections: 10 · Features specified: 40+ · Pool types: 3<br>
+    Roles: 4 · Lifecycle states: 5 · Risk items: 7<br>
+    DB tables: 5 · Notifications: 14 · Scenarios: 4<br>
+    Psychology theories cited: 6 · Research papers: 8+<br>
+    Implementation phases: 4 · North Star metric: 1
+  </div>
+</div>
+
+</div><!-- /wrap -->
+</body>
+</html>

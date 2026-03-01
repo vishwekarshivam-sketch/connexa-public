@@ -1,0 +1,2347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexa — Final Design System</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* ─── BASE SURFACES ─── */
+  --void:         #09080c;
+  --base:         #0d0c11;
+  --lift:         #121118;
+  --raised:       #171622;
+  --float:        #1d1c2a;
+
+  /* ─── CORRIDOR WARMTH LAYER ─── */
+  --wall:         #13110f;
+  --plaster:      #1a1714;
+  --amber-deep:   #1e1810;
+
+  /* ─── CONSTELLATION PALETTE ─── */
+  --star-gold:    #e8c96a;
+  --star-mid:     #c9a84c;
+  --star-dim:     #8a7040;
+  --filament:     #e09030;
+  --ember:        #c06820;
+
+  /* ─── TEXT SPECTRUM ─── */
+  --t1:           #f4f0e8;   /* Primary — warm white */
+  --t2:           #c8c0b0;   /* Secondary */
+  --t3:           #7a7268;   /* Tertiary / labels */
+  --t4:           #4a4540;   /* Disabled / ghost */
+
+  /* ─── LIQUID GLASS SYSTEM ─── */
+  --glass-bg:           rgba(255, 255, 255, 0.055);
+  --glass-bg-hover:     rgba(255, 255, 255, 0.085);
+  --glass-bg-active:    rgba(255, 255, 255, 0.11);
+  --glass-border:       rgba(255, 255, 255, 0.10);
+  --glass-border-hover: rgba(255, 255, 255, 0.18);
+  --glass-shine:        rgba(255, 255, 255, 0.07);
+  --glass-shadow:       0 8px 32px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.3);
+  --glass-shadow-sm:    0 4px 16px rgba(0,0,0,0.35), 0 1px 4px rgba(0,0,0,0.25);
+
+  /* ─── GOLD GLASS (CTA) ─── */
+  --gold-glass-bg:      rgba(232, 201, 106, 0.12);
+  --gold-glass-border:  rgba(232, 201, 106, 0.25);
+  --gold-glass-shine:   rgba(255, 240, 180, 0.10);
+  --gold-glow:          0 0 24px rgba(232,185,80,0.18), 0 4px 16px rgba(0,0,0,0.4);
+
+  /* ─── ACCENT DOTS (stars) ─── */
+  --accent-a: #e8c96a;   /* Gold — primary star */
+  --accent-b: #a89fd4;   /* Lavender — secondary star */
+  --accent-c: #7ab8c8;   /* Aqua — discovery */
+  --accent-d: #c87878;   /* Rose — warmth/match */
+  --accent-e: #8ab87a;   /* Sage — study */
+
+  /* ─── SPACING SCALE (8px base) ─── */
+  --sp1:  4px;
+  --sp2:  8px;
+  --sp3:  12px;
+  --sp4:  16px;
+  --sp5:  20px;
+  --sp6:  24px;
+  --sp7:  32px;
+  --sp8:  40px;
+  --sp9:  48px;
+  --sp10: 64px;
+  --sp11: 80px;
+  --sp12: 96px;
+
+  /* ─── RADIUS SCALE ─── */
+  --r1:   6px;
+  --r2:   12px;
+  --r3:   16px;
+  --r4:   20px;
+  --r5:   26px;
+  --r6:   100px; /* pill */
+
+  /* ─── MOTION ─── */
+  --ease-out:   cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in:    cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring:cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-glass: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --dur-micro:  120ms;
+  --dur-fast:   220ms;
+  --dur-mid:    380ms;
+  --dur-slow:   600ms;
+  --dur-scene:  900ms;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  font-optical-sizing: auto;
+  background: var(--void);
+  color: var(--t1);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ── Background atmosphere ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 5%,  rgba(168,159,212,0.06) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 60% at 85% 20%,  rgba(232,201,106,0.05) 0%, transparent 55%),
+    radial-gradient(ellipse 80% 40% at 50% 100%, rgba(192,104,32,0.07) 0%, transparent 50%),
+    radial-gradient(ellipse 100% 100% at 50% 50%,var(--base) 0%, var(--void) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Grain texture ── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+  mix-blend-mode: overlay;
+}
+
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 1; }
+
+/* ════════════════════════════════════════
+   HERO
+════════════════════════════════════════ */
+.hero {
+  padding: 80px 0 72px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  margin-bottom: 80px;
+}
+
+.hero-eye {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--star-mid);
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hero-eye::before { content:''; display:inline-block; width:20px; height:1px; background:var(--star-gold); }
+
+h1.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(48px, 7.5vw, 94px);
+  font-weight: 300;
+  line-height: 0.93;
+  letter-spacing: -0.025em;
+  color: var(--t1);
+  margin-bottom: 16px;
+}
+h1.hero-title em { font-style: italic; color: var(--star-gold); }
+
+.hero-sub {
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--t2);
+  max-width: 520px;
+  line-height: 1.85;
+  margin-top: 18px;
+  margin-bottom: 32px;
+}
+
+.hero-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.hero-chip {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 7px 14px;
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--t3);
+  background: rgba(255,255,255,0.03);
+  border-radius: var(--r1);
+}
+
+/* ════════════════════════════════════════
+   SECTION STRUCTURE
+════════════════════════════════════════ */
+.section { margin-bottom: 96px; }
+
+.sec-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--star-mid);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sec-tag .n { color: var(--t4); }
+.sec-tag::after { content:''; flex:1; max-width:60px; height:1px; background:rgba(255,255,255,0.06); }
+
+h2.sec-head {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(30px, 4.5vw, 54px);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  color: var(--t1);
+  margin-bottom: 18px;
+}
+h2.sec-head em { font-style: italic; color: var(--star-gold); }
+
+.sec-lead {
+  font-size: 13.5px;
+  font-weight: 300;
+  color: var(--t2);
+  max-width: 640px;
+  line-height: 1.9;
+  margin-bottom: 44px;
+}
+
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, var(--star-dim) 0%, rgba(255,255,255,0.04) 50%, transparent 100%);
+  margin: 80px 0;
+  opacity: 0.5;
+}
+
+/* ════════════════════════════════════════
+   LIQUID GLASS — THE CORE COMPONENT
+════════════════════════════════════════ */
+
+/* Base glass surface */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: var(--glass-shadow);
+  position: relative;
+  overflow: hidden;
+  transition:
+    background var(--dur-fast) var(--ease-glass),
+    border-color var(--dur-fast) var(--ease-glass),
+    box-shadow var(--dur-fast) var(--ease-glass),
+    transform var(--dur-fast) var(--ease-spring);
+}
+
+/* Inner shine — the "liquid" highlight */
+.glass::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    var(--glass-shine) 20%,
+    rgba(255,255,255,0.12) 50%,
+    var(--glass-shine) 80%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Curved internal reflection */
+.glass::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 50%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.04) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.glass:hover {
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-hover);
+  box-shadow: var(--glass-shadow), 0 0 0 1px rgba(255,255,255,0.04);
+  transform: translateY(-1px);
+}
+
+/* Gold glass — for primary CTAs */
+.glass-gold {
+  background: var(--gold-glass-bg);
+  border: 1px solid var(--gold-glass-border);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: var(--gold-glow);
+  position: relative;
+  overflow: hidden;
+  transition:
+    background var(--dur-fast) var(--ease-glass),
+    border-color var(--dur-fast) var(--ease-glass),
+    box-shadow var(--dur-fast) var(--ease-glass),
+    transform var(--dur-fast) var(--ease-spring);
+}
+.glass-gold::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-glass-shine) 40%, rgba(255,240,180,0.18) 60%, transparent);
+  z-index: 2;
+}
+.glass-gold::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(232,201,106,0.08) 0%, transparent 60%);
+  z-index: 1;
+  pointer-events: none;
+}
+.glass-gold:hover {
+  background: rgba(232,201,106,0.18);
+  border-color: rgba(232,201,106,0.38);
+  box-shadow: 0 0 32px rgba(232,185,80,0.25), 0 4px 20px rgba(0,0,0,0.45);
+  transform: translateY(-1px);
+}
+
+/* Pill glass button */
+.glass-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border-radius: var(--r6);
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: none;
+  outline: none;
+  text-decoration: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ════════════════════════════════════════
+   TYPOGRAPHY SYSTEM — FULL SPEC
+════════════════════════════════════════ */
+.type-demo-wrap {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: var(--r3);
+  overflow: hidden;
+  margin: 32px 0;
+}
+
+.type-row {
+  display: grid;
+  grid-template-columns: 200px 1fr 140px;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 28px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  transition: background var(--dur-micro);
+}
+.type-row:last-child { border-bottom: none; }
+.type-row:hover { background: rgba(255,255,255,0.02); }
+
+.type-spec {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--t4);
+  line-height: 1.7;
+  text-transform: uppercase;
+}
+.type-spec strong { display:block; color: var(--star-mid); font-size: 10px; margin-bottom: 2px; font-weight: 400; }
+
+.type-usage {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--t4);
+  letter-spacing: 0.1em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+/* ── Type examples ── */
+.t-display {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 52px;
+  font-weight: 300;
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+  color: var(--t1);
+}
+.t-display em { font-style: italic; color: var(--star-gold); }
+
+.t-display-sm {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px;
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  color: var(--t1);
+}
+.t-display-sm em { font-style: italic; color: var(--star-gold); }
+
+.t-headline {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--t1);
+}
+.t-headline em { font-style: italic; color: var(--star-gold); }
+
+.t-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--t1);
+  line-height: 1.2;
+}
+
+.t-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--star-mid);
+}
+
+.t-body-lg {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 300;
+  color: var(--t2);
+  line-height: 1.85;
+}
+
+.t-body {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--t2);
+  line-height: 1.8;
+}
+
+.t-caption {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--t3);
+  line-height: 1.6;
+  font-style: italic;
+  letter-spacing: 0.02em;
+}
+
+.t-mono-sm {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 300;
+  color: var(--t3);
+  letter-spacing: 0.08em;
+}
+
+/* ════════════════════════════════════════
+   COLOR SYSTEM
+════════════════════════════════════════ */
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+  margin: 28px 0;
+}
+
+.color-swatch {
+  border-radius: var(--r2);
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.07);
+}
+
+.swatch-block {
+  height: 60px;
+  width: 100%;
+  position: relative;
+}
+
+.swatch-info {
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.03);
+}
+.swatch-name {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--t3);
+  display: block;
+  margin-bottom: 2px;
+}
+.swatch-hex {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--t2);
+  letter-spacing: 0.08em;
+}
+
+/* ════════════════════════════════════════
+   COMPONENT LIBRARY
+════════════════════════════════════════ */
+.comp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--r3);
+  overflow: hidden;
+  margin: 32px 0;
+}
+
+.comp-cell {
+  background: var(--lift);
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.comp-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--t4);
+  margin-bottom: 4px;
+}
+
+/* ── Button variants ── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 15px 32px;
+  border-radius: var(--r6);
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: none;
+  outline: none;
+  color: #1a1510;
+  background: linear-gradient(145deg, #f0d880 0%, #e8b840 40%, #d49020 100%);
+  box-shadow: 0 0 0 1px rgba(232,185,80,0.3), 0 4px 20px rgba(200,140,30,0.3), inset 0 1px 0 rgba(255,240,160,0.4);
+  transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-glass);
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 50%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.18) 0%, transparent 100%);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.btn-primary:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 0 0 1px rgba(232,185,80,0.4), 0 8px 28px rgba(200,140,30,0.4), inset 0 1px 0 rgba(255,240,160,0.5);
+}
+.btn-primary:active { transform: translateY(0px) scale(0.99); }
+
+.btn-glass-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 26px;
+  border-radius: var(--r6);
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--t1);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: var(--glass-shadow-sm), inset 0 1px 0 rgba(255,255,255,0.07);
+  position: relative;
+  overflow: hidden;
+  transition: all var(--dur-fast) var(--ease-glass);
+}
+.btn-glass-pill::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.14) 40%, rgba(255,255,255,0.14) 60%, transparent);
+}
+.btn-glass-pill:hover {
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-hover);
+  transform: translateY(-1px);
+}
+.btn-glass-pill:active { transform: scale(0.98); }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 22px;
+  border-radius: var(--r6);
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--t3);
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.07);
+  transition: all var(--dur-fast) var(--ease-glass);
+}
+.btn-ghost:hover { color: var(--t2); border-color: rgba(255,255,255,0.14); }
+
+/* ── Input field ── */
+.field-wrap {
+  position: relative;
+}
+.field-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--t3);
+  display: block;
+  margin-bottom: 8px;
+}
+.field-input {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: var(--r3);
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--t1);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 300;
+  outline: none;
+  transition:
+    border-color var(--dur-fast) var(--ease-glass),
+    background var(--dur-fast) var(--ease-glass),
+    box-shadow var(--dur-fast) var(--ease-glass);
+}
+.field-input::placeholder { color: var(--t4); }
+.field-input:focus {
+  border-color: rgba(232,201,106,0.45);
+  background: rgba(232,201,106,0.04);
+  box-shadow: 0 0 0 3px rgba(232,201,106,0.08), 0 4px 16px rgba(0,0,0,0.3);
+}
+
+/* ── Toggle chip ── */
+.chip-set { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-btn {
+  padding: 9px 18px;
+  border-radius: var(--r6);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--t3);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-glass);
+  position: relative;
+  overflow: hidden;
+}
+.chip-btn.active {
+  color: var(--star-gold);
+  background: rgba(232,201,106,0.10);
+  border-color: rgba(232,201,106,0.28);
+  box-shadow: 0 0 12px rgba(232,185,80,0.12);
+}
+
+/* ── Card — Glass ── */
+.glass-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  border-radius: var(--r5);
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--glass-shadow);
+  transition: all var(--dur-mid) var(--ease-glass);
+}
+.glass-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12) 30%, rgba(255,255,255,0.12) 70%, transparent);
+  z-index: 2;
+}
+.glass-card:hover {
+  border-color: rgba(255,255,255,0.15);
+  box-shadow: var(--glass-shadow), 0 0 0 1px rgba(255,255,255,0.04);
+  transform: translateY(-2px);
+}
+
+/* Tab switcher glass */
+.tab-bar {
+  display: flex;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--r6);
+  padding: 3px;
+  position: relative;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  width: fit-content;
+}
+.tab-pill {
+  position: absolute;
+  top: 3px; bottom: 3px; left: 3px;
+  width: calc(50% - 3px);
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: calc(var(--r6) - 2px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.10);
+  transition: transform var(--dur-mid) var(--ease-spring);
+  pointer-events: none;
+}
+.tab-pill.right { transform: translateX(100%); }
+.tab-btn {
+  position: relative;
+  z-index: 1;
+  padding: 11px 28px;
+  border-radius: calc(var(--r6) - 2px);
+  border: none;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-glass);
+  color: var(--t3);
+  min-width: 100px;
+  text-align: center;
+}
+.tab-btn.active { color: var(--t1); }
+
+/* ── Profile card (Star card) ── */
+.star-card {
+  border-radius: var(--r5);
+  overflow: hidden;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow: var(--glass-shadow);
+  position: relative;
+  width: 220px;
+}
+.star-card-img {
+  width: 100%;
+  aspect-ratio: 3/4;
+  background: linear-gradient(145deg, var(--raised) 0%, var(--float) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.star-card-img::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(9,8,12,0.85) 0%, transparent 55%);
+}
+.star-card-body {
+  padding: 14px 16px 18px;
+  background: rgba(9,8,12,0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  position: relative;
+}
+.star-card-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-style: italic;
+  color: var(--t1);
+  margin-bottom: 2px;
+}
+.star-card-meta {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--star-mid);
+}
+
+/* Door-signal badge (corridor blend) */
+.door-signal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--r6);
+  background: rgba(224,144,48,0.10);
+  border: 1px solid rgba(224,144,48,0.22);
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--filament);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.door-signal .dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--filament);
+  box-shadow: 0 0 6px var(--filament);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%,100% { opacity: 1; box-shadow: 0 0 6px var(--filament); }
+  50% { opacity: 0.6; box-shadow: 0 0 3px var(--filament); }
+}
+
+/* ════════════════════════════════════════
+   MOTION DESIGN SYSTEM
+════════════════════════════════════════ */
+.motion-block {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: var(--r3);
+  overflow: hidden;
+  margin: 28px 0;
+}
+
+.motion-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.motion-header-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--star-mid);
+}
+
+.motion-row {
+  display: grid;
+  grid-template-columns: 180px 1fr auto;
+  align-items: start;
+  gap: 24px;
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.motion-row:last-child { border-bottom: none; }
+
+.motion-trigger {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--star-dim);
+  line-height: 1.6;
+}
+.motion-trigger strong {
+  display: block;
+  color: var(--t2);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: none;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  margin-bottom: 2px;
+}
+
+.motion-desc {
+  font-size: 12.5px;
+  font-weight: 300;
+  color: var(--t2);
+  line-height: 1.8;
+}
+
+.motion-spec {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--t4);
+  letter-spacing: 0.08em;
+  line-height: 1.7;
+  white-space: nowrap;
+  text-align: right;
+}
+
+/* ════════════════════════════════════════
+   ANIMATIONS — LIVE DEMO
+════════════════════════════════════════ */
+
+/* Star twinkle bg */
+.star-field-demo {
+  position: relative;
+  height: 120px;
+  background: var(--void);
+  border-radius: var(--r2);
+  overflow: hidden;
+  margin: 12px 0;
+}
+.star-field-demo .star {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--star-gold);
+  animation: twinkle var(--tw-dur, 3s) ease-in-out infinite var(--tw-del, 0s);
+}
+@keyframes twinkle {
+  0%,100% { opacity: var(--tw-lo, 0.3); transform: scale(1); }
+  50%      { opacity: var(--tw-hi, 1.0); transform: scale(1.3); }
+}
+
+/* Ripple on tap */
+@keyframes ripple-out {
+  from { transform: scale(0); opacity: 0.5; }
+  to   { transform: scale(3); opacity: 0; }
+}
+.ripple-wrap {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+}
+.ripple-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: rgba(232,201,106,0.3);
+  transform: scale(0);
+  opacity: 0;
+  pointer-events: none;
+}
+.ripple-wrap:active::after {
+  animation: ripple-out 0.5s var(--ease-out) forwards;
+}
+
+/* Glow pulse — for active stars */
+@keyframes star-breathe {
+  0%,100% { box-shadow: 0 0 8px rgba(232,201,106,0.25), 0 0 24px rgba(232,201,106,0.08); }
+  50%      { box-shadow: 0 0 14px rgba(232,201,106,0.45), 0 0 40px rgba(232,201,106,0.15); }
+}
+.star-breathe {
+  animation: star-breathe 3s ease-in-out infinite;
+  border-radius: 50%;
+}
+
+/* Shimmer scan — post-match */
+@keyframes shimmer-scan {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+.shimmer {
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(232,201,106,0.15) 40%,
+    rgba(255,240,180,0.25) 50%,
+    rgba(232,201,106,0.15) 60%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-scan 1.4s var(--ease-out) forwards;
+}
+
+/* Fade-up entrance */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Glass slide-up (bottom sheet reveal) */
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(40px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Door open */
+@keyframes door-open {
+  from { transform: perspective(800px) rotateY(-90deg); opacity: 0; }
+  to   { transform: perspective(800px) rotateY(0deg);   opacity: 1; }
+}
+
+/* Star ignite — onboarding photo upload */
+@keyframes star-ignite {
+  0%   { transform: scale(0.4); opacity: 0; filter: blur(6px); }
+  60%  { transform: scale(1.15); opacity: 1; filter: blur(0px); }
+  80%  { transform: scale(0.95); }
+  100% { transform: scale(1);    opacity: 1; }
+}
+
+/* Constellation draw — line between stars */
+@keyframes line-draw {
+  from { stroke-dashoffset: 100; opacity: 0; }
+  to   { stroke-dashoffset: 0;   opacity: 1; }
+}
+
+/* Corridor bulb warm-up */
+@keyframes bulb-warmup {
+  0%   { filter: brightness(0.3) saturate(0.2); opacity: 0.2; }
+  50%  { filter: brightness(0.7) saturate(0.8); opacity: 0.7; }
+  80%  { filter: brightness(1.1) saturate(1.2); opacity: 1; }
+  90%  { filter: brightness(0.95) saturate(1.1); }
+  100% { filter: brightness(1)   saturate(1.0); opacity: 1; }
+}
+
+/* Lake reflection ripple */
+@keyframes lake-ripple {
+  0%   { transform: scaleY(1); opacity: 0.6; }
+  50%  { transform: scaleY(0.96) scaleX(1.01); opacity: 0.5; }
+  100% { transform: scaleY(1); opacity: 0.6; }
+}
+
+/* ════════════════════════════════════════
+   SCREEN MOTION MAP — DETAIL TABLE
+════════════════════════════════════════ */
+.screen-motion-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 32px 0;
+}
+
+.smg-row {
+  display: grid;
+  grid-template-columns: 160px 1fr 1fr;
+  gap: 1px;
+  background: rgba(255,255,255,0.04);
+}
+
+.smg-cell {
+  background: var(--lift);
+  padding: 18px 22px;
+}
+
+.smg-screen {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  font-style: italic;
+  color: var(--t1);
+  margin-bottom: 3px;
+}
+.smg-route {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--t4);
+  text-transform: uppercase;
+}
+
+.smg-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--star-dim);
+  margin-bottom: 8px;
+}
+
+.smg-items {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.smg-items li {
+  font-size: 11.5px;
+  color: var(--t3);
+  line-height: 1.6;
+  padding-left: 14px;
+  position: relative;
+  font-weight: 300;
+}
+.smg-items li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--star-dim);
+  font-size: 9px;
+  top: 2px;
+}
+.smg-items li strong { color: var(--t2); font-weight: 500; }
+
+.smg-head {
+  background: var(--raised);
+  display: contents;
+}
+.smg-head .smg-cell {
+  background: var(--raised);
+  padding: 12px 22px;
+}
+
+/* ════════════════════════════════════════
+   SPACING + RADIUS REFERENCE
+════════════════════════════════════════ */
+.spec-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.spec-row:last-child { border-bottom: none; }
+
+.spec-swatch {
+  flex-shrink: 0;
+  background: rgba(232,201,106,0.2);
+  border: 1px solid rgba(232,201,106,0.3);
+  border-radius: 2px;
+}
+
+.spec-name {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--star-mid);
+  width: 80px;
+  flex-shrink: 0;
+}
+.spec-val {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--t4);
+  width: 60px;
+  flex-shrink: 0;
+}
+.spec-use {
+  font-size: 11.5px;
+  color: var(--t3);
+  font-weight: 300;
+}
+
+/* ════════════════════════════════════════
+   LIVE DEMO AREA
+════════════════════════════════════════ */
+.demo-stage {
+  background: var(--void);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--r4);
+  padding: 40px 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-start;
+  justify-content: center;
+  margin: 28px 0;
+  position: relative;
+  overflow: hidden;
+}
+.demo-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(168,159,212,0.05) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ════════════════════════════════════════
+   CORRIDOR–CONSTELLATION BLEND SPEC
+════════════════════════════════════════ */
+.blend-row {
+  display: grid;
+  grid-template-columns: 1fr 40px 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.blend-row:last-child { border-bottom: none; }
+
+.blend-from, .blend-to {
+  padding: 14px 18px;
+  border-radius: var(--r2);
+  border: 1px solid rgba(255,255,255,0.06);
+  background: rgba(255,255,255,0.02);
+}
+
+.blend-source {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.blend-source.from { color: var(--accent-b); }
+.blend-source.to   { color: var(--star-gold); }
+
+.blend-concept {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  font-style: italic;
+  color: var(--t1);
+}
+
+.blend-arrow {
+  text-align: center;
+  color: var(--t4);
+  font-size: 16px;
+}
+
+/* ════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════ */
+.footer {
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 44px 0 64px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 80px;
+}
+
+.footer-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-style: italic;
+  color: var(--star-gold);
+  letter-spacing: -0.01em;
+}
+.footer-tagline {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--t4);
+  margin-top: 4px;
+}
+.footer-note {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--t4);
+  text-align: right;
+  line-height: 2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── Stagger animations ── */
+.section { animation: fade-up 0.5s var(--ease-out) both; }
+.section:nth-child(1) { animation-delay: 0.04s; }
+.section:nth-child(2) { animation-delay: 0.08s; }
+.section:nth-child(3) { animation-delay: 0.12s; }
+.section:nth-child(4) { animation-delay: 0.16s; }
+.section:nth-child(5) { animation-delay: 0.20s; }
+.section:nth-child(6) { animation-delay: 0.24s; }
+.section:nth-child(7) { animation-delay: 0.28s; }
+.section:nth-child(8) { animation-delay: 0.32s; }
+
+/* ── Responsive ── */
+@media (max-width: 680px) {
+  .comp-grid { grid-template-columns: 1fr; }
+  .type-row { grid-template-columns: 1fr; gap: 8px; }
+  .type-usage { text-align: left; }
+  .motion-row { grid-template-columns: 1fr; }
+  .motion-spec { text-align: left; }
+  .smg-row { grid-template-columns: 1fr; }
+  .blend-row { grid-template-columns: 1fr; }
+  .blend-arrow { display: none; }
+  .color-grid { grid-template-columns: repeat(3,1fr); }
+  .footer { flex-direction: column; }
+  .footer-note { text-align: left; }
+  .demo-stage { flex-direction: column; align-items: stretch; }
+  .star-card { width: 100%; }
+  h1.hero-title { font-size: 42px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<!-- ══════════ HERO ══════════ -->
+<div class="hero">
+  <div class="hero-eye">Connexa · IIT Bombay · Final Design System v1.0</div>
+  <h1 class="hero-title">Design<br><em>System</em></h1>
+  <p class="hero-sub">
+    The complete template — typography, color tokens, liquid glass components, motion specs, and the corridor–constellation blend language. Build from this. Nothing here is decorative.
+  </p>
+  <div class="hero-chips">
+    <div class="hero-chip">Typography System</div>
+    <div class="hero-chip">Color Tokens</div>
+    <div class="hero-chip">Liquid Glass Components</div>
+    <div class="hero-chip">Motion Design Specs</div>
+    <div class="hero-chip">Screen-by-Screen Motion Map</div>
+    <div class="hero-chip">Corridor × Constellation Blend</div>
+    <div class="hero-chip">Spacing + Radius Scale</div>
+  </div>
+</div>
+
+
+<!-- ══════════ 01: TYPOGRAPHY ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">01</span> Typography System</div>
+  <h2 class="sec-head">The font <em>stack</em></h2>
+  <p class="sec-lead">Three typefaces. Strict roles. No mixing within a role. Cormorant Garamond carries all emotion and identity. DM Sans carries all function. DM Mono carries all system language. This trio creates a natural hierarchy where serif = the soul of the app, sans = the hands of the app, mono = the skeleton.</p>
+
+  <div class="type-demo-wrap">
+
+    <!-- Row: Display -->
+    <div class="type-row">
+      <div class="type-spec">
+        <strong>Display</strong>
+        Cormorant Garamond<br>
+        Weight 300 / Italic<br>
+        Size: 52–88px<br>
+        Tracking: −0.025em<br>
+        Leading: 0.93
+      </div>
+      <div class="t-display">Find your <em>person.</em></div>
+      <div class="type-usage">Hero titles<br>Landing page<br>Match reveal</div>
+    </div>
+
+    <!-- Row: Display SM -->
+    <div class="type-row">
+      <div class="type-spec">
+        <strong>Display SM</strong>
+        Cormorant Garamond<br>
+        Weight 300<br>
+        Size: 32–44px<br>
+        Tracking: −0.015em<br>
+        Leading: 1.05
+      </div>
+      <div class="t-display-sm">Plot your <em>position.</em></div>
+      <div class="type-usage">Section heads<br>Onboarding steps<br>Page titles</div>
+    </div>
+
+    <!-- Row: Headline -->
+    <div class="type-row">
+      <div class="type-spec">
+        <strong>Headline</strong>
+        Cormorant Garamond<br>
+        Weight 400<br>
+        Size: 22–28px<br>
+        Tracking: −0.01em<br>
+        Leading: 1.15
+      </div>
+      <div class="t-headline">A new <em>constellation</em> forms.</div>
+      <div class="type-usage">Card titles<br>Match notification<br>Chat header</div>
+    </div>
+
+    <!-- Row: Title italic -->
+    <div class="type-row">
+      <div class="type-spec">
+        <strong>Title Italic</strong>
+        Cormorant Garamond<br>
+        Weight 400, Italic<br>
+        Size: 18–22px<br>
+        Leading: 1.2
+      </div>
+      <div class="t-title">Gemini — Mithuna</div>
+      <div class="type-usage">Zodiac display<br>Corridor names<br>Match names</div>
+    </div>
+
+    <!-- Row: Label -->
+    <div class="type-row">
+      <div class="type-spec">
+        <strong>Label / Eyebrow</strong>
+        DM Mono<br>
+        Weight 400<br>
+        Size: 9px<br>
+        Tracking: 0.28em<br>
+        ALL CAPS
+      </div>
+      <div class="t-label">Step 1 of 4 — Identity</div>
+      <div class="type-usage">All system labels<br>Step indicators<br>Field labels<br>Section tags</div>
+    </div>
+
+    <!-- Row: Body LG -->
+    <div class="type-row">
+      <div class="type-spec">
+        <strong>Body Large</strong>
+        DM Sans<br>
+        Weight 300<br>
+        Size: 15px<br>
+        Leading: 1.85
+      </div>
+      <div class="t-body-lg">A safe, private space for IITB students to connect — verified by your institute email.</div>
+      <div class="type-usage">Hero subtitles<br>Onboarding copy<br>Card descriptions</div>
+    </div>
+
+    <!-- Row: Body -->
+    <div class="type-row">
+      <div class="type-spec">
+        <strong>Body</strong>
+        DM Sans<br>
+        Weight 400<br>
+        Size: 13px<br>
+        Leading: 1.8
+      </div>
+      <div class="t-body">Your constellation is derived from your date of birth. This anchors who you are in the sky.</div>
+      <div class="type-usage">Prompt responses<br>Chat messages<br>Settings descriptions</div>
+    </div>
+
+    <!-- Row: Caption -->
+    <div class="type-row">
+      <div class="type-spec">
+        <strong>Caption</strong>
+        DM Sans<br>
+        Weight 400, Italic<br>
+        Size: 11px<br>
+        Leading: 1.6<br>
+        Tracking: 0.02em
+      </div>
+      <div class="t-caption">Your next date might start right here.</div>
+      <div class="type-usage">Carousel captions<br>Image overlays<br>Tooltips</div>
+    </div>
+
+    <!-- Row: Mono SM -->
+    <div class="type-row">
+      <div class="type-spec">
+        <strong>Mono Small</strong>
+        DM Mono<br>
+        Weight 300<br>
+        Size: 11px<br>
+        Tracking: 0.08em
+      </div>
+      <div class="t-mono-sm">25bxxxx@iitb.ac.in · Sending…</div>
+      <div class="type-usage">Input hints<br>Timestamps<br>Status strings<br>OTP fields</div>
+    </div>
+
+  </div>
+
+  <!-- Pairing rule -->
+  <div style="background: rgba(232,201,106,0.05); border:1px solid rgba(232,201,106,0.14); border-left: 3px solid var(--star-mid); padding: 18px 22px; border-radius: var(--r2); margin-top: 20px;">
+    <div class="t-label" style="margin-bottom:8px;">Pairing Rule</div>
+    <p style="font-size:12.5px; color:var(--t2); line-height:1.85; font-weight:300;">
+      Cormorant + DM Sans never appear at the same size on the same element. If the display size overlaps (around 18–20px), use italic weight on Cormorant and regular on DM Sans to maintain visual distinction. DM Mono is exclusively for system strings — never use it for paragraph text or emotional copy.
+    </p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 02: COLOR SYSTEM ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">02</span> Color System</div>
+  <h2 class="sec-head">The <em>palette</em></h2>
+  <p class="sec-lead">The palette is built from two light sources: the cold infinity of the night sky (deep blue-blacks, lavender stars) and the warm incandescence of a hostel corridor bulb (amber, filament orange). These two temperatures coexist without competing — because they're the same as IITB at night: cold sky above, warm light in the window.</p>
+
+  <div class="t-label" style="margin-bottom: 16px;">Base Surfaces — Never pure black</div>
+  <div class="color-grid">
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#09080c;"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">Void</span>
+        <span class="swatch-hex">#09080c</span>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#0d0c11;"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">Base</span>
+        <span class="swatch-hex">#0d0c11</span>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#121118;"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">Lift</span>
+        <span class="swatch-hex">#121118</span>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#171622;"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">Raised</span>
+        <span class="swatch-hex">#171622</span>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#1d1c2a;"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">Float</span>
+        <span class="swatch-hex">#1d1c2a</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="t-label" style="margin-bottom: 16px; margin-top:28px;">Corridor Warmth — Blended in</div>
+  <div class="color-grid">
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#13110f;"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">Wall</span>
+        <span class="swatch-hex">#13110f</span>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#1a1714;"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">Plaster</span>
+        <span class="swatch-hex">#1a1714</span>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#1e1810;"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">Amber Deep</span>
+        <span class="swatch-hex">#1e1810</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="t-label" style="margin-bottom: 16px; margin-top:28px;">Star Palette — Accent spectrum</div>
+  <div class="color-grid">
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#e8c96a; box-shadow: 0 0 24px rgba(232,201,106,0.4);"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">Star Gold</span>
+        <span class="swatch-hex">#e8c96a</span>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#c9a84c;"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">Star Mid</span>
+        <span class="swatch-hex">#c9a84c</span>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#8a7040;"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">Star Dim</span>
+        <span class="swatch-hex">#8a7040</span>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#e09030; box-shadow: 0 0 20px rgba(224,144,48,0.3);"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">Filament</span>
+        <span class="swatch-hex">#e09030</span>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#a89fd4;"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">Lavender Star</span>
+        <span class="swatch-hex">#a89fd4</span>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#7ab8c8;"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">Aqua Star</span>
+        <span class="swatch-hex">#7ab8c8</span>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#c87878;"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">Rose Star</span>
+        <span class="swatch-hex">#c87878</span>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#8ab87a;"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">Sage Star</span>
+        <span class="swatch-hex">#8ab87a</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="t-label" style="margin-bottom: 16px; margin-top:28px;">Text Spectrum</div>
+  <div class="color-grid" style="grid-template-columns: repeat(4, 1fr);">
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#f4f0e8; height:36px;"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">T1 Primary</span>
+        <span class="swatch-hex">#f4f0e8</span>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#c8c0b0; height:36px;"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">T2 Secondary</span>
+        <span class="swatch-hex">#c8c0b0</span>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#7a7268; height:36px;"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">T3 Labels</span>
+        <span class="swatch-hex">#7a7268</span>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-block" style="background:#4a4540; height:36px;"></div>
+      <div class="swatch-info">
+        <span class="swatch-name">T4 Ghost</span>
+        <span class="swatch-hex">#4a4540</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="background: rgba(232,201,106,0.05); border:1px solid rgba(232,201,106,0.14); border-left: 3px solid var(--star-mid); padding: 18px 22px; border-radius: var(--r2); margin-top: 20px;">
+    <div class="t-label" style="margin-bottom:8px;">Color Usage Rules</div>
+    <p style="font-size:12.5px; color:var(--t2); line-height:1.9; font-weight:300;">
+      <strong style="color:var(--t1); font-weight:500;">Gold (#e8c96a)</strong> — active state, primary CTA, selected element, star glow. Never used on more than one element per screen.<br>
+      <strong style="color:var(--t1); font-weight:500;">Filament (#e09030)</strong> — corridor signals, door light, resend timers. Warmer than gold. Used for ambient/ambient-only states.<br>
+      <strong style="color:var(--t1); font-weight:500;">Lavender (#a89fd4)</strong> — secondary star, match constellation lines, complementary accent.<br>
+      <strong style="color:var(--t1); font-weight:500;">Backgrounds</strong> — Never use pure #000000. The void has a barely perceptible warm-purple tint (#09080c). Every surface builds from there.<br>
+      <strong style="color:var(--t1); font-weight:500;">Night mode (11pm–1am)</strong> — Shift base hue 8° warmer. Gold glows gain +20% opacity. Filament gains a slight bloom. Do this via a CSS class toggled by time, not a manual user setting.
+    </p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 03: LIQUID GLASS ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">03</span> Liquid Glass System</div>
+  <h2 class="sec-head">Glass that <em>breathes</em></h2>
+  <p class="sec-lead">The liquid glass effect comes from four stacked properties: frosted blur layer, inner shine edge, curved highlight, and dynamic border that responds to hover. The key to not looking cheap: the blur value must be high enough (≥20px) and the background opacity low enough (≤0.08) that the content behind actually shows through. Fake glass — white card with opacity — is the enemy.</p>
+
+  <!-- Live demo -->
+  <div class="demo-stage">
+    <!-- Decorative stars behind glass -->
+    <div style="position:absolute; inset:0; overflow:hidden; pointer-events:none;">
+      <div style="position:absolute; width:3px; height:3px; border-radius:50%; background:#e8c96a; top:20%; left:15%; box-shadow:0 0 8px #e8c96a; animation: twinkle 2.5s ease-in-out infinite;"></div>
+      <div style="position:absolute; width:2px; height:2px; border-radius:50%; background:#a89fd4; top:40%; left:30%; box-shadow:0 0 6px #a89fd4; animation: twinkle 3.2s 0.5s ease-in-out infinite;"></div>
+      <div style="position:absolute; width:4px; height:4px; border-radius:50%; background:#e8c96a; top:30%; left:55%; box-shadow:0 0 12px rgba(232,201,106,0.6); animation: twinkle 2s 1s ease-in-out infinite;"></div>
+      <div style="position:absolute; width:2px; height:2px; border-radius:50%; background:#7ab8c8; top:65%; left:70%; box-shadow:0 0 6px #7ab8c8; animation: twinkle 3.8s 0.3s ease-in-out infinite;"></div>
+      <div style="position:absolute; width:3px; height:3px; border-radius:50%; background:#c87878; top:60%; left:25%; box-shadow:0 0 8px #c87878; animation: twinkle 2.8s 0.8s ease-in-out infinite;"></div>
+    </div>
+
+    <!-- Primary CTA -->
+    <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start;">
+      <div class="t-label" style="margin-bottom:4px;">Primary CTA</div>
+      <button class="btn-primary ripple-wrap">Enter Connexa →</button>
+      <button class="btn-primary ripple-wrap" style="opacity:0.5; cursor:not-allowed; transform:none;">Send OTP</button>
+    </div>
+
+    <!-- Glass pill -->
+    <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start;">
+      <div class="t-label" style="margin-bottom:4px;">Glass Pill</div>
+      <button class="btn-glass-pill glass ripple-wrap" style="border-radius:100px;">← Back</button>
+      <button class="btn-glass-pill glass ripple-wrap" style="border-radius:100px;">Register</button>
+    </div>
+
+    <!-- Tab switcher -->
+    <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start;">
+      <div class="t-label" style="margin-bottom:4px;">Tab Switcher</div>
+      <div class="tab-bar">
+        <div class="tab-pill"></div>
+        <button class="tab-btn active">Register</button>
+        <button class="tab-btn">Log In</button>
+      </div>
+    </div>
+
+    <!-- Star card -->
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="t-label" style="margin-bottom:4px;">Profile Card</div>
+      <div class="star-card">
+        <div class="star-card-img">
+          <div style="position:relative; z-index:2; text-align:center;">
+            <div style="font-size:32px; opacity:0.15;">✦</div>
+          </div>
+        </div>
+        <div class="star-card-body">
+          <div class="star-card-name">Shivam</div>
+          <div class="star-card-meta">Gemini · H7 Wing B</div>
+          <div style="margin-top:10px;">
+            <span class="door-signal"><span class="dot"></span>Active Now</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div style="display:flex; flex-direction:column; gap:10px; min-width:200px; flex:1;">
+      <div class="t-label" style="margin-bottom:4px;">Input Field</div>
+      <div class="field-wrap">
+        <label class="field-label">LDAP / Institute ID</label>
+        <input class="field-input" type="text" placeholder="25bxxxx" value="">
+      </div>
+      <div style="margin-top:8px;">
+        <div class="t-label" style="margin-bottom:8px;">Toggle Chips</div>
+        <div class="chip-set">
+          <button class="chip-btn active">Gemini</button>
+          <button class="chip-btn">Libra</button>
+          <button class="chip-btn">Scorpio</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Glass CSS spec -->
+  <div class="motion-block" style="margin-top:0;">
+    <div class="motion-header">
+      <span class="motion-header-title">Glass CSS Tokens — Copy these exactly</span>
+    </div>
+    <div style="padding: 24px; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--t3); line-height: 2; letter-spacing: 0.04em; overflow-x: auto;">
+      <span style="color:var(--star-dim);">/* Base glass surface */</span><br>
+      backdrop-filter: <span style="color:var(--star-gold);">blur(20px) saturate(1.4)</span>;<br>
+      background: <span style="color:var(--star-gold);">rgba(255,255,255, 0.055)</span>;<br>
+      border: 1px solid <span style="color:var(--star-gold);">rgba(255,255,255, 0.10)</span>;<br>
+      box-shadow: 0 8px 32px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.3);<br><br>
+      <span style="color:var(--star-dim);">/* Gold glass — CTA/primary */</span><br>
+      backdrop-filter: <span style="color:var(--star-gold);">blur(24px) saturate(1.6)</span>;<br>
+      background: <span style="color:var(--star-gold);">rgba(232,201,106, 0.12)</span>;<br>
+      border: 1px solid <span style="color:var(--star-gold);">rgba(232,201,106, 0.25)</span>;<br>
+      box-shadow: 0 0 24px rgba(232,185,80,0.18), 0 4px 16px rgba(0,0,0,0.4);<br><br>
+      <span style="color:var(--star-dim);">/* Inner shine — ::before pseudo */</span><br>
+      height: 1px; top: 0; left: 0; right: 0;<br>
+      background: linear-gradient(90deg, transparent, <span style="color:var(--star-gold);">rgba(255,255,255,0.12)</span> 50%, transparent);<br><br>
+      <span style="color:var(--star-dim);">/* Hover state delta */</span><br>
+      background: <span style="color:var(--star-gold);">rgba(255,255,255, 0.085)</span> <span style="color:var(--t4);">[+0.03]</span>;<br>
+      border-color: <span style="color:var(--star-gold);">rgba(255,255,255, 0.18)</span> <span style="color:var(--t4);">[+0.08]</span>;<br>
+      transform: translateY(-1px);<br><br>
+      <span style="color:var(--star-dim);">/* Transition */</span><br>
+      transition: all <span style="color:var(--star-gold);">220ms cubic-bezier(0.25, 0.46, 0.45, 0.94)</span>;
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 04: MOTION DESIGN ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">04</span> Motion Design System</div>
+  <h2 class="sec-head">Every move has<br>a <em>reason</em></h2>
+  <p class="sec-lead">Motion is structured into four tiers: Micro (interaction feedback, ≤150ms), Transition (state changes, 200–400ms), Scene (emotional moments, 500–900ms), and Ambient (background life, loops). Nothing runs faster than 120ms. Nothing purely decorative runs slower than it needs to. The physics are always spring-based on entrances, ease-out on exits.</p>
+
+  <!-- Easing reference -->
+  <div class="motion-block">
+    <div class="motion-header">
+      <span class="motion-header-title">Easing Curves</span>
+    </div>
+    <div class="motion-row">
+      <div class="motion-trigger"><strong>ease-out</strong>Entrances, reveals</div>
+      <div class="motion-desc">cubic-bezier(0.16, 1, 0.3, 1) — Fast start, settles gently. For elements entering the screen or appearing. The glass panels, cards, bottom sheets.</div>
+      <div class="motion-spec">Used:<br>ALL entrances</div>
+    </div>
+    <div class="motion-row">
+      <div class="motion-trigger"><strong>ease-spring</strong>Buttons, selections</div>
+      <div class="motion-desc">cubic-bezier(0.34, 1.4, 0.64, 1) — Slight overshoot then settle. For button presses, chip selections, tab switches. Feels physical without being bouncy.</div>
+      <div class="motion-spec">Used:<br>Clicks, selects</div>
+    </div>
+    <div class="motion-row">
+      <div class="motion-trigger"><strong>ease-glass</strong>Glass hover, focus</div>
+      <div class="motion-desc">cubic-bezier(0.25, 0.46, 0.45, 0.94) — Smooth, no overshoot. For glass background shifts, border transitions, opacity fades. Silky, not springy.</div>
+      <div class="motion-spec">Used:<br>Glass states</div>
+    </div>
+    <div class="motion-row">
+      <div class="motion-trigger"><strong>ease-in</strong>Exits only</div>
+      <div class="motion-desc">cubic-bezier(0.4, 0, 1, 1) — Slow start, fast exit. Only used for elements leaving the screen. Matches natural gravity — things fall faster than they rise.</div>
+      <div class="motion-spec">Used:<br>Exits only</div>
+    </div>
+  </div>
+
+  <!-- Duration reference -->
+  <div class="motion-block" style="margin-top:16px;">
+    <div class="motion-header">
+      <span class="motion-header-title">Duration Scale</span>
+    </div>
+    <div class="motion-row">
+      <div class="motion-trigger"><strong>Micro · 120ms</strong></div>
+      <div class="motion-desc">Touch feedback, ripple start, input focus ring, dot pulse. Below the threshold of conscious perception — just feels tight and responsive.</div>
+      <div class="motion-spec">Button :active<br>Focus ring<br>Color shift</div>
+    </div>
+    <div class="motion-row">
+      <div class="motion-trigger"><strong>Fast · 220ms</strong></div>
+      <div class="motion-desc">Glass hover state, chip selection, tab slide, back button. Visible but quick — the user sees it but doesn't wait for it.</div>
+      <div class="motion-spec">Hover states<br>Glass transitions<br>Toggle select</div>
+    </div>
+    <div class="motion-row">
+      <div class="motion-trigger"><strong>Mid · 380ms</strong></div>
+      <div class="motion-desc">Card entrance, bottom sheet open, page transition, modal appear. Long enough to feel intentional, short enough not to frustrate.</div>
+      <div class="motion-spec">Page transitions<br>Modals<br>Sheets</div>
+    </div>
+    <div class="motion-row">
+      <div class="motion-trigger"><strong>Slow · 600ms</strong></div>
+      <div class="motion-desc">Star ignition on photo upload, constellation line draw, OTP success state. Emotional moments — let them breathe.</div>
+      <div class="motion-spec">Star ignite<br>Line draw<br>Match reveal</div>
+    </div>
+    <div class="motion-row">
+      <div class="motion-trigger"><strong>Scene · 900ms</strong></div>
+      <div class="motion-desc">Match constellation formation, corridor materialisation, bulb warm-up on re-login. Full cinematic moments. Only 3–4 times in the entire app.</div>
+      <div class="motion-spec">Match reveal<br>Re-login<br>Corridor form</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 05: SCREEN MOTION MAP ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">05</span> Screen-by-Screen Motion Map</div>
+  <h2 class="sec-head">What moves<br>on every <em>screen</em></h2>
+  <p class="sec-lead">Explicit motion spec for every major screen. Two columns: Background Motion (ambient, looping, passive) and Interaction Motion (triggered by user action). This is the implementation reference.</p>
+
+  <div class="screen-motion-grid">
+
+    <!-- header row -->
+    <div class="smg-row">
+      <div class="smg-cell" style="background:var(--raised);">
+        <div class="t-label">Screen</div>
+      </div>
+      <div class="smg-cell" style="background:var(--raised);">
+        <div class="t-label">Background Motion — Ambient / Always-on</div>
+      </div>
+      <div class="smg-cell" style="background:var(--raised);">
+        <div class="t-label">Interaction Motion — On user action</div>
+      </div>
+    </div>
+
+    <!-- Landing -->
+    <div class="smg-row">
+      <div class="smg-cell">
+        <div class="smg-screen">Landing</div>
+        <div class="smg-route">/</div>
+      </div>
+      <div class="smg-cell">
+        <div class="smg-label">Ambient</div>
+        <ul class="smg-items">
+          <li>3–5 <strong>stars drift</strong> very slowly (translateX ±4px, translateY ±6px, 12–18s loop, ease-in-out). Barely perceptible.</li>
+          <li><strong>Star twinkle</strong>: opacity 0.3→1.0→0.3, 2–4s loop, staggered delays. Different sizes (1.5px, 2px, 3px).</li>
+          <li>CTA button: <strong>glow breathe</strong> — box-shadow pulses between 0 0 18px rgba(gold,0.15) and 0 0 32px rgba(gold,0.28), 3s loop.</li>
+          <li>Hero image: <strong>subtle parallax</strong> on scroll — image moves at 0.4x scroll speed.</li>
+        </ul>
+      </div>
+      <div class="smg-cell">
+        <div class="smg-label">Interaction</div>
+        <ul class="smg-items">
+          <li>CTA tap: <strong>ripple-out</strong> from tap point (gold, 500ms, scale 0→3, opacity 0.5→0). Button scales to 0.98 for 120ms.</li>
+          <li>Page load: stars <strong>fade-up stagger</strong> — each star fades in with translateY 10px→0, 400ms, staggered 60ms apart.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Login -->
+    <div class="smg-row">
+      <div class="smg-cell">
+        <div class="smg-screen">Login</div>
+        <div class="smg-route">/login</div>
+      </div>
+      <div class="smg-cell">
+        <div class="smg-label">Ambient</div>
+        <ul class="smg-items">
+          <li>Carousel crossfade: <strong>opacity 0→1, 1.4s ease</strong>, every 5 seconds.</li>
+          <li>Caption pill: <strong>fade out 0.7s then fade in</strong> after 200ms offset during crossfade.</li>
+          <li>Bottom auth card: <strong>translates up on scroll</strong> (touches existing behaviour — keep it, it's good).</li>
+        </ul>
+      </div>
+      <div class="smg-cell">
+        <div class="smg-label">Interaction</div>
+        <ul class="smg-items">
+          <li>Tab switch (Register↔Login): sliding pill transitions with <strong>spring ease, 300ms</strong>. Text color fades simultaneously.</li>
+          <li>OTP send: button text fades from "SEND OTP" → "Sending…" (<strong>crossfade, 150ms</strong>). On success: <strong>single star ignites</strong> in corner (scale 0.4→1.15→1, blur 6px→0, 600ms).</li>
+          <li>Error: <strong>shake animation</strong> (translateX: 0 → -6px → 6px → -4px → 4px → 0, 350ms, ease).</li>
+          <li>Input focus: border transitions to gold, <strong>glow ring appears</strong> (box-shadow 0→ 0 0 0 3px rgba(gold,0.08), 220ms ease-glass).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Onboarding Identity -->
+    <div class="smg-row">
+      <div class="smg-cell">
+        <div class="smg-screen">Identity</div>
+        <div class="smg-route">/onboarding/identity</div>
+      </div>
+      <div class="smg-cell">
+        <div class="smg-label">Ambient</div>
+        <ul class="smg-items">
+          <li>Constellation canvas: empty star slots <strong>breathe at 0.15 opacity</strong> (pulse 0.1→0.2, 4s loop).</li>
+          <li>Background: faint <strong>nebula drift</strong> — two radial gradients translate slowly (±20px, 20s loop).</li>
+          <li>Zodiac symbol: <strong>slow rotation</strong> 0→360deg, 60s loop, ease-in-out. Barely moving.</li>
+        </ul>
+      </div>
+      <div class="smg-cell">
+        <div class="smg-label">Interaction</div>
+        <ul class="smg-items">
+          <li>Photo upload to star slot: <strong>star-ignite animation</strong> (scale 0.4→1.15→1, blur 6px→0, 600ms ease-out). The slot animates from empty circle → photo with glow.</li>
+          <li>After each photo added: <strong>constellation line draws</strong> to the next slot (SVG stroke-dashoffset 100→0, 400ms, ease-out).</li>
+          <li>All 5 photos uploaded: full constellation <strong>shimmer scan</strong> (gradient sweeps left→right across all star slots, 1.4s).</li>
+          <li>Name typed: name appears above constellation in real-time. First keystroke <strong>fades in the label</strong> (opacity 0→1, 300ms).</li>
+          <li>DOB set: zodiac card <strong>flips in</strong> (rotateY 90→0, 380ms, ease-out, with slight scale 0.95→1).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Onboarding Campus -->
+    <div class="smg-row">
+      <div class="smg-cell">
+        <div class="smg-screen">Campus</div>
+        <div class="smg-route">/onboarding/campus</div>
+      </div>
+      <div class="smg-cell">
+        <div class="smg-label">Ambient</div>
+        <ul class="smg-items">
+          <li>Hostel map dots: <strong>random flicker</strong> — each dot cycles between 0.3–0.7 opacity at random intervals (2–5s). Mimics stars.</li>
+          <li>Map background: very <strong>slow pan</strong> (translateX 0→-8px, 20s ease-in-out, ping-pong).</li>
+        </ul>
+      </div>
+      <div class="smg-cell">
+        <div class="smg-label">Interaction</div>
+        <ul class="smg-items">
+          <li>Hostel cluster tap: selected cluster dots <strong>brighten and scale up</strong> (opacity 0.4→1, scale 1→1.4, 220ms spring). Unselected dims (opacity→0.2, 220ms).</li>
+          <li>Cluster selected → occupancy count <strong>counts up</strong> (0 → 14, 600ms, easeOut with number ticker).</li>
+          <li>Department chip tap: <strong>scale 0.96→1.04→1, 220ms spring</strong> + border and background color transition (220ms ease-glass).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Discover -->
+    <div class="smg-row">
+      <div class="smg-cell">
+        <div class="smg-screen">Discover</div>
+        <div class="smg-route">/discover</div>
+      </div>
+      <div class="smg-cell">
+        <div class="smg-label">Ambient</div>
+        <ul class="smg-items">
+          <li><strong>Star field breathe</strong>: each active star cycles opacity and scale at unique intervals (2–5s). Active users brighter (0.6→1.0). Inactive dimmer (0.2→0.35).</li>
+          <li>Night mode (11pm–1am): <strong>Powai Lake reflection</strong> — bottom 20% of screen shows mirrored, blurred, warping star field. Warp animation: scaleY 1→0.96→1, 6s ease-in-out loop.</li>
+          <li>Live count label: <strong>fades in/out softly</strong> when count changes (200ms crossfade, not number ticker — just replaces quietly).</li>
+          <li>Background nebula: <strong>very slow drift</strong> radial gradients, 30s loop.</li>
+        </ul>
+      </div>
+      <div class="smg-cell">
+        <div class="smg-label">Interaction</div>
+        <ul class="smg-items">
+          <li>Star tap: <strong>pulse ring expands</strong> outward (scale 1→2.5, opacity 0.4→0, 400ms ease-out). Profile card <strong>slides up</strong> from bottom (translateY 60px→0, 380ms ease-out).</li>
+          <li>Profile card appear: backdrop darkens (<strong>overlay fade-in 300ms</strong>), card slides up with spring ease.</li>
+          <li>Knock (like): <strong>gold ripple</strong> from star, star briefly brightens (scale 1→1.4→1, 400ms spring), hand icon bounces (translateY 0→-6px→0, 300ms spring).</li>
+          <li>Pass: star briefly dims (<strong>opacity 1→0.2→0.5, 300ms</strong>), card slides down (<strong>translateY 0→80px, 300ms ease-in</strong>).</li>
+          <li>Tap limit reached: remaining stars <strong>pulse red-tint once</strong> (box-shadow flashes rose, 600ms), count badge <strong>shakes</strong>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Match Reveal -->
+    <div class="smg-row">
+      <div class="smg-cell">
+        <div class="smg-screen">Match Reveal</div>
+        <div class="smg-route">/matches</div>
+      </div>
+      <div class="smg-cell">
+        <div class="smg-label">Ambient</div>
+        <ul class="smg-items">
+          <li>Shared constellation: <strong>very slow rotation</strong> (0→360deg, 120s). Background dimmer than normal to spotlight the two stars.</li>
+          <li>Connecting lines <strong>pulse gently</strong> — opacity 0.6→1.0→0.6, 4s loop.</li>
+        </ul>
+      </div>
+      <div class="smg-cell">
+        <div class="smg-label">Interaction — Scene moment (900ms)</div>
+        <ul class="smg-items">
+          <li><strong>Step 1 (0–300ms)</strong>: Two individual star constellations visible, one on each side. They <strong>drift toward center</strong> (translateX closes gap, ease-out).</li>
+          <li><strong>Step 2 (300–600ms)</strong>: Stars reach proximity. Connecting <strong>lines draw</strong> (SVG stroke-dashoffset animation, ease-out, staggered 50ms per line).</li>
+          <li><strong>Step 3 (600–900ms)</strong>: <strong>Shimmer sweeps</strong> across the complete shared constellation. Constellation name <strong>fades up</strong> below (opacity 0→1, translateY 10px→0).</li>
+          <li><strong>Door signal</strong>: Warm amber light <strong>slowly brightens</strong> at bottom of screen (corridor blend — filament glow rises from 0 to 0.12 opacity, 900ms).</li>
+          <li>"Open Corridor" CTA: <strong>slides up</strong> after 700ms delay (translateY 20px→0, opacity 0→1, 380ms ease-out).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Chat -->
+    <div class="smg-row">
+      <div class="smg-cell">
+        <div class="smg-screen">Chat</div>
+        <div class="smg-route">/chat/[id]</div>
+      </div>
+      <div class="smg-cell">
+        <div class="smg-label">Ambient</div>
+        <ul class="smg-items">
+          <li>Chat header constellation: <strong>slow glow breathe</strong> (star-breathe animation, 4s loop). Gets slightly brighter at message milestones.</li>
+          <li>Corridor light (bottom strip): <strong>warm amber glow pulses</strong> at 0.06–0.12 opacity, 6s loop. Corridor blend.</li>
+        </ul>
+      </div>
+      <div class="smg-cell">
+        <div class="smg-label">Interaction</div>
+        <ul class="smg-items">
+          <li>New message sent: message bubble <strong>fades up</strong> (translateY 8px→0, opacity 0→1, 220ms ease-out).</li>
+          <li>Message received: bubble <strong>fades in from left</strong> (translateX -10px→0, opacity 0→1, 220ms ease-out, 100ms delay).</li>
+          <li>Milestone hit (20 messages): header constellation <strong>gains new star</strong> (star-ignite, 600ms) + brief notification pill slides down from top (translateY -20px→0, 380ms, auto-dismisses after 3s).</li>
+          <li>"Close corridor" tap: modal slides up with glass effect. On confirm: corridor header dims (opacity 1→0.2, 600ms), then <strong>corridor slowly fades out</strong> (900ms ease-in).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Re-login / Dark Star -->
+    <div class="smg-row">
+      <div class="smg-cell">
+        <div class="smg-screen">Re-login</div>
+        <div class="smg-route">Inactivity state</div>
+      </div>
+      <div class="smg-cell">
+        <div class="smg-label">Ambient — before tap</div>
+        <ul class="smg-items">
+          <li>Single <strong>dim star on black</strong>: opacity 0.12, very slow flicker (0.12→0.18→0.12, 4s loop, ease-in-out). Almost dark.</li>
+          <li>Corridor corridor warmth: <strong>not present</strong>. Screen should feel cold and quiet.</li>
+        </ul>
+      </div>
+      <div class="smg-cell">
+        <div class="smg-label">Interaction — "Relight" tap</div>
+        <ul class="smg-items">
+          <li>Star <strong>ignites from near-zero</strong> (scale 0.3→1.3→1, blur 8px→0, opacity 0.12→1, 900ms ease-out).</li>
+          <li>Gold glow <strong>blooms outward</strong> from star (box-shadow 0→ 0 0 60px rgba(gold,0.3), then settles to normal breathe, 900ms).</li>
+          <li>Simultaneously: corridor filament glow <strong>rises from bottom</strong> (height 0→20vh, opacity 0→0.08, 900ms). The room warms up.</li>
+          <li>Background shifts from cold (#09080c) to slightly warmer (#0d0b09) — <strong>color transition, 1200ms</strong>.</li>
+          <li>After 900ms: discover screen <strong>fades in</strong> over the star (opacity 0→1, 600ms ease-out).</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 06: CORRIDOR × CONSTELLATION BLEND ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">06</span> Corridor × Constellation Blend</div>
+  <h2 class="sec-head">Where the two<br><em>systems meet</em></h2>
+  <p class="sec-lead">The constellation is the primary architecture. The corridor is the emotional texture. Here is where each corridor element lives in the constellation system — explicit mappings, not vague blending.</p>
+
+  <div class="glass-card" style="padding:0; overflow:hidden;">
+    <div style="padding: 20px 28px; border-bottom: 1px solid rgba(255,255,255,0.06);">
+      <div class="t-label">Corridor → Constellation translation map</div>
+    </div>
+    <div style="padding: 8px 28px 24px;">
+
+      <div class="blend-row">
+        <div class="blend-from">
+          <div class="blend-source from">Corridor</div>
+          <div class="blend-concept">Light Under the Door</div>
+        </div>
+        <div class="blend-arrow">→</div>
+        <div class="blend-to">
+          <div class="blend-source to">Constellation</div>
+          <div class="blend-concept">Star Brightness = Activity</div>
+        </div>
+      </div>
+
+      <div class="blend-row">
+        <div class="blend-from">
+          <div class="blend-source from">Corridor</div>
+          <div class="blend-concept">Note Pinned to Door</div>
+        </div>
+        <div class="blend-arrow">→</div>
+        <div class="blend-to">
+          <div class="blend-source to">Constellation</div>
+          <div class="blend-concept">Star Annotation — prompt visible on tap-hover without full open</div>
+        </div>
+      </div>
+
+      <div class="blend-row">
+        <div class="blend-from">
+          <div class="blend-source from">Corridor</div>
+          <div class="blend-concept">A Knock</div>
+        </div>
+        <div class="blend-arrow">→</div>
+        <div class="blend-to">
+          <div class="blend-source to">Constellation</div>
+          <div class="blend-concept">Sending a Signal — gold ring pulse from your star toward theirs</div>
+        </div>
+      </div>
+
+      <div class="blend-row">
+        <div class="blend-from">
+          <div class="blend-source from">Corridor</div>
+          <div class="blend-concept">Shared Corridor Forms</div>
+        </div>
+        <div class="blend-arrow">→</div>
+        <div class="blend-to">
+          <div class="blend-source to">Constellation</div>
+          <div class="blend-concept">Match Constellation Forms — lines draw between two stars</div>
+        </div>
+      </div>
+
+      <div class="blend-row">
+        <div class="blend-from">
+          <div class="blend-source from">Corridor</div>
+          <div class="blend-concept">Corridor Length (depth)</div>
+        </div>
+        <div class="blend-arrow">→</div>
+        <div class="blend-to">
+          <div class="blend-source to">Constellation</div>
+          <div class="blend-concept">Constellation grows — new stars added at message milestones</div>
+        </div>
+      </div>
+
+      <div class="blend-row">
+        <div class="blend-from">
+          <div class="blend-source from">Corridor</div>
+          <div class="blend-concept">Corridor Bulb Glow</div>
+        </div>
+        <div class="blend-arrow">→</div>
+        <div class="blend-to">
+          <div class="blend-source to">Constellation</div>
+          <div class="blend-concept">Warm filament glow strip at screen bottom — ambient corridor presence in the chat view and night sky</div>
+        </div>
+      </div>
+
+      <div class="blend-row">
+        <div class="blend-from">
+          <div class="blend-source from">Corridor</div>
+          <div class="blend-concept">Dark Door (inactive)</div>
+        </div>
+        <div class="blend-arrow">→</div>
+        <div class="blend-to">
+          <div class="blend-source to">Constellation</div>
+          <div class="blend-concept">Dormant Star — brightness drops to 12%, glow removed, "star went dark" framing</div>
+        </div>
+      </div>
+
+      <div class="blend-row">
+        <div class="blend-from">
+          <div class="blend-source from">Corridor</div>
+          <div class="blend-concept">Wing Pulse (live count)</div>
+        </div>
+        <div class="blend-arrow">→</div>
+        <div class="blend-to">
+          <div class="blend-source to">Constellation</div>
+          <div class="blend-concept">"47 stars visible tonight" — ambient count on discover sky header</div>
+        </div>
+      </div>
+
+      <div class="blend-row">
+        <div class="blend-from">
+          <div class="blend-source from">Corridor</div>
+          <div class="blend-concept">Chai at the Door</div>
+        </div>
+        <div class="blend-arrow">→</div>
+        <div class="blend-to">
+          <div class="blend-source to">Constellation</div>
+          <div class="blend-concept">Leave a Light Signal — pre-knock gesture: a small gold trace from your star toward theirs, visible only to them for 24h</div>
+        </div>
+      </div>
+
+      <div class="blend-row" style="border-bottom:none;">
+        <div class="blend-from">
+          <div class="blend-source from">Corridor</div>
+          <div class="blend-concept">Festival String Lights</div>
+        </div>
+        <div class="blend-arrow">→</div>
+        <div class="blend-to">
+          <div class="blend-source to">Constellation</div>
+          <div class="blend-concept">Meteor shower — animated streaks during Mood Indigo / Techfest across the star field</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 07: SPACING + RADIUS ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">07</span> Spacing + Radius Scale</div>
+  <h2 class="sec-head">The <em>grid</em></h2>
+  <p class="sec-lead">Base unit: 4px. All spacing is multiples of 4px. All components use the defined scale — nothing in between. Radius values follow a semantic system, not arbitrary per-component choices.</p>
+
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+
+    <div class="glass-card" style="padding:0; overflow:hidden;">
+      <div style="padding:14px 20px; border-bottom:1px solid rgba(255,255,255,0.06);">
+        <div class="t-label">Spacing Scale — 4px base</div>
+      </div>
+      <div>
+        <div class="spec-row">
+          <span class="spec-name">sp1</span>
+          <span class="spec-val">4px</span>
+          <div class="spec-swatch" style="width:4px; height:16px;"></div>
+          <span class="spec-use">Icon gap, inner nudge</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-name">sp2</span>
+          <span class="spec-val">8px</span>
+          <div class="spec-swatch" style="width:8px; height:16px;"></div>
+          <span class="spec-use">Chip gap, label margin</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-name">sp3</span>
+          <span class="spec-val">12px</span>
+          <div class="spec-swatch" style="width:12px; height:16px;"></div>
+          <span class="spec-use">Inline element spacing</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-name">sp4</span>
+          <span class="spec-val">16px</span>
+          <div class="spec-swatch" style="width:16px; height:16px;"></div>
+          <span class="spec-use">Card inner pad (sm)</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-name">sp5</span>
+          <span class="spec-val">20px</span>
+          <div class="spec-swatch" style="width:20px; height:16px;"></div>
+          <span class="spec-use">List item gap</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-name">sp6</span>
+          <span class="spec-val">24px</span>
+          <div class="spec-swatch" style="width:24px; height:16px;"></div>
+          <span class="spec-use">Card inner pad (base)</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-name">sp7</span>
+          <span class="spec-val">32px</span>
+          <div class="spec-swatch" style="width:32px; height:16px;"></div>
+          <span class="spec-use">Section inner spacing</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-name">sp8</span>
+          <span class="spec-val">40px</span>
+          <div class="spec-swatch" style="width:40px; height:16px;"></div>
+          <span class="spec-use">Page horizontal pad</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-name">sp9</span>
+          <span class="spec-val">48px</span>
+          <div class="spec-swatch" style="width:48px; height:16px;"></div>
+          <span class="spec-use">Section top pad</span>
+        </div>
+        <div class="spec-row" style="border-bottom:none;">
+          <span class="spec-name">sp10</span>
+          <span class="spec-val">64px</span>
+          <div class="spec-swatch" style="width:64px; height:16px;"></div>
+          <span class="spec-use">Section bottom margin</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card" style="padding:0; overflow:hidden;">
+      <div style="padding:14px 20px; border-bottom:1px solid rgba(255,255,255,0.06);">
+        <div class="t-label">Radius Scale — Semantic</div>
+      </div>
+      <div>
+        <div class="spec-row">
+          <span class="spec-name">r1</span>
+          <span class="spec-val">6px</span>
+          <div style="width:24px; height:16px; background:rgba(232,201,106,0.2); border:1px solid rgba(232,201,106,0.3); border-radius:6px;"></div>
+          <span class="spec-use">Micro chips, tags, code</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-name">r2</span>
+          <span class="spec-val">12px</span>
+          <div style="width:28px; height:16px; background:rgba(232,201,106,0.2); border:1px solid rgba(232,201,106,0.3); border-radius:12px;"></div>
+          <span class="spec-use">Small cards, color swatches</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-name">r3</span>
+          <span class="spec-val">16px</span>
+          <div style="width:32px; height:16px; background:rgba(232,201,106,0.2); border:1px solid rgba(232,201,106,0.3); border-radius:16px;"></div>
+          <span class="spec-use">Input fields, modal panels</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-name">r4</span>
+          <span class="spec-val">20px</span>
+          <div style="width:36px; height:16px; background:rgba(232,201,106,0.2); border:1px solid rgba(232,201,106,0.3); border-radius:20px;"></div>
+          <span class="spec-use">Section containers</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-name">r5</span>
+          <span class="spec-val">26px</span>
+          <div style="width:40px; height:16px; background:rgba(232,201,106,0.2); border:1px solid rgba(232,201,106,0.3); border-radius:26px;"></div>
+          <span class="spec-use">Auth card, profile card, sheet</span>
+        </div>
+        <div class="spec-row" style="border-bottom:none;">
+          <span class="spec-name">r6</span>
+          <span class="spec-val">100px</span>
+          <div style="width:48px; height:16px; background:rgba(232,201,106,0.2); border:1px solid rgba(232,201,106,0.3); border-radius:100px;"></div>
+          <span class="spec-use">All pill buttons, tab bars, badges</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Night mode note -->
+  <div style="background: rgba(168,159,212,0.06); border:1px solid rgba(168,159,212,0.14); border-left: 3px solid var(--accent-b); padding: 18px 22px; border-radius: var(--r2); margin-top: 20px;">
+    <div class="t-label" style="margin-bottom:8px; color:var(--accent-b);">Night Mode — 11pm to 1am — Implementation</div>
+    <p style="font-size:12.5px; color:var(--t2); line-height:1.9; font-weight:300;">
+      A CSS class <code style="font-family:'DM Mono',monospace; font-size:11px; background:rgba(255,255,255,0.06); padding:2px 7px; border-radius:4px; color:var(--accent-b);">.night-mode</code> is toggled by JavaScript based on device time. When active: document background shifts 8° warmer (CSS filter: hue-rotate(8deg) on :root), gold glow opacities increase by +0.07, Powai Lake reflection div becomes visible (opacity 0→0.6, transition 2000ms ease), and the ambient star field star sizes increase by 10%. This should feel like the sky itself changing — not a mode the user toggles.
+    </p>
+  </div>
+</div>
+
+
+<!-- ══════════ FOOTER ══════════ -->
+<div class="footer">
+  <div>
+    <div class="footer-brand">connexa</div>
+    <div class="footer-tagline">Final Design System · v1.0 · IIT Bombay</div>
+  </div>
+  <div class="footer-note">
+    Fonts: Cormorant Garamond · DM Sans · DM Mono<br>
+    Base: 4px grid · 8 spacing tokens · 6 radius tokens<br>
+    Motion: 5 duration tiers · 4 easing curves<br>
+    Glass: backdrop-filter blur(20–28px)<br>
+    Screens mapped: 15 · Blend pairs: 9
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+</body>
+</html>

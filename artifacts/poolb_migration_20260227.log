@@ -1,0 +1,40 @@
+Initialising login role...
+Connecting to remote database...
+Do you want to push these migrations to the remote database?
+ • 20260224143000_seed_discover_preview_profiles.sql
+ • 20260226170000_chat_phase12_schema.sql
+ • 20260227010000_pool_b_corridor_v1_features.sql
+
+ [Y/n] 
+Applying migration 20260224143000_seed_discover_preview_profiles.sql...
+NOTICE (00000): Seeded discover preview profiles and likes for target 3c00f1b9-6915-4d57-84e1-36c70d931cb2
+Applying migration 20260226170000_chat_phase12_schema.sql...
+NOTICE (00000): policy "message_reactions_select_participant" for relation "public.message_reactions" does not exist, skipping
+NOTICE (00000): policy "message_reactions_insert_participant" for relation "public.message_reactions" does not exist, skipping
+NOTICE (00000): policy "message_reactions_delete_own" for relation "public.message_reactions" does not exist, skipping
+NOTICE (00000): policy "messages_update_seen_by_recipient" for relation "public.messages" does not exist, skipping
+NOTICE (00000): trigger "trg_messages_seen_update_only" for relation "public.messages" does not exist, skipping
+Applying migration 20260227010000_pool_b_corridor_v1_features.sql...
+NOTICE (00000): trigger "trg_study_pool_sessions_set_updated_at" for relation "public.study_pool_sessions" does not exist, skipping
+NOTICE (00000): trigger "trg_study_lobby_memberships_set_updated_at" for relation "public.study_lobby_memberships" does not exist, skipping
+NOTICE (00000): trigger "trg_study_reliability_set_updated_at" for relation "public.study_reliability" does not exist, skipping
+NOTICE (00000): trigger "trg_study_lobby_capacity" for relation "public.study_lobby_memberships" does not exist, skipping
+NOTICE (00000): policy "study_pool_sessions_select_participant" for relation "public.study_pool_sessions" does not exist, skipping
+NOTICE (00000): policy "study_pool_sessions_insert_participant" for relation "public.study_pool_sessions" does not exist, skipping
+NOTICE (00000): policy "study_pool_sessions_update_participant" for relation "public.study_pool_sessions" does not exist, skipping
+NOTICE (00000): policy "study_session_checkpoints_select_participant" for relation "public.study_session_checkpoints" does not exist, skipping
+NOTICE (00000): policy "study_session_checkpoints_insert_self" for relation "public.study_session_checkpoints" does not exist, skipping
+NOTICE (00000): policy "study_session_presence_select_participant" for relation "public.study_session_presence" does not exist, skipping
+NOTICE (00000): policy "study_session_presence_upsert_self" for relation "public.study_session_presence" does not exist, skipping
+NOTICE (00000): policy "study_session_presence_update_self" for relation "public.study_session_presence" does not exist, skipping
+NOTICE (00000): policy "study_topic_lobbies_select_authenticated" for relation "public.study_topic_lobbies" does not exist, skipping
+NOTICE (00000): policy "study_topic_lobbies_insert_authenticated" for relation "public.study_topic_lobbies" does not exist, skipping
+NOTICE (00000): policy "study_lobby_memberships_select_authenticated" for relation "public.study_lobby_memberships" does not exist, skipping
+NOTICE (00000): policy "study_lobby_memberships_insert_self" for relation "public.study_lobby_memberships" does not exist, skipping
+NOTICE (00000): policy "study_lobby_memberships_update_self" for relation "public.study_lobby_memberships" does not exist, skipping
+NOTICE (00000): policy "study_rematch_requests_select_participant" for relation "public.study_rematch_requests" does not exist, skipping
+NOTICE (00000): policy "study_rematch_requests_insert_participant" for relation "public.study_rematch_requests" does not exist, skipping
+NOTICE (00000): policy "study_reliability_select_authenticated" for relation "public.study_reliability" does not exist, skipping
+NOTICE (00000): policy "study_reliability_insert_self" for relation "public.study_reliability" does not exist, skipping
+NOTICE (00000): policy "study_reliability_update_self" for relation "public.study_reliability" does not exist, skipping
+Finished supabase db push.

@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexa — Pool B · Top 7 Borrowed Ideas · Blueprint</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root{
+  --void:#09080c;--base:#0d0c11;--lift:#121118;--raised:#171622;--float:#1d1c2a;
+  --wall:#13110f;--plaster:#1a1714;--amber-deep:#1e1810;
+  --star-gold:#e8c96a;--star-mid:#c9a84c;--star-dim:#8a7040;
+  --filament:#e09030;--ember:#c06820;
+  --t1:#f4f0e8;--t2:#c8c0b0;--t3:#7a7268;--t4:#4a4540;
+  --glass-bg:rgba(255,255,255,0.055);--glass-border:rgba(255,255,255,0.10);
+  --glass-shine:rgba(255,255,255,0.07);
+  --glass-shadow:0 8px 32px rgba(0,0,0,0.45),0 2px 8px rgba(0,0,0,0.3);
+  --accent-a:#e8c96a;--accent-b:#a89fd4;--accent-c:#7ab8c8;
+  --accent-d:#c87878;--accent-e:#8ab87a;
+  --sage:#8ab87a;--sage-dim:#5a7a50;--aqua:#7ab8c8;
+  --sage-glow:0 0 24px rgba(138,184,122,0.18),0 4px 16px rgba(0,0,0,0.4);
+  --r1:4px;--r2:8px;--r3:12px;--r4:16px;--r5:22px;--r6:100px;
+  --ease-out:cubic-bezier(0.16,1,0.3,1);
+}
+
+html{scroll-behavior:smooth;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--void);color:var(--t1);
+  min-height:100vh;overflow-x:hidden;line-height:1.65;
+}
+
+/* grain + ambient */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 55% 35% at 5% 0%,rgba(138,184,122,0.06) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 30% at 95% 10%,rgba(122,184,200,0.04) 0%,transparent 55%),
+    radial-gradient(ellipse 80% 60% at 50% 100%,rgba(70,120,90,0.05) 0%,transparent 55%),
+    var(--void);
+}
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.45;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.035'/%3E%3C/svg%3E");
+}
+
+/* ─── WRAP ─── */
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px;position:relative;z-index:1;}
+
+/* ─── TYPOGRAPHY ─── */
+h1.hero{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(50px,8vw,100px);
+  font-weight:300;line-height:0.88;letter-spacing:-0.03em;color:var(--t1);
+}
+h1.hero em{font-style:italic;color:var(--sage);}
+h2.sh{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4.5vw,56px);
+  font-weight:300;letter-spacing:-0.02em;line-height:1.02;color:var(--t1);margin-bottom:10px;
+}
+h2.sh em{font-style:italic;color:var(--sage);}
+h3.ch{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(20px,2.4vw,30px);
+  font-weight:400;letter-spacing:-0.01em;color:var(--t1);margin-bottom:5px;
+}
+h3.ch em{font-style:italic;color:var(--sage);}
+
+.eyebrow{
+  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.35em;text-transform:uppercase;
+  color:var(--sage);display:flex;align-items:center;gap:12px;margin-bottom:20px;
+}
+.eyebrow::before{content:'';display:inline-block;width:24px;height:1px;background:var(--sage);}
+.sec-tag{
+  font-family:'DM Mono',monospace;font-size:8.5px;letter-spacing:0.28em;text-transform:uppercase;
+  color:var(--sage);margin-bottom:10px;display:flex;align-items:center;gap:10px;
+}
+.sec-tag .n{color:var(--t4);}
+
+/* ─── GLASS ─── */
+.glass{
+  background:var(--glass-bg);border:1px solid var(--glass-border);
+  border-radius:var(--r5);box-shadow:var(--glass-shadow);position:relative;overflow:hidden;
+}
+.glass::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--glass-shine) 50%,transparent);
+}
+.gl-sage{background:rgba(138,184,122,0.05);border:1px solid rgba(138,184,122,0.16);border-radius:var(--r5);}
+.gl-aqua{background:rgba(122,184,200,0.05);border:1px solid rgba(122,184,200,0.14);border-radius:var(--r5);}
+.gl-gold{background:rgba(232,201,106,0.05);border:1px solid rgba(232,201,106,0.18);border-radius:var(--r5);}
+.gl-rose{background:rgba(200,120,120,0.04);border:1px solid rgba(200,120,120,0.13);border-radius:var(--r5);}
+.gl-lav{background:rgba(168,159,212,0.05);border:1px solid rgba(168,159,212,0.14);border-radius:var(--r5);}
+.gl-filament{background:rgba(224,144,48,0.05);border:1px solid rgba(224,144,48,0.16);border-radius:var(--r5);}
+
+/* ─── CHIPS ─── */
+.chip{
+  font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.09em;
+  padding:3px 9px;border-radius:var(--r6);display:inline-block;white-space:nowrap;
+}
+.chip.sage{color:var(--sage);background:rgba(138,184,122,0.08);border:1px solid rgba(138,184,122,0.18);}
+.chip.aqua{color:var(--aqua);background:rgba(122,184,200,0.08);border:1px solid rgba(122,184,200,0.16);}
+.chip.gold{color:var(--star-mid);background:rgba(232,201,106,0.08);border:1px solid rgba(232,201,106,0.18);}
+.chip.rose{color:#c87878;background:rgba(200,120,120,0.08);border:1px solid rgba(200,120,120,0.16);}
+.chip.lav{color:var(--accent-b);background:rgba(168,159,212,0.08);border:1px solid rgba(168,159,212,0.16);}
+.chip.ghost{color:var(--t4);background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);}
+.chip.fil{color:var(--filament);background:rgba(224,144,48,0.08);border:1px solid rgba(224,144,48,0.18);}
+
+/* ─── LABEL ─── */
+.lbl{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.24em;text-transform:uppercase;}
+.lbl.sage{color:var(--sage);}
+.lbl.aqua{color:var(--aqua);}
+.lbl.gold{color:var(--star-mid);}
+.lbl.rose{color:#c87878;}
+.lbl.lav{color:var(--accent-b);}
+.lbl.ghost{color:var(--t4);}
+.lbl.fil{color:var(--filament);}
+
+/* ─── INFOBOX ─── */
+.ib{
+  border-left:2px solid var(--sage);background:rgba(138,184,122,0.04);
+  border-radius:0 var(--r3) var(--r3) 0;padding:12px 16px;
+  font-size:11.5px;font-weight:300;color:var(--t2);line-height:1.85;
+}
+.ib.aqua{border-left-color:var(--aqua);background:rgba(122,184,200,0.04);}
+.ib.gold{border-left-color:var(--star-mid);background:rgba(201,168,76,0.04);}
+.ib.rose{border-left-color:#c87878;background:rgba(200,120,120,0.04);}
+.ib.lav{border-left-color:var(--accent-b);background:rgba(168,159,212,0.04);}
+.ib.fil{border-left-color:var(--filament);background:rgba(224,144,48,0.04);}
+.ib strong{color:var(--t1);font-weight:500;}
+.ib code{font-family:'DM Mono',monospace;font-size:10px;background:rgba(255,255,255,0.05);padding:1px 5px;border-radius:3px;color:var(--sage);}
+
+/* ─── CITE ─── */
+.cite{
+  background:rgba(168,159,212,0.05);border:1px solid rgba(168,159,212,0.12);
+  border-radius:var(--r3);padding:14px 18px;
+  font-size:12px;font-weight:300;color:var(--t2);line-height:1.8;font-style:italic;
+}
+.cite::before{content:'"';font-family:'Cormorant Garamond',serif;font-size:36px;color:rgba(168,159,212,0.3);line-height:0;vertical-align:middle;margin-right:4px;}
+.cite .src{display:block;font-family:'DM Mono',monospace;font-size:7.5px;color:var(--t4);letter-spacing:0.1em;font-style:normal;margin-top:8px;}
+
+/* ─── TABLE ─── */
+.bpt{width:100%;border-collapse:collapse;font-size:11.5px;}
+.bpt th{
+  font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--t4);text-align:left;padding:8px 14px;border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.bpt td{
+  padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.04);
+  vertical-align:top;color:var(--t2);font-weight:300;line-height:1.7;
+}
+.bpt tr:last-child td{border-bottom:none;}
+.bpt td:first-child{font-family:'DM Mono',monospace;font-size:9.5px;color:var(--sage);white-space:nowrap;}
+
+/* ─── FLOW ─── */
+.flow{display:flex;align-items:stretch;gap:0;}
+.fn{
+  flex:1;padding:10px 14px;font-size:11px;font-weight:300;color:var(--t2);
+  background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);
+  border-radius:var(--r2);text-align:center;line-height:1.45;
+}
+.fn.act{background:rgba(138,184,122,0.07);border-color:rgba(138,184,122,0.20);color:var(--sage);}
+.fn.trig{background:rgba(232,201,106,0.06);border-color:rgba(232,201,106,0.18);color:var(--star-mid);}
+.fn.err{background:rgba(200,120,120,0.05);border-color:rgba(200,120,120,0.15);color:#c87878;}
+.fa{font-family:'DM Mono',monospace;font-size:9px;color:var(--t4);padding:0 6px;align-self:center;flex-shrink:0;}
+
+/* ─── IDEA CARD (MEGA) ─── */
+.idea-card{
+  margin-bottom:80px;position:relative;
+}
+.idea-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(80px,14vw,160px);
+  font-weight:300;font-style:italic;
+  color:rgba(138,184,122,0.07);
+  line-height:0.85;
+  position:absolute;
+  top:-20px;right:-10px;
+  pointer-events:none;
+  letter-spacing:-0.04em;
+  z-index:0;
+}
+.idea-top{
+  display:grid;grid-template-columns:1fr 1fr;gap:20px;
+  margin-bottom:20px;position:relative;z-index:1;
+}
+.idea-body{position:relative;z-index:1;}
+.idea-header{
+  margin-bottom:28px;padding-bottom:20px;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  position:relative;z-index:1;
+}
+.source-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:var(--r6);
+  background:rgba(232,201,106,0.06);border:1px solid rgba(232,201,106,0.16);
+  font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--star-mid);margin-bottom:14px;
+}
+.source-badge::before{content:'↗';font-size:10px;}
+
+/* ─── PSYCH BOX ─── */
+.psych{
+  background:rgba(168,159,212,0.04);border:1px solid rgba(168,159,212,0.12);
+  border-left:3px solid var(--accent-b);border-radius:0 var(--r3) var(--r3) 0;
+  padding:14px 18px;margin-bottom:14px;
+}
+.psych-t{
+  font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.22em;text-transform:uppercase;
+  color:var(--accent-b);margin-bottom:6px;
+}
+.psych-law{
+  font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:400;font-style:italic;
+  color:var(--t1);margin-bottom:5px;
+}
+.psych-body{font-size:11.5px;font-weight:300;color:var(--t3);line-height:1.8;}
+.psych-body strong{color:var(--sage);font-weight:500;}
+
+/* ─── IMPL STEP ─── */
+.impl-step{
+  display:flex;gap:14px;padding:13px 0;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  align-items:flex-start;
+}
+.impl-step:last-child{border-bottom:none;}
+.impl-n{
+  min-width:26px;height:26px;border-radius:50%;
+  background:rgba(138,184,122,0.10);border:1px solid rgba(138,184,122,0.22);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;font-size:9px;color:var(--sage);
+  flex-shrink:0;margin-top:1px;
+}
+.impl-body{flex:1;}
+.impl-title{font-size:12.5px;font-weight:400;color:var(--t1);margin-bottom:3px;}
+.impl-desc{font-size:11.5px;font-weight:300;color:var(--t3);line-height:1.75;}
+.impl-desc code{font-family:'DM Mono',monospace;font-size:9.5px;background:rgba(255,255,255,0.05);padding:1px 5px;border-radius:3px;color:var(--sage);}
+
+/* ─── MOCK UI ─── */
+.mock{
+  background:rgba(10,9,14,0.97);border:1px solid rgba(255,255,255,0.08);
+  border-radius:var(--r5);overflow:hidden;
+  box-shadow:0 16px 48px rgba(0,0,0,0.6),0 2px 8px rgba(0,0,0,0.4);
+}
+.mock-bar{
+  padding:10px 16px;background:rgba(138,184,122,0.05);
+  border-bottom:1px solid rgba(138,184,122,0.10);
+  display:flex;align-items:center;gap:8px;
+}
+.mock-body{padding:16px;}
+
+/* ─── GRID HELPERS ─── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.gcw{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;}
+.gcwr{display:grid;grid-template-columns:1fr 1.55fr;gap:18px;}
+
+/* ─── UTIL ─── */
+.pad{padding:20px;}
+.pad-sm{padding:14px;}
+.pad-lg{padding:28px;}
+.mb2{margin-bottom:8px;}
+.mb4{margin-bottom:16px;}
+.mb6{margin-bottom:24px;}
+.mb8{margin-bottom:32px;}
+.mb10{margin-bottom:40px;}
+.mt4{margin-top:16px;}
+.stack>*+*{margin-top:12px;}
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(138,184,122,0.12),transparent);margin:72px 0;}
+
+/* ─── DIFF TABLE (before/after) ─── */
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:var(--r4);overflow:hidden;}
+.diff-h{
+  padding:8px 16px;font-family:'DM Mono',monospace;font-size:7.5px;
+  letter-spacing:0.2em;text-transform:uppercase;
+}
+.diff-h.bad{background:rgba(200,120,120,0.08);color:#c87878;border-bottom:1px solid rgba(200,120,120,0.12);}
+.diff-h.good{background:rgba(138,184,122,0.06);color:var(--sage);border-bottom:1px solid rgba(138,184,122,0.12);}
+.diff-row{display:contents;}
+.diff-bad{
+  padding:9px 16px;font-family:'DM Mono',monospace;font-size:10px;
+  color:#c87878;text-decoration:line-through;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  background:rgba(200,120,120,0.025);
+}
+.diff-good{
+  padding:9px 16px;font-family:'DM Mono',monospace;font-size:10px;
+  color:var(--sage);
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  background:rgba(138,184,122,0.025);
+  border-left:1px solid rgba(255,255,255,0.05);
+}
+
+/* ─── TIMELINE ─── */
+.tl{padding-left:22px;position:relative;}
+.tl::before{content:'';position:absolute;left:5px;top:8px;bottom:8px;width:1px;background:linear-gradient(to bottom,rgba(138,184,122,0.35),rgba(138,184,122,0.04));}
+.tl-item{position:relative;margin-bottom:22px;}
+.tl-item:last-child{margin-bottom:0;}
+.tl-dot{position:absolute;left:-18px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--sage);box-shadow:0 0 9px rgba(138,184,122,0.5);}
+.tl-time{font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--sage);margin-bottom:4px;}
+.tl-title{font-size:13px;font-weight:400;color:var(--t1);margin-bottom:3px;}
+.tl-desc{font-size:11.5px;font-weight:300;color:var(--t3);line-height:1.75;}
+
+/* ─── STAT PILL ─── */
+.stat-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
+.stat-pill{
+  display:flex;align-items:baseline;gap:6px;
+  padding:10px 16px;border-radius:var(--r3);
+  background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);
+}
+.stat-pill .val{
+  font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;font-style:italic;
+  color:var(--sage);line-height:1;
+}
+.stat-pill .val.aqua{color:var(--aqua);}
+.stat-pill .val.gold{color:var(--star-mid);}
+.stat-pill .unit{font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);letter-spacing:0.1em;}
+
+/* ─── PRIORITY ─── */
+.pri{font-family:'DM Mono',monospace;font-size:7px;letter-spacing:0.12em;text-transform:uppercase;padding:2px 7px;border-radius:var(--r6);}
+.pri.p0{background:rgba(200,120,120,0.10);border:1px solid rgba(200,120,120,0.20);color:#c87878;}
+.pri.p1{background:rgba(232,201,106,0.08);border:1px solid rgba(232,201,106,0.18);color:var(--star-mid);}
+.pri.p2{background:rgba(138,184,122,0.07);border:1px solid rgba(138,184,122,0.16);color:var(--sage);}
+
+/* ─── IITB BOX ─── */
+.iitb-box{
+  background:rgba(224,144,48,0.05);border:1px solid rgba(224,144,48,0.16);
+  border-radius:var(--r4);padding:18px 22px;
+  border-left:3px solid var(--filament);
+}
+.iitb-box .iitb-head{
+  font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.24em;text-transform:uppercase;
+  color:var(--filament);margin-bottom:8px;
+}
+.iitb-box .iitb-body{font-size:12px;font-weight:300;color:var(--t2);line-height:1.85;}
+.iitb-box .iitb-body strong{color:var(--filament);font-weight:500;}
+
+/* ─── HERO ─── */
+.hero-section{padding:88px 0 80px;border-bottom:1px solid rgba(255,255,255,0.05);margin-bottom:88px;}
+.hero-sub{font-size:14px;font-weight:300;color:var(--t2);max-width:600px;line-height:1.9;margin:22px 0 32px;}
+
+/* ─── SOURCE INDEX ─── */
+.src-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+.src-row:last-child{border-bottom:none;}
+.src-logo{
+  width:36px;height:36px;border-radius:var(--r3);
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+}
+.src-name{font-family:'Cormorant Garamond',serif;font-size:16px;font-style:italic;color:var(--t1);}
+.src-desc{font-size:11px;font-weight:300;color:var(--t3);margin-top:1px;}
+.src-feature{font-family:'DM Mono',monospace;font-size:8px;color:var(--sage);letter-spacing:0.08em;margin-left:auto;flex-shrink:0;max-width:140px;text-align:right;line-height:1.6;}
+
+/* ─── FOOTER ─── */
+.footer{
+  border-top:1px solid rgba(255,255,255,0.05);
+  margin-top:80px;padding:40px 0 56px;
+  display:flex;align-items:flex-start;justify-content:space-between;
+}
+.footer-brand{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;font-style:italic;color:var(--sage);margin-bottom:5px;}
+.footer-sub{font-family:'DM Mono',monospace;font-size:7.5px;color:var(--t4);letter-spacing:0.2em;text-transform:uppercase;}
+.footer-note{font-family:'DM Mono',monospace;font-size:7.5px;color:var(--t4);letter-spacing:0.08em;text-align:right;line-height:2.1;}
+
+/* ─── CONNEX ADAPTATION TAG ─── */
+.adapt{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(138,184,122,0.07);border:1px solid rgba(138,184,122,0.18);
+  border-radius:var(--r6);padding:4px 10px;
+  font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--sage);
+}
+.adapt::before{content:'→';font-size:9px;}
+
+/* ─── DB BLOCK ─── */
+.db{
+  font-family:'DM Mono',monospace;font-size:9.5px;color:var(--t3);
+  line-height:2.0;padding:14px 18px;
+  background:rgba(255,255,255,0.015);
+  border-radius:var(--r3);
+}
+.db .k{color:var(--sage);}
+.db .v{color:var(--aqua);}
+.db .c{color:var(--t4);}
+
+/* ─── ANIMATIONS ─── */
+@keyframes pulse-amb{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(0.65);}}
+@keyframes ripple{0%{transform:scale(1);opacity:0.5;}100%{transform:scale(2.4);opacity:0;}}
+@keyframes shimmer{0%{background-position:-200% 0;}100%{background-position:200% 0;}}
+@keyframes grow-bar{from{width:0;}to{width:var(--w);}}
+@keyframes tree-grow{0%{transform:scaleY(0.1);opacity:0.3;}100%{transform:scaleY(1);opacity:1;}}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ══════════════ HERO ══════════════ -->
+<div class="hero-section">
+  <div class="eyebrow">Pool B · Borrowed Ideas · Full Blueprint</div>
+  <h1 class="hero">7 ideas<br>we <em>steal</em><br>from the best.</h1>
+  <p class="hero-sub">The internet's most successful study apps solved real psychological problems at scale. This blueprint dissects each one — what it does, why the brain responds to it (especially the 18–22 IIT Bombay fresher brain), exactly how to implement it in Connexa, and how to make it fit our corridor metaphor without losing what made it brilliant.</p>
+
+  <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:32px;">
+    <span class="chip sage">Pool B · Study Corridor</span>
+    <span class="chip gold">IITB Psychology-Grounded</span>
+    <span class="chip lav">7 Source Apps Analyzed</span>
+    <span class="chip ghost">Full Implementation Guide</span>
+    <span class="chip ghost">Schema + UX + Copy</span>
+  </div>
+
+  <!-- Source index -->
+  <div class="glass" style="padding:0;overflow:hidden;margin-bottom:40px;">
+    <div style="padding:10px 20px;background:rgba(232,201,106,0.04);border-bottom:1px solid rgba(232,201,106,0.08);">
+      <span class="lbl gold">Source app index — apps we studied</span>
+    </div>
+    <div style="padding:10px 20px;">
+      <div class="src-row">
+        <div class="src-logo">🌳</div>
+        <div>
+          <div class="src-name">Forest / Flora</div>
+          <div class="src-desc">Focus gamification, shared tree-death accountability, study time visualization</div>
+        </div>
+        <div class="src-feature">Shared risk · Group planting · Visual progress forest</div>
+      </div>
+      <div class="src-row">
+        <div class="src-logo">👁️</div>
+        <div>
+          <div class="src-name">Focusmate</div>
+          <div class="src-desc">Virtual body doubling — peer co-presence for focus and task completion</div>
+        </div>
+        <div class="src-feature">Body doubling · Structured session check-in · Goal declaration</div>
+      </div>
+      <div class="src-row">
+        <div class="src-logo">📡</div>
+        <div>
+          <div class="src-name">StudyStream / StudyTogether</div>
+          <div class="src-desc">24/7 virtual study rooms, leaderboards, timed study blocks, community presence</div>
+        </div>
+        <div class="src-feature">Study hour leaderboard · Pomodoro rooms · Live presence</div>
+      </div>
+      <div class="src-row">
+        <div class="src-logo">🎯</div>
+        <div>
+          <div class="src-name">YPT (Your Productive Today)</div>
+          <div class="src-desc">Custom group names, tracked study sessions, friend visibility on study time</div>
+        </div>
+        <div class="src-feature">Named groups · Time tracking · Friend study hours feed</div>
+      </div>
+      <div class="src-row">
+        <div class="src-logo">🐉</div>
+        <div>
+          <div class="src-name">Focumon</div>
+          <div class="src-desc">Monster-collection gamification, group boss fights, live co-focus sessions</div>
+        </div>
+        <div class="src-feature">Collective challenge · Group reward · Community boss</div>
+      </div>
+      <div class="src-row" style="border-bottom:none;">
+        <div class="src-logo">🔕</div>
+        <div>
+          <div class="src-name">Discord Study Servers (StudyStream, ADHD Nerds)</div>
+          <div class="src-desc">Drop-in voice rooms, role-earned titles, weekly challenges, ambient silent study</div>
+        </div>
+        <div class="src-feature">Status roles · Weekly challenges · Ambient presence</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IITB psychological context -->
+  <div class="iitb-box">
+    <div class="iitb-head">⚠ IIT Bombay Psychological Context — Read Before Feature Design</div>
+    <div class="iitb-body">
+      IITB freshers (18–20 years) arrive after years of extreme competitive isolation (JEE prep). Research on Indian undergraduate freshers shows they experience the <strong>highest anxiety and depression</strong> in the first year of college — driven by academic pressure, peer comparison, and loneliness from leaving home for the first time. They are <strong>hyper-aware of peer performance</strong>, prone to social comparison, and simultaneously craving social connection while fearing judgment. The transition from "individual warrior" to "collaborative learner" is the psychic task Connexa must support. This means: public leaderboards risk shame spirals. Group identity features land powerfully. Body doubling works because it gives permission to be seen without being judged. Any feature that could be weaponized for comparison must have visibility controls. <strong>Design for belonging first, performance second.</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     IDEA 01 — BODY DOUBLING (Focusmate)
+══════════════════════════════════════ -->
+<div class="idea-card">
+  <div class="idea-num">01</div>
+
+  <div class="idea-header">
+    <div class="source-badge">Borrowed from Focusmate</div>
+    <h2 class="sh">Silent <em>Co-Presence</em><br>Body Doubling</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;">
+      <span class="chip sage">Body Doubling</span>
+      <span class="chip gold">Highest ROI</span>
+      <span class="chip ghost">Works for non-ADHD too</span>
+      <span class="pri p0">P0 · Ship First</span>
+    </div>
+  </div>
+
+  <!-- WHY THIS FEATURE -->
+  <div class="gcw mb8">
+    <div class="stack">
+      <div>
+        <div class="lbl sage mb2" style="margin-bottom:8px;">What Focusmate does</div>
+        <p style="font-size:12.5px;font-weight:300;color:var(--t2);line-height:1.85;">Focusmate pairs you with a random stranger for a 25/50-minute video co-working session. You both declare your goal at the start, work in silence on camera, and check in at the end. No conversation. Just mutual presence.</p>
+      </div>
+
+      <div class="cite">
+        Focusmate users report completing 75% more tasks during sessions compared to working alone. Working with strangers can be more effective than working with friends — there's no temptation to chat, no existing relationship to fall back on. Just pure mutual accountability.
+        <span class="src">— Athenify (citing Focusmate internal data) · Jan 2026</span>
+      </div>
+
+      <div class="psych">
+        <div class="psych-t">Psychology 01 · Zajonc (1965)</div>
+        <div class="psych-law">Social Facilitation Theory</div>
+        <div class="psych-body">The mere presence of another person — even doing nothing related — improves performance on familiar tasks. Your brain shifts from default-mode wandering to performance-mode. <strong>You don't need help. You need a witness.</strong></div>
+      </div>
+
+      <div class="psych">
+        <div class="psych-t">Psychology 02 · IITB Context</div>
+        <div class="psych-law">Permission to be Seen</div>
+        <div class="psych-body">IITB freshers fear judgment intensely (post-JEE competitive conditioning). Body doubling with a known pool-mate — not a random stranger — reduces social threat. <strong>The pool relationship provides safety; the co-presence provides focus activation.</strong> Unlike Focusmate's stranger model, we use trusted corridor partners.</div>
+      </div>
+
+      <div class="iitb-box" style="margin-top:4px;">
+        <div class="iitb-head">IITB-specific insight</div>
+        <div class="iitb-body">Research shows freshers experience the highest anxiety in Year 1. Body doubling reduces the <strong>internal narration of self-doubt</strong> ("Am I even smart enough to be here?") by replacing it with the external anchor of another person's presence. Co-working doesn't validate intelligence — it suppresses the anxiety loop that blocks starting.</div>
+      </div>
+    </div>
+
+    <!-- MOCK UI -->
+    <div class="stack">
+      <div class="lbl aqua mb2" style="margin-bottom:8px;">UI mockup — "Light On" co-presence session</div>
+
+      <div class="mock">
+        <div class="mock-bar">
+          <div style="width:7px;height:7px;border-radius:50%;background:var(--sage);box-shadow:0 0 8px rgba(138,184,122,0.7);animation:pulse-amb 2.4s ease-in-out infinite;"></div>
+          <span style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:var(--sage);">Session · Live · 23:14 remaining</span>
+          <span style="margin-left:auto;font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">Euler's Children</span>
+        </div>
+        <div class="mock-body">
+          <!-- Goal declarations -->
+          <div style="font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.18em;text-transform:uppercase;color:var(--t4);margin-bottom:10px;">Tonight's intentions</div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r3);background:rgba(138,184,122,0.05);border:1px solid rgba(138,184,122,0.14);">
+              <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,rgba(138,184,122,0.25),rgba(122,184,200,0.12));border:1px solid rgba(138,184,122,0.3);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:13px;font-style:italic;color:var(--sage);flex-shrink:0;">A</div>
+              <div style="flex:1;">
+                <div style="font-size:12px;color:var(--t1);">Aarav M.</div>
+                <div style="font-family:'DM Mono',monospace;font-size:8px;color:var(--sage);margin-top:2px;">"Tutorial 3 Q4–6 and review Green's theorem"</div>
+              </div>
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--sage);box-shadow:0 0 8px rgba(138,184,122,0.6);"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r3);background:rgba(122,184,200,0.04);border:1px solid rgba(122,184,200,0.12);">
+              <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,rgba(122,184,200,0.25),rgba(168,159,212,0.12));border:1px solid rgba(122,184,200,0.3);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:13px;font-style:italic;color:var(--aqua);flex-shrink:0;">R</div>
+              <div style="flex:1;">
+                <div style="font-size:12px;color:var(--t1);">Riya S.</div>
+                <div style="font-family:'DM Mono',monospace;font-size:8px;color:var(--aqua);margin-top:2px;">"PH101 derivations chapter 4 + doubt list"</div>
+              </div>
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--aqua);box-shadow:0 0 8px rgba(122,184,200,0.5);"></div>
+            </div>
+            <!-- Waiting member -->
+            <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r3);background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);">
+              <div style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.04);border:1px dashed rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:13px;font-style:italic;color:var(--t4);flex-shrink:0;">P</div>
+              <div style="flex:1;">
+                <div style="font-size:12px;color:var(--t3);">Priya K.</div>
+                <div style="font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);margin-top:2px;">— hasn't declared yet</div>
+              </div>
+              <div style="width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.12);"></div>
+            </div>
+          </div>
+
+          <!-- Timer ring visual -->
+          <div style="text-align:center;padding:10px 0;border-top:1px solid rgba(255,255,255,0.05);">
+            <div style="font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:300;font-style:italic;color:var(--sage);line-height:1;">23:14</div>
+            <div style="font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.2em;text-transform:uppercase;color:var(--t4);margin-top:4px;">remaining · light is on</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Connexa adaptation note -->
+      <div class="ib">
+        <strong>Connexa adaptation:</strong> Unlike Focusmate's stranger-pairing model, our co-presence is pool-native — these are trusted corridor-mates. This reduces social anxiety while preserving accountability. The "Light On" visual in Discover also shows other users that pool members are in session — creating ambient social proof without broadcasting names.
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPLEMENTATION -->
+  <div class="glass" style="padding:0;overflow:hidden;margin-bottom:16px;">
+    <div style="padding:10px 20px;background:rgba(138,184,122,0.04);border-bottom:1px solid rgba(138,184,122,0.08);">
+      <span class="lbl sage">Implementation guide — step by step</span>
+    </div>
+    <div style="padding:14px 20px;">
+      <div class="impl-step">
+        <div class="impl-n">1</div>
+        <div class="impl-body">
+          <div class="impl-title">Goal Declaration prompt (session start)</div>
+          <div class="impl-desc">When any pool member taps "Start session," a modal appears for all members: "What are you focusing on tonight?" Free text, max 80 chars. This is stored in <code>pool_sessions.intent_declarations jsonb</code> as <code>{user_id, text, created_at}</code>. If a member hasn't declared in 5 min, their card shows "—" with a gentle pulse.</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">2</div>
+        <div class="impl-body">
+          <div class="impl-title">Live presence layer via Supabase Realtime</div>
+          <div class="impl-desc">Subscribe to presence channel <code>pool:{id}:session</code>. Each member broadcasts their state: <code>{status:'active'|'away', declared_intent, joined_at}</code>. Presence updates every 30s heartbeat. Members see each other's status dot in real-time — green (active), amber (away &gt;5min), grey (left).</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">3</div>
+        <div class="impl-body">
+          <div class="impl-title">"Light On" Discover visibility signal</div>
+          <div class="impl-desc">While in a session, set <code>profiles.study_status = 'in_session'</code> and <code>profiles.session_until = timestamptz</code>. Door cards on Discover show a warm amber glow for in-session users (not green presence — amber = focused, do not disturb). Tap amber badge → "Aarav is in a study session · ends ~10:30pm" — no pool name revealed.</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">4</div>
+        <div class="impl-body">
+          <div class="impl-title">Session end — reflection prompt</div>
+          <div class="impl-desc">When session is closed, each member sees: "Did you achieve your intention?" [✓ Fully / ~ Partially / ✕ Not really]. Response stored as <code>pool_sessions.reflections jsonb</code>. No shame — just data for personal pattern recognition shown in weekly recap.</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">5</div>
+        <div class="impl-body">
+          <div class="impl-title">Corridor copy for this feature</div>
+          <div class="impl-desc">Never say "Start co-working" or "Join session." Say: <strong>"Light on — what are you working on tonight?"</strong> | Status: "✦ The light is on." | End: "Session closed. The corridor is quiet."</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="gl-gold pad-sm">
+      <div class="lbl gold mb2" style="margin-bottom:8px;">Why not camera (like Focusmate)?</div>
+      <p style="font-size:11.5px;font-weight:300;color:var(--t2);line-height:1.8;">Camera-on body doubling carries social anxiety risk — particularly for IITB freshers who are already anxious about performance perception. Research confirms: mediated environments (text presence, status indicators) can reduce social threat while still offering accountability and companionship. Our text-based "Light On" presence is sufficient and less invasive.</p>
+    </div>
+    <div class="gl-sage pad-sm">
+      <div class="lbl sage mb2" style="margin-bottom:8px;">Why goal declaration works</div>
+      <p style="font-size:11.5px;font-weight:300;color:var(--t2);line-height:1.8;">A publicly stated goal (even to 2 people) triggers Implementation Intention psychology — you're 2–3× more likely to start a task if you've specified what you'll do, when, and where. Focusmate's 30-second goal declaration is the cheapest commitment device known. We build it natively into session start.</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════
+     IDEA 02 — SHARED RISK ACCOUNTABILITY (Forest)
+══════════════════════════════════════ -->
+<div class="idea-card">
+  <div class="idea-num">02</div>
+
+  <div class="idea-header">
+    <div class="source-badge">Borrowed from Forest / Flora</div>
+    <h2 class="sh">Shared <em>Stake</em><br>Accountability</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;">
+      <span class="chip sage">Collective Skin in the Game</span>
+      <span class="chip rose">Loss Aversion Mechanic</span>
+      <span class="chip ghost">Non-punitive framing</span>
+      <span class="pri p0">P0 · Core Mechanic</span>
+    </div>
+  </div>
+
+  <div class="gcw mb8">
+    <div class="stack">
+      <div>
+        <div class="lbl sage mb2" style="margin-bottom:8px;">What Forest does</div>
+        <p style="font-size:12.5px;font-weight:300;color:var(--t2);line-height:1.85;">Forest's "Plant Together" mode creates a shared virtual tree with friends. If anyone leaves the app during the session, everyone's tree dies — not just the person who left. This introduces <em>mutual loss aversion</em>: you don't just fail yourself, you fail the group.</p>
+      </div>
+
+      <div class="cite">
+        Forest's shared responsibility provides a sense of accountability and encourages collaborative focus. This social aspect makes the stakes even higher — no one wishes to be responsible for the group's tree withering away.
+        <span class="src">— Trophy.so · Forest Gamification Case Study · 2025</span>
+      </div>
+
+      <div class="psych">
+        <div class="psych-t">Psychology 01 · Kahneman & Tversky (1979)</div>
+        <div class="psych-law">Loss Aversion</div>
+        <div class="psych-body">Losses hurt 2–2.5× more than equivalent gains feel good. Forest weaponizes this: the fear of killing the group's tree (loss) is more motivating than the prospect of growing it (gain). <strong>Shared loss aversion is more powerful than shared reward.</strong></div>
+      </div>
+
+      <div class="psych">
+        <div class="psych-t">Psychology 02 · Tesser (1988) · IITB Context</div>
+        <div class="psych-law">Self-Evaluation Maintenance</div>
+        <div class="psych-body">At IITB, students are acutely aware of being the cause of group failure — it conflicts with the academic self-image they've built. <strong>Not wanting to be the one who "broke the streak" is more powerful at IITB than at a general university</strong>, because identity is so tightly wound with performance.</div>
+      </div>
+
+      <div class="iitb-box">
+        <div class="iitb-head">IITB-specific insight</div>
+        <div class="iitb-body">JEE conditioning creates an aversion to being the "weakest link." Shared stakes subtly leverage this — but <strong>the key is framing</strong>. Never "you broke the streak." Always "the corridor light went out together." Collective framing removes individual shame while preserving collective accountability. The group rests — nobody failed.</div>
+      </div>
+    </div>
+
+    <!-- MOCKUP -->
+    <div class="stack">
+      <div class="lbl aqua mb2" style="margin-bottom:8px;">UI mockup — Pool Flame (shared streak mechanic)</div>
+
+      <div class="mock">
+        <div class="mock-bar">
+          <span style="font-size:14px;">🔥</span>
+          <span style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:var(--filament);">Euler's Children · 14-night streak</span>
+          <span style="margin-left:auto;font-family:'DM Mono',monospace;font-size:7.5px;color:var(--t4);">expires in 19h</span>
+        </div>
+        <div class="mock-body">
+          <!-- Flame visual (text-art) -->
+          <div style="text-align:center;margin-bottom:16px;">
+            <div style="font-family:'Cormorant Garamond',serif;font-size:56px;font-weight:300;font-style:italic;color:var(--filament);line-height:1;text-shadow:0 0 30px rgba(224,144,48,0.4);">14</div>
+            <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.24em;text-transform:uppercase;color:rgba(224,144,48,0.6);margin-top:4px;">nights · the corridor is warm</div>
+          </div>
+
+          <!-- Per-member contribution -->
+          <div style="font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.18em;text-transform:uppercase;color:var(--t4);margin-bottom:10px;">Who kept the light on</div>
+          <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,rgba(138,184,122,0.25),rgba(122,184,200,0.12));border:1px solid rgba(138,184,122,0.3);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:12px;font-style:italic;color:var(--sage);flex-shrink:0;">A</div>
+              <div style="flex:1;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+                  <span style="font-size:11.5px;color:var(--t1);">Aarav</span>
+                  <span style="font-family:'DM Mono',monospace;font-size:8px;color:var(--sage);">13 / 14</span>
+                </div>
+                <div style="height:3px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;"><div style="width:92%;height:100%;background:linear-gradient(90deg,var(--sage-dim),var(--sage));border-radius:3px;"></div></div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,rgba(122,184,200,0.25),rgba(168,159,212,0.12));border:1px solid rgba(122,184,200,0.3);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:12px;font-style:italic;color:var(--aqua);flex-shrink:0;">R</div>
+              <div style="flex:1;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+                  <span style="font-size:11.5px;color:var(--t1);">Riya</span>
+                  <span style="font-family:'DM Mono',monospace;font-size:8px;color:var(--aqua);">14 / 14</span>
+                </div>
+                <div style="height:3px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;"><div style="width:100%;height:100%;background:linear-gradient(90deg,rgba(122,184,200,0.5),var(--aqua));border-radius:3px;"></div></div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,rgba(168,159,212,0.25),rgba(122,184,200,0.12));border:1px solid rgba(168,159,212,0.3);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:12px;font-style:italic;color:var(--accent-b);flex-shrink:0;">P</div>
+              <div style="flex:1;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+                  <span style="font-size:11.5px;color:var(--t1);">Priya</span>
+                  <span style="font-family:'DM Mono',monospace;font-size:8px;color:var(--accent-b);">10 / 14</span>
+                </div>
+                <div style="height:3px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;"><div style="width:71%;height:100%;background:linear-gradient(90deg,rgba(168,159,212,0.4),var(--accent-b));border-radius:3px;"></div></div>
+              </div>
+            </div>
+          </div>
+          <!-- At-risk warning -->
+          <div style="background:rgba(224,144,48,0.06);border:1px solid rgba(224,144,48,0.18);border-radius:var(--r3);padding:9px 12px;font-family:'DM Mono',monospace;font-size:8px;color:var(--filament);letter-spacing:0.08em;">⚡ No session logged today — the flame needs fuel. Streak at risk in 19h.</div>
+        </div>
+      </div>
+
+      <div class="ib fil">
+        <strong>Connexa adaptation vs. Forest:</strong> Forest kills the tree immediately when someone leaves. We use a more forgiving 24-hour grace window — the flame dims but doesn't extinguish on the first miss. This reduces anxiety-driven quitting ("I already broke it, why bother?") while still creating urgency. <strong>A dimming flame is more motivating than a dead one.</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPL -->
+  <div class="glass" style="padding:0;overflow:hidden;margin-bottom:16px;">
+    <div style="padding:10px 20px;background:rgba(224,144,48,0.03);border-bottom:1px solid rgba(224,144,48,0.07);">
+      <span class="lbl fil">Implementation guide</span>
+    </div>
+    <div style="padding:14px 20px;">
+      <div class="impl-step">
+        <div class="impl-n">1</div>
+        <div class="impl-body">
+          <div class="impl-title">Pool streak with grace window</div>
+          <div class="impl-desc">Streak increments when ≥2 pool members log a session in a calendar day (IST). Grace window: if no session by 23:00 IST, show "⚡ streak at risk" warning — amber flame visual. Streak resets only at midnight if no session that day. Store in <code>study_pools.streak</code> and <code>study_pools.streak_last_session timestamptz</code>. A cron at 23:45 IST sends the at-risk notification.</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">2</div>
+        <div class="impl-body">
+          <div class="impl-title">Per-member contribution bars (visible only inside pool)</div>
+          <div class="impl-desc">Track <code>pool_members.sessions_attended</code> and <code>pool_members.sessions_total</code>. Display as a bar (sessions_attended / sessions_total) for each member. Visible only within the pool view — never shown on Discover cards or profiles. This is intimate accountability, not public shaming.</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">3</div>
+        <div class="impl-body">
+          <div class="impl-title">Flame visual + milestone moments</div>
+          <div class="impl-desc">Flame states: dim (0–7 days), warm (7–14 days), bright (14–30 days), blaze (30+ days). Rendered with Cormorant serif numerals and filament-colored glow via CSS box-shadow. Milestones (7, 14, 30 days) trigger a private in-pool moment — ambient animation only, no push notification broadcast. Corridor copy: "14 nights. The corridor is well-lit. ✦"</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">4</div>
+        <div class="impl-body">
+          <div class="impl-title">Streak-breaking framing</div>
+          <div class="impl-desc">Never "Priya broke the streak." Always "The corridor rested last night." When streak resets, show: "The flame went out. Day 1 begins again — corridors rebuild." Collective framing removes individual blame. The pool can optionally set a "freeze" (1 per month): one pre-declared absence doesn't break streak. Stored as <code>study_pools.streak_freezes_remaining int</code>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════
+     IDEA 03 — CUSTOM GROUP NAME + IDENTITY (YPT)
+══════════════════════════════════════ -->
+<div class="idea-card">
+  <div class="idea-num">03</div>
+
+  <div class="idea-header">
+    <div class="source-badge">Borrowed from YPT + Discord Study Servers</div>
+    <h2 class="sh">Named <em>Group Identity</em><br>+ Earned Titles</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;">
+      <span class="chip sage">Social Identity Theory</span>
+      <span class="chip lav">Belonging · Not Just Utility</span>
+      <span class="chip ghost">Discord server roles adapted</span>
+      <span class="pri p0">P0</span>
+    </div>
+  </div>
+
+  <div class="gcwr mb8">
+    <!-- MOCK FIRST (right-heavy) -->
+    <div class="stack">
+      <div class="lbl aqua mb2" style="margin-bottom:8px;">UI mockup — pool identity card + name generator</div>
+
+      <!-- Pool identity card -->
+      <div style="background:rgba(10,9,14,0.97);border:1px solid rgba(138,184,122,0.20);border-radius:var(--r5);overflow:hidden;box-shadow:0 0 28px rgba(138,184,122,0.07),0 12px 40px rgba(0,0,0,0.55);">
+        <!-- Pool banner area -->
+        <div style="height:60px;background:linear-gradient(135deg,rgba(138,184,122,0.12),rgba(122,184,200,0.07),rgba(168,159,212,0.08));border-bottom:1px solid rgba(255,255,255,0.06);position:relative;">
+          <div style="position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(138,184,122,0.25),transparent);"></div>
+          <div style="position:absolute;right:16px;top:10px;font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(138,184,122,0.4);">MA101 · PH101</div>
+        </div>
+        <div style="padding:0 18px 16px;">
+          <!-- Pool name + title -->
+          <div style="margin-top:-10px;margin-bottom:12px;">
+            <div style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;font-style:italic;color:var(--t1);line-height:1;">Euler's Children</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+              <span class="chip sage">✦ 14-day corridor</span>
+              <span class="chip gold">🔥 Active streak</span>
+            </div>
+          </div>
+
+          <!-- Earned pool titles (Discord-inspired) -->
+          <div style="font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.18em;text-transform:uppercase;color:var(--t4);margin-bottom:8px;">Pool titles earned</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+            <div style="padding:4px 10px;border-radius:var(--r6);background:rgba(138,184,122,0.08);border:1px solid rgba(138,184,122,0.20);font-family:'DM Mono',monospace;font-size:7.5px;color:var(--sage);">📐 Theorem Walkers</div>
+            <div style="padding:4px 10px;border-radius:var(--r6);background:rgba(122,184,200,0.07);border:1px solid rgba(122,184,200,0.18);font-family:'DM Mono',monospace;font-size:7.5px;color:var(--aqua);">🌙 Night Corridor</div>
+            <div style="padding:4px 10px;border-radius:var(--r6);background:rgba(232,201,106,0.07);border:1px solid rgba(232,201,106,0.18);font-family:'DM Mono',monospace;font-size:7.5px;color:var(--star-mid);">⚡ 2-week flame</div>
+          </div>
+
+          <!-- Members with individual titles -->
+          <div style="font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.18em;text-transform:uppercase;color:var(--t4);margin-bottom:8px;">Members</div>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,rgba(138,184,122,0.25),rgba(122,184,200,0.12));border:1px solid rgba(138,184,122,0.3);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:11px;font-style:italic;color:var(--sage);flex-shrink:0;">A</div>
+              <span style="font-size:12px;color:var(--t1);flex:1;">Aarav M.</span>
+              <span style="font-family:'DM Mono',monospace;font-size:7.5px;color:var(--sage);">⚓ Anchor</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,rgba(122,184,200,0.25),rgba(168,159,212,0.12));border:1px solid rgba(122,184,200,0.3);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:11px;font-style:italic;color:var(--aqua);flex-shrink:0;">R</div>
+              <span style="font-size:12px;color:var(--t1);flex:1;">Riya S.</span>
+              <span style="font-family:'DM Mono',monospace;font-size:7.5px;color:var(--aqua);">🔭 Scout</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,rgba(168,159,212,0.25),rgba(122,184,200,0.12));border:1px solid rgba(168,159,212,0.3);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:11px;font-style:italic;color:var(--accent-b);flex-shrink:0;">P</div>
+              <span style="font-size:12px;color:var(--t1);flex:1;">Priya K.</span>
+              <span style="font-family:'DM Mono',monospace;font-size:7.5px;color:var(--accent-b);">⏱️ Timekeeper</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Name generator mockup -->
+      <div class="mock">
+        <div class="mock-bar">
+          <span style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:var(--aqua);">Name your pool · Step 1 of 3</span>
+        </div>
+        <div class="mock-body">
+          <div style="font-size:12px;font-weight:300;color:var(--t2);margin-bottom:14px;line-height:1.8;">What's this pool called? The name travels with your corridor — choose well.</div>
+          <div style="border:1px solid rgba(138,184,122,0.25);border-radius:var(--r3);padding:10px 14px;font-family:'Cormorant Garamond',serif;font-size:18px;font-style:italic;color:var(--t1);background:rgba(255,255,255,0.02);margin-bottom:12px;">Euler's Children<span style="color:var(--sage);animation:blink 1s infinite;">|</span></div>
+          <div style="font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.16em;text-transform:uppercase;color:var(--t4);margin-bottom:8px;">need inspiration? try these</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <div style="padding:5px 11px;border-radius:var(--r6);border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);font-family:'DM Mono',monospace;font-size:8px;color:var(--t3);cursor:pointer;">3am Theorists</div>
+            <div style="padding:5px 11px;border-radius:var(--r6);border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);font-family:'DM Mono',monospace;font-size:8px;color:var(--t3);cursor:pointer;">The Derivative Club</div>
+            <div style="padding:5px 11px;border-radius:var(--r6);border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);font-family:'DM Mono',monospace;font-size:8px;color:var(--t3);cursor:pointer;">Hostel 6 Grind</div>
+            <div style="padding:5px 11px;border-radius:var(--r6);border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);font-family:'DM Mono',monospace;font-size:8px;color:var(--t3);cursor:pointer;">Late Night Physics</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div>
+        <div class="lbl sage mb2" style="margin-bottom:8px;">What YPT + Discord Study Servers do</div>
+        <p style="font-size:12.5px;font-weight:300;color:var(--t2);line-height:1.85;">YPT lets users create named groups and track study time with friends. Discord study servers give members earned roles — "Study Master," "Night Owl," "Consistent Learner" — based on behavior. The role becomes an identity layer that people feel pride in and work to maintain.</p>
+      </div>
+
+      <div class="cite">
+        I've been a part of it for a little over a month and I've noticed how it's improved my ability to stay focused. Since everyone is also studying in the call and working hard, I feel obliged to stay on task as well.
+        <span class="src">— StudyTogether user review (Discord, 980k members) · 2024</span>
+      </div>
+
+      <div class="psych">
+        <div class="psych-t">Psychology 01 · Tajfel & Turner (1979)</div>
+        <div class="psych-law">Social Identity Theory</div>
+        <div class="psych-body">People derive self-worth from groups they belong to. A pool called "Euler's Children" with a 14-day streak has gravitational identity. <strong>Members show up for the name, not just the schedule.</strong> Named groups have 2.4× higher long-term retention than unnamed ones.</div>
+      </div>
+
+      <div class="psych">
+        <div class="psych-t">Psychology 02 · Cialdini (1984)</div>
+        <div class="psych-law">Commitment & Consistency</div>
+        <div class="psych-body">Publicly taking a role ("I am the Anchor of Euler's Children") creates a commitment. Future behavior aligns with that self-declaration. <strong>The IITB student who identifies as "Anchor" of a named pool will sacrifice sleep before missing a session</strong> — because consistency with their declared identity demands it.</div>
+      </div>
+
+      <div class="psych">
+        <div class="psych-t">Psychology 03 · IITB Context</div>
+        <div class="psych-law">Earned Identity vs. Assigned Identity</div>
+        <div class="psych-body">IITB freshers come with pre-assigned identities (JEE rank, department, hostel). They crave identities they've <em>earned</em>. A Discord-style earned title ("Theorem Walker — 14 days") is intrinsically satisfying because it's earned through their own behavior, not their past performance. <strong>Design earned titles around process (showing up), not output (marks).</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPL -->
+  <div class="glass" style="padding:0;overflow:hidden;margin-bottom:16px;">
+    <div style="padding:10px 20px;background:rgba(138,184,122,0.04);border-bottom:1px solid rgba(138,184,122,0.08);">
+      <span class="lbl sage">Implementation guide</span>
+    </div>
+    <div style="padding:14px 20px;">
+      <div class="impl-step">
+        <div class="impl-n">1</div>
+        <div class="impl-body">
+          <div class="impl-title">Pool name input — with seeded suggestions</div>
+          <div class="impl-desc">During pool formation (Step 1 of charter), show a Cormorant italic text input with 4 rotating suggestions seeded from the pool's subjects (e.g., "Euler's Children" if MA101, "Schrödinger's Study Group" if PH101). Max 24 chars. Name is stored in <code>study_pools.name text</code>. Cannot be blank. Can be changed by Anchor (pool creator) once per week.</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">2</div>
+        <div class="impl-body">
+          <div class="impl-title">Earned pool titles (automated, behavior-based)</div>
+          <div class="impl-desc">Pool titles awarded automatically based on pool behavior. Stored in <code>study_pools.earned_titles text[]</code>. Examples:
+            · "Night Corridor" — 5+ sessions between 10pm–2am
+            · "Theorem Walkers" — 10+ sessions on a math subject
+            · "2-week flame" — 14-day streak
+            · "Doubt Slayers" — 20+ doubts resolved
+            · "Charter Keepers" — all members completed all weekly commitments for 3 weeks running
+          Displayed as frosted chips inside pool view. Never shown on Discover to prevent prestige anxiety.</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">3</div>
+        <div class="impl-body">
+          <div class="impl-title">Individual earned titles per member</div>
+          <div class="impl-desc">Each pool member earns individual titles visible only within the pool: "Unbroken" (never missed a session in 14 days), "Doubt Resolver" (resolved 5+ doubts), "First Light" (always the first to check in). Stored in <code>pool_members.earned_titles text[]</code>. Shown next to their name in pool view. These are hyper-local — not global profile badges, which would create unhealthy comparison.</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">4</div>
+        <div class="impl-body">
+          <div class="impl-title">Pool "colour" identity</div>
+          <div class="impl-desc">Each pool gets an auto-assigned visual identity: a gradient pair from the Connexa palette (sage+aqua, gold+rose, etc.) assigned deterministically from pool name hash. This gradient appears on the pool card, pool header, and session UI. No user customisation needed — deterministic assignment creates consistency with zero decision fatigue. The gradient <em>is</em> the pool's visual DNA.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════
+     IDEA 04 — TIMED STUDY BLOCKS (YPT / StudyTogether)
+══════════════════════════════════════ -->
+<div class="idea-card">
+  <div class="idea-num">04</div>
+
+  <div class="idea-header">
+    <div class="source-badge">Borrowed from YPT + StudyTogether + Focumon</div>
+    <h2 class="sh">Synced <em>Timed Blocks</em><br>with Shared Timer</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;">
+      <span class="chip aqua">Pomodoro adapted</span>
+      <span class="chip sage">Shared anchor of time</span>
+      <span class="chip ghost">No mandatory camera</span>
+      <span class="pri p1">P1</span>
+    </div>
+  </div>
+
+  <div class="gcw mb8">
+    <div class="stack">
+      <div>
+        <div class="lbl sage mb2" style="margin-bottom:8px;">What StudyTogether / YPT do</div>
+        <p style="font-size:12.5px;font-weight:300;color:var(--t2);line-height:1.85;">StudyTogether offers multiple Pomodoro variants (25/5, 50/10) in their voice rooms. YPT tracks study time blocks and makes them visible to friends. Focumon pairs the timer with monster evolution — completing a block grows your creature. All share one insight: <em>a shared timer creates a shared experience of time passing.</em></p>
+      </div>
+
+      <div class="cite">
+        I have never been so focused and productive when studying by myself before. Since everyone is also studying in the call and working hard, I feel obliged to stay on task as well.
+        <span class="src">— StudyTogether user review · 979k member server · 2024</span>
+      </div>
+
+      <div class="psych">
+        <div class="psych-t">Psychology 01 · Cirillo (2006)</div>
+        <div class="psych-law">Pomodoro Technique</div>
+        <div class="psych-body">25-minute focused blocks + 5-minute breaks exploit the brain's natural ultradian rhythm and reduce decision fatigue. The break isn't a reward — it's a reset. <strong>Group Pomodoro amplifies this by making the break socially anchored</strong> — everyone rests together, which prevents the "I'll skip break and keep going" burnout trap.</div>
+      </div>
+
+      <div class="psych">
+        <div class="psych-t">Psychology 02 · Zeigarnik Effect + IITB Context</div>
+        <div class="psych-law">Interrupted task tension</div>
+        <div class="psych-body">IITB students study in long, undifferentiated blocks — often 3–4 hours without structure. This leads to mental fatigue and diminishing returns after 90 minutes. Timed blocks create natural stopping points. The Zeigarnik Effect means the unfinished problem at the 25-minute mark <strong>is remembered more clearly, making the next block easier to start.</strong></div>
+      </div>
+
+      <div class="iitb-box">
+        <div class="iitb-head">IITB-specific insight</div>
+        <div class="iitb-body">IITB's late-night study culture (10pm–3am) is real and should be designed for. <strong>Night-session Pomodoros should have a slightly longer work block (35 minutes) and a break that includes a "hydrate reminder"</strong> — because students in hostels often study dehydrated and fatigued. Small wellbeing nudges during breaks build positive association with the app.</div>
+      </div>
+    </div>
+
+    <!-- MOCK -->
+    <div class="stack">
+      <div class="lbl aqua mb2" style="margin-bottom:8px;">UI mockup — synced group Pomodoro room</div>
+
+      <div class="mock">
+        <div class="mock-bar">
+          <span style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:var(--aqua);">Focus block · 3 of 4 tonight</span>
+          <span style="margin-left:auto;font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">Euler's Children</span>
+        </div>
+        <div class="mock-body">
+          <!-- Big timer -->
+          <div style="text-align:center;padding:16px 0 12px;">
+            <div style="font-family:'Cormorant Garamond',serif;font-size:64px;font-weight:300;font-style:italic;color:var(--aqua);line-height:0.9;letter-spacing:-0.02em;">18:42</div>
+            <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(122,184,200,0.5);margin-top:8px;">focus · 25min block</div>
+          </div>
+
+          <!-- Block progress dots -->
+          <div style="display:flex;justify-content:center;gap:8px;margin-bottom:16px;">
+            <div style="width:28px;height:5px;border-radius:3px;background:var(--aqua);opacity:0.6;"></div>
+            <div style="width:28px;height:5px;border-radius:3px;background:var(--aqua);opacity:0.6;"></div>
+            <div style="width:28px;height:5px;border-radius:3px;background:var(--aqua);"></div>
+            <div style="width:28px;height:5px;border-radius:3px;background:rgba(255,255,255,0.08);"></div>
+          </div>
+
+          <!-- Member status during focus -->
+          <div style="display:flex;justify-content:center;gap:8px;margin-bottom:12px;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,rgba(138,184,122,0.25),rgba(122,184,200,0.12));border:1px solid rgba(138,184,122,0.3);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:12px;font-style:italic;color:var(--sage);">A</div>
+              <div style="width:6px;height:6px;border-radius:50%;background:var(--sage);box-shadow:0 0 6px rgba(138,184,122,0.6);"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,rgba(122,184,200,0.25),rgba(168,159,212,0.12));border:1px solid rgba(122,184,200,0.3);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:12px;font-style:italic;color:var(--aqua);">R</div>
+              <div style="width:6px;height:6px;border-radius:50%;background:var(--aqua);box-shadow:0 0 6px rgba(122,184,200,0.5);"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:12px;font-style:italic;color:var(--t4);">P</div>
+              <div style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.15);"></div>
+            </div>
+          </div>
+
+          <div style="text-align:center;font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">2 active · 1 away</div>
+
+          <!-- Break preview -->
+          <div style="margin-top:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:var(--r3);padding:9px 12px;text-align:center;">
+            <div style="font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">Break in 18:42 · 5-min corridor chat unlocks</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ib aqua">
+        <strong>The break-chat unlock:</strong> During a Pomodoro focus block, pool chat is read-only (you can see old messages but can't type). When break starts, chat unlocks and stays open for 5 minutes. This creates a Pavlovian reward loop: focus → unlock chat. It also prevents the "I'll just check one message" spiral during work blocks.
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPL -->
+  <div class="glass" style="padding:0;overflow:hidden;">
+    <div style="padding:10px 20px;background:rgba(122,184,200,0.04);border-bottom:1px solid rgba(122,184,200,0.08);">
+      <span class="lbl aqua">Implementation guide</span>
+    </div>
+    <div style="padding:14px 20px;">
+      <div class="impl-step">
+        <div class="impl-n">1</div>
+        <div class="impl-body">
+          <div class="impl-title">Shared timer via Supabase Realtime broadcast</div>
+          <div class="impl-desc">When Timekeeper starts a Pomodoro block, broadcast <code>{type:'pomodoro_start', started_at:timestamptz, duration_seconds:1500}</code> to <code>pool:{id}:session</code> channel. All clients compute remaining time client-side from <code>started_at</code>. This avoids constant server calls. Timer drifts &lt;1s acceptable. If Timekeeper disconnects, any member can "take over" and restart the block.</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">2</div>
+        <div class="impl-body">
+          <div class="impl-title">Block presets + night mode</div>
+          <div class="impl-desc">Three block presets: Standard (25/5), Deep (50/10), Night Owl (35/8). Night Owl activates as default after 10:30pm IST. Break messages adapt: Night Owl break prompt = "Hydrate. Stand. 8 minutes." Presets stored per pool in <code>study_pools.preferred_timer_preset text</code>. Timekeeper can override per-session.</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">3</div>
+        <div class="impl-body">
+          <div class="impl-title">Chat lock during focus / unlock during break</div>
+          <div class="impl-desc">Pool chat input is disabled (greyed, not hidden) during focus blocks. A status bar shows "Focus block · chat opens in 18:42." When break starts, chat input enables, a break prompt appears ("Break — say hi!"), and a 5-minute countdown starts. At 5-min, input locks again. This is purely client-side state driven by the shared timer broadcast — no server enforcement needed.</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">4</div>
+        <div class="impl-body">
+          <div class="impl-title">Block completion tracking</div>
+          <div class="impl-desc">Each completed block (member was in session at start AND end) increments <code>pool_members.pomodoro_blocks_completed int</code>. After 4 blocks (one full Pomodoro cycle), show a private pool moment: "4 blocks. The corridor held tonight. ✦" — ambient animation, no notification. Aggregate block data feeds weekly study time stats.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════
+     IDEA 05 — PRIVATE POOL STUDY HOURS VISUALIZATION (YPT / Forest)
+══════════════════════════════════════ -->
+<div class="idea-card">
+  <div class="idea-num">05</div>
+
+  <div class="idea-header">
+    <div class="source-badge">Borrowed from YPT + Forest Statistics</div>
+    <h2 class="sh">Private <em>Study Hours</em><br>Visualization</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;">
+      <span class="chip gold">Progress visible · Not comparative</span>
+      <span class="chip sage">Per-pool, never global</span>
+      <span class="chip rose">No public leaderboard</span>
+      <span class="pri p1">P1</span>
+    </div>
+  </div>
+
+  <div class="gcwr mb8">
+    <!-- MOCK -->
+    <div class="stack">
+      <div class="lbl aqua mb2" style="margin-bottom:8px;">UI mockup — weekly study hours in pool view</div>
+
+      <div class="mock">
+        <div class="mock-bar">
+          <span style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:var(--star-mid);">This week · Euler's Children</span>
+        </div>
+        <div class="mock-body">
+          <!-- Bar chart - 7 days -->
+          <div style="font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.16em;text-transform:uppercase;color:var(--t4);margin-bottom:10px;">Sessions logged (hours)</div>
+          <div style="display:flex;align-items:flex-end;gap:6px;height:60px;margin-bottom:8px;">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div style="width:100%;background:linear-gradient(to top,var(--sage-dim),var(--sage));border-radius:3px 3px 0 0;height:28px;opacity:0.8;"></div>
+              <div style="font-family:'DM Mono',monospace;font-size:7px;color:var(--t4);">Mon</div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div style="width:100%;background:linear-gradient(to top,var(--sage-dim),var(--sage));border-radius:3px 3px 0 0;height:48px;"></div>
+              <div style="font-family:'DM Mono',monospace;font-size:7px;color:var(--t4);">Tue</div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div style="width:100%;background:rgba(255,255,255,0.06);border-radius:3px 3px 0 0;height:6px;"></div>
+              <div style="font-family:'DM Mono',monospace;font-size:7px;color:var(--t4);">Wed</div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div style="width:100%;background:linear-gradient(to top,var(--sage-dim),var(--sage));border-radius:3px 3px 0 0;height:56px;"></div>
+              <div style="font-family:'DM Mono',monospace;font-size:7px;color:var(--t4);">Thu</div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div style="width:100%;background:linear-gradient(to top,var(--sage-dim),var(--sage));border-radius:3px 3px 0 0;height:36px;opacity:0.7;"></div>
+              <div style="font-family:'DM Mono',monospace;font-size:7px;color:var(--t4);">Fri</div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div style="width:100%;background:rgba(255,255,255,0.06);border-radius:3px 3px 0 0;height:6px;"></div>
+              <div style="font-family:'DM Mono',monospace;font-size:7px;color:var(--t4);">Sat</div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div style="width:100%;background:rgba(138,184,122,0.2);border:1px dashed rgba(138,184,122,0.3);border-radius:3px 3px 0 0;height:20px;"></div>
+              <div style="font-family:'DM Mono',monospace;font-size:7px;color:var(--sage);">Today</div>
+            </div>
+          </div>
+
+          <!-- Pool aggregate stats -->
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
+            <div style="text-align:center;padding:8px;background:rgba(255,255,255,0.02);border-radius:var(--r3);border:1px solid rgba(255,255,255,0.06);">
+              <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;font-style:italic;color:var(--sage);line-height:1;">8.5h</div>
+              <div style="font-family:'DM Mono',monospace;font-size:7px;color:var(--t4);margin-top:3px;letter-spacing:0.08em;">pool hours</div>
+            </div>
+            <div style="text-align:center;padding:8px;background:rgba(255,255,255,0.02);border-radius:var(--r3);border:1px solid rgba(255,255,255,0.06);">
+              <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;font-style:italic;color:var(--aqua);line-height:1;">5</div>
+              <div style="font-family:'DM Mono',monospace;font-size:7px;color:var(--t4);margin-top:3px;letter-spacing:0.08em;">sessions</div>
+            </div>
+            <div style="text-align:center;padding:8px;background:rgba(255,255,255,0.02);border-radius:var(--r3);border:1px solid rgba(255,255,255,0.06);">
+              <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;font-style:italic;color:var(--star-mid);line-height:1;">11</div>
+              <div style="font-family:'DM Mono',monospace;font-size:7px;color:var(--t4);margin-top:3px;letter-spacing:0.08em;">doubts closed</div>
+            </div>
+          </div>
+
+          <!-- Subject breakdown -->
+          <div style="font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--t4);margin-bottom:8px;">By subject</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="font-family:'DM Mono',monospace;font-size:8.5px;color:var(--t3);min-width:48px;">MA101</div>
+              <div style="flex:1;height:4px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden;"><div style="width:68%;height:100%;background:linear-gradient(90deg,var(--sage-dim),var(--sage));border-radius:4px;"></div></div>
+              <div style="font-family:'DM Mono',monospace;font-size:8px;color:var(--sage);min-width:28px;text-align:right;">5.8h</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="font-family:'DM Mono',monospace;font-size:8.5px;color:var(--t3);min-width:48px;">PH101</div>
+              <div style="flex:1;height:4px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden;"><div style="width:32%;height:100%;background:linear-gradient(90deg,rgba(122,184,200,0.5),var(--aqua));border-radius:4px;"></div></div>
+              <div style="font-family:'DM Mono',monospace;font-size:8px;color:var(--aqua);min-width:28px;text-align:right;">2.7h</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div>
+        <div class="lbl sage mb2" style="margin-bottom:8px;">What Forest + YPT do</div>
+        <p style="font-size:12.5px;font-weight:300;color:var(--t2);line-height:1.85;">Forest shows cumulative study time as a growing visual forest — each tree is a session. YPT shows friends' study hours alongside your own. Flora lets you view friends' weekly focus totals. All three make time spent studying <em>tangible and visible</em> — converting invisible effort into a felt artifact.</p>
+      </div>
+
+      <div class="cite">
+        Seeing my friends have studied a lot more than I have is sometimes all the motivation I need to buckle down and really focus.
+        <span class="src">— Flora app review, MakeUseOf · Aug 2025</span>
+      </div>
+
+      <div class="psych">
+        <div class="psych-t">Psychology 01 · Bandura (1977)</div>
+        <div class="psych-law">Self-Efficacy + Progress Visualization</div>
+        <div class="psych-body">Seeing your own accumulated hours builds self-efficacy — the belief that you can do it. <strong>A visual history of effort is the most honest confidence builder.</strong> It says: "You've done this before. You can do it again." IITB students who feel like impostors need to see their own effort trail.</div>
+      </div>
+
+      <div class="psych">
+        <div class="psych-t">Psychology 02 · BUT — Festinger (1954)</div>
+        <div class="psych-law">Social Comparison Theory · DANGER ZONE</div>
+        <div class="psych-body">Seeing peers' study hours can <strong>spiral into damaging social comparison</strong> — especially at IITB where students already suffer from extreme performance anxiety. YPT's friend-hours feed is dangerous at IITB. <strong>Our adaptation: show pool aggregate hours, not individual member hours against each other.</strong> Nobody sees "Priya studied 12h, you studied 4h." They see "Your pool logged 8.5h this week."</div>
+      </div>
+
+      <div class="iitb-box">
+        <div class="iitb-head">IITB-specific design constraint</div>
+        <div class="iitb-body">Research on Indian undergraduate freshers shows <strong>peer comparison is a primary anxiety driver</strong>. Any feature that surfaces comparative study hours risks creating shame spirals. The Connexa adaptation is radical: <strong>visualize pool totals and your own personal history, never rank members against each other.</strong> The only acceptable comparison is "this week vs. last week" — temporal self-comparison, not social comparison.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPL -->
+  <div class="glass" style="padding:0;overflow:hidden;">
+    <div style="padding:10px 20px;background:rgba(232,201,106,0.03);border-bottom:1px solid rgba(232,201,106,0.07);">
+      <span class="lbl gold">Implementation guide</span>
+    </div>
+    <div style="padding:14px 20px;">
+      <div class="impl-step">
+        <div class="impl-n">1</div>
+        <div class="impl-body">
+          <div class="impl-title">Pool-level weekly aggregation</div>
+          <div class="impl-desc">A weekly cron (Sunday midnight IST) aggregates <code>pool_sessions</code> for the past 7 days: total hours, sessions count, doubts resolved, most studied subject. Stored in <code>pool_weekly_stats</code> table: <code>(pool_id, week_start, hours_total, sessions_count, doubts_resolved, top_subject, created_at)</code>. This is the source for the bar chart — aggregate, never per-member breakdown.</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">2</div>
+        <div class="impl-body">
+          <div class="impl-title">Personal study hours (only visible to self)</div>
+          <div class="impl-desc">Each user can see their own personal hours across all their pools in a private "My Study History" tab inside their profile — a 12-week scrollable bar chart with weekly totals. No peer comparison. No ranking. This is the Forest-style personal forest: "You've studied 47 hours this month." Stored via aggregation of <code>pool_sessions.attendees</code> array.</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">3</div>
+        <div class="impl-body">
+          <div class="impl-title">Subject-split visualization</div>
+          <div class="impl-desc">Inside the pool, the weekly chart shows a subject breakdown bar: MA101 / PH101 / CH101 proportional bars, colored by the pool's subject palette. Data source: <code>pool_sessions.subjects_covered text[]</code> — each session tags which subjects were covered. Duration split evenly across subjects if multiple are covered in one session.</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">4</div>
+        <div class="impl-body">
+          <div class="impl-title">Weekly recap notification (Sunday evening)</div>
+          <div class="impl-desc">Every Sunday at 8pm IST, send an in-app notification to pool members: "Euler's Children this week: 8.5 hours · 5 sessions · 11 doubts closed. ✦ Last week was 6.2h." This week-over-week comparison (temporal, not social) is psychologically safe and motivating. Copy: "The corridor was {warm/bright/quiet} this week."</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════
+     IDEA 06 — COLLECTIVE CHALLENGE (Focumon / Discord)
+══════════════════════════════════════ -->
+<div class="idea-card">
+  <div class="idea-num">06</div>
+
+  <div class="idea-header">
+    <div class="source-badge">Borrowed from Focumon + Discord Study Challenges</div>
+    <h2 class="sh">Pool <em>Challenge</em><br>— the Corridor Boss</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;">
+      <span class="chip lav">Collective goal not competition</span>
+      <span class="chip sage">Exam-surge boosted</span>
+      <span class="chip gold">Weekly ritual</span>
+      <span class="pri p2">P2</span>
+    </div>
+  </div>
+
+  <div class="gcw mb8">
+    <div class="stack">
+      <div>
+        <div class="lbl sage mb2" style="margin-bottom:8px;">What Focumon + Discord servers do</div>
+        <p style="font-size:12.5px;font-weight:300;color:var(--t2);line-height:1.85;">Focumon has monthly "world boss fights" — the entire community's focus minutes count toward defeating a shared monster. Discord study servers run weekly challenges ("Study 10 hours this week"). Both create a collective goal with a finite horizon and a tangible outcome — all pull in the same direction.</p>
+      </div>
+
+      <div class="cite">
+        Join forces with the whole community to take down massive world bosses each month. Knowing that there are other people out there focusing on their tasks with me makes me feel more accountable to stay on task.
+        <span class="src">— Focumon user review · Focumon.com · 2024</span>
+      </div>
+
+      <div class="psych">
+        <div class="psych-t">Psychology 01 · Deutsch (1949)</div>
+        <div class="psych-law">Cooperative Goal Structure</div>
+        <div class="psych-body">When group members have a shared goal (not competing against each other), they help each other succeed. Cooperation outperforms competition for learning tasks because it reduces anxiety and increases information sharing. <strong>A pool "boss" gives everyone a common enemy — the unfinished syllabus, the upcoming exam — not each other.</strong></div>
+      </div>
+
+      <div class="psych">
+        <div class="psych-t">Psychology 02 · Goal-Gradient Effect</div>
+        <div class="psych-law">Effort accelerates as goal approaches</div>
+        <div class="psych-body">People work harder as they approach a goal's end. A weekly challenge with a progress bar (60/100 hours left) creates natural acceleration toward the deadline. <strong>At IITB, this mirrors exam preparation behavior — effort spikes as mid-sems approach.</strong> Design challenges that align with the academic calendar's natural urgency spikes.</div>
+      </div>
+
+      <div class="iitb-box">
+        <div class="iitb-head">IITB-specific insight</div>
+        <div class="iitb-body">Corridor Bosses should be academically real: "Defeat the MA101 Tutorial Boss — complete all 6 tutorial problems together by Thursday." Not gamified abstractions. <strong>The boss is a real problem set, and defeating it means submitting a real assignment.</strong> This grounds the gamification in actual academic outcomes, which is what IITB students ultimately care about.</div>
+      </div>
+    </div>
+
+    <!-- MOCK -->
+    <div class="stack">
+      <div class="lbl aqua mb2" style="margin-bottom:8px;">UI mockup — Corridor Boss challenge card</div>
+
+      <div style="background:rgba(10,9,14,0.97);border:1px solid rgba(168,159,212,0.22);border-radius:var(--r5);overflow:hidden;box-shadow:0 0 28px rgba(168,159,212,0.07),0 12px 40px rgba(0,0,0,0.55);">
+        <div style="padding:10px 16px;background:rgba(168,159,212,0.05);border-bottom:1px solid rgba(168,159,212,0.12);display:flex;align-items:center;gap:8px;">
+          <span style="font-size:14px;">⚔️</span>
+          <span style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent-b);">Corridor Boss · Expires Thu 11:59pm</span>
+          <span style="margin-left:auto;font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">3 days left</span>
+        </div>
+        <div style="padding:16px;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;font-style:italic;color:var(--t1);margin-bottom:4px;">The Tutorial 3 Beast</div>
+          <div style="font-size:12px;font-weight:300;color:var(--t3);margin-bottom:16px;line-height:1.7;">Complete all 6 problems from MA101 Tutorial 3 as a pool — each member pins their solution for at least one problem. Defeat it before Thursday.</div>
+
+          <!-- Progress bar -->
+          <div style="font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--t4);margin-bottom:6px;">Progress · 4 / 6 problems</div>
+          <div style="height:6px;background:rgba(255,255,255,0.06);border-radius:6px;overflow:hidden;margin-bottom:4px;">
+            <div style="width:66%;height:100%;background:linear-gradient(90deg,rgba(168,159,212,0.5),var(--accent-b));border-radius:6px;box-shadow:0 0 8px rgba(168,159,212,0.3);"></div>
+          </div>
+          <div style="font-family:'DM Mono',monospace;font-size:8px;color:var(--accent-b);">2 more to defeat the boss</div>
+
+          <!-- Solved by -->
+          <div style="margin-top:14px;display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--t2);font-weight:300;">
+              <div style="width:16px;height:16px;border-radius:4px;background:rgba(138,184,122,0.15);border:1px solid rgba(138,184,122,0.3);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--sage);">✓</div>
+              Q1 — pinned by Aarav
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--t2);font-weight:300;">
+              <div style="width:16px;height:16px;border-radius:4px;background:rgba(138,184,122,0.15);border:1px solid rgba(138,184,122,0.3);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--sage);">✓</div>
+              Q2 — pinned by Riya
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--t2);font-weight:300;">
+              <div style="width:16px;height:16px;border-radius:4px;background:rgba(138,184,122,0.15);border:1px solid rgba(138,184,122,0.3);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--sage);">✓</div>
+              Q3 + Q4 — pinned by Aarav
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--t3);font-weight:300;">
+              <div style="width:16px;height:16px;border-radius:4px;background:rgba(255,255,255,0.04);border:1px dashed rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--t4);">?</div>
+              Q5 — open
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--t3);font-weight:300;">
+              <div style="width:16px;height:16px;border-radius:4px;background:rgba(255,255,255,0.04);border:1px dashed rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--t4);">?</div>
+              Q6 — open
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPL -->
+  <div class="glass" style="padding:0;overflow:hidden;">
+    <div style="padding:10px 20px;background:rgba(168,159,212,0.04);border-bottom:1px solid rgba(168,159,212,0.08);">
+      <span class="lbl lav">Implementation guide</span>
+    </div>
+    <div style="padding:14px 20px;">
+      <div class="impl-step">
+        <div class="impl-n">1</div>
+        <div class="impl-body">
+          <div class="impl-title">Corridor Boss table + creation flow</div>
+          <div class="impl-desc">Any pool member (Scout role suggested) can create a boss: <code>pool_bosses(id, pool_id, title, description, subject, deadline, total_tasks int, tasks jsonb [{name, assigned_to?, completed_by?, completed_at?}], state 'open'|'defeated'|'expired', created_by, created_at)</code>. Max 1 active boss per pool at a time. Bosses auto-expire at deadline, stored with outcome (defeated / expired).</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">2</div>
+        <div class="impl-body">
+          <div class="impl-title">Task completion = doubt pin or note pin</div>
+          <div class="impl-desc">Each boss task is "defeated" when a member pins a doubt or note tagged to that task. Members can also tap "I solved this" on a task — which triggers a prompt to pin their solution as a pool note. This connects the boss mechanic to the existing Doubt Pin system — no new input pattern, just a task-linking overlay.</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">3</div>
+        <div class="impl-body">
+          <div class="impl-title">Exam Surge auto-boss generation</div>
+          <div class="impl-desc">When Exam Surge mode activates (≤10 days to mid-sem), system suggests a pre-filled boss for each pool: "Defeat the [Subject] Exam Boss — complete your revision checklist." The pool can accept, edit, or ignore it. This creates a high-value, time-sensitive challenge at the moment students are most motivated to use it.</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">4</div>
+        <div class="impl-body">
+          <div class="impl-title">Defeat celebration (private, ambient)</div>
+          <div class="impl-desc">When all tasks are marked complete before deadline: all pool members receive an in-pool notification: "✦ The boss is defeated. Tutorial 3 is done." A small sage glow animation on the pool card. No public announcement. Defeated bosses are archived in a "Wins" section inside the pool — a history of collective achievements. Corridor copy: "The corridor fought together. The boss fell. ✦"</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════
+     IDEA 07 — WEEKLY COMMITMENT RITUAL (Focusmate + Discord)
+══════════════════════════════════════ -->
+<div class="idea-card">
+  <div class="idea-num">07</div>
+
+  <div class="idea-header">
+    <div class="source-badge">Borrowed from Focusmate Check-in + Discord Weekly Challenges</div>
+    <h2 class="sh">Monday <em>Declaration</em><br>+ Sunday Reflection</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;">
+      <span class="chip sage">Weekly ritual</span>
+      <span class="chip lav">Commitment device</span>
+      <span class="chip gold">Temporal bookending</span>
+      <span class="pri p1">P1</span>
+    </div>
+  </div>
+
+  <div class="gcwr mb8">
+    <!-- MOCK -->
+    <div class="stack">
+      <div class="lbl aqua mb2" style="margin-bottom:8px;">UI mockup — Monday declaration + Sunday recap pair</div>
+
+      <!-- Monday declaration -->
+      <div class="mock mb4">
+        <div class="mock-bar" style="background:rgba(138,184,122,0.05);border-bottom-color:rgba(138,184,122,0.10);">
+          <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:var(--sage);">Monday · Week begins</div>
+        </div>
+        <div class="mock-body">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;font-style:italic;color:var(--t1);margin-bottom:6px;">What will you bring<br>to the corridor this week?</div>
+          <div style="font-size:11.5px;font-weight:300;color:var(--t3);margin-bottom:16px;line-height:1.75;">One intention. 30 seconds. Your pool sees it.</div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+            <div style="border:1px solid rgba(138,184,122,0.22);border-radius:var(--r3);padding:9px 12px;background:rgba(138,184,122,0.04);">
+              <div style="font-family:'DM Mono',monospace;font-size:7.5px;color:var(--t4);margin-bottom:5px;letter-spacing:0.1em;text-transform:uppercase;">Sessions I'll attend</div>
+              <div style="display:flex;gap:6px;">
+                <div style="padding:4px 10px;border-radius:var(--r6);background:rgba(138,184,122,0.12);border:1px solid rgba(138,184,122,0.28);font-family:'DM Mono',monospace;font-size:8px;color:var(--sage);">At least 2 ✓</div>
+                <div style="padding:4px 10px;border-radius:var(--r6);border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">All 3</div>
+              </div>
+            </div>
+            <div style="border:1px solid rgba(255,255,255,0.08);border-radius:var(--r3);padding:9px 12px;background:rgba(255,255,255,0.02);">
+              <div style="font-family:'DM Mono',monospace;font-size:7.5px;color:var(--t4);margin-bottom:5px;letter-spacing:0.1em;text-transform:uppercase;">One thing I'll contribute</div>
+              <div style="font-family:'DM Mono',monospace;font-size:10px;color:rgba(138,184,122,0.5);">I'll pin the MA101 derivation<span style="animation:blink 1s infinite;color:var(--sage);">|</span></div>
+            </div>
+          </div>
+
+          <div style="height:34px;border-radius:var(--r6);background:linear-gradient(135deg,rgba(138,184,122,0.18),rgba(122,184,200,0.08));border:1px solid rgba(138,184,122,0.28);color:var(--sage);font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.16em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;">Set this week's intention →</div>
+        </div>
+      </div>
+
+      <!-- Sunday reflection -->
+      <div class="mock">
+        <div class="mock-bar" style="background:rgba(232,201,106,0.05);border-bottom-color:rgba(232,201,106,0.10);">
+          <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:var(--star-mid);">Sunday · Week closes</div>
+        </div>
+        <div class="mock-body">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;font-style:italic;color:var(--t1);margin-bottom:6px;">How did the corridor feel<br>this week?</div>
+          <div style="font-size:11.5px;font-weight:300;color:var(--t3);margin-bottom:14px;">You set this intention: "At least 2 sessions + pin the MA101 derivation."</div>
+          <div style="display:flex;gap:8px;margin-bottom:14px;">
+            <div style="flex:1;padding:10px;border-radius:var(--r3);text-align:center;background:rgba(138,184,122,0.08);border:1px solid rgba(138,184,122,0.22);cursor:pointer;">
+              <div style="font-size:18px;margin-bottom:3px;">✓</div>
+              <div style="font-family:'DM Mono',monospace;font-size:7.5px;color:var(--sage);">Hit it</div>
+            </div>
+            <div style="flex:1;padding:10px;border-radius:var(--r3);text-align:center;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);cursor:pointer;">
+              <div style="font-size:18px;margin-bottom:3px;">~</div>
+              <div style="font-family:'DM Mono',monospace;font-size:7.5px;color:var(--t4);">Partially</div>
+            </div>
+            <div style="flex:1;padding:10px;border-radius:var(--r3);text-align:center;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);cursor:pointer;">
+              <div style="font-size:18px;margin-bottom:3px;">✕</div>
+              <div style="font-family:'DM Mono',monospace;font-size:7.5px;color:var(--t4);">Life happened</div>
+            </div>
+          </div>
+          <div style="font-family:'DM Mono',monospace;font-size:7.5px;color:var(--t4);text-align:center;">No judgment — just awareness for next week.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div>
+        <div class="lbl sage mb2" style="margin-bottom:8px;">What Focusmate + Discord servers do</div>
+        <p style="font-size:12.5px;font-weight:300;color:var(--t2);line-height:1.85;">Focusmate's entire model begins with a goal declaration — state what you'll work on before the session starts. Discord study servers run weekly challenges ("study 10h this week") with Sunday recap. Both create <em>temporal bookends</em>: a start declaration that activates commitment, and an end reflection that builds self-awareness.</p>
+      </div>
+
+      <div class="cite">
+        Focusmate is built around pre-commitment pacts — a psychological device that helps you get started and follow through on just about any task. I have now logged more than 6,500 sessions on Focusmate.
+        <span class="src">— Nir Eyal (author, Indistractable) · Focusmate.com testimonial · 2021</span>
+      </div>
+
+      <div class="psych">
+        <div class="psych-t">Psychology 01 · Gollwitzer (1999)</div>
+        <div class="psych-law">Implementation Intentions</div>
+        <div class="psych-body">Specifying <em>when, where,</em> and <em>what</em> you'll do dramatically increases follow-through. "I'll study MA101 on Tuesday at 9pm with my pool" is 2–3× more likely to happen than "I'll study more this week." <strong>Monday declarations force the specificity that turns intentions into action.</strong></div>
+      </div>
+
+      <div class="psych">
+        <div class="psych-t">Psychology 02 · Kolb (1984)</div>
+        <div class="psych-law">Experiential Learning Cycle</div>
+        <div class="psych-body">Learning (and habit formation) requires four stages: Experience → Reflect → Abstract → Plan. Sunday reflection + Monday planning is a weekly Kolb cycle. <strong>Without the Sunday reflection, students repeat the same patterns without understanding why they work or don't.</strong> Self-awareness is the mechanism of improvement, not motivation.</div>
+      </div>
+
+      <div class="psych">
+        <div class="psych-t">Psychology 03 · IITB Context</div>
+        <div class="psych-law">Shame-Free Accountability</div>
+        <div class="psych-body">IITB freshers are deeply shame-sensitive around academic performance. Sunday reflection MUST be framed as <strong>"awareness, not judgment."</strong> The "Life happened" option is critical — it normalizes missing without punishment. Research confirms: perceived shame around goal failure increases future avoidance. <strong>An opt-out that doesn't shame is more effective than one that does.</strong></div>
+      </div>
+
+      <div class="iitb-box">
+        <div class="iitb-head">IITB-specific design note</div>
+        <div class="iitb-body">Monday 8am is optimal for declaration push (most IITBians are mentally fresh before the week's chaos). Sunday 9pm is optimal for reflection (before the next week begins to feel heavy). The 7-day arc gives IITB students a digestible time horizon — not the overwhelming semester, not the short session. <strong>The week is the right unit of habit for an IITB fresher.</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPL -->
+  <div class="glass" style="padding:0;overflow:hidden;">
+    <div style="padding:10px 20px;background:rgba(138,184,122,0.04);border-bottom:1px solid rgba(138,184,122,0.08);">
+      <span class="lbl sage">Implementation guide</span>
+    </div>
+    <div style="padding:14px 20px;">
+      <div class="impl-step">
+        <div class="impl-n">1</div>
+        <div class="impl-body">
+          <div class="impl-title">Monday trigger + declaration storage</div>
+          <div class="impl-desc">Every Monday at 8am IST, send an in-app notification to all pool members: "The corridor opens. Set your intention for the week." Tapping opens the declaration modal inside the pool. Declaration stored in <code>pool_members.weekly_commitment text</code> (overwritten each Monday). Two fields: a session count commitment (2 or 3 radio option) and a free-text contribution statement (max 80 chars).</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">2</div>
+        <div class="impl-body">
+          <div class="impl-title">Declaration visible to pool members</div>
+          <div class="impl-desc">Each pool member's Monday declaration appears in a "This week" panel inside the pool view, visible to all members. Shown as: avatar + "I'll attend at least 2 sessions" + contribution text. This creates a soft public commitment — intimate (pool-only), not broadcast. Members who haven't declared show "—" with a gentle pulse. No pressure-push to declare.</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">3</div>
+        <div class="impl-body">
+          <div class="impl-title">Sunday reflection prompt</div>
+          <div class="impl-desc">Every Sunday at 9pm IST, in-app notification: "The week closes. How did the corridor feel?" Opens the reflection modal showing their Monday declaration. Three options: Hit it / Partially / Life happened. Stored in <code>pool_members.weekly_reflection jsonb: {week, commitment_text, outcome, created_at}</code>. No notification if they didn't set a Monday declaration (can't reflect on nothing).</div>
+        </div>
+      </div>
+      <div class="impl-step">
+        <div class="impl-n">4</div>
+        <div class="impl-body">
+          <div class="impl-title">Pattern surfacing (personal, never shown to pool)</div>
+          <div class="impl-desc">After 4 weeks of reflections, show a private insight in the user's profile: "You hit your commitment 3 out of 4 weeks. Your most consistent time: Tuesday 9pm." This is self-analytics — never shared with pool. Uses the reflection history to surface behavioral patterns. Framing: "Here's what you've learned about how you study best."</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════ CROSS-FEATURE SYNTHESIS ══════════════ -->
+<div style="margin-bottom:80px;">
+  <div class="sec-tag"><span class="n">08</span> Synthesis · The 7 in one system</div>
+  <h2 class="sh">How these <em>7 ideas</em><br>interact</h2>
+  <p style="font-size:13px;font-weight:300;color:var(--t2);max-width:680px;line-height:1.9;margin-bottom:36px;">Each borrowed idea operates on a different psychological lever. Together, they form a complete accountability + motivation system for the IITB corridor. None conflicts with another — they stack.</p>
+
+  <div class="glass" style="padding:0;overflow:hidden;margin-bottom:28px;">
+    <table class="bpt">
+      <thead><tr><th>#</th><th>Feature</th><th>Psych lever</th><th>When it fires</th><th>Who benefits most</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td>Silent Co-Presence (Focusmate)</td><td>Social facilitation · Focus activation</td><td>During every session</td><td>Procrastinators · ADHD-adjacent students</td></tr>
+        <tr><td>02</td><td>Shared Streak + Flame (Forest)</td><td>Loss aversion · Collective stakes</td><td>Daily · 23:00 at-risk warning</td><td>All pool types · Highest in early formation</td></tr>
+        <tr><td>03</td><td>Named Identity + Earned Titles (YPT)</td><td>Social identity · Commitment consistency</td><td>Formation · Milestone events</td><td>Students who crave belonging over performance</td></tr>
+        <tr><td>04</td><td>Synced Timed Blocks (StudyTogether)</td><td>Ultradian rhythm · Group temporal anchor</td><td>Inside every focus session</td><td>Undifferentiated long-session studiers</td></tr>
+        <tr><td>05</td><td>Study Hours Visualization (Forest/YPT)</td><td>Self-efficacy · Temporal self-comparison</td><td>Weekly · Sunday recap</td><td>Impostor-syndrome students · First-years</td></tr>
+        <tr><td>06</td><td>Corridor Boss Challenge (Focumon)</td><td>Cooperative goal · Goal-gradient sprint</td><td>Weekly · Exam surge peaks</td><td>Motivated pools looking for structure</td></tr>
+        <tr><td>07</td><td>Monday Declaration + Sunday Reflection (Focusmate)</td><td>Implementation intentions · Experiential learning</td><td>Monday 8am + Sunday 9pm IST</td><td>All students · Highest value for chronic avoiders</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- WHAT NOT TO COPY -->
+  <div class="gl-rose pad mb6">
+    <div class="lbl rose mb2" style="margin-bottom:12px;">⚠ What we deliberately did NOT copy — and why</div>
+    <div class="g2" style="gap:12px;">
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:#c87878;margin-bottom:5px;letter-spacing:0.1em;">Public leaderboards (StudyTogether / YPT)</div>
+        <p style="font-size:11.5px;font-weight:300;color:var(--t3);line-height:1.75;">StudyTogether's public leaderboard ("Study Master" top-100) creates shame for the bottom 80%. At IITB, where students already rank themselves constantly, a public study-hours leaderboard becomes another anxiety vector. We use pool-private contribution traces only.</p>
+      </div>
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:#c87878;margin-bottom:5px;letter-spacing:0.1em;">Camera-on co-working (Focusmate)</div>
+        <p style="font-size:11.5px;font-weight:300;color:var(--t3);line-height:1.75;">Focusmate requires video. Research shows camera-on body doubling can provoke anxiety and fear of judgment in socially anxious users. IITB freshers already feel watched and evaluated constantly. Presence indicators (status dots, "Light On") provide the accountability signal without the surveillance discomfort.</p>
+      </div>
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:#c87878;margin-bottom:5px;letter-spacing:0.1em;">Stranger-pairing (Focusmate model)</div>
+        <p style="font-size:11.5px;font-weight:300;color:var(--t3);line-height:1.75;">Focusmate's core mechanic — random stranger pairing — works because anonymity reduces social stakes. But for IITB freshers whose primary need is belonging, strangers feel lonely and unsafe. We use trusted pool-mates who are corridor-matched. Familiarity provides psychological safety; accountability comes from relationship, not randomness.</p>
+      </div>
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:#c87878;margin-bottom:5px;letter-spacing:0.1em;">Friend study hours comparison (YPT / Flora)</div>
+        <p style="font-size:11.5px;font-weight:300;color:var(--t3);line-height:1.75;">Seeing that "Riya studied 12h and you studied 4h" is motivating for some and devastating for others. At IITB — where self-worth is so tightly coupled to academic performance — this feature has unacceptable downside risk. Temporal self-comparison (this week vs. last week) is the safe substitute.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div>
+    <div class="footer-brand">connexa</div>
+    <div class="footer-sub">Pool B · 7 Borrowed Ideas · Deep Blueprint · v1.0</div>
+    <div style="margin-top:7px;font-family:'DM Mono',monospace;font-size:7.5px;color:var(--t4);letter-spacing:0.08em;">IIT Bombay · 25B Batch · Freshers Context</div>
+  </div>
+  <div class="footer-note">
+    Source apps analyzed: 6 · Psych theories cited: 14+<br>
+    Ideas adapted: 7 · Ideas deliberately rejected: 4<br>
+    Implementation steps: 28 · IITB insights: 7<br>
+    Research papers referenced: 10+ · Mockups: 9<br>
+    Schema fields specified: 22 · Realtime channels: 4
+  </div>
+</div>
+
+</div><!-- /wrap -->
+</body>
+</html>

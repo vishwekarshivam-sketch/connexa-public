@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Frequency Wall — Connexa</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap');
+
+        :root {
+            --void: #05080a;
+            --oscilloscope: #00f2ff;
+            --oscilloscope-dim: rgba(0, 242, 255, 0.2);
+            --oscilloscope-glow: rgba(0, 242, 255, 0.1);
+            
+            --tag-warm: #e09030; /* Confessions */
+            --tag-cool: #7ab8c8; /* Rants */
+            --tag-rose: #c87878; /* Relationships */
+            
+            --t1: #f4f0e8;
+            --t2: #c8c0b0;
+            --t3: #7a7268;
+
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+            --dur-mid: 380ms;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--void);
+            color: var(--t1);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* ── Oscilloscope Grid ── */
+        .frequency-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(var(--oscilloscope-dim) 1px, transparent 1px),
+                linear-gradient(90deg, var(--oscilloscope-dim) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: center center;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .center-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--oscilloscope);
+            opacity: 0.3;
+            box-shadow: 0 0 10px var(--oscilloscope);
+            pointer-events: none;
+        }
+
+        /* ── Header ── */
+        header {
+            position: absolute;
+            top: 40px;
+            left: 40px;
+            z-index: 100;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 42px;
+            font-weight: 300;
+            font-style: italic;
+            letter-spacing: -0.01em;
+            color: var(--oscilloscope);
+            text-shadow: 0 0 15px var(--oscilloscope-glow);
+        }
+
+        .label {
+            font-family: 'DM Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--t3);
+            margin-bottom: 4px;
+        }
+
+        /* ── Wall Container ── */
+        .wall-scroller {
+            position: absolute;
+            inset: 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+            display: flex;
+            align-items: center;
+            padding: 0 100px;
+            scroll-behavior: smooth;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .wall-scroller::-webkit-scrollbar { display: none; }
+
+        .wall-content {
+            position: relative;
+            height: 100%;
+            min-width: 300vw; /* Wider for more history */
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 2px; /* Tighter gap for oscilloscope look */
+            padding: 0 50vw; /* Start from center */
+        }
+
+        /* ── Spikes ── */
+        .spike {
+            flex-shrink: 0;
+            width: 6px; 
+            border-radius: 3px;
+            background: var(--oscilloscope);
+            opacity: 0.3;
+            transition: 
+                height 0.6s var(--ease-out), 
+                opacity 0.3s ease,
+                transform 0.3s var(--ease-out);
+            cursor: pointer;
+            box-shadow: 0 0 5px var(--oscilloscope-glow);
+            position: relative;
+        }
+
+        .spike.is-post {
+            width: 10px;
+            opacity: 0.8;
+            box-shadow: 0 0 15px var(--oscilloscope-glow);
+        }
+
+        /* Floating Titles */
+        .spike-label {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 14px;
+            font-style: italic;
+            color: var(--t1);
+            opacity: 0;
+            transition: opacity 0.4s ease, transform 0.4s var(--ease-out);
+            pointer-events: none;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .spike.is-post .spike-label {
+            opacity: 0.7;
+        }
+
+        .spike:hover .spike-label {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-5px);
+            color: var(--oscilloscope);
+        }
+
+        .spike::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'DM Mono', monospace;
+            font-size: 7px;
+            color: var(--t3);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .spike:hover::after { opacity: 1; }
+
+        /* ── Modal Expansion ── */
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 10, 0.9);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--dur-mid) var(--ease-out);
+        }
+        .backdrop.active { opacity: 1; pointer-events: auto; }
+
+        .expansion-card {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 440px;
+            max-width: 90vw;
+            background: rgba(15, 20, 25, 0.95);
+            border: 1px solid var(--oscilloscope-dim);
+            border-radius: 24px;
+            padding: 32px;
+            z-index: 1100;
+            opacity: 0;
+            pointer-events: none;
+            transition: all var(--dur-mid) var(--ease-out);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.8), 0 0 40px var(--oscilloscope-glow);
+        }
+        .expansion-card.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, -50%) scale(1);
+            border-color: var(--oscilloscope);
+        }
+
+        .card-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 100px;
+            font-family: 'DM Mono', monospace;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 20px;
+        }
+
+        .tag-confession { background: rgba(224, 144, 48, 0.15); color: var(--tag-warm); border: 1px solid var(--tag-warm); }
+        .tag-rant { background: rgba(122, 184, 200, 0.15); color: var(--tag-cool); border: 1px solid var(--tag-cool); }
+        .tag-love { background: rgba(200, 120, 120, 0.15); color: var(--tag-rose); border: 1px solid var(--tag-rose); }
+
+        .card-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 28px;
+            font-style: italic;
+            line-height: 1.1;
+            margin-bottom: 12px;
+            color: var(--t1);
+        }
+
+        .card-body {
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--t2);
+            font-weight: 300;
+        }
+
+        /* ── Controls ── */
+        .timeline-nav {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            z-index: 100;
+        }
+
+        .nav-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            color: var(--t3);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="frequency-grid"></div>
+    <div class="center-line"></div>
+
+    <header>
+        <div class="label">Collective Campus Consciousness</div>
+        <h1>The Frequency Wall</h1>
+    </header>
+
+    <div class="wall-scroller" id="scroller">
+        <div class="wall-content" id="wall">
+            <!-- Spikes will be injected here -->
+        </div>
+    </div>
+
+    <div class="timeline-nav">
+        <span class="nav-label">← History</span>
+        <span class="nav-label" style="color: var(--oscilloscope)">Present Edge</span>
+    </div>
+
+    <div class="backdrop" id="backdrop"></div>
+    <div class="expansion-card" id="card">
+        <div id="card-tag" class="card-tag">Confession</div>
+        <div id="card-title" class="card-title">Transmission Title</div>
+        <div id="card-body" class="card-body">Content goes here...</div>
+    </div>
+
+    <script>
+        const wall = document.getElementById('wall');
+        const scroller = document.getElementById('scroller');
+        const backdrop = document.getElementById('backdrop');
+        const card = document.getElementById('card');
+        
+        const MOCK_POSTS = [
+            { title: "Study Room Stakes", body: "I keep booking the study room in RM just hoping you walk past the glass. You did today. You wore the green sweater.", type: "love" },
+            { title: "The Director Walk", body: "Someone from a club I will not name was doing the director-office walk down Main Street. We all know you are just dodging your prof.", type: "cool" },
+            { title: "Fourier Apology", body: "I pretended to understand Fourier transforms for two years. I finally looked it up last week. It is beautiful. I owe Fourier an apology.", type: "confession" },
+            { title: "Chaos Theory Placement", body: "Someone put the placement brochure on the Chaos Theory lecture slides. Nobody noticed for 20 minutes. Peak IITB.", type: "cool" },
+            { title: "Lakeside Kafka", body: "To the girl reading Kafka at Lakeside: your bookmark is a metro ticket from 2022. I want to tell you yours is the best seat in the house.", type: "love" },
+            { title: "Laundry Sagas", body: "The H13 washing machine saga continues... why is there always one lone sock left behind?", type: "cool" },
+            { title: "MA 106 Reality Check", body: "MA 106 midsems humbled me. I am now a humble seeker of partial marks and coffee. Mostly coffee.", type: "confession" },
+            { title: "Rain & Deadlines", body: "The wind at the Rooftop Cafe tonight smells like rain and impending deadlines.", type: "cool" },
+            { title: "Hostel 7 Ghost", body: "Pretty sure there's a literal ghost in H7 Wing A washrooms. Or just a very quiet, very efficient laundry thief.", type: "cool" },
+            { title: "Convo C Romance", body: "Shared an umbrella with a stranger from Convo C to Main Building today. We didn't speak, but it was the best 5 minutes of my week.", type: "love" },
+            { title: "Midsem Meltdown", body: "Saw someone crying over a CS 101 lab in the library at 4 AM. I wanted to hug them but I was also crying internally.", type: "confession" },
+            { title: "Secret Rooftop", body: "The best view of the lake isn't Lakeside. It's the roof of the Aero dept if you know which door is propped open.", type: "cool" }
+        ];
+
+        // Fill wall with data
+        function initWall() {
+            const totalSpikes = 600; // High density for scrolling
+            const fragment = document.createDocumentFragment();
+            
+            for(let i=0; i<totalSpikes; i++) {
+                const isPost = Math.random() > 0.94; // Posts are discoveries
+                const isNoise = Math.random() > 0.3;
+                
+                const spike = document.createElement('div');
+                spike.className = 'spike';
+                
+                let height = 4;
+                
+                if(isPost) {
+                    const data = MOCK_POSTS[Math.floor(Math.random() * MOCK_POSTS.length)];
+                    height = 80 + Math.random() * 220;
+                    spike.classList.add('is-post');
+                    
+                    if(data.type === 'love') spike.style.background = 'var(--tag-rose)';
+                    else if(data.type === 'confession') spike.style.background = 'var(--tag-warm)';
+                    else spike.style.background = 'var(--tag-cool)';
+                    
+                    spike.innerHTML = `<div class="spike-label">${data.title}</div>`;
+
+                    spike.onclick = (e) => {
+                        e.stopPropagation();
+                        openPost(data);
+                    };
+                } else if (isNoise) {
+                    height = 10 + Math.random() * 80;
+                    spike.style.opacity = (0.1 + Math.random() * 0.2).toString();
+                }
+
+                spike.style.height = `${height}px`;
+                fragment.appendChild(spike);
+            }
+            
+            wall.appendChild(fragment);
+            
+            // Scroll to end (present) on load
+            setTimeout(() => {
+                scroller.scrollLeft = scroller.scrollWidth;
+            }, 500);
+        }
+
+        // ── Drag to Scroll ──
+        let isDown = false;
+        let startX;
+        let scrollLeft;
+
+        scroller.addEventListener('mousedown', (e) => {
+            isDown = true;
+            startX = e.pageX - scroller.offsetLeft;
+            scrollLeft = scroller.scrollLeft;
+            scroller.style.scrollBehavior = 'auto'; // Instant response while dragging
+        });
+        
+        scroller.addEventListener('mouseleave', () => { isDown = false; });
+        scroller.addEventListener('mouseup', () => { isDown = false; scroller.style.scrollBehavior = 'smooth'; });
+        
+        scroller.addEventListener('mousemove', (e) => {
+            if(!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - scroller.offsetLeft;
+            const walk = (x - startX) * 2.5; 
+            scroller.scrollLeft = scrollLeft - walk;
+        });
+
+        function openPost(data) {
+            document.getElementById('card-title').innerText = data.title;
+            document.getElementById('card-body').innerText = data.body;
+            const tag = document.getElementById('card-tag');
+            tag.innerText = data.type;
+            tag.className = `card-tag tag-${data.type}`;
+            
+            backdrop.classList.add('active');
+            card.classList.add('active');
+        }
+
+        function closePost() {
+            backdrop.classList.remove('active');
+            card.classList.remove('active');
+        }
+
+        backdrop.onclick = closePost;
+        initWall();
+
+    </script>
+</body>
+</html>

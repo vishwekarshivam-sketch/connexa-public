@@ -6,7 +6,21 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:pool-onboarding": "node --test --experimental-strip-types src/lib/pool-onboarding.test.mjs",
+    "release:poolb:preflight": "./scripts/poolb-release/01-preflight.sh",
+    "release:poolb:staging:db": "./scripts/poolb-release/02-staging-db-activate.sh",
+    "release:poolb:staging:smoke": "./scripts/poolb-release/03-staging-api-smoke.sh",
+    "migration:drift": "./scripts/migration-safety/01-drift-check.sh",
+    "migration:drift:prod": "./scripts/migration-safety/01-drift-check.sh production",
+    "migration:compat": "./scripts/migration-safety/02-schema-compat-check.sh",
+    "migration:compat:prod": "./scripts/migration-safety/02-schema-compat-check.sh production",
+    "test:feature-flags": "node --test --experimental-strip-types src/lib/feature-flags.test.mjs",
+    "test:security-regression": "./scripts/security-regression/01-security-regression.sh",
+    "release:poolb:staging:db:validate": "./scripts/poolb-release/10-staging-db-validate.sh",
+    "release:poolb:staging:verify": "./scripts/poolb-release/11-staging-runtime-verify.sh",
+    "release:poolb:prod:verify": "./scripts/poolb-release/12-production-runtime-verify.sh",
+    "verify:secrets": "./scripts/security/13-secret-rotation-verify.sh"
   },
   "dependencies": {
     "@supabase/ssr": "^0.8.0",
@@ -32,6 +46,6 @@
     "typescript": "^5"
   },
   "engines": {
-    "node": ">=18.17.0"
+    "node": "20.x"
   }
 }

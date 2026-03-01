@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { log, newCorrelationId } from '@/lib/logger'
 
 const FRESHER_EMAIL_REGEX = /^25b[0-9]{4}@iitb\.ac\.in$/
 
@@ -30,7 +31,7 @@ async function checkViaRpcStatus(
   }
 
   if (error) {
-    console.error('RPC auth_user_status failed:', error)
+    log.error('rpc_auth_user_status_failed', error)
   }
 
   return null
@@ -52,7 +53,7 @@ async function checkViaRpcExists(
   }
 
   if (error) {
-    console.error('RPC auth_user_exists failed:', error)
+    log.error('rpc_auth_user_exists_failed', error)
   }
 
   return null
@@ -75,7 +76,7 @@ async function checkViaAdminUsers(
     const { data, error } = await adminClient.auth.admin.listUsers({ page, perPage })
 
     if (error) {
-      console.error('Admin listUsers fallback failed:', error)
+      log.error('admin_list_users_failed', error)
       return null
     }
 
@@ -105,6 +106,7 @@ async function checkViaAdminUsers(
 }
 
 export async function POST(request: Request) {
+  const cid = newCorrelationId()
   try {
     const body = (await request.json()) as { email?: string }
     const normalizedEmail = String(body?.email ?? '').trim().toLowerCase()
@@ -147,7 +149,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ exists: null, emailConfirmed: null, otpAlreadySent: false }, { status: 200 })
   } catch (err) {
-    console.error('Unhandled error in user-exists API:', err)
+    log.error('user_exists_unhandled', err, { cid })
     return NextResponse.json({ exists: null, emailConfirmed: null, otpAlreadySent: false }, { status: 200 })
   }
 }

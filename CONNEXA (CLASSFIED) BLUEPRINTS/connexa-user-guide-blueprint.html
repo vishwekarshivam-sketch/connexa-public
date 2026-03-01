@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexa — Mobile User Guide Blueprint</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root {
+  --void:#09080c; --base:#0d0c11; --lift:#121118; --raised:#171622; --float:#1d1c2a;
+  --wall:#13110f; --plaster:#1a1714; --amber-deep:#1e1810;
+  --star-gold:#e8c96a; --star-mid:#c9a84c; --star-dim:#8a7040; --filament:#e09030; --ember:#c06820;
+  --t1:#f4f0e8; --t2:#c8c0b0; --t3:#7a7268; --t4:#4a4540;
+  --glass-bg:rgba(255,255,255,0.055); --glass-bg-hover:rgba(255,255,255,0.085); --glass-bg-active:rgba(255,255,255,0.11);
+  --glass-border:rgba(255,255,255,0.10); --glass-border-hover:rgba(255,255,255,0.18);
+  --glass-shine:rgba(255,255,255,0.07);
+  --glass-shadow:0 8px 32px rgba(0,0,0,0.45),0 2px 8px rgba(0,0,0,0.3);
+  --glass-shadow-sm:0 4px 16px rgba(0,0,0,0.35),0 1px 4px rgba(0,0,0,0.25);
+  --accent-a:#e8c96a; --accent-b:#a89fd4; --accent-c:#7ab8c8; --accent-d:#c87878; --accent-e:#8ab87a;
+  --r1:6px; --r2:12px; --r3:16px; --r4:20px; --r5:26px; --r6:100px;
+  --ease-out:cubic-bezier(0.16,1,0.3,1); --ease-in:cubic-bezier(0.4,0,1,1);
+  --ease-spring:cubic-bezier(0.34,1.4,0.64,1); --ease-glass:cubic-bezier(0.25,0.46,0.45,0.94);
+  --dur-micro:120ms; --dur-fast:220ms; --dur-mid:380ms; --dur-slow:600ms; --dur-scene:900ms;
+}
+
+html{scroll-behavior:smooth;}
+body{
+  font-family:'DM Sans',sans-serif;
+  font-optical-sizing:auto;
+  background:var(--void);
+  color:var(--t1);
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.6;
+}
+body::before{
+  content:''; position:fixed; inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 5%, rgba(168,159,212,0.06) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 60% at 85% 20%, rgba(232,201,106,0.05) 0%, transparent 55%),
+    radial-gradient(ellipse 80% 40% at 50% 100%, rgba(192,104,32,0.07) 0%, transparent 50%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, var(--base) 0%, var(--void) 100%);
+  pointer-events:none; z-index:0;
+}
+body::after{
+  content:''; position:fixed; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:0; opacity:0.5; mix-blend-mode:overlay;
+}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px;position:relative;z-index:1;}
+
+.hero{padding:84px 0 72px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:72px;}
+.hero-eye{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.35em;text-transform:uppercase;color:var(--star-mid);margin-bottom:22px;display:flex;align-items:center;gap:12px;}
+.hero-eye::before{content:'';display:inline-block;width:20px;height:1px;background:var(--star-gold);}
+h1.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(44px,7vw,88px);font-weight:300;line-height:0.94;letter-spacing:-0.02em;color:var(--t1);margin-bottom:14px;}
+h1.hero-title em{font-style:italic;color:var(--star-gold);}
+.hero-sub{font-size:14px;font-weight:300;color:var(--t2);max-width:760px;line-height:1.85;margin-top:12px;margin-bottom:30px;}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.hero-chip{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;padding:7px 12px;border:1px solid rgba(255,255,255,0.08);color:var(--t3);background:rgba(255,255,255,0.03);border-radius:var(--r1);}
+
+.section{margin-bottom:88px;}
+.sec-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--star-mid);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.sec-tag .n{color:var(--t4);}
+.sec-tag::after{content:'';flex:1;max-width:60px;height:1px;background:rgba(255,255,255,0.06);}
+h2.sec-head{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,4.5vw,54px);font-weight:300;line-height:1.05;letter-spacing:-0.015em;color:var(--t1);margin-bottom:16px;}
+h2.sec-head em{font-style:italic;color:var(--star-gold);}
+.sec-lead{font-size:13.5px;font-weight:300;color:var(--t2);max-width:760px;line-height:1.9;margin-bottom:30px;}
+.divider{height:1px;background:linear-gradient(90deg,var(--star-dim) 0%,rgba(255,255,255,0.04) 50%,transparent 100%);margin:72px 0;opacity:0.5;}
+
+.card-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.card{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--r3);padding:16px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-shine) 50%,transparent);}
+.card h3{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;color:var(--t1);line-height:1.1;margin-bottom:8px;}
+.card p{font-size:12.5px;color:var(--t2);line-height:1.75;}
+.card .mono{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--star-dim);margin-bottom:8px;}
+
+.route-table{border:1px solid rgba(255,255,255,0.06);border-radius:var(--r2);overflow:hidden;margin-top:20px;}
+.route-row{display:grid;grid-template-columns:170px 180px 1fr;border-bottom:1px solid rgba(255,255,255,0.04);} 
+.route-row.header{background:rgba(255,255,255,0.025);} 
+.route-row:last-child{border-bottom:none;} 
+.route-cell{padding:12px 14px;border-right:1px solid rgba(255,255,255,0.04);font-size:12px;font-weight:300;color:var(--t2);} 
+.route-cell:last-child{border-right:none;} 
+.route-cell.head{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.24em;text-transform:uppercase;color:var(--star-dim);} 
+.route-cell.mono{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.08em;color:var(--accent-c);} 
+
+.badge{display:inline-block;padding:3px 8px;border-radius:var(--r6);font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.12em;text-transform:uppercase;}
+.badge.used{background:rgba(138,184,122,0.12);border:1px solid rgba(138,184,122,0.25);color:var(--accent-e);} 
+.badge.next{background:rgba(232,201,106,0.1);border:1px solid rgba(232,201,106,0.22);color:var(--star-mid);} 
+
+.icon-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.icon-card{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--r3);padding:14px;position:relative;overflow:hidden;}
+.icon-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-shine) 50%,transparent);}
+.icon-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
+.icon-name{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--t1);line-height:1;}
+.icon-meta{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.16em;text-transform:uppercase;color:var(--t4);}
+.icon-row{display:flex;gap:12px;align-items:flex-start;}
+.icon-stage{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);flex-shrink:0;}
+.icon-stage svg{width:24px;height:24px;display:block;}
+.icon-desc{font-size:12px;color:var(--t2);line-height:1.7;}
+.icon-desc strong{color:var(--t1);font-weight:500;}
+
+.placeholder-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.placeholder{background:rgba(255,255,255,0.025);border:1px dashed rgba(255,255,255,0.18);border-radius:14px;padding:12px;min-height:170px;display:flex;flex-direction:column;justify-content:space-between;}
+.ph-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--t4);} 
+.ph-box{height:110px;border-radius:10px;background:linear-gradient(145deg,rgba(255,255,255,0.02),rgba(255,255,255,0.05));border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--t4);} 
+
+.insight{background:var(--glass-bg);border:1px solid var(--glass-border);border-left:3px solid var(--accent-b);border-radius:var(--r2);padding:18px 20px;margin-top:18px;}
+.insight-lbl{font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.28em;text-transform:uppercase;color:var(--accent-b);margin-bottom:7px;} 
+.insight p{font-size:12.5px;font-weight:300;color:var(--t2);line-height:1.8;} 
+
+.footer{border-top:1px solid rgba(255,255,255,0.06);padding:42px 0 62px;display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:70px;}
+.footer-brand{font-family:'Cormorant Garamond',serif;font-size:30px;font-style:italic;color:var(--star-gold);letter-spacing:-0.01em;}
+.footer-tagline{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--t4);margin-top:4px;}
+.footer-note{font-family:'DM Mono',monospace;font-size:9px;color:var(--t4);text-align:right;line-height:2;letter-spacing:0.08em;text-transform:uppercase;}
+.footer-note a{color:var(--star-mid);text-decoration:none;border-bottom:1px solid rgba(232,201,106,0.28);} 
+
+@keyframes fade-up{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.section{animation:fade-up 0.5s var(--ease-out) both;}
+
+@media(max-width:980px){
+  .card-grid,.icon-grid{grid-template-columns:1fr;}
+  .placeholder-grid{grid-template-columns:1fr 1fr;}
+  .route-row{grid-template-columns:1fr;}
+  .route-cell{border-right:none;border-bottom:1px solid rgba(255,255,255,0.04);}
+  .route-row .route-cell:last-child{border-bottom:none;}
+}
+@media(max-width:700px){
+  .placeholder-grid{grid-template-columns:1fr;}
+  h1.hero-title{font-size:40px;}
+  .footer{flex-direction:column;}
+  .footer-note{text-align:left;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="hero-eye">Connexa · Mobile User Guide · Blueprint v1.0</div>
+    <h1 class="hero-title">Connexa mobile user guide,<br><em>icon-first edition.</em></h1>
+    <p class="hero-sub">
+      Lightweight guide for Connexa end users. This document explains the main modules and the icon language currently active in the app, plus a short likely-next icon set for upcoming surfaces. Settings is intentionally excluded.
+    </p>
+    <div class="hero-chips">
+      <div class="hero-chip">Mobile</div>
+      <div class="hero-chip">End Users</div>
+      <div class="hero-chip">All Modules (Except Settings)</div>
+      <div class="hero-chip">Icon Meaning</div>
+      <div class="hero-chip">Tap Outcome</div>
+      <div class="hero-chip">Screenshot Placeholders</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="n">01</span> Scope</div>
+    <h2 class="sec-head">What this guide covers, <em>at a glance.</em></h2>
+    <p class="sec-lead">Audience: mobile end users. Detail level: concise and practical. This is a quick reference, not a deep operations manual.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="mono">Access + onboarding</div>
+        <h3>Login & Entry Flow</h3>
+        <p>OTP login, first entry, onboarding steps: photos, campus, curriculars, prompts.</p>
+      </div>
+      <div class="card">
+        <div class="mono">Core app</div>
+        <h3>Discover, Pulse, Signals, Orbits</h3>
+        <p>Main daily cycle: discover profiles, review pulses, continue chats, check matches.</p>
+      </div>
+      <div class="card">
+        <div class="mono">Community layer</div>
+        <h3>Tea + Profile + Contact</h3>
+        <p>Anonymous/community posts, personal profile, and support/contact surface.</p>
+      </div>
+      <div class="card">
+        <div class="mono">Explicit exclusion</div>
+        <h3>Settings</h3>
+        <p>Excluded as requested. If needed later, can be appended as an addendum page.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="n">02</span> Module Map</div>
+    <h2 class="sec-head">Mobile screens and purpose, <em>briefly mapped.</em></h2>
+    <p class="sec-lead">Each row states where users are, what they can do there, and what action usually moves them forward.</p>
+
+    <div class="route-table">
+      <div class="route-row header">
+        <div class="route-cell head">Module</div>
+        <div class="route-cell head">Primary Purpose</div>
+        <div class="route-cell head">Typical User Action</div>
+      </div>
+
+      <div class="route-row">
+        <div class="route-cell mono">Login</div>
+        <div class="route-cell">Authenticate with IITB email OTP.</div>
+        <div class="route-cell">Enter email, request OTP, verify, continue into app.</div>
+      </div>
+      <div class="route-row">
+        <div class="route-cell mono">Onboarding · Photos</div>
+        <div class="route-cell">Set identity basics and upload first photos.</div>
+        <div class="route-cell">Add date of birth, manage photo slots, tap continue.</div>
+      </div>
+      <div class="route-row">
+        <div class="route-cell mono">Onboarding · Campus</div>
+        <div class="route-cell">Map physical/campus context.</div>
+        <div class="route-cell">Select hostel/zone details, confirm and continue.</div>
+      </div>
+      <div class="route-row">
+        <div class="route-cell mono">Onboarding · Curriculars</div>
+        <div class="route-cell">Capture interests and activity signal.</div>
+        <div class="route-cell">Choose fields/types/nebulas and proceed.</div>
+      </div>
+      <div class="route-row">
+        <div class="route-cell mono">Onboarding · Prompts</div>
+        <div class="route-cell">Add expression through prompt responses.</div>
+        <div class="route-cell">Answer/edit prompt cards, finish onboarding.</div>
+      </div>
+      <div class="route-row">
+        <div class="route-cell mono">Discover</div>
+        <div class="route-cell">Explore profiles and send intent signal.</div>
+        <div class="route-cell">Open profile, pass/pulse/super action.</div>
+      </div>
+      <div class="route-row">
+        <div class="route-cell mono">Pulse</div>
+        <div class="route-cell">Check incoming signal list.</div>
+        <div class="route-cell">Open sender profiles or return to field.</div>
+      </div>
+      <div class="route-row">
+        <div class="route-cell mono">Signals (Chat list + thread)</div>
+        <div class="route-cell">Continue active conversations.</div>
+        <div class="route-cell">Open a thread, read, respond, navigate back.</div>
+      </div>
+      <div class="route-row">
+        <div class="route-cell mono">Orbits (Matches)</div>
+        <div class="route-cell">See matched users and start interaction.</div>
+        <div class="route-cell">Open a profile/thread or go back to discover.</div>
+      </div>
+      <div class="route-row">
+        <div class="route-cell mono">Tea</div>
+        <div class="route-cell">Anonymous/community activity stream.</div>
+        <div class="route-cell">Browse feed, filter tab, open/create post.</div>
+      </div>
+      <div class="route-row">
+        <div class="route-cell mono">My Signal (Profile)</div>
+        <div class="route-cell">View personal profile representation.</div>
+        <div class="route-cell">Open profile details from nav and review identity surface.</div>
+      </div>
+      <div class="route-row">
+        <div class="route-cell mono">Contact</div>
+        <div class="route-cell">Get support/help channel.</div>
+        <div class="route-cell">Use contact action for issue reporting/help.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="n">03</span> Icons In Use</div>
+    <h2 class="sec-head">Current icon system, <em>used in app now.</em></h2>
+    <p class="sec-lead">Icon cards list: icon name, where it appears, and what tap/click does in that context.</p>
+
+    <div class="icon-grid">
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">BackIcon</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><path d="M19 12 C19 8.5 16.5 5.5 12.5 5.5 C9.5 5.5 7 7 6 9" fill="none" stroke="rgba(244,240,232,0.70)" stroke-width="1.3" stroke-linecap="round"/><polyline points="3.5,7.5 6,9 8.5,7" fill="none" stroke="rgba(244,240,232,0.85)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="9" r="1.1" fill="rgba(244,240,232,0.68)"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> onboarding, login, profile, chat thread, map screens.<br><strong>Action:</strong> returns user to previous surface.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">OpenArrowIcon</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 14 14" fill="none"><line x1="2.2" y1="7" x2="10.2" y2="7" stroke="rgba(244,240,232,0.8)" stroke-width="1.35" stroke-linecap="round"/><path d="M7.2 4l3 3-3 3" fill="none" stroke="rgba(244,240,232,0.8)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> CTA buttons across onboarding, login, landing, pulse, tea, chat list.<br><strong>Action:</strong> confirms “continue/open/enter” progression.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">PulseIcon</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><ellipse cx="9" cy="12" rx="5.5" ry="8" stroke="rgba(200,120,120,0.80)" stroke-width="1.2"/><ellipse cx="15" cy="12" rx="5.5" ry="8" stroke="rgba(200,120,120,0.45)" stroke-width="1"/><circle cx="12" cy="4.5" r="1.5" fill="#c87878"/><circle cx="12" cy="19.5" r="1.5" fill="#c87878" opacity="0.7"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> bottom nav, discover action, prompts visual references, pulse empty state.<br><strong>Action:</strong> opens pulse inbox or sends pulse signal on discover.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">SignalsIcon</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><polyline points="2.5,12 5,12 7,7.5 9,16.5 11,9.5 13,14.5 15,12 17.5,12" stroke="rgba(122,184,200,0.95)" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/><line x1="17.5" y1="12" x2="21.5" y2="12" stroke="rgba(122,184,200,0.40)" stroke-width="1" stroke-dasharray="1.2 1.8" stroke-linecap="round"/><circle cx="7" cy="7.5" r="1.4" fill="#7ab8c8"/><circle cx="11" cy="9.5" r="1.1" fill="#7ab8c8" opacity="0.75"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> bottom nav chat entry.<br><strong>Action:</strong> opens Signals chat list.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">OrbitsIcon</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><ellipse cx="9" cy="12" rx="5.5" ry="8" stroke="rgba(200,120,120,0.80)" stroke-width="1.2"/><ellipse cx="15" cy="12" rx="5.5" ry="8" stroke="rgba(200,120,120,0.45)" stroke-width="1"/><circle cx="12" cy="4.5" r="1.5" fill="#c87878"/><circle cx="12" cy="19.5" r="1.5" fill="#c87878" opacity="0.7"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> bottom nav and matches empty state.<br><strong>Action:</strong> opens Orbits / matches list.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">MySignalIcon</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="rgba(244,240,232,0.18)" stroke-width="0.75"/><path d="M12 3.5 C15 5 16.5 8.5 15.5 12 C18.5 10.5 21 11.5 21.5 12" stroke="rgba(244,240,232,0.62)" stroke-width="1.35" fill="none" stroke-linecap="round"/><path d="M12 3.5 C9 5 7.5 8.5 8.5 12 C5.5 10.5 3 11.5 2.5 12" stroke="rgba(244,240,232,0.45)" stroke-width="1.15" fill="none" stroke-linecap="round"/><path d="M8.5 12 C9 15.5 10.5 18.5 12 20.5 C13.5 18.5 15 15.5 15.5 12" stroke="rgba(244,240,232,0.52)" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="12" cy="12" r="2.5" stroke="rgba(244,240,232,0.65)" stroke-width="1"/><circle cx="12" cy="12" r="1.1" fill="rgba(244,240,232,0.78)"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> bottom nav and side nav profile entry.<br><strong>Action:</strong> opens user’s own profile surface.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">CloseIcon</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><line x1="7" y1="7" x2="17" y2="17" stroke="rgba(244,240,232,0.72)" stroke-width="1.4" stroke-linecap="round"/><line x1="17" y1="7" x2="7" y2="17" stroke="rgba(244,240,232,0.72)" stroke-width="1.4" stroke-linecap="round"/><circle cx="7" cy="7" r="1.1" fill="rgba(244,240,232,0.40)"/><circle cx="17" cy="17" r="1.1" fill="rgba(244,240,232,0.40)"/><circle cx="17" cy="7" r="1.1" fill="rgba(244,240,232,0.40)"/><circle cx="7" cy="17" r="1.1" fill="rgba(244,240,232,0.40)"/><circle cx="12" cy="12" r="1.4" fill="rgba(244,240,232,0.18)"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> discover pass action and side menu close control.<br><strong>Action:</strong> dismisses sheet/menu or passes profile.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">SearchIcon</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="3.7" fill="none" stroke="rgba(244,240,232,0.6)" stroke-width="1.3"/><line x1="8.6" y1="8.6" x2="11.6" y2="11.6" stroke="rgba(244,240,232,0.45)" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> Tea feed top actions.<br><strong>Action:</strong> opens search intent for feed exploration.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">CalendarIcon</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="3" stroke="rgba(244,240,232,0.33)" stroke-width="1.2" fill="none"/><line x1="3" y1="9.5" x2="21" y2="9.5" stroke="rgba(244,240,232,0.48)" stroke-width="1.1"/><line x1="8" y1="2.5" x2="8" y2="7" stroke="rgba(244,240,232,0.38)" stroke-width="1.3" stroke-linecap="round"/><line x1="16" y1="2.5" x2="16" y2="7" stroke="rgba(244,240,232,0.38)" stroke-width="1.3" stroke-linecap="round"/><rect x="10" y="13" width="4" height="4" rx="1" fill="rgba(232,201,106,0.38)"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> onboarding photos/date-of-birth selector.<br><strong>Action:</strong> indicates date input context before selection.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">TeaNavIcon (H1)</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><path d="M7 15h10" stroke="rgba(200,120,120,.45)"/><path d="M10 14c0-2 1-2 1-4" stroke="rgba(200,120,120,.4)"/><circle cx="11" cy="9" r="1.1" fill="#c87878"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> side navigation tea entry.<br><strong>Action:</strong> routes user to Tea stream.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">CommentThreadIcon (H6)</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><path d="M5 7h12v7H9l-4 3z" stroke="rgba(122,184,200,.45)"/><circle cx="9" cy="14" r="1.1" fill="#7ab8c8"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> tea tabs/meta and chat list empty state.
+          <br><strong>Action:</strong> indicates threaded conversation or discussion view.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">AnonymousPostIcon (H2)</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="12" rx="4" stroke="rgba(244,240,232,.36)"/><circle cx="9" cy="12" r="1.2" fill="rgba(244,240,232,.28)"/><circle cx="15" cy="12" r="1.2" fill="rgba(244,240,232,.28)"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> tea feed and tea type tabs.<br><strong>Action:</strong> marks anonymous/confession-style content type.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">HotScoreIcon (H4)</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><polyline points="4,16 8,10 12,8 16,11 20,15" stroke="rgba(232,201,106,.55)"/><circle cx="12" cy="8" r="1.2" fill="#e8c96a"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> discover super action, tea score metadata, prompts visual grouping.<br><strong>Action:</strong> highlights intensity/trending signal or premium action.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">PoolABadge / PoolBBadge</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><ellipse cx="10" cy="12" rx="5" ry="7" stroke="rgba(200,120,120,.55)"/><ellipse cx="14" cy="12" rx="5" ry="7" stroke="rgba(200,120,120,.3)"/><circle cx="12" cy="5" r="1.1" fill="#c87878"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> side navigation pool chips.<br><strong>Action:</strong> shows active pool context (Pool A / Pool B) for user signals.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">IntentDating / IntentStudy</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><path d="M12 19s-6-4-6-8a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 4-6 8-6 8z" stroke="rgba(200,120,120,.58)"/><circle cx="12" cy="9" r="1.1" fill="#c87878"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> onboarding prompts and curriculars typing contexts.<br><strong>Action:</strong> marks intent orientation of selected track/theme.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">Chat Theme Icons (I6/I7)</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><polyline points="4,12 7,10 10,13 13,10 16,13 20,11" stroke="rgba(122,184,200,.62)"/><circle cx="10" cy="13" r="1.1" fill="#7ab8c8"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> onboarding thematic clusters and prompt categories.<br><strong>Action:</strong> visual cue for conversation/theme flavor.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">ShiftProposalIcon (J1)</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><path d="M5 8h6M13 16h6" stroke="rgba(244,240,232,.42)"/><path d="M11 8l2 8" stroke="rgba(244,240,232,.35)"/><circle cx="12" cy="12" r="1.2" fill="rgba(232,201,106,.72)"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> curriculars flow selectors.<br><strong>Action:</strong> marks structured option/track proposal style.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">RouteLockedIcon (K1)</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><path d="M4 16c4-6 8-6 16-10" stroke="rgba(244,240,232,.28)" stroke-dasharray="2 2"/><rect x="10" y="11" width="5" height="5" rx="1" stroke="rgba(244,240,232,.5)"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> login guard/status rows.<br><strong>Action:</strong> indicates access constraint until verification completes.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">HostelNode / DistanceMarker</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><path d="M12 19s5-5 5-9a5 5 0 1 0-10 0c0 4 5 9 5 9z" stroke="rgba(168,159,212,.55)"/><circle cx="12" cy="10" r="1.2" fill="#a89fd4"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> tea cards (location and distance metadata).<br><strong>Action:</strong> communicates location context in post summaries.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">StudyAutoCloseIcon (L4)</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="rgba(244,240,232,.28)"/><path d="M8 8l8 8" stroke="rgba(244,240,232,.45)"/><circle cx="12" cy="12" r="1" fill="rgba(244,240,232,.3)"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> tea post metadata cluster.<br><strong>Action:</strong> marks expiration/auto-close style post state.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">AvatarOrbIcon (M1)</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="rgba(168,159,212,.5)"/><circle cx="12" cy="12" r="1.2" fill="#a89fd4"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> profile/chat/matches/pulse placeholders when no photo is present.<br><strong>Action:</strong> fallback identity marker (non-interactive visual state).</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">AiModeIcon (G1)</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="rgba(122,184,200,.4)"/><path d="M8 12h8M12 8v8" stroke="rgba(122,184,200,.7)"/><circle cx="12" cy="12" r="1.4" fill="#7ab8c8"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> tea feed top control.
+          <br><strong>Action:</strong> toggles or indicates AI-assisted feed mode.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">SafetyPolicyIcon (N3)</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><path d="M8 6h8v12H8z" stroke="rgba(224,144,48,.48)"/><circle cx="10" cy="10" r="1" fill="rgba(224,144,48,.82)"/><circle cx="14" cy="14" r="1" fill="rgba(200,120,120,.82)"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> side navigation policy/safety entry.<br><strong>Action:</strong> opens policy or safety-related information surface.</div>
+        </div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">CheckSuccessIcon</div><span class="badge used">Used</span></div>
+        <div class="icon-row">
+          <div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><polyline points="4,13 9,18 20,6" stroke="rgba(138,184,122,0.75)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="13" r="1.1" fill="rgba(138,184,122,0.48)"/><circle cx="20" cy="6" r="1.4" fill="#8ab87a" opacity="0.88"/></svg></div>
+          <div class="icon-desc"><strong>Where:</strong> login verification success indicator.<br><strong>Action:</strong> confirms successful OTP verification state.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="insight">
+      <div class="insight-lbl">Guide note</div>
+      <p>These entries focus only on user-facing behavior. Internal implementation details, icon semantics internals, and token-level style rationale remain in internal design blueprints.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="n">04</span> Likely Next Icons</div>
+    <h2 class="sec-head">Few more icons, <em>likely to appear next.</em></h2>
+    <p class="sec-lead">These are already in the Connexa icon set and likely for near-term user flows.</p>
+
+    <div class="icon-grid">
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">ReportIcon (H9)</div><span class="badge next">Likely next</span></div>
+        <div class="icon-row"><div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5l7 13H5z" stroke="rgba(200,120,120,.6)"/><circle cx="12" cy="14" r="1.2" fill="#c87878"/></svg></div><div class="icon-desc"><strong>Where likely:</strong> post/message moderation actions.<br><strong>Tap action:</strong> open report reason sheet.</div></div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">BlockIcon (H10)</div><span class="badge next">Likely next</span></div>
+        <div class="icon-row"><div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="rgba(200,120,120,.55)"/><line x1="7" y1="17" x2="17" y2="7" stroke="rgba(200,120,120,.65)"/></svg></div><div class="icon-desc"><strong>Where likely:</strong> profile and chat safety controls.<br><strong>Tap action:</strong> block confirmation workflow.</div></div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">MuteActionIcon (H11)</div><span class="badge next">Likely next</span></div>
+        <div class="icon-row"><div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><circle cx="7" cy="12" r="1.2" fill="rgba(244,240,232,.35)"/><line x1="9" y1="12" x2="18" y2="12" stroke="rgba(244,240,232,.3)"/><line x1="14" y1="9" x2="19" y2="15" stroke="rgba(244,240,232,.42)"/></svg></div><div class="icon-desc"><strong>Where likely:</strong> noisy thread/post controls.<br><strong>Tap action:</strong> mute updates for selected source.</div></div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">ImageAttach / GifAttach</div><span class="badge next">Likely next</span></div>
+        <div class="icon-row"><div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="12" rx="2" stroke="rgba(244,240,232,.36)"/><path d="M6 15l4-3 3 2 4-4 1 1" stroke="rgba(244,240,232,.4)"/><circle cx="15" cy="9" r="1.1" fill="rgba(232,201,106,.7)"/></svg></div><div class="icon-desc"><strong>Where likely:</strong> richer chat composer / tea post composer.<br><strong>Tap action:</strong> attach media selector.</div></div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">RouteUnlockedIcon (K2)</div><span class="badge next">Likely next</span></div>
+        <div class="icon-row"><div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><path d="M4 16c4-6 8-6 16-10" stroke="rgba(168,159,212,.55)" stroke-dasharray="2 2"/><circle cx="20" cy="6" r="1.2" fill="#e8c96a"/></svg></div><div class="icon-desc"><strong>Where likely:</strong> completion or unlock moments in guided flows.<br><strong>Tap action:</strong> continue to newly opened step.</div></div>
+      </div>
+
+      <div class="icon-card">
+        <div class="icon-head"><div class="icon-name">StudySessionStartIcon (L1)</div><span class="badge next">Likely next</span></div>
+        <div class="icon-row"><div class="icon-stage"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="6" width="14" height="12" rx="2" stroke="rgba(138,184,122,.45)"/><path d="M10 9l5 3-5 3z" stroke="rgba(138,184,122,.72)"/><circle cx="10" cy="9" r="1" fill="#8ab87a"/></svg></div><div class="icon-desc"><strong>Where likely:</strong> study session workflow entry points.<br><strong>Tap action:</strong> start/open session.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section">
+    <div class="sec-tag"><span class="n">05</span> Screenshot Placeholders</div>
+    <h2 class="sec-head">Visual inserts, <em>ready to fill.</em></h2>
+    <p class="sec-lead">Placeholder slots for the same guide file so screenshots can be added later without redesign.</p>
+
+    <div class="placeholder-grid">
+      <div class="placeholder"><div class="ph-label">Placeholder 01</div><div class="ph-box">Login + OTP</div><div class="ph-label">Insert app screenshot</div></div>
+      <div class="placeholder"><div class="ph-label">Placeholder 02</div><div class="ph-box">Onboarding Flow</div><div class="ph-label">Photos/Campus/Curriculars</div></div>
+      <div class="placeholder"><div class="ph-label">Placeholder 03</div><div class="ph-box">Discover Actions</div><div class="ph-label">Pass / Pulse / Super</div></div>
+      <div class="placeholder"><div class="ph-label">Placeholder 04</div><div class="ph-box">Bottom Nav</div><div class="ph-label">Pulse/Signals/Orbits/My Signal</div></div>
+      <div class="placeholder"><div class="ph-label">Placeholder 05</div><div class="ph-box">Tea Feed</div><div class="ph-label">Post types + metadata</div></div>
+      <div class="placeholder"><div class="ph-label">Placeholder 06</div><div class="ph-box">Chat Thread</div><div class="ph-label">Signal conversation view</div></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>
+      <div class="footer-brand">Connexa</div>
+      <div class="footer-tagline">Mobile User Guide Blueprint · End Users</div>
+    </div>
+    <div class="footer-note">
+      Connexa IIT Bombay · February 2026<br/>
+      <a href="https://www.connexaiitb.com" target="_blank" rel="noopener noreferrer">www.connexaiitb.com</a><br/>
+      Internal blueprint-style user guide
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

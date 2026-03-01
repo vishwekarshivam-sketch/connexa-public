@@ -1,0 +1,15 @@
+Pool B RLS checks
+timestamp_utc=2026-02-27T07:52:42Z
+
+test	expected	actual	status	detail
+participant_select_session	>=1	1	PASS	
+participant_select_presence	>=1	1	PASS	
+participant_select_reliability	>=1	1	PASS	
+participant_upsert_presence	success	success	PASS	
+outsider_select_session	0	0	PASS	
+outsider_select_presence	0	0	PASS	
+outsider_select_rematch	0	0	PASS	
+outsider_insert_session	fail	failed	PASS	
+outsider_insert_presence	fail	failed	PASS	
+outsider_insert_rematch	fail	failed	PASS	
+fail_count=0

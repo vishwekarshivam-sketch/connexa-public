@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { ensurePoolMembership, requirePoolBContext } from '@/lib/pool-b-server'
+import { ensurePoolMembership, requirePoolBContext, safeDbError } from '@/lib/pool-b-server'
+import { log, SEC } from '@/lib/logger'
 
 type RouteContext = {
   params: Promise<{ id: string }>
@@ -105,7 +106,7 @@ export async function GET(_request: Request, context: RouteContext) {
     const poolId = String(id || '').trim()
     if (!poolId) return NextResponse.json({ error: 'pool id is required' }, { status: 400 })
 
-    const membership = await ensurePoolMembership(ctx.supabase, poolId, ctx.userId)
+    const membership = await ensurePoolMembership(ctx.supabase, poolId, ctx.userId, ctx.correlationId)
     if (membership.response) return membership.response
 
     const fetched = await getLatestBoss(poolId, ctx.supabase)
@@ -113,7 +114,7 @@ export async function GET(_request: Request, context: RouteContext) {
     const boss = await expireIfNeeded(ctx.supabase, fetched.boss)
     return NextResponse.json({ boss }, { status: 200 })
   } catch (error) {
-    console.error('Pool B boss GET failed', error)
+    log.error('boss_get_failed', error, { poolId: 'unknown' })
     return NextResponse.json({ error: 'Internal boss GET error' }, { status: 500 })
   }
 }
@@ -127,12 +128,13 @@ export async function POST(request: Request, context: RouteContext) {
     const poolId = String(id || '').trim()
     if (!poolId) return NextResponse.json({ error: 'pool id is required' }, { status: 400 })
 
-    const membership = await ensurePoolMembership(ctx.supabase, poolId, ctx.userId)
+    const membership = await ensurePoolMembership(ctx.supabase, poolId, ctx.userId, ctx.correlationId)
     if (membership.response) return membership.response
 
     const body = await parseBossInput(request)
     const action = String(body.action || '').trim()
     const role = membership.member?.role || ''
+    const cid = ctx.correlationId
 
     const latest = await getLatestBoss(poolId, ctx.supabase)
     if (latest.error) return NextResponse.json({ error: latest.error.message }, { status: 400 })
@@ -140,6 +142,7 @@ export async function POST(request: Request, context: RouteContext) {
 
     if (action === 'summon') {
       if (role !== 'anchor') {
+        log.security(SEC.FORBIDDEN, { cid, poolId, userId: ctx.userId, action: 'boss_summon', reason: 'not_anchor' })
         return NextResponse.json({ error: 'Only the anchor can summon a boss.' }, { status: 403 })
       }
 
@@ -174,7 +177,8 @@ export async function POST(request: Request, context: RouteContext) {
         .select('*')
         .single()
 
-      if (error || !data) return NextResponse.json({ error: error?.message || 'Could not summon boss.' }, { status: 400 })
+      if (error || !data) return NextResponse.json({ error: safeDbError(error, 'Could not summon boss.') }, { status: 400 })
+      log.security(SEC.BOSS_SUMMONED, { cid, poolId, bossId: data.id, userId: ctx.userId, targetPoints, durationHours })
       return NextResponse.json({ boss: data as BossRow }, { status: 201 })
     }
 
@@ -207,12 +211,18 @@ export async function POST(request: Request, context: RouteContext) {
         .select('*')
         .single()
 
-      if (error || !data) return NextResponse.json({ error: error?.message || 'Could not update boss progress.' }, { status: 400 })
+      if (error || !data) return NextResponse.json({ error: safeDbError(error, 'Could not update boss progress.') }, { status: 400 })
+      if (defeated) {
+        log.security(SEC.BOSS_DEFEATED, { cid, poolId, bossId: currentBoss.id, userId: ctx.userId, finalPoints: nextProgress })
+      } else {
+        log.info('boss_progress_updated', { cid, poolId, bossId: currentBoss.id, delta, nextProgress })
+      }
       return NextResponse.json({ boss: data as BossRow }, { status: 200 })
     }
 
     if (action === 'close' || action === 'archive') {
       if (role !== 'anchor') {
+        log.security(SEC.FORBIDDEN, { cid, poolId, userId: ctx.userId, action: 'boss_archive', reason: 'not_anchor' })
         return NextResponse.json({ error: 'Only the anchor can close or archive boss state.' }, { status: 403 })
       }
       if (!currentBoss) return NextResponse.json({ error: 'No boss record found.' }, { status: 404 })
@@ -227,13 +237,14 @@ export async function POST(request: Request, context: RouteContext) {
         .select('*')
         .single()
 
-      if (error || !data) return NextResponse.json({ error: error?.message || 'Could not archive boss.' }, { status: 400 })
+      if (error || !data) return NextResponse.json({ error: safeDbError(error, 'Could not archive boss.') }, { status: 400 })
+      log.security(SEC.BOSS_ARCHIVED, { cid, poolId, bossId: currentBoss.id, userId: ctx.userId })
       return NextResponse.json({ boss: data as BossRow }, { status: 200 })
     }
 
     return NextResponse.json({ error: 'Unsupported boss action.' }, { status: 400 })
   } catch (error) {
-    console.error('Pool B boss POST failed', error)
+    log.error('boss_post_failed', error, { poolId: 'unknown' })
     return NextResponse.json({ error: 'Internal boss POST error' }, { status: 500 })
   }
 }

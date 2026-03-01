@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexa — UI Ideas Blueprint · Screens 1–10</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root{
+  --void:#09080c; --base:#0d0c11; --lift:#121118; --raised:#171622; --float:#1d1c2a;
+  --wall:#13110f; --plaster:#1a1714; --amber-deep:#1e1810;
+  --star-gold:#e8c96a; --star-mid:#c9a84c; --star-dim:#8a7040; --filament:#e09030; --ember:#c06820;
+  --t1:#f4f0e8; --t2:#c8c0b0; --t3:#7a7268; --t4:#4a4540;
+  --glass-bg:rgba(255,255,255,0.055); --glass-bg-h:rgba(255,255,255,0.085);
+  --glass-bd:rgba(255,255,255,0.10); --glass-bd-h:rgba(255,255,255,0.18);
+  --glass-sh:rgba(255,255,255,0.07);
+  --gold-glass-bg:rgba(232,201,106,0.12); --gold-glass-bd:rgba(232,201,106,0.25);
+  --accent-b:#a89fd4; --accent-c:#7ab8c8; --accent-d:#c87878; --accent-e:#8ab87a;
+  --r1:6px; --r2:12px; --r3:16px; --r4:20px; --r5:26px; --r6:100px;
+  --ease-out:cubic-bezier(0.16,1,0.3,1); --ease-spring:cubic-bezier(0.34,1.4,0.64,1);
+}
+
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--void);color:var(--t1);min-height:100vh;overflow-x:hidden;line-height:1.6;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(168,159,212,0.06) 0%,transparent 55%),radial-gradient(ellipse 50% 60% at 85% 20%,rgba(232,201,106,0.05) 0%,transparent 55%),radial-gradient(ellipse 80% 40% at 50% 100%,rgba(192,104,32,0.07) 0%,transparent 50%),radial-gradient(ellipse 100% 100% at 50% 50%,var(--base) 0%,var(--void) 100%);pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E");opacity:.5;mix-blend-mode:overlay;pointer-events:none;z-index:0;}
+
+.wrap{max-width:1060px;margin:0 auto;padding:0 28px;position:relative;z-index:1;}
+
+/* ─── HERO ─── */
+.hero{padding:80px 0 72px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:80px;}
+.hero-eye{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.35em;text-transform:uppercase;color:var(--star-mid);margin-bottom:22px;display:flex;align-items:center;gap:12px;}
+.hero-eye::before{content:'';display:inline-block;width:20px;height:1px;background:var(--star-gold);}
+h1.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(48px,7.5vw,94px);font-weight:300;line-height:.93;letter-spacing:-.025em;margin-bottom:16px;}
+h1.hero-title em{font-style:italic;color:var(--star-gold);}
+.hero-sub{font-size:14px;font-weight:300;color:var(--t2);max-width:700px;line-height:1.85;margin-top:18px;margin-bottom:32px;}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.hero-chip{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;padding:7px 14px;border:1px solid rgba(255,255,255,.08);color:var(--t3);background:rgba(255,255,255,.03);border-radius:var(--r1);}
+
+/* ─── SECTION ─── */
+.section{margin-bottom:100px;}
+.sec-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--star-mid);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.sec-tag .n{color:var(--t4);}
+.sec-tag::after{content:'';flex:1;max-width:60px;height:1px;background:rgba(255,255,255,.06);}
+h2.sec-head{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,4.5vw,52px);font-weight:300;line-height:1.05;letter-spacing:-.015em;margin-bottom:18px;}
+h2.sec-head em{font-style:italic;color:var(--star-gold);}
+.sec-lead{font-size:13.5px;font-weight:300;color:var(--t2);max-width:760px;line-height:1.9;margin-bottom:36px;}
+.divider{height:1px;background:linear-gradient(90deg,var(--star-dim) 0%,rgba(255,255,255,.04) 50%,transparent 100%);margin:80px 0;opacity:.5;}
+
+/* ─── BADGES ─── */
+.badge{display:inline-block;padding:2px 9px;border-radius:var(--r6);font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:.14em;text-transform:uppercase;vertical-align:middle;}
+.badge.p0{background:rgba(224,144,48,.1);border:1px solid rgba(224,144,48,.25);color:var(--filament);}
+.badge.p1{background:rgba(168,159,212,.1);border:1px solid rgba(168,159,212,.2);color:var(--accent-b);}
+.badge.p2{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:var(--t4);}
+.badge.novel{background:rgba(232,201,106,.1);border:1px solid rgba(232,201,106,.22);color:var(--star-mid);}
+.badge.pool-a{background:rgba(200,120,120,.1);border:1px solid rgba(200,120,120,.25);color:var(--accent-d);}
+.badge.pool-b{background:rgba(138,184,122,.1);border:1px solid rgba(138,184,122,.25);color:var(--accent-e);}
+
+/* ─── IDEA CARD (main per-screen block) ─── */
+.idea-card{background:var(--glass-bg);border:1px solid var(--glass-bd);border-radius:var(--r4);margin:20px 0;overflow:hidden;position:relative;}
+.idea-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-sh) 50%,transparent);}
+.idea-card-head{padding:22px 26px 18px;border-bottom:1px solid rgba(255,255,255,.05);}
+.idea-card-head .route{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--t4);margin-bottom:8px;}
+.idea-card-head h3{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;font-style:italic;line-height:1.1;color:var(--t1);margin-bottom:6px;}
+.idea-card-head .tagline{font-size:13px;font-weight:300;color:var(--t3);line-height:1.7;}
+.idea-card-head .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+.idea-card-body{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.04);}
+.idea-col{background:var(--base);padding:20px 22px;}
+.idea-col h4{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--star-dim);margin-bottom:10px;}
+.idea-col p{font-size:12.5px;color:var(--t2);line-height:1.8;}
+.idea-col ul{padding-left:0;list-style:none;}
+.idea-col li{font-size:12px;color:var(--t2);line-height:1.75;padding:3px 0;padding-left:12px;position:relative;}
+.idea-col li::before{content:'·';position:absolute;left:0;color:var(--star-dim);}
+
+/* ─── ANATOMY (phone wireframe description) ─── */
+.anatomy{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:var(--r3);margin:0;overflow:hidden;}
+.anatomy-head{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.05);font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--t4);}
+.anatomy-zones{display:flex;flex-direction:column;gap:1px;background:rgba(255,255,255,.04);}
+.anatomy-zone{background:var(--lift);padding:11px 16px;display:flex;gap:12px;align-items:flex-start;}
+.zone-name{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--star-mid);min-width:88px;padding-top:1px;}
+.zone-desc{font-size:12px;color:var(--t2);line-height:1.7;}
+
+/* ─── MOTION SIGNATURE ─── */
+.motion-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.motion-chip{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.14em;text-transform:uppercase;padding:5px 11px;border-radius:var(--r6);border:1px solid rgba(255,255,255,.08);color:var(--t3);background:rgba(255,255,255,.03);}
+
+/* ─── INSIGHT BLOCKS ─── */
+.insight{background:var(--glass-bg);border:1px solid var(--glass-bd);border-left:3px solid var(--accent-b);border-radius:var(--r2);padding:16px 20px;margin:14px 0;position:relative;overflow:hidden;}
+.insight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-sh) 50%,transparent);}
+.insight-lbl{font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent-b);margin-bottom:6px;}
+.insight p{font-size:12.5px;font-weight:300;color:var(--t2);line-height:1.85;}
+.insight.gold{border-left-color:var(--star-mid);} .insight.gold .insight-lbl{color:var(--star-mid);}
+.insight.rose{border-left-color:var(--accent-d);} .insight.rose .insight-lbl{color:var(--accent-d);}
+.insight.sage{border-left-color:var(--accent-e);} .insight.sage .insight-lbl{color:var(--accent-e);}
+.insight.ember{border-left-color:var(--filament);} .insight.ember .insight-lbl{color:var(--filament);}
+
+/* ─── TOC ─── */
+.toc{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;margin:32px 0;background:rgba(255,255,255,.04);border-radius:var(--r3);overflow:hidden;}
+.toc-row{background:var(--lift);padding:13px 16px;display:flex;align-items:baseline;gap:12px;cursor:pointer;transition:background 150ms;}
+.toc-row:hover{background:var(--raised);}
+.toc-n{font-family:'DM Mono',monospace;font-size:9px;color:var(--star-dim);min-width:20px;}
+.toc-label{font-size:12.5px;color:var(--t2);}
+.toc-route{font-family:'DM Mono',monospace;font-size:9px;color:var(--t4);margin-left:auto;}
+
+/* ─── DECISION TABLE ─── */
+.dtable{border:1px solid rgba(255,255,255,.06);border-radius:var(--r2);overflow:hidden;margin:16px 0;}
+.drow{display:grid;grid-template-columns:220px 1fr;border-bottom:1px solid rgba(255,255,255,.04);}
+.drow:last-child{border-bottom:none;}
+.drow.head{background:rgba(255,255,255,.02);}
+.dcell{padding:11px 14px;border-right:1px solid rgba(255,255,255,.04);font-size:12px;color:var(--t2);line-height:1.65;}
+.dcell:last-child{border-right:none;}
+.dcell.head-lbl{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--star-dim);}
+.dcell.key{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.08em;color:var(--accent-c);}
+
+/* ─── FOOTER ─── */
+.footer{border-top:1px solid rgba(255,255,255,.06);padding:44px 0 64px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:80px;}
+.footer-brand{font-family:'Cormorant Garamond',serif;font-size:28px;font-style:italic;color:var(--star-gold);}
+.footer-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--t4);margin-top:4px;}
+.footer-note{font-family:'DM Mono',monospace;font-size:9px;color:var(--t4);line-height:2;letter-spacing:.08em;text-transform:uppercase;text-align:right;}
+
+@keyframes fade-up{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.section{animation:fade-up .45s var(--ease-out) both;}
+.section:nth-child(1){animation-delay:.04s;} .section:nth-child(2){animation-delay:.08s;}
+.section:nth-child(3){animation-delay:.12s;} .section:nth-child(4){animation-delay:.16s;}
+.section:nth-child(5){animation-delay:.20s;} .section:nth-child(6){animation-delay:.24s;}
+.section:nth-child(7){animation-delay:.28s;} .section:nth-child(8){animation-delay:.32s;}
+.section:nth-child(9){animation-delay:.36s;} .section:nth-child(10){animation-delay:.40s;}
+.section:nth-child(11){animation-delay:.44s;} .section:nth-child(12){animation-delay:.48s;}
+
+@media(max-width:800px){
+  .idea-card-body{grid-template-columns:1fr;}
+  .toc{grid-template-columns:1fr;}
+  .drow{grid-template-columns:1fr;}
+  h1.hero-title{font-size:44px;}
+  .footer{flex-direction:column;} .footer-note{text-align:left;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ═══════════════════ HERO ═══════════════════ -->
+  <div class="hero">
+    <div class="hero-eye">Connexa · UI Ideas Blueprint · Screens 1–10</div>
+    <h1 class="hero-title">Interface concepts for<br><em>everything that comes next.</em></h1>
+    <p class="hero-sub">
+      Detailed UI direction for the 10 screens in the approved P0–P1 roadmap. Each entry includes screen anatomy, interaction philosophy, novel ideas, motion signature, and decision rationale. Login, onboarding, and discover are excluded — they are live. All ideas respect Connexa's established dark-glass, constellation-language, and minimal-serif design language.
+    </p>
+    <div class="hero-chips">
+      <div class="hero-chip">Tea</div>
+      <div class="hero-chip">Discover Match-Mode</div>
+      <div class="hero-chip">Settings / Consent</div>
+      <div class="hero-chip">Chat Split</div>
+      <div class="hero-chip">Chat Inbox</div>
+      <div class="hero-chip">Mode-Shift Protocol</div>
+      <div class="hero-chip">Study Sub-Mode</div>
+      <div class="hero-chip">Avatar Surfaces</div>
+      <div class="hero-chip">Route Reveal</div>
+      <div class="hero-chip">Advanced Polish</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ TOC ═══════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="n">00</span> Map of screens</div>
+    <h2 class="sec-head">Ten surfaces, <em>in order.</em></h2>
+    <div class="toc">
+      <a href="#tea" style="text-decoration:none"><div class="toc-row"><span class="toc-n">01</span><span class="toc-label">Tea Feed</span><span class="toc-route">/tea</span></div></a>
+      <a href="#discover-mode" style="text-decoration:none"><div class="toc-row"><span class="toc-n">02</span><span class="toc-label">Discover Match-Mode Toggle</span><span class="toc-route">/discover</span></div></a>
+      <a href="#settings" style="text-decoration:none"><div class="toc-row"><span class="toc-n">03</span><span class="toc-label">Settings / Consent UI</span><span class="toc-route">/settings</span></div></a>
+      <a href="#chat-split" style="text-decoration:none"><div class="toc-row"><span class="toc-n">04</span><span class="toc-label">Chat Split Baseline</span><span class="toc-route">/chat/[matchId]</span></div></a>
+      <a href="#chat-inbox" style="text-decoration:none"><div class="toc-row"><span class="toc-n">05</span><span class="toc-label">Chat Inbox Metadata</span><span class="toc-route">/chat</span></div></a>
+      <a href="#mode-shift" style="text-decoration:none"><div class="toc-row"><span class="toc-n">06</span><span class="toc-label">Mode-Shift Protocol</span><span class="toc-route">/chat/[matchId]</span></div></a>
+      <a href="#study" style="text-decoration:none"><div class="toc-row"><span class="toc-n">07</span><span class="toc-label">Study Sub-Mode</span><span class="toc-route">/chat/[matchId] (Pool B)</span></div></a>
+      <a href="#avatar" style="text-decoration:none"><div class="toc-row"><span class="toc-n">08</span><span class="toc-label">Avatar Surfaces</span><span class="toc-route">Global component</span></div></a>
+      <a href="#route-reveal" style="text-decoration:none"><div class="toc-row"><span class="toc-n">09</span><span class="toc-label">Route Reveal Card</span><span class="toc-route">/matches</span></div></a>
+      <a href="#polish" style="text-decoration:none"><div class="toc-row"><span class="toc-n">10</span><span class="toc-label">Advanced Polish Layer</span><span class="toc-route">Cross-surface</span></div></a>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════ 01 TEA ═══════════════════ -->
+  <div class="section" id="tea">
+    <div class="sec-tag"><span class="n">01</span> Tea Feed</div>
+    <h2 class="sec-head">Anonymous campus pulse, <em>alive.</em></h2>
+    <p class="sec-lead">Tea is Connexa's anonymous social layer — IIT Bombay's confession/gossip culture brought in-app. It needs to feel raw and alive, not polished or corporate. The challenge: give anonymous content enough depth to be compelling without being exploitable.</p>
+
+    <div class="idea-card">
+      <div class="idea-card-head">
+        <div class="route">/tea · new surface · <span class="badge p0">P0</span></div>
+        <h3>The Campus Frequency</h3>
+        <p class="tagline">A living feed of anonymous transmissions — hot-sorted, scrollable, commentable. Looks like intercepted signals from the campus ether.</p>
+        <div class="badges"><span class="badge novel">Novel idea</span><span class="badge p0">P0 required</span></div>
+      </div>
+      <div class="idea-card-body">
+        <div class="idea-col">
+          <h4>Anatomy of a Tea Card</h4>
+          <div class="anatomy">
+            <div class="anatomy-head">Card structure — scrollable feed</div>
+            <div class="anatomy-zones">
+              <div class="anatomy-zone"><span class="zone-name">Signal tag</span><span class="zone-desc">Top-left: tiny "TRANSMISSION #1042" style label in DM Mono — gives anonymous posts a sense of cosmic origin, not a username. Optionally shows the nebula/club category if user chose to tag.</span></div>
+              <div class="anatomy-zone"><span class="zone-name">Content body</span><span class="zone-desc">Cormorant Garamond italic for pure text confessions — feels like a whisper. DM Sans for regular posts. Image/GIF sits full-width below, edge-to-edge inside card, with a subtle grain overlay.</span></div>
+              <div class="anatomy-zone"><span class="zone-name">Heat bar</span><span class="zone-desc">Bottom of card: a thin horizontal gradient bar (void → star-gold) whose fill width reflects the hot_score. Animates on upvote. No number shown — the warmth is the signal.</span></div>
+              <div class="anatomy-zone"><span class="zone-name">Action strip</span><span class="zone-desc">↑ upvote (star icon, glassmorphic pill) · ◎ comment count · ··· report/mute. Minimal. The heat bar is the visual vote — the button is just confirmation.</span></div>
+              <div class="anatomy-zone"><span class="zone-name">Comment thread</span><span class="zone-desc">Collapses below card (not a separate page). Tap "3 transmissions" to expand inline. Comments can be anonymous (shown as "◎ Ghost Signal") or attributed (shown with constellation abbrev of the commenter's clusters).</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="idea-col">
+          <h4>Feed architecture</h4>
+          <ul>
+            <li>Top of feed: a translucent "Composer" bar — "broadcast a transmission…" — always visible, taps to expand full composer sheet</li>
+            <li>No infinite scroll loading spinner — instead, a subtle "scanning…" DM Mono label that appears as new posts load from realtime channel</li>
+            <li>New posts enter from top with a 280ms slide-and-fade — not jarring, just arriving</li>
+            <li>A "2 new transmissions" pill floats at top when new posts arrive while scrolled — tap to jump to top</li>
+            <li>Feed split into two soft tabs: <strong>Hot</strong> (decayed hot score) and <strong>Recent</strong> — tiny pill switcher, no hard divider</li>
+          </ul>
+          <h4 style="margin-top:16px;">Composer sheet</h4>
+          <ul>
+            <li>Slides up from bottom. Dark glass surface. Max 280 chars shown as faint circular arc progress indicator (not a number countdown)</li>
+            <li>Anonymous toggle: "broadcast as ghost" — when on, a soft ◎ icon replaces your avatar in preview; when off, shows constellation abbrev</li>
+            <li>Attach image/GIF via button — shows thumbnail preview inline before post</li>
+            <li>Post button: gold CTA "Transmit" — disabled until content present</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight gold">
+      <div class="insight-lbl">Novel Idea · Constellation Reactions</div>
+      <p>Instead of emoji reactions, Tea uses micro-constellation symbols: ✦ (resonates), ◎ (same), ⟡ (this hurts), · (true). These are Connexa-native — they feel like the app rather than a generic social layer bolted on. Each symbol maps to a vote weight.</p>
+    </div>
+
+    <div class="insight rose">
+      <div class="insight-lbl">Moderation Surfacing</div>
+      <p>If a post is under AI moderation review, a faint amber shimmer replaces the heat bar — "signal pending clarity." The user who posted sees this immediately. Others still see the post but with reduced sort priority until cleared. No "this post is being reviewed" text — just the amber pulse. Keeps the experience non-alarming while signaling to the author.</p>
+    </div>
+
+    <div class="insight ember">
+      <div class="insight-lbl">Novel Idea · Cold Tea</div>
+      <p>Posts below a heat threshold after 6 hours show a subtle "cold transmission" treatment — the gradient bar inverts to blue-grey. They don't disappear but sink naturally. No shame messaging — just cosmically drifting away from the feed's warm centre.</p>
+    </div>
+
+    <div class="idea-card" style="border-color:rgba(138,184,122,.2)">
+      <div class="idea-card-head">
+        <div class="route">Motion signature</div>
+        <h3>How Tea moves</h3>
+        <p class="tagline">Every motion choice in Tea reinforces the "intercepted signal" metaphor — things arrive, heat up, and drift away.</p>
+      </div>
+      <div class="idea-card-body">
+        <div class="idea-col">
+          <h4>Entrance / exit</h4>
+          <ul>
+            <li>New post: slide-in from top, 280ms, ease-out spring. Subtle gold shimmer on the card edge for 600ms then fades.</li>
+            <li>Post removed by moderation: card doesn't vanish — it fades to near-invisible over 1.2s, leaves a faint ghost outline, then collapses height. Not a jump-cut.</li>
+            <li>Upvote: heat bar fills from current position, not from zero. The increment animates in 400ms.</li>
+          </ul>
+        </div>
+        <div class="idea-col">
+          <h4>Interaction states</h4>
+          <ul>
+            <li>Comment expand: card grows downward (height transition 380ms). Other cards shift down — no layout shift.</li>
+            <li>Transmit CTA: gold pulse ring emanates from the button for 600ms after tap while API call is in-flight.</li>
+            <li>Anonymous toggle: when activating ghost mode, avatar thumbnail dissolves to ◎ in 220ms. Reverse is same.</li>
+          </ul>
+          <div class="motion-row">
+            <div class="motion-chip">280ms slide-in</div>
+            <div class="motion-chip">400ms heat fill</div>
+            <div class="motion-chip">1.2s moderation fade</div>
+            <div class="motion-chip">380ms comment expand</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════ 02 DISCOVER MATCH-MODE ═══════════════════ -->
+  <div class="section" id="discover-mode">
+    <div class="sec-tag"><span class="n">02</span> Discover Match-Mode Toggle</div>
+    <h2 class="sec-head">AI or manual, <em>your choice.</em></h2>
+    <p class="sec-lead">Extending /discover to expose the AI-vs-manual mode toggle and preference sheet. The existing deep-field interaction model (galaxy drag/tap) must be fully preserved. This is an additive layer, not a redesign.</p>
+
+    <div class="idea-card">
+      <div class="idea-card-head">
+        <div class="route">/discover · extend existing · <span class="badge p0">P0</span></div>
+        <h3>The Signal Compass</h3>
+        <p class="tagline">A persistent but non-intrusive mode toggle that lives in the top HUD alongside the signal count pill. AI mode shows a subtle "orbit lines" animation beneath galaxies. Manual mode feels hand-navigated.</p>
+        <div class="badges"><span class="badge novel">Novel idea</span><span class="badge p0">P0 required</span></div>
+      </div>
+      <div class="idea-card-body">
+        <div class="idea-col">
+          <h4>Mode toggle placement</h4>
+          <ul>
+            <li>Top HUD: existing "24 signals nearby" pill sits right. A new left-side pill shows current mode: "◎ AI GUIDED" or "· MANUAL" in DM Mono, 8px — same style as the existing signal pill</li>
+            <li>Tap to open a preference sheet (slides up from bottom). The field canvas stays visible behind it (glass overlay).</li>
+            <li>Sheet has two main choices rendered as large glass cards — not small radio buttons. Each card shows the mode name in Cormorant Garamond italic + a one-line description</li>
+            <li>AI mode card glows subtly gold when selected. Manual card glows aqua.</li>
+            <li>Consent prompt surfaces <em>only</em> when switching to AI mode for the first time — woven into the card itself as a collapsing detail section, not a separate modal</li>
+          </ul>
+        </div>
+        <div class="idea-col">
+          <h4>In-field AI visual signal</h4>
+          <ul>
+            <li>In AI mode: galaxies closest to the user's origin dot get faint orbit-ring lines connecting them to the origin — like gravitational pull paths. These animate in slowly (900ms) when mode is first activated.</li>
+            <li>These orbit lines are delicate — 0.4px stroke, rgba gold at 15% opacity. Barely there. Impressionistic.</li>
+            <li>In manual mode: orbit lines are absent. The field feels open and unguided.</li>
+            <li>The HUD pill in AI mode pulses gently (opacity 0.6→1 on 2.4s loop) to remind the user guidance is active — same pulse animation as the existing hud-dot.</li>
+          </ul>
+          <h4 style="margin-top:16px;">Preference sheet anatomy</h4>
+          <ul>
+            <li>Section: "soft filters" — year preference, dept interest, activity overlap — each as a simple slider or pill toggle. Never hard exclusions.</li>
+            <li>Save = "Set orbit" button in gold. Dismiss = swipe down or tap outside.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight">
+      <div class="insight-lbl">Design Constraint</div>
+      <p>The preference sheet must never cover the field canvas completely — always maintain at least 30% canvas visible above the sheet. This preserves the sense that the discovery universe is still there, behind the controls. The user is configuring their view into it, not leaving it.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════ 03 SETTINGS ═══════════════════ -->
+  <div class="section" id="settings">
+    <div class="sec-tag"><span class="n">03</span> Settings / Consent UI</div>
+    <h2 class="sec-head">Transparent control, <em>no dark patterns.</em></h2>
+    <p class="sec-lead">Settings in Connexa should feel like a quiet room — not an engineering spec sheet. Every toggle should say what it does in plain human language. The AI consent section is the most sensitive: it must be honest about what's collected and why, without being alarming.</p>
+
+    <div class="idea-card">
+      <div class="idea-card-head">
+        <div class="route">/settings · extend existing · <span class="badge p0">P0</span></div>
+        <h3>The Observatory Controls</h3>
+        <p class="tagline">Settings presented as "how you want your signal to behave in the universe" — not a list of toggles. Each major section has a one-line human description in Cormorant italic before the controls.</p>
+      </div>
+      <div class="idea-card-body">
+        <div class="idea-col">
+          <h4>Page structure</h4>
+          <div class="anatomy">
+            <div class="anatomy-head">Settings page anatomy</div>
+            <div class="anatomy-zones">
+              <div class="anatomy-zone"><span class="zone-name">Your signal</span><span class="zone-desc">Visibility toggles (hide from dept, hide from hostel). Each toggle has a 2-line description below in t3 colour. Spring-animated pill toggles — not default iOS-style.</span></div>
+              <div class="anatomy-zone"><span class="zone-name">AI & matching</span><span class="zone-desc">The key new section. AI consent toggle at top. Below it: a collapsible "what this means" section in italics — "When on, your activity patterns help us find signals that resonate with yours. We don't store this permanently." Collapses by default, open on first visit.</span></div>
+              <div class="anatomy-zone"><span class="zone-name">Match mode</span><span class="zone-desc">Mirrors the discover toggle — synced. Changing here changes there. One source of truth, reflected in two places.</span></div>
+              <div class="anatomy-zone"><span class="zone-name">Privacy & safety</span><span class="zone-desc">Block list, report history, moderation status. Muted accounts. These use a subtle rose accent — not alarming, just clearly in a different register.</span></div>
+              <div class="anatomy-zone"><span class="zone-name">Account</span><span class="zone-desc">Sign out. Delete account (destructive — shown in rose, behind a confirmation sheet). No confusing menu nesting.</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="idea-col">
+          <h4>AI consent toggle — special treatment</h4>
+          <ul>
+            <li>When toggling AI consent OFF: a brief confirmation sheet appears — "Are you sure? Your field will switch to manual mode." — two options: "Turn off AI guidance" (rose) and "Keep it on" (default). Not alarmist, just confirming intent.</li>
+            <li>When toggling ON: the "what this means" disclosure opens automatically and must be scrolled past before the toggle activates. The scroll position is the consent gate — no checkbox required.</li>
+            <li>AI consent state shows as a clear "active since [date]" or "inactive" label below the toggle in DM Mono 8px t4.</li>
+          </ul>
+          <h4 style="margin-top:16px;">Novel idea — Signal Footprint</h4>
+          <ul>
+            <li>A new small section: "Your signal footprint" — shows in plain language what data exists: "your profile, your clubs, your field activity, your prompts." Each is a simple line item.</li>
+            <li>If AI consent is on, it adds: "your discover activity patterns (temporary, not stored)" in star-gold.</li>
+            <li>This makes the data model legible without being technical.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight sage">
+      <div class="insight-lbl">Language principle</div>
+      <p>Every toggle in Settings should have a subject and a verb that refers to <em>the user</em>, not the system. Not "AI matching enabled" — instead "Let Connexa find signals for you." Not "Profile visibility off" — instead "Hide your signal from your department." This is a small change that makes a large difference to trust.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════ 04 CHAT SPLIT ═══════════════════ -->
+  <div class="section" id="chat-split">
+    <div class="sec-tag"><span class="n">04</span> Chat Split Baseline UI</div>
+    <h2 class="sec-head">Dating. Friendship. Study.<br><em>Each has its own atmosphere.</em></h2>
+    <p class="sec-lead">The same message bubble layout, three fundamentally different atmospheres. The split is visual and tonal — not structural. All three share the same send/receive/close flow. Only the chromatic and typographic register shifts.</p>
+
+    <div class="idea-card">
+      <div class="idea-card-head">
+        <div class="route">/chat/[matchId] · extend existing · <span class="badge p0">P0</span></div>
+        <h3>Three atmospheres, one thread</h3>
+        <p class="tagline">Pool A (dating intent) → rose warmth system. Pool A (friendship intent) → neutral aqua system. Pool B → sage study system. The room changes. The furniture stays the same.</p>
+        <div class="badges"><span class="badge pool-a">Pool A</span><span class="badge pool-b">Pool B</span><span class="badge p0">P0</span></div>
+      </div>
+      <div class="idea-card-body">
+        <div class="idea-col">
+          <h4>Dating atmosphere (Pool A, intent: dating)</h4>
+          <ul>
+            <li>Background: very subtle radial gradient warming towards rose at the top of screen — not pink, barely perceptible. Like candlelight on a dark wall.</li>
+            <li>Sent bubble: dark glass, rose-tinted border (rgba 200,120,120 at 0.25). Active/sending state glows faintly rose.</li>
+            <li>Header constellation tag: "Pool A · Romantic Signal" in accent-d (rose) DM Mono.</li>
+            <li>Name shown in header in Cormorant italic — slightly warmer than the friendship mode.</li>
+            <li>The icebreaker prompt (if present) appears as a floating glass card just below the header — "They answered: [prompt answer]" — collapses after first scroll.</li>
+          </ul>
+          <h4 style="margin-top:16px;">Friendship atmosphere (Pool A, intent: friendship)</h4>
+          <ul>
+            <li>Background: neutral — the default dark glass. No warmth gradient. Crisp.</li>
+            <li>Sent bubble: aqua-border (accent-c at 0.2). Header tag: "Pool A · Signal" in accent-c.</li>
+            <li>Feels more like a clean conversation than a romantic one. Slightly more spacious line heights.</li>
+          </ul>
+        </div>
+        <div class="idea-col">
+          <h4>Study atmosphere (Pool B)</h4>
+          <ul>
+            <li>Background: a faint horizontal scanline texture (CSS, no image) — like a notebook page or terminal. Very subtle. Sage-tinted at 2% opacity.</li>
+            <li>Header: "Pool B · Study Signal" in accent-e (sage). Shows the active study session topic if one exists as a collapsible banner below header.</li>
+            <li>Sent bubble: sage-tinted glass. Slightly smaller border radius than dating mode — more utilitarian.</li>
+            <li>Message input: placeholder changes to "exchange a thought…" instead of generic placeholder.</li>
+          </ul>
+          <h4 style="margin-top:16px;">Shared elements across all three</h4>
+          <ul>
+            <li>Message bubbles: mine right (dark glass, faint personal accent), theirs left (slightly lighter glass).</li>
+            <li>Timestamps: DM Mono 8px, t4 colour — barely there.</li>
+            <li>Avatar / constellation abbrev appears next to their bubbles — small, 24px circle.</li>
+            <li>Close-match CTA (for Pool A close protocol) lives in header ··· menu — never a primary button.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight">
+      <div class="insight-lbl">Novel idea · First Message Moment</div>
+      <p>When a user sends their very first message in a thread — ever — the send button briefly transforms into a small gold pulse ring that radiates outward, then returns to normal. Once only, never again. This is the "first transmission sent" moment — Connexa acknowledging that starting a conversation takes something.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════ 05 CHAT INBOX ═══════════════════ -->
+  <div class="section" id="chat-inbox">
+    <div class="sec-tag"><span class="n">05</span> Chat Inbox Metadata UI</div>
+    <h2 class="sec-head">Every thread tells you <em>what kind of thread it is.</em></h2>
+    <p class="sec-lead">The inbox is the gateway to all active conversations. It needs to surface intent type, mode-shift requests, study session state, and unread signals — without becoming a metadata table. Density is the enemy.</p>
+
+    <div class="idea-card">
+      <div class="idea-card-head">
+        <div class="route">/chat · extend existing · <span class="badge p0">P0</span></div>
+        <h3>The Signal Inbox</h3>
+        <p class="tagline">Each thread chip communicates: who, what pool/intent, current mode state, and whether action is needed — in one compact row.</p>
+      </div>
+      <div class="idea-card-body">
+        <div class="idea-col">
+          <h4>Thread row anatomy</h4>
+          <div class="anatomy">
+            <div class="anatomy-head">Thread list item</div>
+            <div class="anatomy-zones">
+              <div class="anatomy-zone"><span class="zone-name">Left dot</span><span class="zone-desc">A 6px dot — colour-coded by pool intent: rose (dating), aqua (friendship/neutral), sage (study). Unread → filled and glowing. Read → hollow outline only.</span></div>
+              <div class="anatomy-zone"><span class="zone-name">Name + last msg</span><span class="zone-desc">Name in t1 (or t2 if read). Last message preview in t3, 12px, 1 line truncated. If last message was theirs — no indicator. If yours — a tiny "↑ sent" in t4.</span></div>
+              <div class="anatomy-zone"><span class="zone-name">Metadata chip</span><span class="zone-desc">Right side: a tiny glass chip (max 1 per thread) showing the most relevant state: "Mode shift pending ·" in amber, or "Study: OS revision" in sage, or "Closes Sun 11pm" in rose for Pool A threads nearing drop window. Only one — the most urgent.</span></div>
+              <div class="anatomy-zone"><span class="zone-name">Time</span><span class="zone-desc">DM Mono 8px, t4. Relative: "2h", "Mon", "Oct 4". Never full timestamps in the inbox.</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="idea-col">
+          <h4>Section dividers</h4>
+          <ul>
+            <li>Inbox softly groups: "Active signals" (any unread or recent) and below a hairline divider: "Quiet" (read, no activity in 48h). No heavy headers — just a faint 1px line and a DM Mono 8px label in t4.</li>
+            <li>Pool A threads nearing their close window get a faint amber shimmer on the row background — not alarming, just warm. Goes away once the window passes.</li>
+          </ul>
+          <h4 style="margin-top:16px;">Novel idea · Inbox filter pill</h4>
+          <ul>
+            <li>A single horizontal pill strip at top of inbox: "All · Dating · Study · Friends" — tap to filter by intent type. Slides with spring animation. Stays anchored when scrolling.</li>
+            <li>The active filter pill shows the accent colour of that mode. No selected=bold, just colour.</li>
+          </ul>
+          <h4 style="margin-top:16px;">Empty state</h4>
+          <ul>
+            <li>If inbox is empty: a single line in Cormorant italic: "The field is quiet. Your first signal awaits." — with a faint field-canvas-like star rendering behind it, very low opacity.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════ 06 MODE SHIFT ═══════════════════ -->
+  <div class="section" id="mode-shift">
+    <div class="sec-tag"><span class="n">06</span> Mode-Shift Protocol UI</div>
+    <h2 class="sec-head">Proposing a shift, <em>without pressure.</em></h2>
+    <p class="sec-lead">The mode-shift protocol (friends ↔ dating) is one of the most delicate interactions in the app. The UI must make proposing feel possible without making receiving feel like an ambush. Both sides need agency and zero shame regardless of outcome.</p>
+
+    <div class="idea-card">
+      <div class="idea-card-head">
+        <div class="route">/chat/[matchId] · overlay · <span class="badge p0">P0</span></div>
+        <h3>The Gentle Proposal</h3>
+        <p class="tagline">A soft, reversible ritual. Proposing changes the thread's ambient light briefly. Receiving shows a calm decision card — no countdown, no pressure.</p>
+        <div class="badges"><span class="badge novel">Novel idea</span><span class="badge p0">P0</span></div>
+      </div>
+      <div class="idea-card-body">
+        <div class="idea-col">
+          <h4>Initiating a shift (proposer side)</h4>
+          <ul>
+            <li>Access via ··· header menu → "Propose a shift." Not a primary button — it takes a deliberate action to find.</li>
+            <li>A glass sheet slides up. Two options shown as large glass cards: "Shift to Friendship" (aqua accent) and "Shift to Romantic" (rose accent). Current mode is shown with a "current" label.</li>
+            <li>Selecting a card shows a text field: "Say something (optional)" — in Cormorant italic placeholder. 120 char max. This note travels with the proposal.</li>
+            <li>Confirm CTA: "Send proposal" — this is the last gate. Cancellable until here.</li>
+            <li>After sending: the chat header gets a faint amber border glow with a tiny "proposal sent ·" indicator in DM Mono. This disappears once the other person acts.</li>
+          </ul>
+        </div>
+        <div class="idea-col">
+          <h4>Receiving a shift proposal</h4>
+          <ul>
+            <li>The proposal arrives as a special message bubble in the thread — visually distinct. It shows: their note (if written), and the proposed mode in the accent colour of that mode.</li>
+            <li>Two response pills below it: "Accept" (in the accent of the proposed mode) and "Decline" (glass, no accent — neutral). No alarming colour for decline.</li>
+            <li>After accepting: the thread atmosphere transitions to the new mode over 600ms — the background warmth shifts, the header tag updates. Like the room repaints itself quietly.</li>
+            <li>After declining: the proposal bubble dims to t4, adds "declined" label in DM Mono. Conversation continues. No banner, no announcement. The proposal just closes.</li>
+          </ul>
+          <h4 style="margin-top:16px;">State if proposal is pending</h4>
+          <ul>
+            <li>Proposer can retract anytime via ··· → "Retract proposal." The bubble disappears from the thread for both parties simultaneously.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight rose">
+      <div class="insight-lbl">Tone principle</div>
+      <p>The decline state must never feel punishing. No red. No "proposal rejected" language. Just the proposal bubble becoming quieter — lower opacity, a small "not now" label — and the thread continuing exactly as before. The person who proposed should feel okay. That's a product design choice, not just a copywriting choice.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════ 07 STUDY ═══════════════════ -->
+  <div class="section" id="study">
+    <div class="sec-tag"><span class="n">07</span> Study Sub-Mode (Pool B)</div>
+    <h2 class="sec-head">Short horizon, <em>low commitment.</em></h2>
+    <p class="sec-lead">Study mode lives inside Pool B threads. It's activated when both users want to focus on a specific academic topic or exam prep. It auto-closes unless mutually extended. The UI needs to feel like a shared study room, not a task manager.</p>
+
+    <div class="idea-card">
+      <div class="idea-card-head">
+        <div class="route">/chat/[matchId] · Pool B overlay · <span class="badge p0">P0</span></div>
+        <h3>The Study Signal</h3>
+        <p class="tagline">A shared context layer that sits above the chat thread when a study session is active. Shows topic, ambient timer state, and extension option. Closes cleanly.</p>
+        <div class="badges"><span class="badge pool-b">Pool B</span><span class="badge p0">P0</span></div>
+      </div>
+      <div class="idea-card-body">
+        <div class="idea-col">
+          <h4>Session initiation sheet</h4>
+          <ul>
+            <li>Accessed via thread header: "Start study session" — present only in Pool B threads.</li>
+            <li>Sheet: Topic input (text, 60 chars max) with a placeholder "what are you both working on?" in Cormorant italic</li>
+            <li>Exam time toggle: optional. If toggled on, shows a date/time picker. Session will auto-close 30min before exam time.</li>
+            <li>Both users must agree — proposer sends, receiver sees a "study invitation" card in the thread with Accept/Decline. Same two-side flow as mode-shift.</li>
+          </ul>
+          <h4 style="margin-top:16px;">Active session banner</h4>
+          <ul>
+            <li>Pinned below chat header: a slim sage glass bar — "Studying: OS Revision · auto-closes in 4h." The "auto-closes" text is in star-dim. The topic is in t1.</li>
+            <li>Tap the bar to expand a small card: topic full text, session status, "Extend" and "Close" actions.</li>
+            <li>When 30min remain before auto-close: bar edge glows amber. No push notification — ambient signal only.</li>
+          </ul>
+        </div>
+        <div class="idea-col">
+          <h4>Novel idea — Shared Canvas (V1 lite version)</h4>
+          <ul>
+            <li>Inside an active study session: a "shared notes" button in the input bar. Tapping opens a shared plain-text scratchpad within the chat (not a separate app). Both users can type into it. Max 500 chars.</li>
+            <li>This is the V1 lite version — no rich formatting, no sync conflicts to resolve. Just a shared sticky note as a sub-surface of the thread.</li>
+            <li>Saved automatically. Visible to both parties in thread as a special bubble type.</li>
+          </ul>
+          <h4 style="margin-top:16px;">Session close states</h4>
+          <ul>
+            <li>Mutual close: both tap close → session banner fades out, thread reverts to standard Pool B sage style.</li>
+            <li>Auto-close: system sends a special system bubble — "Study session closed · OS Revision" — in sage, DM Mono, centered. Thread continues.</li>
+            <li>Rematch option: after close, a "Study again?" prompt appears as a system bubble with a single CTA. Optional, dismissable.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════ 08 AVATAR ═══════════════════ -->
+  <div class="section" id="avatar">
+    <div class="sec-tag"><span class="n">08</span> Avatar Surfaces (v1)</div>
+    <h2 class="sec-head">A constellation figure, <em>not a cartoon.</em></h2>
+    <p class="sec-lead">Connexa's avatar is not a 3D character model or a Bitmoji. It's an abstract identity marker — a constellation-derived figure that lives in chat bubbles and profile sub-surfaces. It supplements the real profile photo; it never replaces it.</p>
+
+    <div class="idea-card">
+      <div class="idea-card-head">
+        <div class="route">Global component · chat + profile · <span class="badge p0">P0</span></div>
+        <h3>The Constellation Figure</h3>
+        <p class="tagline">An SVG-based avatar built from the user's club constellation and zodiac — a unique geometric figure derived from their actual data, not a generic selection. Every user's avatar is literally different.</p>
+        <div class="badges"><span class="badge novel">Novel idea</span><span class="badge p0">P0 base</span><span class="badge p1">P1 polish</span></div>
+      </div>
+      <div class="idea-card-body">
+        <div class="idea-col">
+          <h4>Avatar generation concept</h4>
+          <ul>
+            <li>Input: user's club selection (1–4 clubs), zodiac sign, and nebula type. These deterministically generate a small set of star positions and connecting lines — a unique mini-constellation.</li>
+            <li>Rendered as a 48×48 SVG: 4–7 star nodes (dots), thin connecting lines between them, one "anchor" node slightly larger (representing their primary nebula).</li>
+            <li>Colour: tinted by nebula — technical = aqua, arts = rose, frequency = lavender, social = sage. The whole figure has a single hue.</li>
+            <li>A very subtle pulse animation on the anchor node (0.8s loop, opacity 0.7→1). Nothing else moves.</li>
+          </ul>
+          <h4 style="margin-top:16px;">Avatar placement surfaces</h4>
+          <ul>
+            <li>Chat bubbles: 24px circle beside their messages. Shows the constellation figure on dark glass disc background.</li>
+            <li>Profile sub-surfaces (info tab in discover): 48px, shown above their club chips.</li>
+            <li>Tea comments: 20px, replacing the generic user icon.</li>
+          </ul>
+        </div>
+        <div class="idea-col">
+          <h4>Creator / picker flow (settings)</h4>
+          <ul>
+            <li>User can view their generated avatar in settings. A "Regenerate" option allows picking from 3 algorithmic variants — same input data, different arrangement.</li>
+            <li>No custom upload — the generative origin is the feature. The avatar means something.</li>
+            <li>Optional: user can shift their "anchor nebula" — changing the primary colour hue and anchor node size.</li>
+          </ul>
+          <h4 style="margin-top:16px;">AI-assist path (P1)</h4>
+          <ul>
+            <li>When AI consent is on: the avatar gains a second layer — a faint outer ring with a tiny secondary constellation drawn from chat behavior signals. Only visible to the user themselves in settings.</li>
+            <li>This is a privacy-respecting "your signal has grown" indicator. Never shown to others.</li>
+          </ul>
+          <div class="motion-row" style="margin-top:12px;">
+            <div class="motion-chip">24px chat bubble</div>
+            <div class="motion-chip">48px profile</div>
+            <div class="motion-chip">SVG generative</div>
+            <div class="motion-chip">0.8s anchor pulse</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight gold">
+      <div class="insight-lbl">Why generative?</div>
+      <p>Every other dating app uses a photo or a generic cartoon avatar. Connexa's avatar is derived from who you actually are — your clubs, your zodiac, your nebula. Two users comparing avatars in a chat will notice they look different, and there's a real reason why. That's a conversation starter. It extends the constellation metaphor rather than breaking it.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════ 09 ROUTE REVEAL ═══════════════════ -->
+  <div class="section" id="route-reveal">
+    <div class="sec-tag"><span class="n">09</span> Route Reveal Card</div>
+    <h2 class="sec-head">Proximity, <em>earned.</em></h2>
+    <p class="sec-lead">The route reveal appears in the /matches page only after the AI conversation quality gate is crossed. It shows an approximate walking path between the two users' hostels — not exact location, not live tracking. A map of possibility, not surveillance.</p>
+
+    <div class="idea-card">
+      <div class="idea-card-head">
+        <div class="route">/matches · reveal card · <span class="badge p1">P1</span></div>
+        <h3>The Path Between</h3>
+        <p class="tagline">A hand-drawn-aesthetic route card that appears on the match detail surface after quality gate unlock. Shows a schematic campus path, not a real-time map. Poetic, not utilitarian.</p>
+        <div class="badges"><span class="badge novel">Novel idea</span><span class="badge p1">P1</span></div>
+      </div>
+      <div class="idea-card-body">
+        <div class="idea-col">
+          <h4>Card anatomy</h4>
+          <div class="anatomy">
+            <div class="anatomy-head">Route reveal card</div>
+            <div class="anatomy-zones">
+              <div class="anatomy-zone"><span class="zone-name">Lock state</span><span class="zone-desc">Before unlock: a glass card with a constellation-pattern background and the text "a path exists between you" in Cormorant italic. A faint lock icon. No ETA, no countdown. Just the potential.</span></div>
+              <div class="anatomy-zone"><span class="zone-name">Unlock moment</span><span class="zone-desc">Card animates: the lock dissolves, a thin SVG path draws itself across a schematic IIT Bombay campus map (simplified outlines only — not Google Maps). Duration 1.2s, hand-drawn stroke animation.</span></div>
+              <div class="anatomy-zone"><span class="zone-name">Route shown</span><span class="zone-desc">Two stars mark the hostel zones (approximate, not building-precise). A dashed SVG path connects them — styled like the constellation lines in discover. Distance shown as "~8 min walk" — approximate only.</span></div>
+              <div class="anatomy-zone"><span class="zone-name">Sub-label</span><span class="zone-desc">Below the map: "your conversations brought you here" in Cormorant italic t3. This is the quality gate acknowledgment — the app is crediting the conversation, not just the match.</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="idea-col">
+          <h4>Campus map aesthetic</h4>
+          <ul>
+            <li>The map is an SVG schematic — not a satellite map. Think architectural blueprint aesthetic: thin white lines on dark background, a few landmark labels in DM Mono (Gulmohar, Main Gate, Hostel Hill, Lake Shore).</li>
+            <li>The route line uses the same dashed line style as constellation connections in discover — the visual language is consistent.</li>
+            <li>The two endpoint stars pulse gently (same pulse as the origin dot in discover).</li>
+          </ul>
+          <h4 style="margin-top:16px;">Privacy surface</h4>
+          <ul>
+            <li>The map never shows real-time location. It shows hostel zones only — approximate. The precision is intentionally low.</li>
+            <li>A small "approximate location only" label in DM Mono t4 beneath the map. Transparent by design.</li>
+            <li>The card is visible only in the match detail view — not in the inbox or on any other surface.</li>
+          </ul>
+          <div class="motion-row" style="margin-top:12px;">
+            <div class="motion-chip">1.2s path draw</div>
+            <div class="motion-chip">SVG stroke animation</div>
+            <div class="motion-chip">lock dissolve 600ms</div>
+            <div class="motion-chip">endpoint star pulse</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════ 10 POLISH ═══════════════════ -->
+  <div class="section" id="polish">
+    <div class="sec-tag"><span class="n">10</span> Advanced Polish Layer</div>
+    <h2 class="sec-head">The details that make it <em>feel different.</em></h2>
+    <p class="sec-lead">The polish layer is a collection of cross-surface refinements that aren't a single screen — they're the difference between an app that works and an app that feels alive. These span prompt variants, icebreaker depth, and micro-interaction refinement.</p>
+
+    <div class="idea-card">
+      <div class="idea-card-head">
+        <div class="route">Cross-surface · deferred / V2 · <span class="badge p2">P2</span></div>
+        <h3>The Finishing Constellation</h3>
+        <p class="tagline">Seven ideas that elevate the experience once the P0 baseline is stable. Each is independent — they can be shipped in any order without dependencies.</p>
+        <div class="badges"><span class="badge p2">P2 deferred</span><span class="badge novel">Ideas</span></div>
+      </div>
+      <div class="idea-card-body">
+        <div class="idea-col">
+          <h4>01 — Prompt deep variants</h4>
+          <ul>
+            <li>When AI consent is on, the prompt pool on a user's profile adapts over time — not swapping out their answers, but surfacing different prompts as "highlights" depending on who's viewing.</li>
+            <li>Two people with overlapping interests see their most relevant shared-context prompt foregrounded.</li>
+          </ul>
+          <h4 style="margin-top:14px;">02 — Contextual icebreakers</h4>
+          <ul>
+            <li>When opening a chat for the first time, a single generated icebreaker appears as a system message: "You both marked Debating Society. Ask them: what's the last argument they changed their mind on?"</li>
+            <li>Not a template — a real question grounded in shared data. The user can dismiss it or tap to send it directly.</li>
+          </ul>
+          <h4 style="margin-top:14px;">03 — Spotify signal (P2+)</h4>
+          <ul>
+            <li>If Spotify connect is active: a "shared signal" card appears in the match detail — "you both listen to [artist]" or "your listening patterns cross at [genre]."</li>
+            <li>A small waveform visualizer (static, not live) shows music taste overlap as a shape — purely aesthetic.</li>
+          </ul>
+          <h4 style="margin-top:14px;">04 — Discover zoom levels</h4>
+          <ul>
+            <li>Pinch to zoom in the deep field canvas reveals progressively more detail — zooming in shows individual cluster names, zooming out shows constellation lines between related clusters.</li>
+            <li>Two galaxy clusters connected by a thin line = shared nebula/club overlap between two people.</li>
+          </ul>
+        </div>
+        <div class="idea-col">
+          <h4>05 — Match anniversary moment</h4>
+          <ul>
+            <li>On the 7-day anniversary of a match, a small ambient card appears in the thread — "seven days in orbit" — Cormorant italic, no action required. Just acknowledgment.</li>
+            <li>Not a push notification. Just a system bubble in the thread on day 7.</li>
+          </ul>
+          <h4 style="margin-top:14px;">06 — Micro-interaction refinements</h4>
+          <ul>
+            <li>All glass cards have a subtle specular highlight that follows touch position — a 1px light dot trails the finger within the card boundary.</li>
+            <li>Button press states: a soft inward glow (not a scale reduction) — the button absorbs the press rather than shrinking from it.</li>
+            <li>Scroll overscroll: a very faint star shimmer at the top of long lists when pulled past the top — same ambient as the landing page. The universe is at every edge.</li>
+          </ul>
+          <h4 style="margin-top:14px;">07 — Loading states as field fragments</h4>
+          <ul>
+            <li>All skeleton loading states use the same visual vocabulary as the deep field — small animated dots (not bars or rounded rectangles) that pulse and drift slightly. Every loading state looks like a piece of the discovery field.</li>
+            <li>This means the app never feels "broken" while loading — it feels like the signal is still arriving.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight">
+      <div class="insight-lbl">Design principle behind the polish layer</div>
+      <p>Every item in this layer has the same goal: make Connexa feel like it was designed for IIT Bombay specifically — not like a white-label dating app with a dark theme. The constellation vocabulary, the campus map, the derived avatars, the "seven days in orbit" moment — these are IIT-native ideas. That specificity is the product.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════ DECISION TABLE ═══════════════════ -->
+  <div class="section">
+    <div class="sec-tag"><span class="n">11</span> Build priority reference</div>
+    <h2 class="sec-head">All ten, <em>at a glance.</em></h2>
+    <p class="sec-lead">Quick reference for sequencing. Screens are listed in their natural build dependency order — not the numbering above.</p>
+
+    <div class="dtable">
+      <div class="drow head"><div class="dcell head-lbl">Screen</div><div class="dcell head-lbl">Key novel UI idea · Priority · Note</div></div>
+      <div class="drow"><div class="dcell key">/chat/[matchId] — split baseline</div><div class="dcell">Three atmospheric skins (rose/aqua/sage). Build this first — everything else in chat depends on it. <span class="badge p0">P0</span></div></div>
+      <div class="drow"><div class="dcell key">/chat — inbox metadata</div><div class="dcell">Intent-coloured thread dots + mode-state chips + filter pills. Extends existing list. <span class="badge p0">P0</span></div></div>
+      <div class="drow"><div class="dcell key">/chat/[matchId] — mode shift</div><div class="dcell">Proposal bubble in thread + receive card + atmosphere transition on accept. <span class="badge p0">P0</span></div></div>
+      <div class="drow"><div class="dcell key">/chat/[matchId] — study sub-mode</div><div class="dcell">Session initiation, active banner, shared notes tile, auto-close system bubble. Pool B only. <span class="badge p0">P0</span></div></div>
+      <div class="drow"><div class="dcell key">/tea</div><div class="dcell">Feed + composer sheet + heat bar + constellation reactions + cold tea treatment. <span class="badge p0">P0</span></div></div>
+      <div class="drow"><div class="dcell key">/settings — consent</div><div class="dcell">Signal footprint panel + AI consent scroll gate + language-first toggle design. <span class="badge p0">P0</span></div></div>
+      <div class="drow"><div class="dcell key">/discover — match mode</div><div class="dcell">HUD pill + preference sheet + orbit-line AI visual in field canvas. <span class="badge p0">P0</span></div></div>
+      <div class="drow"><div class="dcell key">Avatar component</div><div class="dcell">Generative SVG constellation figure, 24/48px variants, anchor-node pulse. Global. <span class="badge p0">P0</span></div></div>
+      <div class="drow"><div class="dcell key">/matches — route reveal</div><div class="dcell">Schematic campus SVG map + lock→reveal animation + earned-proximity framing. <span class="badge p1">P1</span></div></div>
+      <div class="drow"><div class="dcell key">Polish layer</div><div class="dcell">Icebreakers, prompt variants, specular glass, loading dots, Spotify. Ship individually. <span class="badge p2">P2</span></div></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ FOOTER ═══════════════════ -->
+  <div class="footer">
+    <div>
+      <div class="footer-brand">Connexa</div>
+      <div class="footer-tag">UI Ideas Blueprint · Screens 1–10 · P0–P2</div>
+    </div>
+    <div class="footer-note">
+      Screens covered: 10<br>
+      Novel ideas: 12<br>
+      Live screens excluded: Login, Onboarding, Discover<br>
+      Design language: Connexa DS v1 · constellation vocabulary<br>
+      IIT Bombay · 2025
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

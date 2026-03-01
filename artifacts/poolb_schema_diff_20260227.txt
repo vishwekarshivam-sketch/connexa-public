@@ -1,0 +1,97 @@
+Pool B staging schema diff
+timestamp_utc=2026-02-27T07:30:05Z
+
+[tables]
+OK table:study_pool_sessions
+OK table:study_session_checkpoints
+OK table:study_session_presence
+OK table:study_topic_lobbies
+OK table:study_lobby_memberships
+OK table:study_rematch_requests
+OK table:study_reliability
+
+[indexes]
+OK index:uq_study_pool_sessions_open_per_match
+OK index:idx_study_pool_sessions_match_created
+OK index:idx_study_pool_sessions_auto_close
+OK index:idx_study_session_checkpoints_session
+OK index:idx_study_session_presence_match
+OK index:uq_study_lobby_memberships_open_member
+OK index:idx_study_lobby_memberships_lobby_state
+OK index:idx_study_rematch_requests_match
+OK index:idx_study_reliability_score
+
+[triggers]
+OK trigger:trg_study_pool_sessions_set_updated_at
+OK trigger:trg_study_lobby_memberships_set_updated_at
+OK trigger:trg_study_reliability_set_updated_at
+OK trigger:trg_study_lobby_capacity
+
+[constraints]
+OK constraint:study_pool_sessions_topic_len
+OK constraint:study_pool_sessions_minutes_range
+OK constraint:study_pool_sessions_extend_minutes_range
+OK constraint:study_pool_sessions_status_check
+OK constraint:study_pool_sessions_scratchpad_len
+OK constraint:study_session_checkpoints_state
+OK constraint:study_session_checkpoints_slot_non_negative
+OK constraint:study_session_checkpoints_note_len
+OK constraint:study_session_presence_state
+OK constraint:study_topic_lobbies_topic_slug_len
+OK constraint:study_topic_lobbies_title_len
+OK constraint:study_topic_lobbies_capacity_range
+OK constraint:study_lobby_memberships_state
+OK constraint:study_rematch_requests_status
+OK constraint:study_reliability_non_negative
+OK constraint:study_reliability_score_range
+
+[rls enabled]
+table:study_lobby_memberships rls:ENABLED
+table:study_pool_sessions rls:ENABLED
+table:study_reliability rls:ENABLED
+table:study_rematch_requests rls:ENABLED
+table:study_session_checkpoints rls:ENABLED
+table:study_session_presence rls:ENABLED
+table:study_topic_lobbies rls:ENABLED
+
+[policies]
+OK policy:study_pool_sessions_select_participant
+OK policy:study_pool_sessions_insert_participant
+OK policy:study_pool_sessions_update_participant
+OK policy:study_session_checkpoints_select_participant
+OK policy:study_session_checkpoints_insert_self
+OK policy:study_session_presence_select_participant
+OK policy:study_session_presence_upsert_self
+OK policy:study_session_presence_update_self
+OK policy:study_topic_lobbies_select_authenticated
+OK policy:study_topic_lobbies_insert_authenticated
+OK policy:study_lobby_memberships_select_authenticated
+OK policy:study_lobby_memberships_insert_self
+OK policy:study_lobby_memberships_update_self
+OK policy:study_rematch_requests_select_participant
+OK policy:study_rematch_requests_insert_participant
+OK policy:study_reliability_select_authenticated
+OK policy:study_reliability_insert_self
+OK policy:study_reliability_update_self
+
+[unexpected study tables]
+
+[unexpected study indexes]
+study_lobby_memberships_pkey
+study_pool_sessions_pkey
+study_reliability_pkey
+study_rematch_requests_pkey
+study_session_checkpoints_pkey
+study_session_checkpoints_session_id_user_id_checkpoint_slo_key
+study_session_presence_match_id_user_id_key
+study_session_presence_pkey
+study_topic_lobbies_pkey
+study_topic_lobbies_topic_slug_key
+
+[unexpected study triggers]
+
+[unexpected study constraints]
+
+[unexpected study policies]
+missing_count=0
+rls_disabled_count=0

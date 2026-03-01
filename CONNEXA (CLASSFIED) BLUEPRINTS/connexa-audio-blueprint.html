@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Connexa · Audio & SFX Blueprint v1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --raised: #111114;
+    --lift: #17171c;
+    --t1: rgba(244,240,232,0.96);
+    --t2: rgba(244,240,232,0.72);
+    --t3: rgba(244,240,232,0.45);
+    --t4: rgba(244,240,232,0.22);
+    --star-gold: #e8c96a;
+    --star-warm: rgba(232,201,106,0.18);
+    --star-dim: rgba(232,201,106,0.4);
+    --jade: rgba(122,184,200,1);
+    --jade-dim: rgba(122,184,200,0.3);
+    --violet: rgba(168,159,212,1);
+    --violet-dim: rgba(168,159,212,0.25);
+    --ember: rgba(220,120,80,1);
+    --ember-dim: rgba(220,120,80,0.2);
+    --green-dim: rgba(100,200,130,0.2);
+    --green: rgba(100,200,130,1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--t2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 32px 120px; }
+
+  /* ── Hero ── */
+  .hero {
+    padding: 80px 0 64px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .hero-eye {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--star-dim);
+    margin-bottom: 20px;
+  }
+  h1.hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 72px;
+    font-weight: 400;
+    line-height: 0.92;
+    color: var(--t1);
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+  }
+  h1.hero-title em { color: var(--star-gold); font-style: italic; }
+  .hero-sub {
+    font-size: 15px;
+    color: var(--t3);
+    max-width: 560px;
+    line-height: 1.7;
+  }
+
+  /* ── Section ── */
+  .section { margin-top: 80px; }
+  .sec-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--star-dim);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sec-tag .n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px; height: 20px;
+    border: 1px solid rgba(232,201,106,0.2);
+    border-radius: 4px;
+    font-size: 9px;
+    color: var(--star-gold);
+  }
+  h2.sec-head {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 400;
+    line-height: 1.05;
+    color: var(--t1);
+    letter-spacing: -0.01em;
+    margin-bottom: 16px;
+  }
+  h2.sec-head em { color: var(--star-gold); font-style: italic; }
+  .sec-lead {
+    font-size: 14px;
+    color: var(--t3);
+    max-width: 640px;
+    margin-bottom: 36px;
+    line-height: 1.75;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    margin-top: 80px;
+  }
+
+  /* ── Philosophy Pillars ── */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 32px;
+  }
+  .pillar {
+    background: var(--lift);
+    padding: 28px 24px;
+  }
+  .pillar-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--star-dim);
+    letter-spacing: 0.15em;
+    margin-bottom: 12px;
+  }
+  .pillar-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    color: var(--t1);
+    font-style: italic;
+    margin-bottom: 8px;
+  }
+  .pillar-body { font-size: 12.5px; color: var(--t3); line-height: 1.7; }
+
+  /* ── Tone Palette ── */
+  .palette {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+    margin-top: 32px;
+  }
+  .tone-card {
+    background: var(--lift);
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .tone-swatch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .tone-freq {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .tone-hz {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--t4);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .tone-wave {
+    width: 60px; height: 24px;
+    opacity: 0.6;
+  }
+  .tone-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: var(--t1);
+    font-style: italic;
+    margin-bottom: 6px;
+  }
+  .tone-role {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--star-dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .tone-desc { font-size: 12px; color: var(--t3); line-height: 1.65; }
+  .tone-params {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .param {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    padding: 3px 8px;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 3px;
+    color: var(--t4);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── Architecture Block ── */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-top: 32px;
+  }
+  .arch-card {
+    background: var(--lift);
+    padding: 28px 24px;
+  }
+  .arch-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--star-dim);
+    margin-bottom: 12px;
+  }
+  .arch-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--t1);
+    margin-bottom: 10px;
+  }
+  .arch-body { font-size: 12px; color: var(--t3); line-height: 1.7; }
+  pre.code-block {
+    background: #0d0d10;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px;
+    padding: 16px 18px;
+    margin-top: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--t3);
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+  pre.code-block .k { color: var(--violet); }
+  pre.code-block .v { color: var(--star-gold); }
+  pre.code-block .s { color: var(--jade); }
+  pre.code-block .c { color: rgba(255,255,255,0.2); }
+
+  /* ── Screen Map ── */
+  .screen-map { margin-top: 32px; display: flex; flex-direction: column; gap: 2px; }
+  .sm-header {
+    display: grid;
+    grid-template-columns: 160px 80px 1fr 1fr;
+    gap: 1px;
+    background: rgba(255,255,255,0.04);
+  }
+  .sm-row {
+    display: grid;
+    grid-template-columns: 160px 80px 1fr 1fr;
+    gap: 1px;
+    background: rgba(255,255,255,0.04);
+  }
+  .sm-cell {
+    background: var(--lift);
+    padding: 18px 20px;
+  }
+  .sm-header .sm-cell {
+    background: var(--raised);
+    padding: 12px 20px;
+  }
+  .sm-screen-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    color: var(--t1);
+    font-style: italic;
+    margin-bottom: 3px;
+  }
+  .sm-route {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--t4);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .sm-tier {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+  .tier-micro { background: rgba(168,159,212,0.12); color: var(--violet); border: 1px solid rgba(168,159,212,0.2); }
+  .tier-fast  { background: rgba(122,184,200,0.12); color: var(--jade); border: 1px solid rgba(122,184,200,0.2); }
+  .tier-mid   { background: rgba(232,201,106,0.1); color: var(--star-gold); border: 1px solid rgba(232,201,106,0.2); }
+  .tier-slow  { background: rgba(220,120,80,0.12); color: var(--ember); border: 1px solid rgba(220,120,80,0.2); }
+  .tier-scene { background: rgba(100,200,130,0.1); color: var(--green); border: 1px solid rgba(100,200,130,0.2); }
+  .tier-ambient { background: rgba(255,255,255,0.05); color: var(--t3); border: 1px solid rgba(255,255,255,0.1); }
+
+  .sfx-item {
+    margin-bottom: 14px;
+  }
+  .sfx-trigger {
+    font-size: 12.5px;
+    color: var(--t2);
+    font-weight: 500;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sfx-desc { font-size: 11.5px; color: var(--t3); line-height: 1.6; }
+  .sfx-synth {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--star-dim);
+    margin-top: 4px;
+  }
+
+  .col-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--t4);
+  }
+
+  /* ── Future Screens ── */
+  .future-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 32px;
+  }
+  .future-card {
+    background: var(--lift);
+    padding: 24px;
+  }
+  .future-screen {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    color: var(--t1);
+    font-style: italic;
+    margin-bottom: 4px;
+  }
+  .future-route {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--t4);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .future-item {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: var(--t3);
+    align-items: flex-start;
+  }
+  .future-item .dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+
+  /* ── Mute System ── */
+  .mute-spec {
+    background: var(--lift);
+    padding: 28px 24px;
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  /* ── Hook Spec ── */
+  .hook-spec {
+    background: var(--lift);
+    padding: 28px 24px;
+    margin-top: 32px;
+  }
+
+  /* footer */
+  .footer {
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 44px 0 64px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-top: 80px;
+  }
+  .footer-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-style: italic;
+    color: var(--star-gold);
+  }
+  .footer-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--t4);
+    text-align: right;
+    line-height: 2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 720px) {
+    .palette { grid-template-columns: 1fr; }
+    .arch-grid { grid-template-columns: 1fr; }
+    .future-grid { grid-template-columns: 1fr; }
+    .sm-row, .sm-header { grid-template-columns: 1fr; }
+    .pillars { grid-template-columns: 1fr; }
+    .mute-spec { grid-template-columns: 1fr; }
+    h1.hero-title { font-size: 48px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eye">Connexa · Audio & SFX System · Blueprint v1.0</div>
+  <h1 class="hero-title">Sound<br><em>Design</em></h1>
+  <p class="hero-sub">
+    Complete audio specification for Connexa — synthesized via Web Audio API, no external files.
+    Covers every trigger point from Landing → Login → Onboarding (5 steps) → Discover → Chat → Matches → Settings.
+    Zero decorative sound. Every tone has intent.
+  </p>
+</div>
+
+
+<!-- 01: PHILOSOPHY -->
+<div class="section">
+  <div class="sec-tag"><span class="n">01</span> Audio Philosophy</div>
+  <h2 class="sec-head">Sound as <em>spatial memory</em></h2>
+  <p class="sec-lead">
+    Connexa's visual world is dark corridors and constellations — warm amber light, cold star-field depth, glass surfaces.
+    The audio must live in the same world. No UI-library clicks. No notification pings.
+    Think: observatory at 2am, footsteps on stone, a match strike in the dark.
+  </p>
+
+  <div class="pillars">
+    <div class="pillar">
+      <div class="pillar-num">01</div>
+      <div class="pillar-title">Spatial & Dark</div>
+      <div class="pillar-body">All sounds carry reverb tail. Short for micro-interactions, long for scene moments. The space around the sound is as important as the sound itself. The user should feel depth.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">02</div>
+      <div class="pillar-title">Warm Lows, Crystal Highs</div>
+      <div class="pillar-body">Low sine drones ground the experience (corridor warmth). High-frequency crystalline pings mark star moments. Never shrill. Mid-range is kept sparse — only for confirmation states.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">03</div>
+      <div class="pillar-title">Motion-Synced</div>
+      <div class="pillar-body">Every sound fires at the exact frame the visual animation begins. Micro (≤150ms) has no reverb. Fast (220ms) has 80ms tail. Scene (900ms) gets full 1.2s convolution reverb. Audio mirrors the motion tier system exactly.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider" />
+
+
+<!-- 02: TONE PALETTE -->
+<div class="section">
+  <div class="sec-tag"><span class="n">02</span> Tone Palette — 6 Core Primitives</div>
+  <h2 class="sec-head">The six <em>voices</em></h2>
+  <p class="sec-lead">
+    All sounds in Connexa are synthesized from six base primitives. Each maps to a visual metaphor from the design system.
+    Every SFX in the screen map is built by combining, layering, or modifying these.
+  </p>
+
+  <div class="palette">
+
+    <div class="tone-card">
+      <div class="tone-swatch">
+        <div class="tone-freq" style="color: var(--star-gold);">528</div>
+        <div class="tone-hz">Hz · Sine</div>
+        <svg class="tone-wave" viewBox="0 0 60 24">
+          <path d="M0,12 Q7.5,2 15,12 Q22.5,22 30,12 Q37.5,2 45,12 Q52.5,22 60,12" stroke="#e8c96a" stroke-width="1.5" fill="none"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tone-name">Star Tone</div>
+        <div class="tone-role">Star ignite · Photo upload · OTP success</div>
+        <div class="tone-desc">Clean sine at 528Hz (the "love frequency"). Pure, crystalline, celestial. Used for all star-ignite moments. Attack 0ms, decay to silence in 600ms. Slight pitch rise (+20 cents) on attack for shimmer.</div>
+        <div class="tone-params">
+          <span class="param">sine wave</span>
+          <span class="param">528 Hz</span>
+          <span class="param">attack: 0ms</span>
+          <span class="param">decay: 600ms</span>
+          <span class="param">reverb: 0.4</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tone-card">
+      <div class="tone-swatch">
+        <div class="tone-freq" style="color: var(--jade);">196</div>
+        <div class="tone-hz">Hz · Sine</div>
+        <svg class="tone-wave" viewBox="0 0 60 24">
+          <path d="M0,12 Q7.5,2 15,12 Q22.5,22 30,12 Q37.5,2 45,12 Q52.5,22 60,12" stroke="#7ab8c8" stroke-width="1.5" fill="none"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tone-name">Corridor Tone</div>
+        <div class="tone-role">Navigation · Page transitions · Back button</div>
+        <div class="tone-desc">Low G3 (196Hz) sine. The sound of a door opening down a stone corridor. Warm, grounded, directional. Short envelope — it marks movement without narrating it. Forward transitions play normal; back navigation plays reversed.</div>
+        <div class="tone-params">
+          <span class="param">sine wave</span>
+          <span class="param">196 Hz</span>
+          <span class="param">attack: 20ms</span>
+          <span class="param">decay: 280ms</span>
+          <span class="param">reverb: 0.6</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tone-card">
+      <div class="tone-swatch">
+        <div class="tone-freq" style="color: var(--violet);">880</div>
+        <div class="tone-hz">Hz · Triangle</div>
+        <svg class="tone-wave" viewBox="0 0 60 24">
+          <polyline points="0,12 10,2 20,22 30,2 40,22 50,2 60,12" stroke="#a89fd4" stroke-width="1.5" fill="none"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tone-name">Glass Tap</div>
+        <div class="tone-role">Button press · Chip select · Toggle on</div>
+        <div class="tone-desc">Triangle wave at 880Hz (A5). Mimics a finger tap on cold glass — sharp attack, immediate decay. The triangle waveform softens the harshness of a square wave while keeping crispness. Volume: 0.15 (subtle).</div>
+        <div class="tone-params">
+          <span class="param">triangle wave</span>
+          <span class="param">880 Hz</span>
+          <span class="param">attack: 0ms</span>
+          <span class="param">decay: 120ms</span>
+          <span class="param">reverb: 0.15</span>
+          <span class="param">gain: 0.15</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tone-card">
+      <div class="tone-swatch">
+        <div class="tone-freq" style="color: var(--ember);">220</div>
+        <div class="tone-hz">Hz · Sine+Sub</div>
+        <svg class="tone-wave" viewBox="0 0 60 24">
+          <path d="M0,12 Q7.5,4 15,12 Q22.5,20 30,12 Q37.5,4 45,12 Q52.5,20 60,12" stroke="#dc7850" stroke-width="1.5" fill="none"/>
+          <path d="M0,15 Q15,9 30,15 Q45,9 60,15" stroke="#dc785033" stroke-width="1" fill="none"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tone-name">Match Pulse</div>
+        <div class="tone-role">Match reveal · Mutual like · Constellation form</div>
+        <div class="tone-desc">Layered A2 (110Hz) + A3 (220Hz) sines. The deep resonant warmth of two stars aligning. Slow attack (80ms), long sustain (400ms), fade (600ms). This is the most emotional sound in the system — use only for match moments.</div>
+        <div class="tone-params">
+          <span class="param">sine × 2</span>
+          <span class="param">110 + 220 Hz</span>
+          <span class="param">attack: 80ms</span>
+          <span class="param">sustain: 400ms</span>
+          <span class="param">reverb: 1.2</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tone-card">
+      <div class="tone-swatch">
+        <div class="tone-freq" style="color: var(--t3);">440</div>
+        <div class="tone-hz">Hz · Noise</div>
+        <svg class="tone-wave" viewBox="0 0 60 24">
+          <path d="M0,12 L2,8 L4,16 L6,10 L8,14 L10,7 L12,17 L14,11 L16,15 L18,9 L20,13 L22,8 L24,16 L26,10 L28,14 L30,7 L32,18 L34,10 L36,15 L38,8 L40,16 L42,11 L44,14 L46,9 L48,15 L50,10 L52,16 L54,8 L56,14 L58,11 L60,12" stroke="rgba(244,240,232,0.45)" stroke-width="1" fill="none"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tone-name">Error Shake</div>
+        <div class="tone-role">Form error · Shake animation · Validation fail</div>
+        <div class="tone-desc">Filtered white noise burst (bandpass 300–600Hz). Short, 200ms. No musical pitch — it's dissonance, not a note. Matches the shake-x animation perfectly. Very low gain (0.08) so it doesn't startle.</div>
+        <div class="tone-params">
+          <span class="param">white noise</span>
+          <span class="param">bandpass 300–600 Hz</span>
+          <span class="param">attack: 0ms</span>
+          <span class="param">decay: 200ms</span>
+          <span class="param">gain: 0.08</span>
+          <span class="param">reverb: 0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tone-card">
+      <div class="tone-swatch">
+        <div class="tone-freq" style="color: var(--green);">∿∿∿</div>
+        <div class="tone-hz">Ambient · Loop</div>
+        <svg class="tone-wave" viewBox="0 0 60 24">
+          <path d="M0,12 Q4,10 8,12 Q12,14 16,12 Q20,10 24,12 Q28,14 32,12 Q36,10 40,12 Q44,14 48,12 Q52,10 56,12 Q58,13 60,12" stroke="rgba(100,200,130,0.7)" stroke-width="1.2" fill="none" opacity="0.5"/>
+          <path d="M0,12 Q6,8 12,12 Q18,16 24,12 Q30,8 36,12 Q42,16 48,12 Q54,8 60,12" stroke="rgba(100,200,130,0.4)" stroke-width="0.8" fill="none" opacity="0.4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tone-name">Star Shimmer</div>
+        <div class="tone-role">Ambient loop · Landing · Star field alive</div>
+        <div class="tone-desc">Two detuned oscillators (261Hz + 263Hz) creating a slow 2Hz beat frequency — an imperceptible shimmer that gives the star field a breathing quality. Gain: 0.03 (barely audible). Runs as a looping background node, paused when user scrolls away.</div>
+        <div class="tone-params">
+          <span class="param">sine × 2 detuned</span>
+          <span class="param">261 + 263 Hz</span>
+          <span class="param">gain: 0.03</span>
+          <span class="param">loop: ∞</span>
+          <span class="param">fade-in: 2s</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<hr class="divider" />
+
+
+<!-- 03: ARCHITECTURE -->
+<div class="section">
+  <div class="sec-tag"><span class="n">03</span> Architecture — useSFX Hook</div>
+  <h2 class="sec-head">One hook,<br><em>everywhere</em></h2>
+  <p class="sec-lead">
+    Single AudioContext shared across the app. A useSFX() hook exports named play functions.
+    Global mute state lives in localStorage + React context. AudioContext is initialized lazily on first user gesture (browser policy compliance).
+  </p>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-label">Context & Init</div>
+      <div class="arch-title">SFXProvider</div>
+      <div class="arch-body">Wraps the app at layout level. Holds one AudioContext, mute state, and a pre-built reverb ConvolverNode. Exposes playSound() and toggleMute().</div>
+      <pre class="code-block"><span class="c">// lib/sfx/SFXProvider.tsx</span>
+<span class="k">const</span> ctx = <span class="k">new</span> AudioContext()
+<span class="k">const</span> reverb = ctx.createConvolver()
+<span class="c">// impulse generated at init</span>
+
+<span class="c">// Global mute toggle</span>
+masterGain.gain.value = muted ? <span class="v">0</span> : <span class="v">1</span>
+
+<span class="c">// Lazy init on first tap</span>
+<span class="k">if</span> (ctx.state === <span class="s">'suspended'</span>) {
+  ctx.resume()
+}</pre>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-label">Hook API</div>
+      <div class="arch-title">useSFX()</div>
+      <div class="arch-body">Returns a sfx object with named functions. Each function is safe to call unconditionally — mute check is inside the hook. Tree-shakeable per sound if needed.</div>
+      <pre class="code-block"><span class="k">const</span> sfx = useSFX()
+
+<span class="c">// Micro tier</span>
+sfx.<span class="s">glassTap</span>()
+sfx.<span class="s">errorShake</span>()
+
+<span class="c">// Fast tier</span>
+sfx.<span class="s">chipSelect</span>()
+sfx.<span class="s">tabSwitch</span>()
+
+<span class="c">// Scene tier</span>
+sfx.<span class="s">matchReveal</span>()
+sfx.<span class="s">starIgnite</span>()
+
+<span class="c">// Ambient</span>
+sfx.<span class="s">ambientStart</span>()
+sfx.<span class="s">ambientStop</span>()</pre>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-label">Reverb Synthesis</div>
+      <div class="arch-title">Impulse Response Generator</div>
+      <div class="arch-body">Reverb is synthesized at init time from noise — no external IR files needed. Duration and decay control the room size per tier.</div>
+      <pre class="code-block"><span class="k">function</span> <span class="s">makeReverb</span>(ctx, secs, decay) {
+  <span class="k">const</span> len = ctx.sampleRate * secs
+  <span class="k">const</span> buf = ctx.createBuffer(<span class="v">2</span>, len, ctx.sampleRate)
+  <span class="k">for</span> (<span class="k">let</span> c = <span class="v">0</span>; c < <span class="v">2</span>; c++) {
+    <span class="k">const</span> d = buf.getChannelData(c)
+    <span class="k">for</span> (<span class="k">let</span> i = <span class="v">0</span>; i < len; i++) {
+      d[i] = (Math.random() * <span class="v">2</span> - <span class="v">1</span>)
+           * Math.pow(<span class="v">1</span> - i/len, decay)
+    }
+  }
+  <span class="k">return</span> buf
+}</pre>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-label">Mute System</div>
+      <div class="arch-title">Global Mute Toggle</div>
+      <div class="arch-body">Single master gain node. Mute state persisted in localStorage. UI: small icon in nav header (top-right). Smooth 200ms ramp to prevent click artifacts on toggle.</div>
+      <pre class="code-block"><span class="k">function</span> <span class="s">toggleMute</span>() {
+  <span class="k">const</span> target = muted ? <span class="v">1</span> : <span class="v">0</span>
+  masterGain.gain
+    .<span class="s">linearRampToValueAtTime</span>(
+      target,
+      ctx.currentTime + <span class="v">0.2</span>
+    )
+  localStorage.<span class="s">setItem</span>(
+    <span class="s">'cx-muted'</span>, !muted
+  )
+  setMuted(!muted)
+}</pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider" />
+
+
+<!-- 04: SCREEN MAP — PHASE 1 (BUILT) -->
+<div class="section">
+  <div class="sec-tag"><span class="n">04</span> Screen-by-Screen SFX Map — Phase 1</div>
+  <h2 class="sec-head">Landing → Onboarding<br><em>complete</em></h2>
+  <p class="sec-lead">Every trigger point for the 6 UIs already designed. Four columns: screen, motion tier (mirrors the DS), trigger event, and synthesizer spec.</p>
+
+  <div class="screen-map">
+
+    <!-- Header -->
+    <div class="sm-header">
+      <div class="sm-cell"><span class="col-label">Screen</span></div>
+      <div class="sm-cell"><span class="col-label">Tier</span></div>
+      <div class="sm-cell"><span class="col-label">Trigger Event</span></div>
+      <div class="sm-cell"><span class="col-label">Synth Spec</span></div>
+    </div>
+
+    <!-- ─── LANDING ─── -->
+    <div class="sm-row">
+      <div class="sm-cell">
+        <div class="sm-screen-name">Landing</div>
+        <div class="sm-route">/</div>
+      </div>
+      <div class="sm-cell"><span class="sm-tier tier-ambient">Ambient</span></div>
+      <div class="sm-cell">
+        <div class="sfx-item">
+          <div class="sfx-trigger">Page mounts — star field loads</div>
+          <div class="sfx-desc">Star Shimmer ambient node fades in over 2 seconds. Barely audible breathing under the star twinkle animation.</div>
+        </div>
+        <div class="sfx-item">
+          <div class="sfx-trigger">Page unmounts / navigate away</div>
+          <div class="sfx-desc">Ambient node fades out over 0.8s before route change.</div>
+        </div>
+      </div>
+      <div class="sm-cell">
+        <div class="sfx-synth">Primitive: Star Shimmer · 261+263Hz detuned sine · gain 0.03 · fade 2s</div>
+      </div>
+    </div>
+
+    <div class="sm-row">
+      <div class="sm-cell">
+        <div class="sm-screen-name">Landing</div>
+        <div class="sm-route">/</div>
+      </div>
+      <div class="sm-cell"><span class="sm-tier tier-mid">Mid · 380ms</span></div>
+      <div class="sm-cell">
+        <div class="sfx-item">
+          <div class="sfx-trigger">CTA button tap — "Get Started"</div>
+          <div class="sfx-desc">Ripple-out animation fires simultaneously. A Corridor Tone plays — the sound of stepping through a door. Forward motion, warm, not aggressive.</div>
+        </div>
+      </div>
+      <div class="sm-cell">
+        <div class="sfx-synth">Primitive: Corridor Tone · 196Hz sine · attack 20ms · decay 280ms · reverb 0.6 wet</div>
+      </div>
+    </div>
+
+    <!-- ─── LOGIN ─── -->
+    <div class="sm-row">
+      <div class="sm-cell">
+        <div class="sm-screen-name">Login</div>
+        <div class="sm-route">/login</div>
+      </div>
+      <div class="sm-cell"><span class="sm-tier tier-fast">Fast · 220ms</span></div>
+      <div class="sm-cell">
+        <div class="sfx-item">
+          <div class="sfx-trigger">Tab switch — Login ↔ Register</div>
+          <div class="sfx-desc">The sliding pill animation. A soft Glass Tap at reduced gain — directional: Register tab plays at 880Hz, Login tab at 820Hz so they feel distinct.</div>
+        </div>
+        <div class="sfx-item">
+          <div class="sfx-trigger">Input focus — email/OTP fields</div>
+          <div class="sfx-desc">Very subtle Glass Tap at 0.08 gain. Gold glow ring appears simultaneously. Just enough to confirm the field is active.</div>
+        </div>
+      </div>
+      <div class="sm-cell">
+        <div class="sfx-synth">Primitive: Glass Tap · triangle 880Hz (register) / 820Hz (login) · decay 120ms · gain 0.12</div>
+        <br/>
+        <div class="sfx-synth">Input focus: Glass Tap · 660Hz · gain 0.06 · no reverb</div>
+      </div>
+    </div>
+
+    <div class="sm-row">
+      <div class="sm-cell">
+        <div class="sm-screen-name">Login</div>
+        <div class="sm-route">/login</div>
+      </div>
+      <div class="sm-cell"><span class="sm-tier tier-slow">Slow · 600ms</span></div>
+      <div class="sm-cell">
+        <div class="sfx-item">
+          <div class="sfx-trigger">OTP send — button "SEND OTP" → "Sending…"</div>
+          <div class="sfx-desc">Glass Tap fires on button press (micro). Then on success — Star Tone plays as the star ignites in the corner. The pitch briefly rises 20 cents then settles.</div>
+        </div>
+        <div class="sfx-item">
+          <div class="sfx-trigger">OTP verified — authenticated, routing to onboarding</div>
+          <div class="sfx-desc">Full Star Tone (528Hz) + Corridor Tone layered at lower gain. Star confirmed, door opens. The most important login moment.</div>
+        </div>
+      </div>
+      <div class="sm-cell">
+        <div class="sfx-synth">OTP send: Glass Tap 880Hz → Star Tone 528Hz (+20¢ pitch slide) · 600ms total</div>
+        <br/>
+        <div class="sfx-synth">OTP verified: Star Tone 528Hz + Corridor 196Hz · layered · reverb 0.8 wet</div>
+      </div>
+    </div>
+
+    <div class="sm-row">
+      <div class="sm-cell">
+        <div class="sm-screen-name">Login</div>
+        <div class="sm-route">/login</div>
+      </div>
+      <div class="sm-cell"><span class="sm-tier tier-micro">Micro · 120ms</span></div>
+      <div class="sm-cell">
+        <div class="sfx-item">
+          <div class="sfx-trigger">Form error — invalid email / wrong OTP / shake animation</div>
+          <div class="sfx-desc">Error Shake (filtered noise) fires at exactly frame 0 of the shake-x CSS animation. No pitch, no reverb. Dissonance, not music.</div>
+        </div>
+      </div>
+      <div class="sm-cell">
+        <div class="sfx-synth">Primitive: Error Shake · white noise bandpass 300–600Hz · 200ms · gain 0.08</div>
+      </div>
+    </div>
+
+    <!-- ─── ONBOARDING IDENTITY ─── -->
+    <div class="sm-row">
+      <div class="sm-cell">
+        <div class="sm-screen-name">Identity</div>
+        <div class="sm-route">/onboarding/identity</div>
+      </div>
+      <div class="sm-cell"><span class="sm-tier tier-fast">Fast · 220ms</span></div>
+      <div class="sm-cell">
+        <div class="sfx-item">
+          <div class="sfx-trigger">Interest chip tap — select / deselect</div>
+          <div class="sfx-desc">Select: Glass Tap 880Hz. Deselect: Glass Tap 660Hz (lower = "removing"). The chip's spring scale animation is paired to the tap sound. Max 4 rapid-fire taps register (debounced 80ms).</div>
+        </div>
+        <div class="sfx-item">
+          <div class="sfx-trigger">Zodiac auto-derives from DOB input</div>
+          <div class="sfx-desc">Single Star Tone at 0.3 gain — not the full ignite, just a shimmer. The constellation placeholder on screen glows simultaneously.</div>
+        </div>
+      </div>
+      <div class="sm-cell">
+        <div class="sfx-synth">Chip select: Glass Tap · 880Hz (on) / 660Hz (off) · triangle · decay 120ms</div>
+        <br/>
+        <div class="sfx-synth">Zodiac derive: Star Tone · 528Hz · gain 0.3 · 400ms envelope</div>
+      </div>
+    </div>
+
+    <div class="sm-row">
+      <div class="sm-cell">
+        <div class="sm-screen-name">Identity</div>
+        <div class="sm-route">/onboarding/identity</div>
+      </div>
+      <div class="sm-cell"><span class="sm-tier tier-slow">Slow · 600ms</span></div>
+      <div class="sm-cell">
+        <div class="sfx-item">
+          <div class="sfx-trigger">Step complete → "Continue" → route to photos</div>
+          <div class="sfx-desc">Star Tone (full 600ms) + Corridor Tone. Onboarding step completion is always a paired sound — star (achievement) + corridor (forward movement).</div>
+        </div>
+      </div>
+      <div class="sm-cell">
+        <div class="sfx-synth">Star Tone 528Hz full + Corridor 196Hz · reverb 0.5 · sequential (corridor fires 200ms after star)</div>
+      </div>
+    </div>
+
+    <!-- ─── ONBOARDING PHOTOS ─── -->
+    <div class="sm-row">
+      <div class="sm-cell">
+        <div class="sm-screen-name">Photos</div>
+        <div class="sm-route">/onboarding/photos</div>
+      </div>
+      <div class="sm-cell"><span class="sm-tier tier-scene">Scene · 900ms</span></div>
+      <div class="sm-cell">
+        <div class="sfx-item">
+          <div class="sfx-trigger">Photo upload success — star-ignite animation fires</div>
+          <div class="sfx-desc">The centrepiece SFX of onboarding. Star Tone at full gain with long reverb tail. The crystalline ping lands as the star scales 0.4→1.15→1. A second, quieter Star Tone at an octave up (1056Hz) fires 200ms later — like an echo in the observatory.</div>
+        </div>
+      </div>
+      <div class="sm-cell">
+        <div class="sfx-synth">Star Tone 528Hz · gain 0.7 · reverb 1.0 wet<br/>+200ms delay: Star Tone 1056Hz · gain 0.25 · reverb 0.8<br/>Total duration: ~900ms</div>
+      </div>
+    </div>
+
+    <div class="sm-row">
+      <div class="sm-cell">
+        <div class="sm-screen-name">Photos</div>
+        <div class="sm-route">/onboarding/photos</div>
+      </div>
+      <div class="sm-cell"><span class="sm-tier tier-micro">Micro · 120ms</span></div>
+      <div class="sm-cell">
+        <div class="sfx-item">
+          <div class="sfx-trigger">Drag photo to reorder slots</div>
+          <div class="sfx-desc">On drag-start: very quiet Glass Tap (0.06 gain). On drop/settle: Glass Tap at normal gain (0.15). The lift-and-land feel.</div>
+        </div>
+        <div class="sfx-item">
+          <div class="sfx-trigger">Delete/remove photo</div>
+          <div class="sfx-desc">Error Shake at half gain (0.04) — not an error, but a "removal" feel. No reverb. Quick.</div>
+        </div>
+      </div>
+      <div class="sm-cell">
+        <div class="sfx-synth">Drag start: Glass Tap 880Hz · gain 0.06<br/>Drop settle: Glass Tap 880Hz · gain 0.15<br/>Remove: Noise burst · gain 0.04 · 100ms</div>
+      </div>
+    </div>
+
+    <!-- ─── ONBOARDING PROMPTS ─── -->
+    <div class="sm-row">
+      <div class="sm-cell">
+        <div class="sm-screen-name">Prompts</div>
+        <div class="sm-route">/onboarding/prompts</div>
+      </div>
+      <div class="sm-cell"><span class="sm-tier tier-mid">Mid · 380ms</span></div>
+      <div class="sm-cell">
+        <div class="sfx-item">
+          <div class="sfx-trigger">Prompt card expand / accordion open</div>
+          <div class="sfx-desc">Corridor Tone at reduced gain (0.3) — the slide-up sheet animation. The prompt opening is an exploration, like opening a door. No reverb, very short.</div>
+        </div>
+        <div class="sfx-item">
+          <div class="sfx-trigger">Prompt response typed — character 1 focus</div>
+          <div class="sfx-desc">Single Glass Tap on first keystroke only (not every character — never typewriter sounds). Marks intent to answer.</div>
+        </div>
+        <div class="sfx-item">
+          <div class="sfx-trigger">All 3 prompts filled → "Continue"</div>
+          <div class="sfx-desc">Star Tone (full) + Corridor Tone paired. The triple prompt completion is significant — same weight as identity step complete.</div>
+        </div>
+      </div>
+      <div class="sm-cell">
+        <div class="sfx-synth">Expand: Corridor 196Hz · gain 0.3 · decay 200ms · no reverb<br/>Focus: Glass Tap 660Hz · gain 0.06 · once per prompt<br/>Continue: Star 528Hz + Corridor 196Hz layered</div>
+      </div>
+    </div>
+
+    <!-- ─── ONBOARDING CURRICULARS ─── -->
+    <div class="sm-row">
+      <div class="sm-cell">
+        <div class="sm-screen-name">Curriculars</div>
+        <div class="sm-route">/onboarding/curriculars</div>
+      </div>
+      <div class="sm-cell"><span class="sm-tier tier-fast">Fast · 220ms</span></div>
+      <div class="sm-cell">
+        <div class="sfx-item">
+          <div class="sfx-trigger">Nebula tab switch — Technical / Arts / Frequency / Social</div>
+          <div class="sfx-desc">Each tab has its own pitch. Technical: 880Hz (high, precise). Arts: 740Hz (warm). Frequency: 988Hz (musical high note, fitting). Social: 659Hz (open, round).</div>
+        </div>
+        <div class="sfx-item">
+          <div class="sfx-trigger">Club chip select — add to constellation tray</div>
+          <div class="sfx-desc">Glass Tap 880Hz. Additionally: a faint Star Tone at 0.1 gain fires as the club star appears in the tray — a micro star-ignite for each club added.</div>
+        </div>
+        <div class="sfx-item">
+          <div class="sfx-trigger">Club chip deselect — remove from tray</div>
+          <div class="sfx-desc">Glass Tap 660Hz (lower pitch = removal). The tray star slot empties simultaneously.</div>
+        </div>
+        <div class="sfx-item">
+          <div class="sfx-trigger">Field Activity select — NSO / NCC / NSS chips</div>
+          <div class="sfx-desc">Glass Tap at 820Hz + very short Corridor Tone at 0.2 gain. Field selection is more significant than club — it gets a paired sound.</div>
+        </div>
+      </div>
+      <div class="sm-cell">
+        <div class="sfx-synth">Tab Technical: 880Hz · Arts: 740Hz · Frequency: 988Hz · Social: 659Hz<br/>Club add: Glass Tap 880Hz + Star Tone 528Hz at gain 0.1<br/>Club remove: Glass Tap 660Hz<br/>Field select: Glass Tap 820Hz + Corridor 196Hz gain 0.2</div>
+      </div>
+    </div>
+
+    <div class="sm-row">
+      <div class="sm-cell">
+        <div class="sm-screen-name">Curriculars</div>
+        <div class="sm-route">/onboarding/curriculars</div>
+      </div>
+      <div class="sm-cell"><span class="sm-tier tier-scene">Scene · 900ms</span></div>
+      <div class="sm-cell">
+        <div class="sfx-item">
+          <div class="sfx-trigger">Orbit animation fires — constellation map reveals</div>
+          <div class="sfx-desc">The biggest moment in onboarding after photo upload. Three-part sequence: (1) Flash burst → Error-noise-shaped texture at 0.15 gain (the visual burst maps to this). (2) 400ms silence. (3) Match Pulse — the deep A2+A3 layered sine plays as the star map constellation draws. This is the only moment the Match Pulse plays outside of an actual match.</div>
+        </div>
+      </div>
+      <div class="sm-cell">
+        <div class="sfx-synth">Burst (0ms): filtered noise 200–800Hz · gain 0.15 · 120ms<br/>Silence: 400ms<br/>Constellation (520ms): Match Pulse 110+220Hz · attack 80ms · sustain 400ms · reverb 1.2</div>
+      </div>
+    </div>
+
+    <!-- ─── ONBOARDING CAMPUS ─── -->
+    <div class="sm-row">
+      <div class="sm-cell">
+        <div class="sm-screen-name">Campus</div>
+        <div class="sm-route">/onboarding/campus</div>
+      </div>
+      <div class="sm-cell"><span class="sm-tier tier-fast">Fast · 220ms</span></div>
+      <div class="sm-cell">
+        <div class="sfx-item">
+          <div class="sfx-trigger">Hostel pin tap on map</div>
+          <div class="sfx-desc">Glass Tap 880Hz. As the hostel constellation pattern appears around the pin, a micro Star Tone (528Hz, gain 0.08) plays — quiet star-draw sound.</div>
+        </div>
+        <div class="sfx-item">
+          <div class="sfx-trigger">Zone switch — Hostel Hill / North Campus / Lake Shore / Outpost</div>
+          <div class="sfx-desc">Each zone has a distinct pitch. Hill: 440Hz (grounded). North: 523Hz. Shore: 587Hz (higher, open — like lake space). Outpost: 370Hz (remote, low).</div>
+        </div>
+        <div class="sfx-item">
+          <div class="sfx-trigger">Department pill select</div>
+          <div class="sfx-desc">Glass Tap at standard 880Hz · gain 0.12. Deselect: 660Hz.</div>
+        </div>
+      </div>
+      <div class="sm-cell">
+        <div class="sfx-synth">Hostel pin: Glass Tap 880Hz + Star Tone 528Hz gain 0.08<br/>Hill: 440Hz · North: 523Hz · Shore: 587Hz · Outpost: 370Hz<br/>Dept pill: Glass Tap 880Hz (select) / 660Hz (deselect)</div>
+      </div>
+    </div>
+
+    <div class="sm-row">
+      <div class="sm-cell">
+        <div class="sm-screen-name">Campus</div>
+        <div class="sm-route">/onboarding/campus</div>
+      </div>
+      <div class="sm-cell"><span class="sm-tier tier-slow">Slow · 600ms</span></div>
+      <div class="sm-cell">
+        <div class="sfx-item">
+          <div class="sfx-trigger">Onboarding complete → "Enter Connexa" final CTA</div>
+          <div class="sfx-desc">The final moment of onboarding. Full three-part sequence: Star Tone (full, 528Hz) + Corridor Tone (forward, 196Hz) + a long reverb tail (1.5s decay). This is the "door opening onto the campus universe" moment. Once only, never repeated.</div>
+        </div>
+      </div>
+      <div class="sm-cell">
+        <div class="sfx-synth">Star Tone 528Hz · gain 0.8 · reverb 1.5 wet<br/>+100ms: Corridor 196Hz · gain 0.5 · reverb 1.0<br/>Master gain ramps down over 1.5s after (fade to silence before home loads)</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<hr class="divider" />
+
+
+<!-- 05: FUTURE SCREENS -->
+<div class="section">
+  <div class="sec-tag"><span class="n">05</span> Future Screens — Audio Intentions</div>
+  <h2 class="sec-head">Discover · Chat · Matches<br><em>Settings</em></h2>
+  <p class="sec-lead">
+    Pre-designed audio intentions for the next phase of UIs. Not yet implemented — this is the specification to build against.
+    Same primitive vocabulary, same motion-tier mapping.
+  </p>
+
+  <div class="future-grid">
+
+    <div class="future-card">
+      <div class="future-screen">Discover</div>
+      <div class="future-route">/discover</div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--violet);"></div>
+        <div><strong style="color:var(--t2);">Card swipe / like</strong> — Glass Tap 880Hz (right/like). Glass Tap 660Hz (skip). No sound on pure scroll.</div>
+      </div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--star-gold);"></div>
+        <div><strong style="color:var(--t2);">Filter panel open</strong> — Corridor Tone 196Hz at 0.3 gain as the sheet slides up.</div>
+      </div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--jade);"></div>
+        <div><strong style="color:var(--t2);">Pool switch A → B</strong> — Tab sounds at distinct pitches. Pool A (dating): 528Hz (warmer). Pool B (study): 660Hz (precise).</div>
+      </div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--green);"></div>
+        <div><strong style="color:var(--t2);">Compatibility suggestions appear</strong> — Ambient Star Shimmer fades in briefly (1.5s loop) as cards load. Then fades.</div>
+      </div>
+    </div>
+
+    <div class="future-card">
+      <div class="future-screen">Matches</div>
+      <div class="future-route">/matches</div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--green);"></div>
+        <div><strong style="color:var(--t2);">Match reveal / mutual like</strong> — Full Match Pulse (110+220Hz, 900ms) with max reverb 1.2. THE centrepiece moment of the entire app. Fires once per match, never repeated for same match.</div>
+      </div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--star-gold);"></div>
+        <div><strong style="color:var(--t2);">Constellation draw</strong> — As the SVG line-draw animation fires, a Star Tone at 0.2 gain plays. Sustained for the full 900ms draw duration.</div>
+      </div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--ember);"></div>
+        <div><strong style="color:var(--t2);">Match closed / ended</strong> — Error Shake at very low gain (0.05). Not punishing — just a quiet acknowledgment. Then silence.</div>
+      </div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--violet);"></div>
+        <div><strong style="color:var(--t2);">Freeze window active</strong> — Ambient Star Shimmer at 0.02 gain (even quieter than usual). Signals a "waiting" state.</div>
+      </div>
+    </div>
+
+    <div class="future-card">
+      <div class="future-screen">Chat</div>
+      <div class="future-route">/chat/[id]</div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--violet);"></div>
+        <div><strong style="color:var(--t2);">Message sent</strong> — Glass Tap 880Hz at 0.1 gain (softer than normal). Messages should feel light, not punctuated.</div>
+      </div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--jade);"></div>
+        <div><strong style="color:var(--t2);">Message received</strong> — Star Tone 528Hz at 0.15 gain with short reverb (0.3 wet). Distinct from sent — someone else's voice arriving.</div>
+      </div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--star-gold);"></div>
+        <div><strong style="color:var(--t2);">First message ever</strong> — Match Pulse at 0.4 gain (first words to a new match). Once per match thread only.</div>
+      </div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--ember);"></div>
+        <div><strong style="color:var(--t2);">Close match modal opens</strong> — Corridor Tone at 0.4 gain, reversed playback (exits feel different from entrances). Signals finality.</div>
+      </div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--t3);"></div>
+        <div><strong style="color:var(--t2);">Typing indicator appears</strong> — No sound. Purely visual. Never sound typing states — too intrusive.</div>
+      </div>
+    </div>
+
+    <div class="future-card">
+      <div class="future-screen">Settings</div>
+      <div class="future-route">/settings</div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--violet);"></div>
+        <div><strong style="color:var(--t2);">Toggle switch (visibility, dept mask)</strong> — Glass Tap 880Hz (on) / 660Hz (off). Standard. The visual spring matches the sound.</div>
+      </div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--star-gold);"></div>
+        <div><strong style="color:var(--t2);">Mute toggle (the SFX mute itself)</strong> — Last sound before mute: Glass Tap at normal gain. First sound after unmute: Glass Tap at normal gain. Clean transition.</div>
+      </div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--t3);"></div>
+        <div><strong style="color:var(--t2);">Delete account confirm</strong> — Error Shake at 0.12 (louder than usual). This is intentional friction — the user should feel the weight of this action.</div>
+      </div>
+    </div>
+
+    <div class="future-card">
+      <div class="future-screen">Profile</div>
+      <div class="future-route">/profile</div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--star-gold);"></div>
+        <div><strong style="color:var(--t2);">Photo tap / expand</strong> — Star Tone 528Hz at 0.2 gain as the image scales up. The star-ignite moment in miniature.</div>
+      </div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--jade);"></div>
+        <div><strong style="color:var(--t2);">Prompt card expand</strong> — Corridor Tone 196Hz at 0.3 gain. Exploration = corridor sound.</div>
+      </div>
+    </div>
+
+    <div class="future-card">
+      <div class="future-screen">Re-login</div>
+      <div class="future-route">/ (returning user)</div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--green);"></div>
+        <div><strong style="color:var(--t2);">Corridor bulb warm-up animation</strong> — Bulb warm-up is the scene-level animation (900ms). Audio: Corridor Tone starting at 0.1 gain, slowly ramping to 0.6 over 900ms. Like a light humming to life. The most cinematic non-match sound.</div>
+      </div>
+      <div class="future-item">
+        <div class="dot" style="background: var(--star-gold);"></div>
+        <div><strong style="color:var(--t2);">Auth confirmed, home loads</strong> — Star Shimmer ambient fades in (as always on Landing). No extra sound — the warm-up was the moment.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<hr class="divider" />
+
+
+<!-- 06: RULES -->
+<div class="section">
+  <div class="sec-tag"><span class="n">06</span> Rules & Constraints</div>
+  <h2 class="sec-head">What <em>never</em><br>gets a sound</h2>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-label">Silent by Design</div>
+      <div class="arch-title">Zero-sound interactions</div>
+      <div class="arch-body">
+        These interactions are intentionally silent. Adding sound would be noise pollution:<br/><br/>
+        · Scroll / pan on any screen<br/>
+        · Typing characters (every keystroke)<br/>
+        · Loading skeletons / spinner states<br/>
+        · Typing indicator in chat<br/>
+        · Hover states (desktop — these are not interactions)<br/>
+        · Progress bar advancing<br/>
+        · Toast notification appearing (visual-only)<br/>
+        · Step dots updating in onboarding stepper<br/>
+        · Auto-focus events triggered by code (not user)
+      </div>
+    </div>
+    <div class="arch-card">
+      <div class="arch-label">Volume Hierarchy</div>
+      <div class="arch-title">Gain levels by importance</div>
+      <div class="arch-body">
+        All gains are relative to a master gain of 1.0.<br/><br/>
+        <strong style="color:var(--t1);">Scene (0.7–0.8)</strong> — Match reveal, orbit animation, onboarding complete<br/><br/>
+        <strong style="color:var(--t1);">Slow (0.5–0.6)</strong> — Star ignite on photo, OTP success, step complete<br/><br/>
+        <strong style="color:var(--t1);">Mid (0.3–0.4)</strong> — Page transitions, sheet open, CTA taps<br/><br/>
+        <strong style="color:var(--t1);">Fast (0.12–0.2)</strong> — Chip/tab/toggle selection<br/><br/>
+        <strong style="color:var(--t1);">Micro (0.06–0.10)</strong> — Input focus, drag, secondary taps
+      </div>
+    </div>
+    <div class="arch-card">
+      <div class="arch-label">Debounce Rules</div>
+      <div class="arch-title">Prevent audio spam</div>
+      <div class="arch-body">
+        · Glass Tap: 80ms debounce (rapid chip toggling won't create noise)<br/>
+        · Corridor Tone: 300ms debounce (back button spam)<br/>
+        · Star Tone: No debounce (rare events, not spammable)<br/>
+        · Match Pulse: Once per match ID (stored in ref, never repeats)<br/>
+        · Ambient: Singleton node — cannot create duplicates<br/>
+        · Error Shake: 500ms debounce (prevents rapid error retry sounds)
+      </div>
+    </div>
+    <div class="arch-card">
+      <div class="arch-label">Browser Policy</div>
+      <div class="arch-title">AudioContext lifecycle</div>
+      <div class="arch-body">
+        · AudioContext must be created/resumed on first user gesture<br/>
+        · SFXProvider listens for first click/touch, then calls ctx.resume()<br/>
+        · Context is never closed — suspended when tab is backgrounded<br/>
+        · visibilitychange event: suspend on hidden, resume on visible<br/>
+        · If ctx.state === 'running' check before every playSound call<br/>
+        · iOS Safari: requires explicit AudioContext.resume() on every interaction until first sound plays successfully
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider" />
+
+<!-- 07: IMPLEMENTATION ORDER -->
+<div class="section">
+  <div class="sec-tag"><span class="n">07</span> Implementation Order</div>
+  <h2 class="sec-head">Build sequence<br><em>priority</em></h2>
+  <p class="sec-lead">Build in this order. Each phase is shippable independently.</p>
+
+  <div class="screen-map">
+    <div class="sm-header">
+      <div class="sm-cell" style="grid-column: 1/2;"><span class="col-label">Phase</span></div>
+      <div class="sm-cell"><span class="col-label">Deliverable</span></div>
+      <div class="sm-cell"><span class="col-label">Covers</span></div>
+      <div class="sm-cell"><span class="col-label">Primitives Needed</span></div>
+    </div>
+    <div class="sm-row">
+      <div class="sm-cell" style="font-family: 'DM Mono', monospace; font-size: 11px; color: var(--star-gold);">Phase 1</div>
+      <div class="sm-cell" style="font-size:12px; color: var(--t2);">useSFX hook + SFXProvider + mute system</div>
+      <div class="sm-cell" style="font-size:12px; color: var(--t3);">Infrastructure only. No sounds yet. Mute toggle in nav.</div>
+      <div class="sm-cell" style="font-size:12px; color: var(--t3);">AudioContext · masterGain · reverb generator · localStorage</div>
+    </div>
+    <div class="sm-row">
+      <div class="sm-cell" style="font-family: 'DM Mono', monospace; font-size: 11px; color: var(--star-gold);">Phase 2</div>
+      <div class="sm-cell" style="font-size:12px; color: var(--t2);">All 6 primitives synthesized + Glass Tap wired to all chips/buttons</div>
+      <div class="sm-cell" style="font-size:12px; color: var(--t3);">Every tap in the app now has feedback. Login, identity, curriculars, campus.</div>
+      <div class="sm-cell" style="font-size:12px; color: var(--t3);">Glass Tap · Error Shake · Corridor Tone</div>
+    </div>
+    <div class="sm-row">
+      <div class="sm-cell" style="font-family: 'DM Mono', monospace; font-size: 11px; color: var(--star-gold);">Phase 3</div>
+      <div class="sm-cell" style="font-size:12px; color: var(--t2);">Star Tone wired — OTP success, photo upload, step completions</div>
+      <div class="sm-cell" style="font-size:12px; color: var(--t3);">All emotional onboarding moments now have audio. The app starts to feel alive.</div>
+      <div class="sm-cell" style="font-size:12px; color: var(--t3);">Star Tone · Star Shimmer ambient</div>
+    </div>
+    <div class="sm-row">
+      <div class="sm-cell" style="font-family: 'DM Mono', monospace; font-size: 11px; color: var(--star-gold);">Phase 4</div>
+      <div class="sm-cell" style="font-size:12px; color: var(--t2);">Scene sounds — orbit animation, onboarding complete, re-login bulb</div>
+      <div class="sm-cell" style="font-size:12px; color: var(--t3);">The cinematic moments. Three-part sequences. Match Pulse first appearance.</div>
+      <div class="sm-cell" style="font-size:12px; color: var(--t3);">Match Pulse · layered sequences · reverb long tail</div>
+    </div>
+    <div class="sm-row">
+      <div class="sm-cell" style="font-family: 'DM Mono', monospace; font-size: 11px; color: var(--star-gold);">Phase 5</div>
+      <div class="sm-cell" style="font-size:12px; color: var(--t2);">Discover / Matches / Chat / Settings audio</div>
+      <div class="sm-cell" style="font-size:12px; color: var(--t3);">Future screens. Match reveal gets the full Match Pulse treatment. Chat gets message sounds.</div>
+      <div class="sm-cell" style="font-size:12px; color: var(--t3);">All 6 primitives. Per-match deduplication logic.</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- FOOTER -->
+<div class="footer">
+  <div>
+    <div class="footer-brand">connexa</div>
+    <div style="font-family: 'DM Mono', monospace; font-size: 9px; color: var(--t4); letter-spacing: 0.2em; text-transform: uppercase; margin-top: 4px;">Audio & SFX Blueprint v1.0</div>
+  </div>
+  <div class="footer-note">
+    6 screens mapped · 5 future screens specced<br/>
+    6 primitives · 0 external audio files<br/>
+    Web Audio API · synthesized at runtime<br/>
+    IIT Bombay · Connexa · 2025
+  </div>
+</div>
+
+</div>
+</body>
+</html>

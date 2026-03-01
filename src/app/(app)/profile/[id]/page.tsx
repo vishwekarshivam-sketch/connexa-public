@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { BackIcon } from '@/components/icons'
 
 type ProfileRecord = {
   id: string
@@ -75,7 +76,8 @@ export default function PublicProfilePage() {
           <button onClick={() => router.back()}
             className="text-xs font-semibold px-3 py-1.5 rounded-full"
             style={{ background: 'rgba(255,248,241,0.92)', border: '1px solid #e3c7b2', color: '#7a2b2b' }}>
-            ← Back
+            <span style={{ display: 'inline-flex', marginRight: 4, verticalAlign: 'middle' }}><BackIcon size={12} /></span>
+            Back
           </button>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] m-0" style={{ color: '#7a5656' }}>Profile preview</p>
         </div>

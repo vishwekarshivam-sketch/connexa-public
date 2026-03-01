@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Connexa · Icon System · Internal Blueprint · v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --void:        #09080c;
+  --base:        #0d0c11;
+  --lift:        #121118;
+  --raised:      #171622;
+  --float:       #1d1c2a;
+  --wall:        #13110f;
+  --star-gold:   #e8c96a;
+  --star-mid:    #c9a84c;
+  --star-dim:    #8a7040;
+  --filament:    #e09030;
+  --ember:       #c06820;
+  --t1: #f4f0e8;
+  --t2: #c8c0b0;
+  --t3: #7a7268;
+  --t4: #4a4540;
+  --accent-a: #e8c96a;
+  --accent-b: #a89fd4;
+  --accent-c: #7ab8c8;
+  --accent-d: #c87878;
+  --accent-e: #8ab87a;
+  --glass-bg: rgba(255,255,255,0.04);
+  --glass-border: rgba(255,255,255,0.08);
+  --ease-out: cubic-bezier(0.16,1,0.3,1);
+  --ease-glass: cubic-bezier(0.25,0.46,0.45,0.94);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+body {
+  background: var(--void);
+  color: var(--t2);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px;
+  line-height: 1.75;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Atmosphere */
+body::before {
+  content:'';position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 5%,  rgba(168,159,212,0.05) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 60% at 85% 20%, rgba(232,201,106,0.04) 0%, transparent 55%),
+    radial-gradient(ellipse 80% 40% at 50% 100%,rgba(192,104,32,0.06) 0%, transparent 50%);
+  pointer-events:none;
+}
+body::after {
+  content:'';position:fixed;inset:0;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E");
+  opacity:0.45;mix-blend-mode:overlay;pointer-events:none;
+}
+
+.wrap { max-width:980px;margin:0 auto;padding:0 28px 160px;position:relative;z-index:1; }
+
+/* ── TYPE SYSTEM ── */
+.mono    { font-family:'DM Mono',monospace; }
+.serif   { font-family:'Cormorant Garamond',serif; }
+.eye     { font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.35em;text-transform:uppercase;color:var(--star-mid);display:flex;align-items:center;gap:12px; }
+.eye::before { content:'';display:inline-block;width:20px;height:1px;background:var(--star-gold); }
+
+h1.title {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(52px,7vw,96px);
+  font-weight:300;line-height:0.91;letter-spacing:-0.025em;color:var(--t1);
+}
+h1.title em { font-style:italic;color:var(--star-gold); }
+
+h2.sec { font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4vw,48px);font-weight:300;line-height:1.05;letter-spacing:-0.015em;color:var(--t1); }
+h2.sec em { font-style:italic;color:var(--star-gold); }
+
+h3.sub { font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;color:var(--t1);line-height:1.15; }
+h3.sub em { font-style:italic;color:var(--star-mid); }
+
+.lead { font-size:14px;font-weight:300;color:var(--t2);line-height:1.9;max-width:620px; }
+.body-copy { font-size:13px;color:var(--t3);line-height:1.85; }
+.caption { font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--t4); }
+
+/* ── DIVIDERS ── */
+.rule { height:1px;background:linear-gradient(90deg,rgba(232,201,106,0.25) 0%,rgba(255,255,255,0.04) 60%,transparent 100%);margin:72px 0;opacity:0.6; }
+.rule-thin { height:1px;background:rgba(255,255,255,0.05);margin:40px 0; }
+
+/* ── COVER ── */
+.cover { padding:96px 0 80px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:96px; }
+.cover-chips { display:flex;flex-wrap:wrap;gap:8px;margin-top:28px; }
+.chip {
+  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;
+  padding:6px 13px;border:1px solid rgba(255,255,255,0.07);color:var(--t4);
+  background:rgba(255,255,255,0.025);border-radius:4px;
+}
+.chip.gold { border-color:rgba(232,201,106,0.2);color:var(--star-dim);background:rgba(232,201,106,0.04); }
+
+.stamp {
+  display:inline-block;
+  border:1px solid rgba(232,201,106,0.20);
+  padding:8px 16px;
+  font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.25em;text-transform:uppercase;
+  color:var(--star-dim);background:rgba(232,201,106,0.04);border-radius:3px;
+  margin-top:32px;
+  opacity:0.8;
+}
+
+/* ── SECTIONS ── */
+.section { margin-bottom:96px; }
+.sec-tag {
+  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.3em;text-transform:uppercase;
+  color:var(--star-mid);margin-bottom:12px;display:flex;align-items:center;gap:10px;
+}
+.sec-tag::after { content:'';flex:1;max-width:60px;height:1px;background:rgba(255,255,255,0.06); }
+.sec-tag .n { color:var(--t4); }
+
+/* ── PRINCIPLE BLOCK ── */
+.principle-grid { display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:36px; }
+.principle-cell {
+  background:var(--lift);
+  padding:28px 24px;
+  border:1px solid transparent;
+}
+.principle-cell:first-child { grid-column:1/-1;background:var(--raised);border:1px solid rgba(232,201,106,0.08); }
+.principle-num { font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);letter-spacing:0.2em;margin-bottom:10px; }
+.principle-head { font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--t1);margin-bottom:8px;font-style:italic; }
+.principle-body { font-size:12.5px;color:var(--t3);line-height:1.8; }
+
+/* ── ANATOMY TABLE ── */
+.anatomy-row {
+  display:grid;grid-template-columns:140px 1fr;border-bottom:1px solid rgba(255,255,255,0.04);padding:14px 0;gap:24px;
+}
+.anatomy-row:last-child { border-bottom:none; }
+.anatomy-key { font-family:'DM Mono',monospace;font-size:9px;color:var(--t4);letter-spacing:0.12em;text-transform:uppercase;padding-top:2px; }
+.anatomy-val { font-size:12.5px;color:var(--t2);line-height:1.75; }
+.anatomy-val strong { color:var(--t1);font-weight:500; }
+.anatomy-val em { color:var(--star-mid);font-style:normal; }
+
+/* ── ICON CARD ── */
+.icon-card {
+  background:var(--lift);
+  border:1px solid rgba(255,255,255,0.06);
+  margin-bottom:2px;
+  display:grid;
+  grid-template-columns:220px 1fr;
+}
+.icon-card:first-of-type { border-radius:0; }
+
+.icon-stage {
+  background:var(--raised);
+  border-right:1px solid rgba(255,255,255,0.06);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  padding:36px 24px;
+  position:relative;
+}
+.icon-sizes { display:flex;align-items:flex-end;justify-content:center;gap:20px; }
+.icon-size-label { font-family:'DM Mono',monospace;font-size:7.5px;color:var(--t4);letter-spacing:0.15em;text-align:center;margin-top:8px; }
+.icon-state-row { display:flex;align-items:center;gap:16px;margin-top:8px; }
+.state-label { font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);letter-spacing:0.12em; }
+
+.icon-meta { padding:28px 32px;display:flex;flex-direction:column;justify-content:space-between; }
+.icon-header { margin-bottom:20px; }
+.icon-family { font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:8px; }
+.icon-name { font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--t1);line-height:1;margin-bottom:4px; }
+.icon-role { font-size:12px;color:var(--t3); }
+
+/* ── REASONING BLOCK ── */
+.reasoning {
+  background:rgba(232,201,106,0.03);
+  border-left:2px solid rgba(232,201,106,0.25);
+  padding:16px 20px;
+  margin:16px 0;
+}
+.reasoning-head { font-family:'DM Mono',monospace;font-size:8px;color:var(--star-dim);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:8px; }
+.reasoning-body { font-size:12px;color:var(--t3);line-height:1.85; }
+.reasoning-body strong { color:var(--t2); }
+
+/* ── DOT RULE TABLE ── */
+.dot-table { width:100%;border-collapse:collapse;margin-top:12px; }
+.dot-table th { font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);letter-spacing:0.15em;text-transform:uppercase;padding:8px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.06); }
+.dot-table td { font-size:12px;color:var(--t3);padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.03);vertical-align:top; }
+.dot-table td:first-child { color:var(--t2);font-weight:500;white-space:nowrap; }
+
+/* ── COLOR SYSTEM ── */
+.swatch-row { display:flex;gap:8px;flex-wrap:wrap;margin-top:12px; }
+.swatch { display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--lift);border:1px solid rgba(255,255,255,0.05); }
+.swatch-dot { width:10px;height:10px;border-radius:50%;flex-shrink:0; }
+.swatch-label { font-family:'DM Mono',monospace;font-size:9px;color:var(--t3);letter-spacing:0.1em; }
+
+/* ── SCALE GRID ── */
+.scale-grid { display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:20px; }
+.scale-cell { background:var(--lift);padding:28px 12px 16px;display:flex;flex-direction:column;align-items:center;gap:14px;border:1px solid rgba(255,255,255,0.04); }
+.scale-px { font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);letter-spacing:0.1em; }
+
+/* ── USAGE TABLE ── */
+.usage-table { width:100%;border-collapse:collapse; }
+.usage-table th { font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);letter-spacing:0.2em;text-transform:uppercase;padding:10px 16px;text-align:left;background:var(--lift);border-bottom:1px solid rgba(255,255,255,0.07); }
+.usage-table td { font-size:12px;color:var(--t3);padding:11px 16px;border-bottom:1px solid rgba(255,255,255,0.03);vertical-align:top; }
+.usage-table tr:last-child td { border-bottom:none; }
+.usage-table td.icon-col { width:48px;text-align:center; }
+.badge {
+  display:inline-block;font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.12em;
+  text-transform:uppercase;padding:3px 8px;border-radius:3px;
+}
+.badge-gold { background:rgba(232,201,106,0.10);color:var(--star-mid);border:1px solid rgba(232,201,106,0.2); }
+.badge-blue { background:rgba(122,184,200,0.08);color:#7ab8c8;border:1px solid rgba(122,184,200,0.18); }
+.badge-rose { background:rgba(200,120,120,0.08);color:#c87878;border:1px solid rgba(200,120,120,0.18); }
+.badge-grey { background:rgba(255,255,255,0.04);color:var(--t4);border:1px solid rgba(255,255,255,0.07); }
+
+/* ── MOTION SPEC ── */
+.motion-row { display:grid;grid-template-columns:160px 120px 120px 1fr;gap:0;border-bottom:1px solid rgba(255,255,255,0.04);padding:12px 0;align-items:center; }
+.motion-row:first-child { border-top:1px solid rgba(255,255,255,0.04); }
+.motion-name { font-size:12.5px;color:var(--t2); }
+.motion-val { font-family:'DM Mono',monospace;font-size:10px;color:var(--t3); }
+
+/* ── BOTTOM NAV PREVIEW ── */
+.preview-shell {
+  background:rgba(13,12,17,0.97);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:24px;
+  padding:14px 8px 12px;
+  display:flex;justify-content:space-around;align-items:center;
+  max-width:360px;
+  margin:0 auto;
+}
+.prev-item {
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:8px 16px;border-radius:14px;
+  cursor:default;
+}
+.prev-item.active { background:rgba(232,201,106,0.07); }
+.prev-label { font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.08em;text-transform:uppercase;color:var(--t4); }
+.prev-item.active .prev-label { color:var(--star-gold); }
+
+/* ── RULES BLOCK ── */
+.rule-block { background:var(--lift);border:1px solid rgba(255,255,255,0.05);padding:24px 28px;margin-bottom:2px; }
+.rule-block-head { font-family:'DM Mono',monospace;font-size:9px;color:var(--star-dim);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:12px; }
+.rule-list { list-style:none;display:flex;flex-direction:column;gap:8px; }
+.rule-list li { font-size:12.5px;color:var(--t3);line-height:1.7;padding-left:16px;position:relative; }
+.rule-list li::before { content:'—';position:absolute;left:0;color:var(--star-dim);font-family:'DM Mono',monospace;font-size:10px; }
+.rule-list li strong { color:var(--t2); }
+
+/* ── FOOTER ── */
+.footer {
+  border-top:1px solid rgba(255,255,255,0.05);
+  padding:56px 0;
+  display:grid;grid-template-columns:1fr auto;align-items:end;gap:40px;
+  margin-top:96px;
+}
+.footer-brand { font-family:'Cormorant Garamond',serif;font-size:32px;font-style:italic;color:var(--star-gold);line-height:1; }
+.footer-meta { font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);letter-spacing:0.12em;text-transform:uppercase;line-height:2.2;text-align:right; }
+
+@media(max-width:700px) {
+  .icon-card{grid-template-columns:1fr;}
+  .icon-stage{border-right:none;border-bottom:1px solid rgba(255,255,255,0.06);}
+  .principle-grid{grid-template-columns:1fr;}
+  .principle-cell:first-child{grid-column:1;}
+  .scale-grid{grid-template-columns:repeat(3,1fr);}
+  .motion-row{grid-template-columns:1fr 1fr;}
+  .footer{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ═══════════════════════ COVER ═══════════════════════ -->
+<div class="cover">
+  <div class="eye" style="margin-bottom:20px;">Internal Design Specification · Icon System</div>
+  <h1 class="title">The<br/><em>Connexa</em><br/>Icon System</h1>
+  <p class="lead" style="margin-top:24px;">
+    A hybrid icon language built from two interlocking systems — the precision linework of astronomical instruments and the node-dot grammar of constellation mapping. Every shape, every stroke weight, every dot placement has a reason. None of this is decoration.
+  </p>
+  <div class="cover-chips">
+    <span class="chip gold">Hybrid · Theme 1 × Theme 3</span>
+    <span class="chip">22 Icons · 6 Families</span>
+    <span class="chip">SVG · 24px Viewport</span>
+    <span class="chip">4 Sizes · 3 States</span>
+    <span class="chip">Connexa Design System v1</span>
+  </div>
+  <div class="stamp">Internal · Not for External Distribution</div>
+</div>
+
+
+<!-- ═══════════════════════ §01 PHILOSOPHY ═══════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">§01</span> Philosophy</div>
+  <h2 class="sec">Why these icons exist<br/><em>exactly as they do</em></h2>
+  <p class="lead" style="margin-top:16px;">
+    Connexa has two spatial metaphors running simultaneously through every screen. The <strong style="color:var(--t1);">Corridor</strong> — warm, architectural, directional, the act of moving through space with intention. And the <strong style="color:var(--t1);">Constellation</strong> — cold, celestial, networked, the act of seeing patterns between distant points. Every icon in this system lives at the exact intersection of those two metaphors. The icons are not styled after the app. The icons <em style="color:var(--star-mid);">are</em> the app, distilled to 24 pixels.
+  </p>
+
+  <div class="principle-grid">
+    <div class="principle-cell">
+      <div class="principle-num">The Founding Principle</div>
+      <div class="principle-head">Every dot is a star node, not a decoration.</div>
+      <div class="principle-body" style="max-width:640px;">
+        In this icon system, circular dots are never used for visual balance, padding, or aesthetic rhythm. Every dot is a <strong style="color:var(--t2);">semantic node</strong> — a point where meaning concentrates. It is placed at a line terminal (the destination of a path), an intersection (where two trajectories meet), a center (the fixed self in a dynamic system), or a threshold crossing (the moment between states). If removing a dot changes what the icon communicates: it stays. If it doesn't: it was never placed.
+      </div>
+    </div>
+    <div class="principle-cell">
+      <div class="principle-num">Principle 02</div>
+      <div class="principle-head">The instrument layer carries meaning at 14px.</div>
+      <div class="principle-body">
+        Theme 3 (Constellation Script) is beautiful at canvas scale and breaks at 16px. Theme 1 (Astral Instruments) reads at 14px because its primary shape is architectural — a recognizable silhouette. The hybrid uses Theme 1 as the skeleton (legibility) and Theme 3 as the nervous system (meaning). Strip the dots: you have a readable icon. Read the dots: you understand why this shape belongs to Connexa.
+      </div>
+    </div>
+    <div class="principle-cell">
+      <div class="principle-num">Principle 03</div>
+      <div class="principle-head">Stroke weight is not aesthetic — it is depth.</div>
+      <div class="principle-body">
+        Heavier strokes (1.4–1.6px) = primary elements, the thing the icon is about. Medium strokes (1.0–1.2px) = secondary structure, context. Light strokes (0.5–0.75px) = background system, the space the icon inhabits. The weight variation maps to the Connexa depth system: float → raised → lift → base → void.
+      </div>
+    </div>
+    <div class="principle-cell">
+      <div class="principle-num">Principle 04</div>
+      <div class="principle-head">Colour carries role, not mood.</div>
+      <div class="principle-body">
+        Gold (#e8c96a) = primary self, navigation, CTA. Rose (#c87878) = matching, emotional, connection. Aqua (#7ab8c8) = communication, intellectual, signal. Lavender (#a89fd4) = identity, depth, introspective. Sage (#8ab87a) = study, collaboration, grounded. These are the five accent colours of the design system — every icon inherits exactly one, based on which part of Connexa it lives in.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rule"></div>
+
+
+<!-- ═══════════════════════ §02 THE HYBRID RULE ═══════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">§02</span> The Hybrid Rule</div>
+  <h2 class="sec">How Theme 1 and Theme 3<br/><em>interlace</em></h2>
+  <p class="lead" style="margin-top:16px;">
+    The hybrid is not additive. It is not "Theme 1 with dots sprinkled on." It is a system where two languages must both be present for the icon to be complete. Remove the strokes and you have a meaningless scatter of dots. Remove the dots and you have a generic icon that belongs to no particular world.
+  </p>
+
+  <div class="anatomy-row" style="margin-top:32px;">
+    <div class="anatomy-key">Theme 1 Contributes</div>
+    <div class="anatomy-val">
+      <strong>The primary legible shape.</strong> Calibrated strokes drawing from the vocabulary of astronomical instruments — compass needles, orbital rings, sextant scales, aperture irises, signal waveforms. This layer operates at the "what does this icon mean" level. It answers the question of function. It reads at 14px. It animates with line-draw paths. It inherits the Corridor metaphor: precise, warm, architectural.
+    </div>
+  </div>
+  <div class="anatomy-row">
+    <div class="anatomy-key">Theme 3 Contributes</div>
+    <div class="anatomy-val">
+      <strong>The semantic node layer.</strong> Star dots placed at points of concentrated meaning. This layer operates at the "why does this shape belong to Connexa" level. It answers the question of identity. It inherits the Constellation metaphor: a network of significant points connected by paths. On its own at 16px, it is illegible. In combination with Theme 1's skeleton, it is the difference between an icon that functions and an icon that belongs.
+    </div>
+  </div>
+  <div class="anatomy-row">
+    <div class="anatomy-key">The Syntax Rule</div>
+    <div class="anatomy-val">
+      <strong>Dots are placed at exactly four types of positions and no others.</strong><br/>
+      <em>Terminal</em> — where a path ends, the destination navigated toward.<br/>
+      <em>Intersection</em> — where two paths cross, the encounter between trajectories.<br/>
+      <em>Anchor</em> — the fixed center, the self that does not move.<br/>
+      <em>Threshold</em> — the point between two states, the moment of passage.
+    </div>
+  </div>
+  <div class="anatomy-row">
+    <div class="anatomy-key">The Scale Rule</div>
+    <div class="anatomy-val">
+      <strong>Dots scale differently from strokes.</strong> At 16px, dots are 1.2px radius. At 20px, 1.4px. At 24px, 1.5–1.8px. Strokes scale at the same proportional rate. This means the dots remain visually present at all sizes without becoming visually dominant.
+    </div>
+  </div>
+  <div class="anatomy-row">
+    <div class="anatomy-key">Constellation Script Zone</div>
+    <div class="anatomy-val">
+      <strong>Theme 3 in its pure form lives only in the canvas layer.</strong> The orbital animation, match reveal constellation, zodiac star maps, onboarding orbit canvas — these use full Constellation Script (dots + connecting lines without an instrument skeleton). The icon system never competes with the canvas layer. Different scales, different contexts, different registers.
+    </div>
+  </div>
+</div>
+
+<div class="rule"></div>
+
+
+<!-- ═══════════════════════ §03 DOT SEMANTICS ═══════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">§03</span> Dot Semantics</div>
+  <h2 class="sec">What each node<br/><em>means</em></h2>
+  <p class="lead" style="margin-top:16px;margin-bottom:32px;">
+    This table governs every dot in the system. When a dot is placed, you must be able to say which row it belongs to. If you cannot: the dot does not belong.
+  </p>
+  <table class="dot-table">
+    <thead>
+      <tr>
+        <th>Node Type</th>
+        <th>Position</th>
+        <th>Visual Weight</th>
+        <th>Connexa System Meaning</th>
+        <th>Examples in Set</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Terminal</td>
+        <td>End of a path or stroke</td>
+        <td>1.2–1.5px r, 85–90% opacity</td>
+        <td>The star being navigated toward. The destination. The person at the end of the signal.</td>
+        <td>Discover needle tip, Chat waveform peaks, Upload apex, Back origin</td>
+      </tr>
+      <tr>
+        <td>Intersection</td>
+        <td>Where two paths cross</td>
+        <td>1.4–1.8px r, 90–95% opacity (brightest dots in set)</td>
+        <td>The match moment. Where two independent trajectories overlap. Two people finding the same coordinate.</td>
+        <td>Matches orbital crossing (both intersection dots), Like conjunction peak</td>
+      </tr>
+      <tr>
+        <td>Anchor</td>
+        <td>Geometric center of icon</td>
+        <td>1.0–1.2px r, 50–65% opacity (dimmest)</td>
+        <td>The fixed self. The user who does not move while the system orbits around them. The eye of the aperture.</td>
+        <td>Discover center, Profile iris center, Settings hub</td>
+      </tr>
+      <tr>
+        <td>Threshold</td>
+        <td>Boundary crossing or state change</td>
+        <td>1.2px r, 70–80% opacity</td>
+        <td>The horizon. The moment between this state and the next. A photo crossing from device to constellation. A conversation beginning. A door opening.</td>
+        <td>Upload horizon midpoint, Check completion point, Error break point</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="rule"></div>
+
+
+<!-- ═══════════════════════ §04 FAMILY A — NAVIGATION ═══════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">§04</span> Family A</div>
+  <h2 class="sec"><em>Navigation</em><br/>Bottom bar, 4 icons</h2>
+  <p class="lead" style="margin-top:16px;margin-bottom:40px;">
+    These four icons carry the entire navigational weight of the app. A user will see them thousands of times. They must be instantly distinct from each other at 17px, instantly legible on a dark glass surface, and immediately communicative of which section of Connexa they map to. Each icon was assigned its shape before its style — the shape is the argument; the style is the language.
+  </p>
+
+  <!-- A1 — DISCOVER -->
+  <div class="icon-card">
+    <div class="icon-stage">
+      <div class="icon-sizes">
+        <div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="rgba(232,201,106,0.18)" stroke-width="0.75"/>
+            <circle cx="12" cy="12" r="5.5" stroke="rgba(232,201,106,0.10)" stroke-width="0.5"/>
+            <line x1="12" y1="3.5" x2="12" y2="5.5" stroke="rgba(232,201,106,0.40)" stroke-width="0.75"/>
+            <line x1="12" y1="18.5" x2="12" y2="20.5" stroke="rgba(232,201,106,0.40)" stroke-width="0.75"/>
+            <line x1="3.5" y1="12" x2="5.5" y2="12" stroke="rgba(232,201,106,0.40)" stroke-width="0.75"/>
+            <line x1="18.5" y1="12" x2="20.5" y2="12" stroke="rgba(232,201,106,0.40)" stroke-width="0.75"/>
+            <polygon points="12,6.5 10.8,12 12,12.8 13.2,12" fill="var(--star-gold)" opacity="0.9"/>
+            <polygon points="12,17.5 10.8,12 12,12.8 13.2,12" fill="rgba(232,201,106,0.28)"/>
+            <circle cx="12" cy="6.5" r="1.2" fill="var(--star-gold)" opacity="0.9"/>
+            <circle cx="12" cy="12" r="1.0" fill="rgba(232,201,106,0.55)"/>
+          </svg>
+          <div class="icon-size-label">14</div>
+        </div>
+        <div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="rgba(232,201,106,0.20)" stroke-width="0.75"/>
+            <circle cx="12" cy="12" r="5.5" stroke="rgba(232,201,106,0.12)" stroke-width="0.5"/>
+            <line x1="12" y1="3.5" x2="12" y2="5.5" stroke="rgba(232,201,106,0.45)" stroke-width="0.75"/>
+            <line x1="12" y1="18.5" x2="12" y2="20.5" stroke="rgba(232,201,106,0.45)" stroke-width="0.75"/>
+            <line x1="3.5" y1="12" x2="5.5" y2="12" stroke="rgba(232,201,106,0.45)" stroke-width="0.75"/>
+            <line x1="18.5" y1="12" x2="20.5" y2="12" stroke="rgba(232,201,106,0.45)" stroke-width="0.75"/>
+            <polygon points="12,6.5 10.8,12 12,12.8 13.2,12" fill="var(--star-gold)" opacity="0.9"/>
+            <polygon points="12,17.5 10.8,12 12,12.8 13.2,12" fill="rgba(232,201,106,0.30)"/>
+            <circle cx="12" cy="6.5" r="1.3" fill="var(--star-gold)" opacity="0.92"/>
+            <circle cx="12" cy="12" r="1.0" fill="rgba(232,201,106,0.58)"/>
+          </svg>
+          <div class="icon-size-label">18</div>
+        </div>
+        <div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="rgba(232,201,106,0.22)" stroke-width="0.75"/>
+            <circle cx="12" cy="12" r="5.5" stroke="rgba(232,201,106,0.13)" stroke-width="0.5"/>
+            <line x1="12" y1="3.5" x2="12" y2="5.5" stroke="rgba(232,201,106,0.50)" stroke-width="0.75"/>
+            <line x1="12" y1="18.5" x2="12" y2="20.5" stroke="rgba(232,201,106,0.50)" stroke-width="0.75"/>
+            <line x1="3.5" y1="12" x2="5.5" y2="12" stroke="rgba(232,201,106,0.50)" stroke-width="0.75"/>
+            <line x1="18.5" y1="12" x2="20.5" y2="12" stroke="rgba(232,201,106,0.50)" stroke-width="0.75"/>
+            <polygon points="12,6.5 10.8,12 12,12.8 13.2,12" fill="var(--star-gold)"/>
+            <polygon points="12,17.5 10.8,12 12,12.8 13.2,12" fill="rgba(232,201,106,0.32)"/>
+            <circle cx="12" cy="6.5" r="1.5" fill="var(--star-gold)"/>
+            <circle cx="12" cy="12" r="1.1" fill="rgba(232,201,106,0.60)"/>
+          </svg>
+          <div class="icon-size-label">24</div>
+        </div>
+      </div>
+      <!-- Active state -->
+      <div class="icon-state-row">
+        <div style="text-align:center;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="rgba(232,201,106,0.30)" stroke-width="0.75"/>
+            <circle cx="12" cy="12" r="5.5" stroke="rgba(232,201,106,0.18)" stroke-width="0.5"/>
+            <line x1="12" y1="3.5" x2="12" y2="5.5" stroke="rgba(232,201,106,0.60)" stroke-width="0.75"/>
+            <line x1="12" y1="18.5" x2="12" y2="20.5" stroke="rgba(232,201,106,0.60)" stroke-width="0.75"/>
+            <line x1="3.5" y1="12" x2="5.5" y2="12" stroke="rgba(232,201,106,0.60)" stroke-width="0.75"/>
+            <line x1="18.5" y1="12" x2="20.5" y2="12" stroke="rgba(232,201,106,0.60)" stroke-width="0.75"/>
+            <polygon points="12,6.5 10.8,12 12,12.8 13.2,12" fill="var(--star-gold)"/>
+            <polygon points="12,17.5 10.8,12 12,12.8 13.2,12" fill="rgba(232,201,106,0.35)"/>
+            <circle cx="12" cy="6.5" r="1.5" fill="var(--star-gold)"/>
+            <circle cx="12" cy="12" r="1.1" fill="rgba(232,201,106,0.65)"/>
+          </svg>
+          <div class="icon-size-label" style="color:var(--star-dim);">Active</div>
+        </div>
+        <div style="text-align:center;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="rgba(244,240,232,0.08)" stroke-width="0.75"/>
+            <circle cx="12" cy="12" r="5.5" stroke="rgba(244,240,232,0.05)" stroke-width="0.5"/>
+            <line x1="12" y1="3.5" x2="12" y2="5.5" stroke="rgba(244,240,232,0.20)" stroke-width="0.75"/>
+            <line x1="12" y1="18.5" x2="12" y2="20.5" stroke="rgba(244,240,232,0.20)" stroke-width="0.75"/>
+            <line x1="3.5" y1="12" x2="5.5" y2="12" stroke="rgba(244,240,232,0.20)" stroke-width="0.75"/>
+            <line x1="18.5" y1="12" x2="20.5" y2="12" stroke="rgba(244,240,232,0.20)" stroke-width="0.75"/>
+            <polygon points="12,6.5 10.8,12 12,12.8 13.2,12" fill="rgba(244,240,232,0.50)"/>
+            <polygon points="12,17.5 10.8,12 12,12.8 13.2,12" fill="rgba(244,240,232,0.12)"/>
+            <circle cx="12" cy="6.5" r="1.5" fill="rgba(244,240,232,0.55)"/>
+            <circle cx="12" cy="12" r="1.1" fill="rgba(244,240,232,0.25)"/>
+          </svg>
+          <div class="icon-size-label">Inactive</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="icon-meta">
+      <div class="icon-header">
+        <div class="icon-family">Family A · Navigation · A1</div>
+        <div class="icon-name">Discover</div>
+        <div class="icon-role">Bottom navigation · Primary discovery mode · Pool A &amp; B browsing</div>
+      </div>
+
+      <div class="reasoning">
+        <div class="reasoning-head">Why this shape</div>
+        <div class="reasoning-body">
+          Discover is active seeking. The user is in motion — oriented, directional, wanting. A compass is the instrument of seeking. Not a search glass (reactive) — a compass (proactive). The two orbital rings are not decoration: they are the two pools that exist in Connexa (Pool A: dating, Pool B: study). The rings sit at unequal radii because proximity matters more than breadth — the inner ring is closer. The four cardinal tick marks are indexing the four onboarding dimensions a user was profiled on: identity, prompts, curriculars, campus. <strong>They are the dimensions along which you are being discovered.</strong>
+        </div>
+      </div>
+
+      <div class="anatomy-row" style="margin-top:0;">
+        <div class="anatomy-key">Needle anatomy</div>
+        <div class="anatomy-val">North arm (active direction) = gold, 1.5px effective weight. South arm (origin) = 32% gold opacity, visually receding. The asymmetry is intentional — a compass needle is never symmetric in mass.</div>
+      </div>
+      <div class="anatomy-row">
+        <div class="anatomy-key">Terminal dot (12, 6.5)</div>
+        <div class="anatomy-val"><em>Type: Terminal.</em> The star being navigated toward. The next person to be shown. Gold at full opacity — this dot is the destination.</div>
+      </div>
+      <div class="anatomy-row">
+        <div class="anatomy-key">Anchor dot (12, 12)</div>
+        <div class="anatomy-val"><em>Type: Anchor.</em> The fixed self. The user at the pivot of their own compass. Dimmer than the terminal — the self is stable background, not the thing sought.</div>
+      </div>
+      <div class="anatomy-row">
+        <div class="anatomy-key">Active state</div>
+        <div class="anatomy-val">Stroke opacity increases across all elements. Both dots intensify. No fill, no background swatch — the icon itself brightens.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A2 — MATCHES -->
+  <div class="icon-card">
+    <div class="icon-stage">
+      <div class="icon-sizes">
+        <div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <ellipse cx="9" cy="12" rx="5.5" ry="8" stroke="rgba(200,120,120,0.50)" stroke-width="1.2" fill="none"/>
+            <ellipse cx="15" cy="12" rx="5.5" ry="8" stroke="rgba(200,120,120,0.28)" stroke-width="1.0" fill="none"/>
+            <circle cx="12" cy="4.5" r="1.2" fill="var(--accent-d)" opacity="0.9"/>
+            <circle cx="12" cy="19.5" r="1.2" fill="var(--accent-d)" opacity="0.55"/>
+          </svg>
+          <div class="icon-size-label">14</div>
+        </div>
+        <div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <ellipse cx="9" cy="12" rx="5.5" ry="8" stroke="rgba(200,120,120,0.55)" stroke-width="1.2" fill="none"/>
+            <ellipse cx="15" cy="12" rx="5.5" ry="8" stroke="rgba(200,120,120,0.30)" stroke-width="1.0" fill="none"/>
+            <circle cx="12" cy="4.5" r="1.3" fill="var(--accent-d)" opacity="0.92"/>
+            <circle cx="12" cy="19.5" r="1.3" fill="var(--accent-d)" opacity="0.58"/>
+          </svg>
+          <div class="icon-size-label">18</div>
+        </div>
+        <div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <ellipse cx="9" cy="12" rx="5.5" ry="8" stroke="rgba(200,120,120,0.60)" stroke-width="1.3" fill="none"/>
+            <ellipse cx="15" cy="12" rx="5.5" ry="8" stroke="rgba(200,120,120,0.32)" stroke-width="1.1" fill="none"/>
+            <circle cx="12" cy="4.5" r="1.5" fill="var(--accent-d)" opacity="0.95"/>
+            <circle cx="12" cy="19.5" r="1.5" fill="var(--accent-d)" opacity="0.60"/>
+          </svg>
+          <div class="icon-size-label">24</div>
+        </div>
+      </div>
+      <div class="icon-state-row">
+        <div style="text-align:center;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <ellipse cx="9" cy="12" rx="5.5" ry="8" stroke="rgba(200,120,120,0.80)" stroke-width="1.3" fill="none"/>
+            <ellipse cx="15" cy="12" rx="5.5" ry="8" stroke="rgba(200,120,120,0.45)" stroke-width="1.1" fill="none"/>
+            <circle cx="12" cy="4.5" r="1.5" fill="var(--accent-d)"/>
+            <circle cx="12" cy="19.5" r="1.5" fill="var(--accent-d)" opacity="0.7"/>
+          </svg>
+          <div class="icon-size-label" style="color:var(--star-dim);">Active</div>
+        </div>
+        <div style="text-align:center;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <ellipse cx="9" cy="12" rx="5.5" ry="8" stroke="rgba(244,240,232,0.22)" stroke-width="1.2" fill="none"/>
+            <ellipse cx="15" cy="12" rx="5.5" ry="8" stroke="rgba(244,240,232,0.12)" stroke-width="1.0" fill="none"/>
+            <circle cx="12" cy="4.5" r="1.5" fill="rgba(244,240,232,0.40)"/>
+            <circle cx="12" cy="19.5" r="1.5" fill="rgba(244,240,232,0.20)"/>
+          </svg>
+          <div class="icon-size-label">Inactive</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="icon-meta">
+      <div class="icon-header">
+        <div class="icon-family">Family A · Navigation · A2</div>
+        <div class="icon-name">Matches</div>
+        <div class="icon-role">Bottom navigation · Match list · Active connections</div>
+      </div>
+
+      <div class="reasoning">
+        <div class="reasoning-head">Why this shape</div>
+        <div class="reasoning-body">
+          A match in Connexa is not a merger — it is an encounter. Two people maintaining independent trajectories who happen to share two coordinates. The two ellipses represent two independent orbits, not two merged circles. They remain separate. They cross at exactly two points — top and bottom — which are the only moments in space where their paths overlap. <strong>Those crossing points are the match.</strong> The left ellipse (the self) is brighter. The right ellipse (the other) is dimmer — slightly less known, slightly further. The tilt is minimal and equal: both lean slightly toward their intersection because the match exists as a gravitational pull between orbits, not a fusion.
+        </div>
+      </div>
+
+      <div class="anatomy-row" style="margin-top:0;">
+        <div class="anatomy-key">Orbit asymmetry</div>
+        <div class="anatomy-val">Left orbit = 60% opacity (the self, known). Right orbit = 32% opacity (the other, partially known). This is not arbitrary — it maps to the Connexa privacy model where your own data is more available to you than another's.</div>
+      </div>
+      <div class="anatomy-row">
+        <div class="anatomy-key">Top dot (12, 4.5)</div>
+        <div class="anatomy-val"><em>Type: Intersection.</em> 95% opacity, largest dot in the nav family. The primary match moment — where orbits first cross. This is the moment Connexa exists to create.</div>
+      </div>
+      <div class="anatomy-row">
+        <div class="anatomy-key">Bottom dot (12, 19.5)</div>
+        <div class="anatomy-val"><em>Type: Intersection.</em> 60% opacity. The second intersection — the orbit crosses again on its return. Dimmer because a second crossing is implied but not yet reached.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A3 — CHAT -->
+  <div class="icon-card">
+    <div class="icon-stage">
+      <div class="icon-sizes">
+        <div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <polyline points="2.5,12 5,12 7,7.5 9,16.5 11,9.5 13,14.5 15,12 17.5,12" stroke="rgba(122,184,200,0.65)" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="17.5" y1="12" x2="21.5" y2="12" stroke="rgba(122,184,200,0.22)" stroke-width="0.9" stroke-dasharray="1.2 1.8" stroke-linecap="round"/>
+            <circle cx="7" cy="7.5" r="1.2" fill="var(--accent-c)" opacity="0.90"/>
+            <circle cx="11" cy="9.5" r="0.9" fill="var(--accent-c)" opacity="0.60"/>
+          </svg>
+          <div class="icon-size-label">14</div>
+        </div>
+        <div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <polyline points="2.5,12 5,12 7,7.5 9,16.5 11,9.5 13,14.5 15,12 17.5,12" stroke="rgba(122,184,200,0.70)" stroke-width="1.35" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="17.5" y1="12" x2="21.5" y2="12" stroke="rgba(122,184,200,0.25)" stroke-width="1.0" stroke-dasharray="1.2 1.8" stroke-linecap="round"/>
+            <circle cx="7" cy="7.5" r="1.3" fill="var(--accent-c)" opacity="0.92"/>
+            <circle cx="11" cy="9.5" r="1.0" fill="var(--accent-c)" opacity="0.62"/>
+          </svg>
+          <div class="icon-size-label">18</div>
+        </div>
+        <div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <polyline points="2.5,12 5,12 7,7.5 9,16.5 11,9.5 13,14.5 15,12 17.5,12" stroke="rgba(122,184,200,0.75)" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="17.5" y1="12" x2="21.5" y2="12" stroke="rgba(122,184,200,0.28)" stroke-width="1.0" stroke-dasharray="1.2 1.8" stroke-linecap="round"/>
+            <circle cx="7" cy="7.5" r="1.4" fill="var(--accent-c)" opacity="0.92"/>
+            <circle cx="11" cy="9.5" r="1.1" fill="var(--accent-c)" opacity="0.65"/>
+          </svg>
+          <div class="icon-size-label">24</div>
+        </div>
+      </div>
+      <div class="icon-state-row">
+        <div style="text-align:center;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <polyline points="2.5,12 5,12 7,7.5 9,16.5 11,9.5 13,14.5 15,12 17.5,12" stroke="rgba(122,184,200,0.95)" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="17.5" y1="12" x2="21.5" y2="12" stroke="rgba(122,184,200,0.40)" stroke-width="1.0" stroke-dasharray="1.2 1.8" stroke-linecap="round"/>
+            <circle cx="7" cy="7.5" r="1.4" fill="var(--accent-c)"/>
+            <circle cx="11" cy="9.5" r="1.1" fill="var(--accent-c)" opacity="0.75"/>
+          </svg>
+          <div class="icon-size-label" style="color:var(--star-dim);">Active</div>
+        </div>
+        <div style="text-align:center;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <polyline points="2.5,12 5,12 7,7.5 9,16.5 11,9.5 13,14.5 15,12 17.5,12" stroke="rgba(244,240,232,0.25)" stroke-width="1.35" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="17.5" y1="12" x2="21.5" y2="12" stroke="rgba(244,240,232,0.10)" stroke-width="1.0" stroke-dasharray="1.2 1.8" stroke-linecap="round"/>
+            <circle cx="7" cy="7.5" r="1.4" fill="rgba(244,240,232,0.40)"/>
+            <circle cx="11" cy="9.5" r="1.1" fill="rgba(244,240,232,0.22)"/>
+          </svg>
+          <div class="icon-size-label">Inactive</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="icon-meta">
+      <div class="icon-header">
+        <div class="icon-family">Family A · Navigation · A3</div>
+        <div class="icon-name">Chat</div>
+        <div class="icon-role">Bottom navigation · Message threads · Active conversations</div>
+      </div>
+
+      <div class="reasoning">
+        <div class="reasoning-head">Why this shape</div>
+        <div class="reasoning-body">
+          In Connexa, a conversation is not an exchange of pleasantries. The prompts system, the pool classification, the freeze window — all of this infrastructure exists to produce conversations that are real. A waveform communicates this. It is a signal — the transmission of self between two people. A speech bubble is passive; a waveform is active, rhythmic, alive. The waveform in this icon is not uniform: it rises high (peak at y=7.5), dips deep (valley at y=16.5), rises again (y=9.5), settles (y=14.5), and normalises. This is the rhythm of a real conversation. <strong>The trailing dashed line is the most important element:</strong> it says the conversation continues. No closure. A good conversation does not have a hard endpoint.
+        </div>
+      </div>
+
+      <div class="anatomy-row" style="margin-top:0;">
+        <div class="anatomy-key">Peak dot (7, 7.5)</div>
+        <div class="anatomy-val"><em>Type: Terminal.</em> The message that mattered. The highest point of the waveform — the moment in the conversation where everything was elevated. Aqua at 92% opacity. This is the signal's apex.</div>
+      </div>
+      <div class="anatomy-row">
+        <div class="anatomy-key">Secondary dot (11, 9.5)</div>
+        <div class="anatomy-val"><em>Type: Terminal.</em> A second significant moment — quieter, at 65% opacity. The waveform rises again here but not as high. Second important message, or the response to the first.</div>
+      </div>
+      <div class="anatomy-row">
+        <div class="anatomy-key">Dashed trailing line</div>
+        <div class="anatomy-val">Not a dot — a dashed extension. Represents open-ended continuation. The conversation hasn't closed. dash-array 1.2/1.8 = slightly more space than dash, suggesting gaps in the signal (silence that is also communication).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A4 — PROFILE -->
+  <div class="icon-card">
+    <div class="icon-stage">
+      <div class="icon-sizes">
+        <div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.5" stroke="rgba(244,240,232,0.10)" stroke-width="0.75"/>
+            <path d="M12 3.5 C15 5 16.5 8.5 15.5 12 C18.5 10.5 21 11.5 21.5 12" stroke="rgba(244,240,232,0.38)" stroke-width="1.25" fill="none" stroke-linecap="round"/>
+            <path d="M12 3.5 C9 5 7.5 8.5 8.5 12 C5.5 10.5 3 11.5 2.5 12" stroke="rgba(244,240,232,0.28)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+            <path d="M8.5 12 C9 15.5 10.5 18.5 12 20.5 C13.5 18.5 15 15.5 15.5 12" stroke="rgba(244,240,232,0.33)" stroke-width="1.15" fill="none" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="2.5" stroke="rgba(244,240,232,0.45)" stroke-width="0.9" fill="none"/>
+            <circle cx="12" cy="12" r="1.0" fill="rgba(244,240,232,0.55)"/>
+          </svg>
+          <div class="icon-size-label">14</div>
+        </div>
+        <div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.5" stroke="rgba(244,240,232,0.11)" stroke-width="0.75"/>
+            <path d="M12 3.5 C15 5 16.5 8.5 15.5 12 C18.5 10.5 21 11.5 21.5 12" stroke="rgba(244,240,232,0.40)" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+            <path d="M12 3.5 C9 5 7.5 8.5 8.5 12 C5.5 10.5 3 11.5 2.5 12" stroke="rgba(244,240,232,0.30)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+            <path d="M8.5 12 C9 15.5 10.5 18.5 12 20.5 C13.5 18.5 15 15.5 15.5 12" stroke="rgba(244,240,232,0.35)" stroke-width="1.15" fill="none" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="2.5" stroke="rgba(244,240,232,0.48)" stroke-width="1.0" fill="none"/>
+            <circle cx="12" cy="12" r="1.0" fill="rgba(244,240,232,0.58)"/>
+          </svg>
+          <div class="icon-size-label">18</div>
+        </div>
+        <div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.5" stroke="rgba(244,240,232,0.12)" stroke-width="0.75"/>
+            <path d="M12 3.5 C15 5 16.5 8.5 15.5 12 C18.5 10.5 21 11.5 21.5 12" stroke="rgba(244,240,232,0.42)" stroke-width="1.35" fill="none" stroke-linecap="round"/>
+            <path d="M12 3.5 C9 5 7.5 8.5 8.5 12 C5.5 10.5 3 11.5 2.5 12" stroke="rgba(244,240,232,0.32)" stroke-width="1.15" fill="none" stroke-linecap="round"/>
+            <path d="M8.5 12 C9 15.5 10.5 18.5 12 20.5 C13.5 18.5 15 15.5 15.5 12" stroke="rgba(244,240,232,0.37)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="2.5" stroke="rgba(244,240,232,0.50)" stroke-width="1.0" fill="none"/>
+            <circle cx="12" cy="12" r="1.1" fill="rgba(244,240,232,0.60)"/>
+          </svg>
+          <div class="icon-size-label">24</div>
+        </div>
+      </div>
+      <div class="icon-state-row">
+        <div style="text-align:center;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.5" stroke="rgba(244,240,232,0.18)" stroke-width="0.75"/>
+            <path d="M12 3.5 C15 5 16.5 8.5 15.5 12 C18.5 10.5 21 11.5 21.5 12" stroke="rgba(244,240,232,0.62)" stroke-width="1.35" fill="none" stroke-linecap="round"/>
+            <path d="M12 3.5 C9 5 7.5 8.5 8.5 12 C5.5 10.5 3 11.5 2.5 12" stroke="rgba(244,240,232,0.45)" stroke-width="1.15" fill="none" stroke-linecap="round"/>
+            <path d="M8.5 12 C9 15.5 10.5 18.5 12 20.5 C13.5 18.5 15 15.5 15.5 12" stroke="rgba(244,240,232,0.52)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="2.5" stroke="rgba(244,240,232,0.65)" stroke-width="1.0" fill="none"/>
+            <circle cx="12" cy="12" r="1.1" fill="rgba(244,240,232,0.78)"/>
+          </svg>
+          <div class="icon-size-label" style="color:var(--star-dim);">Active</div>
+        </div>
+        <div style="text-align:center;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.5" stroke="rgba(244,240,232,0.07)" stroke-width="0.75"/>
+            <path d="M12 3.5 C15 5 16.5 8.5 15.5 12 C18.5 10.5 21 11.5 21.5 12" stroke="rgba(244,240,232,0.22)" stroke-width="1.35" fill="none" stroke-linecap="round"/>
+            <path d="M12 3.5 C9 5 7.5 8.5 8.5 12 C5.5 10.5 3 11.5 2.5 12" stroke="rgba(244,240,232,0.15)" stroke-width="1.15" fill="none" stroke-linecap="round"/>
+            <path d="M8.5 12 C9 15.5 10.5 18.5 12 20.5 C13.5 18.5 15 15.5 15.5 12" stroke="rgba(244,240,232,0.18)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="2.5" stroke="rgba(244,240,232,0.25)" stroke-width="1.0" fill="none"/>
+            <circle cx="12" cy="12" r="1.1" fill="rgba(244,240,232,0.30)"/>
+          </svg>
+          <div class="icon-size-label">Inactive</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="icon-meta">
+      <div class="icon-header">
+        <div class="icon-family">Family A · Navigation · A4</div>
+        <div class="icon-name">Profile</div>
+        <div class="icon-role">Bottom navigation · User settings · Own profile view</div>
+      </div>
+
+      <div class="reasoning">
+        <div class="reasoning-head">Why this shape</div>
+        <div class="reasoning-body">
+          A profile is an act of controlled revelation — you decide how much of yourself is visible. An aperture iris is the most precise metaphor available: it is literally the mechanism that controls how much light (how much of yourself) passes through to the observer. Three aperture blades meet at a center: they represent the three layers of the Connexa profile — Identity (name, DOB, zodiac), Expression (photos, prompts), and Context (campus, department, curriculars). The blades are curved, not straight, because revelation is never fully geometric. <strong>The inner circle is the iris stop — the fixed core of self that no aperture can fully open or fully close.</strong> Not a human silhouette. A human silhouette is what every other app uses. Connexa users are not silhouettes — they are observers and observed simultaneously.
+        </div>
+      </div>
+
+      <div class="anatomy-row" style="margin-top:0;">
+        <div class="anatomy-key">Outer ring (r=8.5)</div>
+        <div class="anatomy-val">The boundary of the profile space. 0.75px, very low opacity. Present as context, not as primary structure. The profile has edges but they shouldn't feel like walls.</div>
+      </div>
+      <div class="anatomy-row">
+        <div class="anatomy-key">Iris ring (r=2.5)</div>
+        <div class="anatomy-val">The aperture stop — the adjustable center. 1.0px stroke. This is the element that communicates "control" — the user controls this dial.</div>
+      </div>
+      <div class="anatomy-row">
+        <div class="anatomy-key">Anchor dot (12,12)</div>
+        <div class="anatomy-val"><em>Type: Anchor.</em> The irreducible self. The pupil. 60% opacity because the self at center is background — present but not performing. It cannot be adjusted by the aperture around it.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom nav assembled preview -->
+  <div style="margin-top:32px;padding:28px;background:var(--lift);border:1px solid rgba(255,255,255,0.05);">
+    <div class="caption" style="margin-bottom:20px;">Bottom navigation — assembled at 17px, active state cycling</div>
+    <div class="preview-shell">
+      <div class="prev-item active">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="rgba(232,201,106,0.28)" stroke-width="0.75"/>
+          <circle cx="12" cy="12" r="5.5" stroke="rgba(232,201,106,0.16)" stroke-width="0.5"/>
+          <line x1="12" y1="3.5" x2="12" y2="5.5" stroke="rgba(232,201,106,0.55)" stroke-width="0.75"/>
+          <line x1="12" y1="18.5" x2="12" y2="20.5" stroke="rgba(232,201,106,0.55)" stroke-width="0.75"/>
+          <line x1="3.5" y1="12" x2="5.5" y2="12" stroke="rgba(232,201,106,0.55)" stroke-width="0.75"/>
+          <line x1="18.5" y1="12" x2="20.5" y2="12" stroke="rgba(232,201,106,0.55)" stroke-width="0.75"/>
+          <polygon points="12,6.5 10.8,12 12,12.8 13.2,12" fill="var(--star-gold)"/>
+          <polygon points="12,17.5 10.8,12 12,12.8 13.2,12" fill="rgba(232,201,106,0.32)"/>
+          <circle cx="12" cy="6.5" r="1.5" fill="var(--star-gold)"/>
+          <circle cx="12" cy="12" r="1.1" fill="rgba(232,201,106,0.62)"/>
+        </svg>
+        <div class="prev-label">Discover</div>
+      </div>
+      <div class="prev-item">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+          <ellipse cx="9" cy="12" rx="5.5" ry="8" stroke="rgba(244,240,232,0.22)" stroke-width="1.2" fill="none"/>
+          <ellipse cx="15" cy="12" rx="5.5" ry="8" stroke="rgba(244,240,232,0.12)" stroke-width="1.0" fill="none"/>
+          <circle cx="12" cy="4.5" r="1.5" fill="rgba(244,240,232,0.40)"/>
+          <circle cx="12" cy="19.5" r="1.5" fill="rgba(244,240,232,0.20)"/>
+        </svg>
+        <div class="prev-label">Matches</div>
+      </div>
+      <div class="prev-item">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+          <polyline points="2.5,12 5,12 7,7.5 9,16.5 11,9.5 13,14.5 15,12 17.5,12" stroke="rgba(244,240,232,0.25)" stroke-width="1.35" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="17.5" y1="12" x2="21.5" y2="12" stroke="rgba(244,240,232,0.10)" stroke-width="1.0" stroke-dasharray="1.2 1.8" stroke-linecap="round"/>
+          <circle cx="7" cy="7.5" r="1.4" fill="rgba(244,240,232,0.40)"/>
+          <circle cx="11" cy="9.5" r="1.1" fill="rgba(244,240,232,0.22)"/>
+        </svg>
+        <div class="prev-label">Chat</div>
+      </div>
+      <div class="prev-item">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8.5" stroke="rgba(244,240,232,0.07)" stroke-width="0.75"/>
+          <path d="M12 3.5 C15 5 16.5 8.5 15.5 12 C18.5 10.5 21 11.5 21.5 12" stroke="rgba(244,240,232,0.22)" stroke-width="1.35" fill="none" stroke-linecap="round"/>
+          <path d="M12 3.5 C9 5 7.5 8.5 8.5 12 C5.5 10.5 3 11.5 2.5 12" stroke="rgba(244,240,232,0.15)" stroke-width="1.15" fill="none" stroke-linecap="round"/>
+          <path d="M8.5 12 C9 15.5 10.5 18.5 12 20.5 C13.5 18.5 15 15.5 15.5 12" stroke="rgba(244,240,232,0.18)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="2.5" stroke="rgba(244,240,232,0.25)" stroke-width="1.0" fill="none"/>
+          <circle cx="12" cy="12" r="1.1" fill="rgba(244,240,232,0.30)"/>
+        </svg>
+        <div class="prev-label">Profile</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rule"></div>
+
+
+<!-- ═══════════════════════ §05 FAMILY B — DIRECTIONAL ═══════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">§05</span> Family B</div>
+  <h2 class="sec"><em>Directional</em><br/>Wayfinding, back, close</h2>
+  <p class="lead" style="margin-top:16px;margin-bottom:40px;">
+    Every directional icon in this family carries the corridor metaphor — movement through space that has texture. Going back is not reversing on a straight road; it is turning through a passage. Closing is not erasing; it is a star collapsing inward.
+  </p>
+
+  <!-- B1 — BACK -->
+  <div class="icon-card">
+    <div class="icon-stage">
+      <div class="icon-sizes">
+        <div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M19 12 C19 8.5 16.5 5.5 12.5 5.5 C9.5 5.5 7 7 6 9" stroke="rgba(244,240,232,0.45)" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+            <polyline points="3.5,7.5 6,9 8.5,7" stroke="rgba(244,240,232,0.65)" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="19" cy="12" r="1.2" fill="rgba(244,240,232,0.32)"/>
+            <circle cx="6" cy="9" r="1.0" fill="rgba(244,240,232,0.55)"/>
+          </svg>
+          <div class="icon-size-label">16</div>
+        </div>
+        <div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M19 12 C19 8.5 16.5 5.5 12.5 5.5 C9.5 5.5 7 7 6 9" stroke="rgba(244,240,232,0.48)" stroke-width="1.35" fill="none" stroke-linecap="round"/>
+            <polyline points="3.5,7.5 6,9 8.5,7" stroke="rgba(244,240,232,0.68)" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="19" cy="12" r="1.2" fill="rgba(244,240,232,0.35)"/>
+            <circle cx="6" cy="9" r="1.1" fill="rgba(244,240,232,0.58)"/>
+          </svg>
+          <div class="icon-size-label">20</div>
+        </div>
+        <div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M19 12 C19 8.5 16.5 5.5 12.5 5.5 C9.5 5.5 7 7 6 9" stroke="rgba(244,240,232,0.50)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+            <polyline points="3.5,7.5 6,9 8.5,7" stroke="rgba(244,240,232,0.70)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="19" cy="12" r="1.2" fill="rgba(244,240,232,0.36)"/>
+            <circle cx="6" cy="9" r="1.1" fill="rgba(244,240,232,0.60)"/>
+          </svg>
+          <div class="icon-size-label">24</div>
+        </div>
+      </div>
+    </div>
+    <div class="icon-meta">
+      <div class="icon-header">
+        <div class="icon-family">Family B · Directional · B1</div>
+        <div class="icon-name">Back</div>
+        <div class="icon-role">Onboarding topbar · Navigation return · OTP back</div>
+      </div>
+      <div class="reasoning">
+        <div class="reasoning-head">Why this shape</div>
+        <div class="reasoning-body">
+          Back is not reversing. In the Connexa spatial model — which uses the corridor metaphor — going back is <strong>turning through a passage that curves</strong>. The path arcs from right to left, narrowing as it recedes (the path you came down is further away now). The arrowhead is formed by two lines meeting, like two constellation path segments converging at an acute angle — not the blunt chevron of a system icon. The dim dot at the far right is the origin — where the user was before navigating to this screen. The brighter dot at the arc's base is the pivot point — the moment the turn happens.
+        </div>
+      </div>
+      <div class="anatomy-row" style="margin-top:0;">
+        <div class="anatomy-key">Origin dot (19, 12)</div>
+        <div class="anatomy-val"><em>Type: Terminal (receding).</em> 36% opacity because this is where you came from — it's behind you, already past. Dim but present — Connexa never pretends the past screen didn't exist.</div>
+      </div>
+      <div class="anatomy-row">
+        <div class="anatomy-key">Pivot dot (6, 9)</div>
+        <div class="anatomy-val"><em>Type: Threshold.</em> 60% opacity. The moment the curved path terminates into the arrowhead. This is the threshold being crossed — the point of return.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- B2 — CLOSE -->
+  <div class="icon-card">
+    <div class="icon-stage">
+      <div class="icon-sizes">
+        <div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <line x1="7" y1="7" x2="17" y2="17" stroke="rgba(244,240,232,0.60)" stroke-width="1.35" stroke-linecap="round"/>
+            <line x1="17" y1="7" x2="7" y2="17" stroke="rgba(244,240,232,0.60)" stroke-width="1.35" stroke-linecap="round"/>
+            <circle cx="7" cy="7" r="1.15" fill="rgba(244,240,232,0.40)"/>
+            <circle cx="17" cy="17" r="1.15" fill="rgba(244,240,232,0.40)"/>
+            <circle cx="17" cy="7" r="1.15" fill="rgba(244,240,232,0.40)"/>
+            <circle cx="7" cy="17" r="1.15" fill="rgba(244,240,232,0.40)"/>
+            <circle cx="12" cy="12" r="1.4" fill="rgba(244,240,232,0.18)"/>
+          </svg>
+          <div class="icon-size-label">16</div>
+        </div>
+        <div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <line x1="7" y1="7" x2="17" y2="17" stroke="rgba(244,240,232,0.62)" stroke-width="1.4" stroke-linecap="round"/>
+            <line x1="17" y1="7" x2="7" y2="17" stroke="rgba(244,240,232,0.62)" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="7" cy="7" r="1.2" fill="rgba(244,240,232,0.42)"/>
+            <circle cx="17" cy="17" r="1.2" fill="rgba(244,240,232,0.42)"/>
+            <circle cx="17" cy="7" r="1.2" fill="rgba(244,240,232,0.42)"/>
+            <circle cx="7" cy="17" r="1.2" fill="rgba(244,240,232,0.42)"/>
+            <circle cx="12" cy="12" r="1.5" fill="rgba(244,240,232,0.20)"/>
+          </svg>
+          <div class="icon-size-label">20</div>
+        </div>
+        <div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <line x1="7" y1="7" x2="17" y2="17" stroke="rgba(244,240,232,0.65)" stroke-width="1.45" stroke-linecap="round"/>
+            <line x1="17" y1="7" x2="7" y2="17" stroke="rgba(244,240,232,0.65)" stroke-width="1.45" stroke-linecap="round"/>
+            <circle cx="7" cy="7" r="1.2" fill="rgba(244,240,232,0.44)"/>
+            <circle cx="17" cy="17" r="1.2" fill="rgba(244,240,232,0.44)"/>
+            <circle cx="17" cy="7" r="1.2" fill="rgba(244,240,232,0.44)"/>
+            <circle cx="7" cy="17" r="1.2" fill="rgba(244,240,232,0.44)"/>
+            <circle cx="12" cy="12" r="1.5" fill="rgba(244,240,232,0.22)"/>
+          </svg>
+          <div class="icon-size-label">24</div>
+        </div>
+      </div>
+    </div>
+    <div class="icon-meta">
+      <div class="icon-header">
+        <div class="icon-family">Family B · Directional · B2</div>
+        <div class="icon-name">Close</div>
+        <div class="icon-role">Modal dismiss · Sheet collapse · Photo remove overlay</div>
+      </div>
+      <div class="reasoning">
+        <div class="reasoning-head">Why this shape — specifically the five dots</div>
+        <div class="reasoning-body">
+          The × is ancient and universal. We keep it — because users need to immediately recognise "close." But we build it as a Connexa artifact. The four endpoints of the × are <strong>star nodes being pulled apart from a center</strong>. A close action is a star collapsing — the four arms of light that made something visible are being drawn back into the dark center. The center dot (12,12) is the smallest, dimmest dot in the entire system at 20% opacity. It represents the residue — the place where the thing that was dismissed existed. Not erased. Collapsed. The no-outer-circle decision was deliberate: the version with a reticle ring was trying to explain itself. These five dots speak for themselves.
+        </div>
+      </div>
+      <div class="anatomy-row" style="margin-top:0;">
+        <div class="anatomy-key">Four endpoint dots</div>
+        <div class="anatomy-val"><em>Type: Terminal.</em> All four at equal opacity (44%) and equal radius (1.2px). The symmetry is the argument: this is a collapse, not a direction. All four arms are equal, all four star-points dimming simultaneously.</div>
+      </div>
+      <div class="anatomy-row">
+        <div class="anatomy-key">Center dot (12,12)</div>
+        <div class="anatomy-val"><em>Type: Anchor (collapsing).</em> 22% opacity — the dimmest anchor in the entire icon set. A closing thing leaves almost nothing at center. Almost — but not nothing. The dark space where something was.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rule"></div>
+
+
+<!-- ═══════════════════════ §06 FAMILY C — ACTION ═══════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">§06</span> Family C</div>
+  <h2 class="sec"><em>Action</em><br/>What you do to content</h2>
+
+  <!-- QUICK GRID for C family -->
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:2px;margin-top:36px;">
+
+    <!-- C1 Upload -->
+    <div style="background:var(--lift);border:1px solid rgba(255,255,255,0.05);padding:28px;">
+      <div class="icon-family" style="margin-bottom:12px;">C1 · Upload / Add Photo</div>
+      <div style="display:flex;align-items:center;gap:24px;margin-bottom:20px;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+          <line x1="5" y1="18" x2="19" y2="18" stroke="rgba(244,240,232,0.22)" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="1 2"/>
+          <line x1="12" y1="16" x2="12" y2="7" stroke="rgba(232,201,106,0.65)" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="12" y1="7" x2="8.5" y2="11" stroke="rgba(232,201,106,0.75)" stroke-width="1.45" stroke-linecap="round"/>
+          <line x1="12" y1="7" x2="15.5" y2="11" stroke="rgba(232,201,106,0.75)" stroke-width="1.45" stroke-linecap="round"/>
+          <circle cx="12" cy="7" r="1.6" fill="var(--star-gold)" opacity="0.95"/>
+          <circle cx="12" cy="18" r="1.1" fill="rgba(244,240,232,0.28)"/>
+        </svg>
+        <div>
+          <div style="font-size:13px;color:var(--t1);margin-bottom:6px;">The horizon and the star being born.</div>
+          <div class="body-copy">The base dashed line = the horizon, threshold between device and constellation. The upward arrow terminates not in a filled head but in two diverging rays from the apex dot — rays of light from a newly born star. <strong style="color:var(--t2);">That apex dot is gold because adding a photo is a star being added to your constellation.</strong> The horizon dot is dim — the threshold is crossed but not the primary event.</div>
+        </div>
+      </div>
+      <div class="reasoning">
+        <div class="reasoning-head">Dot Placements</div>
+        <div class="reasoning-body">Apex (12,7): <em>Intersection/Terminal</em> — gold, 95% opacity. The new star entering the system. Horizon mid (12,18): <em>Threshold</em> — dim, 28% opacity. The moment of crossing from device to Connexa.</div>
+      </div>
+    </div>
+
+    <!-- C2 Like -->
+    <div style="background:var(--lift);border:1px solid rgba(255,255,255,0.05);padding:28px;">
+      <div class="icon-family" style="margin-bottom:12px;">C2 · Like / Connect</div>
+      <div style="display:flex;align-items:center;gap:24px;margin-bottom:20px;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+          <path d="M12 19.5 C12 19.5 4 14 4 8.5 C4 6 6 4 8.5 4 C10 4 11.2 4.8 12 6 C12.8 4.8 14 4 15.5 4 C18 4 20 6 20 8.5 C20 14 12 19.5 12 19.5Z" stroke="rgba(200,120,120,0.60)" stroke-width="1.3" fill="none" stroke-linejoin="round"/>
+          <circle cx="12" cy="5.5" r="1.4" fill="var(--accent-d)" opacity="0.90"/>
+          <circle cx="12" cy="19.5" r="1.3" fill="var(--accent-d)" opacity="0.70"/>
+        </svg>
+        <div>
+          <div style="font-size:13px;color:var(--t1);margin-bottom:6px;">A heart drawn as two arcs meeting.</div>
+          <div class="body-copy">The heart shape is kept because it must be immediately recognisable as "like." But it is drawn as a <strong style="color:var(--t2);">path, not a filled silhouette</strong> — an outline heart is potential; a filled heart is decided. The outline is the signal before the response. Two dots: the top meeting point (where two arcs converge = the conjunction of two trajectories) and the base point (the lowest point, where the heart completes).</div>
+        </div>
+      </div>
+      <div class="reasoning">
+        <div class="reasoning-head">Dot Placements</div>
+        <div class="reasoning-body">Top (12,5.5): <em>Intersection</em> — where the two arcs meet, 90% opacity. The conjunction moment. Base (12,19.5): <em>Terminal</em> — where the path ends, 70% opacity. The completion of the like signal.</div>
+      </div>
+    </div>
+
+    <!-- C3 Skip -->
+    <div style="background:var(--lift);border:1px solid rgba(255,255,255,0.05);padding:28px;">
+      <div class="icon-family" style="margin-bottom:12px;">C3 · Skip / Pass</div>
+      <div style="display:flex;align-items:center;gap:24px;margin-bottom:20px;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+          <path d="M5 9 C7 6 11 5.5 14 7 C17 8.5 18.5 12 17 15 C15.5 18 12 19 9 18.5" stroke="rgba(244,240,232,0.45)" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+          <circle cx="5" cy="9" r="1.2" fill="rgba(244,240,232,0.45)"/>
+          <circle cx="9" cy="18.5" r="1.2" fill="rgba(244,240,232,0.32)"/>
+        </svg>
+        <div>
+          <div style="font-size:13px;color:var(--t1);margin-bottom:6px;">A gravitational deflection arc.</div>
+          <div class="body-copy">Skip is not rejection. A skip in Connexa means two orbits passed near each other but didn't capture. The arc enters from the upper-left, curves through the system's gravitational field, and exits lower-right — a parabolic trajectory. <strong style="color:var(--t2);">The path bends but doesn't stop.</strong> No × marks. No aggressive termination. The person seen and passed continues their orbit.</div>
+        </div>
+      </div>
+      <div class="reasoning">
+        <div class="reasoning-head">Dot Placements</div>
+        <div class="reasoning-body">Entry (5,9): <em>Terminal</em> — entering the field, 45% opacity. Exit (9,18.5): <em>Terminal</em> — leaving the field, 32% opacity. Dimmer on exit = the encounter recedes.</div>
+      </div>
+    </div>
+
+    <!-- C4 Delete -->
+    <div style="background:var(--lift);border:1px solid rgba(255,255,255,0.05);padding:28px;">
+      <div class="icon-family" style="margin-bottom:12px;">C4 · Delete / Remove</div>
+      <div style="display:flex;align-items:center;gap:24px;margin-bottom:20px;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+          <path d="M5 5 L12 12" stroke="rgba(244,240,232,0.30)" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="1.5 2"/>
+          <path d="M19 5 L12 12" stroke="rgba(244,240,232,0.30)" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="1.5 2"/>
+          <path d="M5 19 L12 12" stroke="rgba(244,240,232,0.30)" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="1.5 2"/>
+          <path d="M19 19 L12 12" stroke="rgba(244,240,232,0.30)" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="1.5 2"/>
+          <circle cx="5" cy="5" r="1.2" fill="rgba(244,240,232,0.35)"/>
+          <circle cx="19" cy="5" r="1.2" fill="rgba(244,240,232,0.35)"/>
+          <circle cx="5" cy="19" r="1.2" fill="rgba(244,240,232,0.35)"/>
+          <circle cx="19" cy="19" r="1.2" fill="rgba(244,240,232,0.35)"/>
+          <circle cx="12" cy="12" r="1.8" fill="rgba(244,240,232,0.55)"/>
+        </svg>
+        <div>
+          <div style="font-size:13px;color:var(--t1);margin-bottom:6px;">A star collapsing inward.</div>
+          <div class="body-copy">Delete is the inverse of Upload. Upload radiates outward from a center point (a star being born). Delete draws inward toward a center point (a star collapsing). Four dashed paths from the corners converge on a central dot. The dashed lines = the object already in the process of dissolving, not yet gone. <strong style="color:var(--t2);">The center dot is the largest dot in this family</strong> — the gravitational singularity pulling everything inward.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="rule"></div>
+
+
+<!-- ═══════════════════════ §07 FAMILY D+E — FORM + INTERFACE ═══════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">§07</span> Families D + E</div>
+  <h2 class="sec"><em>Form</em> and<br/>Interface icons</h2>
+
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:36px;">
+
+    <!-- D1 Eye -->
+    <div style="background:var(--lift);border:1px solid rgba(255,255,255,0.05);padding:24px;">
+      <div class="icon-family" style="margin-bottom:14px;">D1 · Eye — Reveal</div>
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" style="display:block;margin-bottom:14px;">
+        <path d="M2 12 C5 7 8.5 5 12 5 C15.5 5 19 7 22 12 C19 17 15.5 19 12 19 C8.5 19 5 17 2 12Z" stroke="rgba(244,240,232,0.48)" stroke-width="1.3" fill="none"/>
+        <circle cx="12" cy="12" r="3.5" stroke="rgba(244,240,232,0.40)" stroke-width="1.0" fill="none"/>
+        <circle cx="12" cy="12" r="1.4" fill="rgba(244,240,232,0.65)"/>
+      </svg>
+      <div class="body-copy">Eye almond (outer) = the boundary of visible identity. Inner iris circle = the aperture, same language as Profile. Center dot = <em>the observer</em>. The same human looking in and out simultaneously.</div>
+    </div>
+
+    <!-- D2 Eye-off -->
+    <div style="background:var(--lift);border:1px solid rgba(255,255,255,0.05);padding:24px;">
+      <div class="icon-family" style="margin-bottom:14px;">D2 · Eye — Hidden</div>
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" style="display:block;margin-bottom:14px;">
+        <path d="M2 12 C5 7 8.5 5 12 5 C15.5 5 19 7 22 12 C19 17 15.5 19 12 19 C8.5 19 5 17 2 12Z" stroke="rgba(244,240,232,0.22)" stroke-width="1.3" fill="none"/>
+        <line x1="4" y1="4" x2="20" y2="20" stroke="rgba(244,240,232,0.55)" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="4" cy="4" r="1.2" fill="rgba(244,240,232,0.38)"/>
+        <circle cx="20" cy="20" r="1.2" fill="rgba(244,240,232,0.38)"/>
+        <circle cx="12" cy="12" r="1.2" fill="rgba(244,240,232,0.22)"/>
+      </svg>
+      <div class="body-copy">The almond dimmed. Slash with dots at both terminals — the slash is a line with a <em>beginning</em> and an <em>end</em>, not a meaningless mark. Center dot dims to 22% — the observer is still present, just cannot see through. The occlusion is temporary, not permanent.</div>
+    </div>
+
+    <!-- D3 Check -->
+    <div style="background:var(--lift);border:1px solid rgba(255,255,255,0.05);padding:24px;">
+      <div class="icon-family" style="margin-bottom:14px;">D3 · Check — Success</div>
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" style="display:block;margin-bottom:14px;">
+        <polyline points="4,13 9,18 20,6" stroke="rgba(138,184,122,0.75)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="4" cy="13" r="1.2" fill="rgba(138,184,122,0.50)"/>
+        <circle cx="20" cy="6" r="1.5" fill="var(--accent-e)" opacity="0.90"/>
+      </svg>
+      <div class="body-copy">The path rises higher than needed before descending — not a utilitarian tick but a signal that has a moment of elevation. Origin dot = dim (where you were). Terminal dot = sage green, bright (where you arrived). The journey mattered.</div>
+    </div>
+
+    <!-- D4 Error -->
+    <div style="background:var(--lift);border:1px solid rgba(255,255,255,0.05);padding:24px;">
+      <div class="icon-family" style="margin-bottom:14px;">D4 · Error — Signal Break</div>
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" style="display:block;margin-bottom:14px;">
+        <polyline points="2,12 4.5,12 6,8 8,16 10,10" stroke="rgba(200,120,120,0.65)" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="10" y1="10" x2="13" y2="10" stroke="rgba(200,120,120,0.20)" stroke-width="1.0" stroke-dasharray="0.8 2" stroke-linecap="round"/>
+        <polyline points="13,12 15,12 17,9 19,15 21,12" stroke="rgba(200,120,120,0.30)" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="10" cy="10" r="1.3" fill="var(--accent-d)" opacity="0.85"/>
+        <circle cx="13" cy="12" r="1.0" fill="var(--accent-d)" opacity="0.45)"/>
+      </svg>
+      <div class="body-copy">The Chat waveform, broken. Signal rises then fails mid-transmission. A gap of dashed nothing. Signal attempts to resume — quieter, flatter, uncertain. The break-point dots use the rose accent — error lives in the same register as connection because <em>error interrupts connection</em>.</div>
+    </div>
+
+    <!-- E1 Sound On -->
+    <div style="background:var(--lift);border:1px solid rgba(255,255,255,0.05);padding:24px;">
+      <div class="icon-family" style="margin-bottom:14px;">E1 · Sound — Active</div>
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" style="display:block;margin-bottom:14px;">
+        <circle cx="6" cy="12" r="1.4" fill="rgba(244,240,232,0.65)"/>
+        <path d="M8 8.5 C10.5 8.5 12.5 10 12.5 12 C12.5 14 10.5 15.5 8 15.5" stroke="rgba(244,240,232,0.40)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <path d="M9.5 6 C13.5 6 16.5 8.5 16.5 12 C16.5 15.5 13.5 18 9.5 18" stroke="rgba(244,240,232,0.25)" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+        <path d="M11 3.5 C16.5 3.5 20.5 7.2 20.5 12 C20.5 16.8 16.5 20.5 11 20.5" stroke="rgba(244,240,232,0.12)" stroke-width="0.8" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="body-copy">Source dot (6,12) = the origin of sound, gold-tinted. Three arcs emanate with decreasing opacity — each arc is a further wave. The inner arc is the same grammar as the Chat waveform in radial form. The source dot = the only node; the arcs are the waveform's outer expression.</div>
+    </div>
+
+    <!-- E2 Sound Off -->
+    <div style="background:var(--lift);border:1px solid rgba(255,255,255,0.05);padding:24px;">
+      <div class="icon-family" style="margin-bottom:14px;">E2 · Sound — Muted</div>
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" style="display:block;margin-bottom:14px;">
+        <circle cx="6" cy="12" r="1.4" fill="rgba(244,240,232,0.30)"/>
+        <line x1="8" y1="12" x2="18" y2="12" stroke="rgba(244,240,232,0.28)" stroke-width="1.1" stroke-linecap="round"/>
+        <line x1="16" y1="9.5" x2="20" y2="14.5" stroke="rgba(244,240,232,0.45)" stroke-width="1.3" stroke-linecap="round"/>
+        <line x1="20" y1="9.5" x2="16" y2="14.5" stroke="rgba(244,240,232,0.45)" stroke-width="1.3" stroke-linecap="round"/>
+        <circle cx="16" cy="9.5" r="1.1" fill="rgba(244,240,232,0.32)"/>
+        <circle cx="20" cy="9.5" r="1.1" fill="rgba(244,240,232,0.32)"/>
+        <circle cx="16" cy="14.5" r="1.1" fill="rgba(244,240,232,0.32)"/>
+        <circle cx="20" cy="14.5" r="1.1" fill="rgba(244,240,232,0.32)"/>
+      </svg>
+      <div class="body-copy">Same source dot — dimmed to 30% (it exists but is not transmitting). Flat line = the signal with all amplitude removed. The × at the line end uses the same five-dot Close grammar — four endpoint dots + implied center. The severing and the dismissal use the same language.</div>
+    </div>
+
+    <!-- E3 Settings -->
+    <div style="background:var(--lift);border:1px solid rgba(255,255,255,0.05);padding:24px;">
+      <div class="icon-family" style="margin-bottom:14px;">E3 · Settings</div>
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" style="display:block;margin-bottom:14px;">
+        <line x1="4" y1="7" x2="20" y2="7" stroke="rgba(244,240,232,0.50)" stroke-width="1.35" stroke-linecap="round"/>
+        <line x1="4" y1="12" x2="17.5" y2="12" stroke="rgba(244,240,232,0.40)" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="4" y1="17" x2="14.5" y2="17" stroke="rgba(244,240,232,0.30)" stroke-width="1.0" stroke-linecap="round"/>
+        <circle cx="20" cy="7" r="1.3" fill="rgba(244,240,232,0.50)"/>
+        <circle cx="17.5" cy="12" r="1.2" fill="rgba(244,240,232,0.40)"/>
+        <circle cx="14.5" cy="17" r="1.1" fill="rgba(244,240,232,0.30)"/>
+      </svg>
+      <div class="body-copy">Three lines graduated in length — full, 78%, 57%. This is a sextant's graduated arc scale, not a hamburger menu. The calibration point at the end of each line is a dot that exactly matches that line's opacity. <strong style="color:var(--t2);">The Settings icon should communicate precision, not just options</strong> — these are calibrations, not a list.</div>
+    </div>
+
+    <!-- E4 Calendar -->
+    <div style="background:var(--lift);border:1px solid rgba(255,255,255,0.05);padding:24px;">
+      <div class="icon-family" style="margin-bottom:14px;">E4 · Calendar</div>
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" style="display:block;margin-bottom:14px;">
+        <rect x="3" y="5" width="18" height="16" rx="3" stroke="rgba(244,240,232,0.35)" stroke-width="1.2" fill="none"/>
+        <line x1="3" y1="9.5" x2="21" y2="9.5" stroke="rgba(244,240,232,0.50)" stroke-width="1.1"/>
+        <line x1="8" y1="2.5" x2="8" y2="7" stroke="rgba(244,240,232,0.40)" stroke-width="1.3" stroke-linecap="round"/>
+        <line x1="16" y1="2.5" x2="16" y2="7" stroke="rgba(244,240,232,0.40)" stroke-width="1.3" stroke-linecap="round"/>
+        <circle cx="3" cy="5" r="1.1" fill="rgba(244,240,232,0.28)"/>
+        <circle cx="21" cy="5" r="1.1" fill="rgba(244,240,232,0.28)"/>
+        <circle cx="3" cy="21" r="1.1" fill="rgba(244,240,232,0.20)"/>
+        <circle cx="21" cy="21" r="1.1" fill="rgba(244,240,232,0.20)"/>
+        <rect x="10" y="13" width="4" height="4" rx="1" fill="rgba(232,201,106,0.40)"/>
+      </svg>
+      <div class="body-copy">Four corner dots = the calendar's spatial anchors. The header line (ecliptic) is heavier than the body border. Two tab-marks at top = the date-selection handles, in the DOB picker language. The highlighted cell uses a soft gold fill — a date selected is a constellation date, a celestial event.</div>
+    </div>
+
+    <!-- F1 Drag Handle -->
+    <div style="background:var(--lift);border:1px solid rgba(255,255,255,0.05);padding:24px;">
+      <div class="icon-family" style="margin-bottom:14px;">F1 · Drag Handle</div>
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" style="display:block;margin-bottom:14px;">
+        <circle cx="9" cy="8" r="1.4" fill="rgba(244,240,232,0.35)"/>
+        <circle cx="15" cy="8" r="1.4" fill="rgba(244,240,232,0.35)"/>
+        <circle cx="9" cy="12" r="1.4" fill="rgba(244,240,232,0.35)"/>
+        <circle cx="15" cy="12" r="1.4" fill="rgba(244,240,232,0.35)"/>
+        <circle cx="9" cy="16" r="1.4" fill="rgba(244,240,232,0.35)"/>
+        <circle cx="15" cy="16" r="1.4" fill="rgba(244,240,232,0.35)"/>
+      </svg>
+      <div class="body-copy">Six dots in 2×3 formation. These are calibration marks — measurement points on a precision instrument. No connecting lines: the dots are the element. They represent degrees of freedom in two axes. In the photo reorder context, each pair of dots = one photo slot.</div>
+    </div>
+
+  </div>
+</div>
+
+<div class="rule"></div>
+
+
+<!-- ═══════════════════════ §08 COLOUR + SCALE ═══════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">§08</span> Colour + Scale</div>
+  <h2 class="sec"><em>System</em><br/>Tokens and sizes</h2>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:36px;">
+    <div>
+      <h3 class="sub" style="margin-bottom:20px;">Colour <em>by role</em></h3>
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <div class="swatch"><div class="swatch-dot" style="background:#e8c96a;box-shadow:0 0 6px rgba(232,201,106,0.4);"></div><div class="swatch-label">#e8c96a — Gold · Navigation, self, CTA, upload</div></div>
+        <div class="swatch"><div class="swatch-dot" style="background:#c87878;box-shadow:0 0 6px rgba(200,120,120,0.3);"></div><div class="swatch-label">#c87878 — Rose · Matches, like, connect, error</div></div>
+        <div class="swatch"><div class="swatch-dot" style="background:#7ab8c8;box-shadow:0 0 6px rgba(122,184,200,0.3);"></div><div class="swatch-label">#7ab8c8 — Aqua · Chat, signal, communication</div></div>
+        <div class="swatch"><div class="swatch-dot" style="background:#a89fd4;"></div><div class="swatch-label">#a89fd4 — Lavender · Identity, prompts, depth</div></div>
+        <div class="swatch"><div class="swatch-dot" style="background:#8ab87a;"></div><div class="swatch-label">#8ab87a — Sage · Check, success, study</div></div>
+        <div class="swatch"><div class="swatch-dot" style="background:rgba(244,240,232,0.60);border:1px solid rgba(255,255,255,0.1);"></div><div class="swatch-label">rgba(244,240,232, var) · Utility icons at variable opacity</div></div>
+      </div>
+    </div>
+    <div>
+      <h3 class="sub" style="margin-bottom:20px;">Opacity <em>rules</em></h3>
+      <div class="anatomy-row" style="margin-top:0;">
+        <div class="anatomy-key">Active state</div>
+        <div class="anatomy-val">Primary colour at 90–95% opacity. Accent strokes at 75–80%.</div>
+      </div>
+      <div class="anatomy-row">
+        <div class="anatomy-key">Inactive state</div>
+        <div class="anatomy-val">Utility white (rgba 244,240,232) at 20–28%. All accent colours removed.</div>
+      </div>
+      <div class="anatomy-row">
+        <div class="anatomy-key">Disabled state</div>
+        <div class="anatomy-val">All elements at 10–14% opacity. Dots at 8%.</div>
+      </div>
+      <div class="anatomy-row">
+        <div class="anatomy-key">Hover (desktop)</div>
+        <div class="anatomy-val">+12–15% opacity lift across all strokes. Dots pulse to 100%.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:40px;">
+    <h3 class="sub" style="margin-bottom:20px;">Size <em>scale</em></h3>
+    <div class="scale-grid">
+      <div class="scale-cell">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="rgba(232,201,106,0.25)" stroke-width="0.75"/>
+          <polygon points="12,6.5 10.8,12 12,12.8 13.2,12" fill="rgba(232,201,106,0.7)"/>
+          <circle cx="12" cy="6.5" r="1.5" fill="var(--star-gold)"/>
+          <circle cx="12" cy="12" r="1.0" fill="rgba(232,201,106,0.5)"/>
+        </svg>
+        <div class="scale-px">12px · Chip labels</div>
+      </div>
+      <div class="scale-cell">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="rgba(232,201,106,0.25)" stroke-width="0.75"/>
+          <polygon points="12,6.5 10.8,12 12,12.8 13.2,12" fill="rgba(232,201,106,0.75)"/>
+          <circle cx="12" cy="6.5" r="1.5" fill="var(--star-gold)"/>
+          <circle cx="12" cy="12" r="1.0" fill="rgba(232,201,106,0.55)"/>
+        </svg>
+        <div class="scale-px">16px · Topbar, action btns</div>
+      </div>
+      <div class="scale-cell">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="rgba(232,201,106,0.28)" stroke-width="0.75"/>
+          <polygon points="12,6.5 10.8,12 12,12.8 13.2,12" fill="rgba(232,201,106,0.8)"/>
+          <circle cx="12" cy="6.5" r="1.5" fill="var(--star-gold)"/>
+          <circle cx="12" cy="12" r="1.0" fill="rgba(232,201,106,0.58)"/>
+        </svg>
+        <div class="scale-px">18px · Bottom nav</div>
+      </div>
+      <div class="scale-cell">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="rgba(232,201,106,0.30)" stroke-width="0.75"/>
+          <circle cx="12" cy="12" r="5.5" stroke="rgba(232,201,106,0.16)" stroke-width="0.5"/>
+          <line x1="12" y1="3.5" x2="12" y2="5.5" stroke="rgba(232,201,106,0.52)" stroke-width="0.75"/>
+          <line x1="18.5" y1="12" x2="20.5" y2="12" stroke="rgba(232,201,106,0.52)" stroke-width="0.75"/>
+          <polygon points="12,6.5 10.8,12 12,12.8 13.2,12" fill="var(--star-gold)"/>
+          <polygon points="12,17.5 10.8,12 12,12.8 13.2,12" fill="rgba(232,201,106,0.30)"/>
+          <circle cx="12" cy="6.5" r="1.5" fill="var(--star-gold)"/>
+          <circle cx="12" cy="12" r="1.0" fill="rgba(232,201,106,0.60)"/>
+        </svg>
+        <div class="scale-px">22px · Card-level actions</div>
+      </div>
+      <div class="scale-cell">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="rgba(232,201,106,0.30)" stroke-width="0.75"/>
+          <circle cx="12" cy="12" r="5.5" stroke="rgba(232,201,106,0.16)" stroke-width="0.5"/>
+          <line x1="12" y1="3.5" x2="12" y2="5.5" stroke="rgba(232,201,106,0.55)" stroke-width="0.75"/>
+          <line x1="12" y1="18.5" x2="12" y2="20.5" stroke="rgba(232,201,106,0.55)" stroke-width="0.75"/>
+          <line x1="3.5" y1="12" x2="5.5" y2="12" stroke="rgba(232,201,106,0.55)" stroke-width="0.75"/>
+          <line x1="18.5" y1="12" x2="20.5" y2="12" stroke="rgba(232,201,106,0.55)" stroke-width="0.75"/>
+          <polygon points="12,6.5 10.8,12 12,12.8 13.2,12" fill="var(--star-gold)"/>
+          <polygon points="12,17.5 10.8,12 12,12.8 13.2,12" fill="rgba(232,201,106,0.32)"/>
+          <circle cx="12" cy="6.5" r="1.5" fill="var(--star-gold)"/>
+          <circle cx="12" cy="12" r="1.1" fill="rgba(232,201,106,0.62)"/>
+        </svg>
+        <div class="scale-px">28px · Empty state hero</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rule"></div>
+
+
+<!-- ═══════════════════════ §09 ANIMATION ═══════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">§09</span> Animation</div>
+  <h2 class="sec">How icons <em>move</em></h2>
+  <p class="lead" style="margin-top:16px;margin-bottom:32px;">
+    Every animation in this system maps to the motion tiers in the Connexa design system. Icons do not invent new animations — they participate in the existing motion language.
+  </p>
+
+  <div class="motion-row">
+    <div class="motion-name" style="color:var(--t2);font-weight:500;">Nav active transition</div>
+    <div class="motion-val">220ms</div>
+    <div class="motion-val">ease-glass</div>
+    <div style="font-size:12px;color:var(--t3);">Opacity ramps from inactive to active values. Dots intensify simultaneously with strokes. No translate or scale — only opacity.</div>
+  </div>
+  <div class="motion-row">
+    <div class="motion-name">Dot pulse (hover)</div>
+    <div class="motion-val">150ms</div>
+    <div class="motion-val">ease-out</div>
+    <div style="font-size:12px;color:var(--t3);">Dots scale to 1.25× on hover. The instrument strokes do not scale — only the nodes respond. Dots return to 1× on exit at 220ms.</div>
+  </div>
+  <div class="motion-row">
+    <div class="motion-name">Back icon — press</div>
+    <div class="motion-val">120ms</div>
+    <div class="motion-val">ease-spring</div>
+    <div style="font-size:12px;color:var(--t3);">translateX(-2px) on press. The icon physically moves in the direction it indicates. Matches the SFX corridor tone at 196Hz — the motion and sound are synchronized.</div>
+  </div>
+  <div class="motion-row">
+    <div class="motion-name">Close — press</div>
+    <div class="motion-val">150ms</div>
+    <div class="motion-val">ease-out</div>
+    <div style="font-size:12px;color:var(--t3);">scale(0.88) on press. The collapsing action is reflected in the icon itself compressing before the modal closes.</div>
+  </div>
+  <div class="motion-row">
+    <div class="motion-name">Upload — success</div>
+    <div class="motion-val">600ms</div>
+    <div class="motion-val">ease-out</div>
+    <div style="font-size:12px;color:var(--t3);">Apex dot scales 1→1.5→1 with a gold glow bloom. Synchronized with the star-ignite SFX. The visual and audio are the same event expressed in two channels.</div>
+  </div>
+  <div class="motion-row">
+    <div class="motion-name">Check — completion draw</div>
+    <div class="motion-val">380ms</div>
+    <div class="motion-val">ease-out</div>
+    <div style="font-size:12px;color:var(--t3);">stroke-dashoffset line-draw from origin dot to terminal dot. The path draws itself left to right. Terminal dot appears 200ms in — it exists before the path reaches it, pulling the stroke toward it.</div>
+  </div>
+  <div class="motion-row">
+    <div class="motion-name">Mute toggle</div>
+    <div class="motion-val">220ms</div>
+    <div class="motion-val">ease-glass</div>
+    <div style="font-size:12px;color:var(--t3);">Arcs fade out (→ muted). Flat line + × fade in. Both animations run simultaneously, crossfading. Source dot dims but never disappears.</div>
+  </div>
+</div>
+
+<div class="rule"></div>
+
+
+<!-- ═══════════════════════ §10 RULES ═══════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">§10</span> Rules</div>
+  <h2 class="sec">What this system<br/><em>forbids</em></h2>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:36px;">
+    <div class="rule-block">
+      <div class="rule-block-head">Never do this</div>
+      <ul class="rule-list">
+        <li><strong>No filled icon shapes.</strong> Connexa icons are never filled with solid colour. Filled shapes are decided states; strokes are signals in process.</li>
+        <li><strong>No decorative dots.</strong> If you cannot name which dot type a circle is (terminal, intersection, anchor, threshold), remove it.</li>
+        <li><strong>No symmetric icons without reason.</strong> Nature is slightly imperfect. Connexa orbits are ellipses. Connexa paths curve. Perfectly symmetric icons feel machine-made.</li>
+        <li><strong>No importing Lucide/HeroIcons directly.</strong> The existing Compass, Heart, MessageCircle, User icons from Lucide do not belong to the system. They carry no Connexa identity and must be replaced.</li>
+        <li><strong>No icon colour outside the accent palette.</strong> The five accent colours are all that exist. An icon cannot invent its own colour.</li>
+      </ul>
+    </div>
+    <div class="rule-block">
+      <div class="rule-block-head">Always do this</div>
+      <ul class="rule-list">
+        <li><strong>Test at 14px before any other size.</strong> If the icon is not legible at 14px, the shape is wrong — not the size. Fix the shape.</li>
+        <li><strong>Name every dot before placing it.</strong> Write the dot type and semantic meaning as a code comment before committing the SVG.</li>
+        <li><strong>Match the motion tier.</strong> Every icon animation must use a motion duration and easing from the design system token table. No custom values.</li>
+        <li><strong>Pair with SFX.</strong> Every interactive icon has a corresponding SFX call from useSFX. The visual and audio are a single event. Icon press = glassTap. Upload apex = starIgnite. Match intersection = matchPulse.</li>
+        <li><strong>Maintain the two registers.</strong> Astral Instruments (utility, navigation) lives in the icon system. Constellation Script (full dots-and-lines) lives only in the canvas layer. They do not compete.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="rule"></div>
+
+
+<!-- ═══════════════════════ §11 MASTER TABLE ═══════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">§11</span> Master Table</div>
+  <h2 class="sec">Every icon, <em>mapped</em></h2>
+  <table class="usage-table" style="margin-top:32px;">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th style="width:40px;">Icon</th>
+        <th>Name</th>
+        <th>Family</th>
+        <th>Colour</th>
+        <th>Sizes</th>
+        <th>SFX Pair</th>
+        <th>Screen(s)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>A1</td>
+        <td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="rgba(232,201,106,0.22)" stroke-width="0.75"/><polygon points="12,6.5 10.8,12 12,12.8 13.2,12" fill="var(--star-gold)"/><polygon points="12,17.5 10.8,12 12,12.8 13.2,12" fill="rgba(232,201,106,0.30)"/><circle cx="12" cy="6.5" r="1.4" fill="var(--star-gold)"/><circle cx="12" cy="12" r="1.0" fill="rgba(232,201,106,0.55)"/></svg></td>
+        <td style="color:var(--t2);">Discover</td>
+        <td><span class="badge badge-gold">Nav</span></td>
+        <td style="color:var(--star-dim);">Gold</td>
+        <td class="mono" style="font-size:10px;">17–18px</td>
+        <td style="font-size:11px;color:var(--t4);">navigateForward</td>
+        <td style="font-size:11px;color:var(--t3);">Bottom nav · /discover</td>
+      </tr>
+      <tr>
+        <td>A2</td>
+        <td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><ellipse cx="9" cy="12" rx="5.5" ry="8" stroke="rgba(200,120,120,0.55)" stroke-width="1.2" fill="none"/><ellipse cx="15" cy="12" rx="5.5" ry="8" stroke="rgba(200,120,120,0.28)" stroke-width="1.0" fill="none"/><circle cx="12" cy="4.5" r="1.4" fill="var(--accent-d)" opacity="0.9"/><circle cx="12" cy="19.5" r="1.4" fill="var(--accent-d)" opacity="0.55"/></svg></td>
+        <td style="color:var(--t2);">Matches</td>
+        <td><span class="badge badge-rose">Nav</span></td>
+        <td style="color:#c87878;">Rose</td>
+        <td class="mono" style="font-size:10px;">17–18px</td>
+        <td style="font-size:11px;color:var(--t4);">glassTap</td>
+        <td style="font-size:11px;color:var(--t3);">Bottom nav · /matches</td>
+      </tr>
+      <tr>
+        <td>A3</td>
+        <td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><polyline points="2.5,12 5,12 7,7.5 9,16.5 11,9.5 13,14.5 15,12 17.5,12" stroke="rgba(122,184,200,0.70)" stroke-width="1.35" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="7.5" r="1.3" fill="var(--accent-c)" opacity="0.9"/></svg></td>
+        <td style="color:var(--t2);">Chat</td>
+        <td><span class="badge badge-blue">Nav</span></td>
+        <td style="color:#7ab8c8;">Aqua</td>
+        <td class="mono" style="font-size:10px;">17–18px</td>
+        <td style="font-size:11px;color:var(--t4);">glassTap</td>
+        <td style="font-size:11px;color:var(--t3);">Bottom nav · /chat</td>
+      </tr>
+      <tr>
+        <td>A4</td>
+        <td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="rgba(244,240,232,0.10)" stroke-width="0.75"/><path d="M12 3.5 C15 5 16.5 8.5 15.5 12 C18.5 10.5 21 11.5 21.5 12" stroke="rgba(244,240,232,0.38)" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M12 3.5 C9 5 7.5 8.5 8.5 12 C5.5 10.5 3 11.5 2.5 12" stroke="rgba(244,240,232,0.28)" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M8.5 12 C9 15.5 10.5 18.5 12 20.5 C13.5 18.5 15 15.5 15.5 12" stroke="rgba(244,240,232,0.32)" stroke-width="1.15" fill="none" stroke-linecap="round"/><circle cx="12" cy="12" r="2.5" stroke="rgba(244,240,232,0.45)" stroke-width="1.0" fill="none"/><circle cx="12" cy="12" r="1.0" fill="rgba(244,240,232,0.55)"/></svg></td>
+        <td style="color:var(--t2);">Profile</td>
+        <td><span class="badge badge-grey">Nav</span></td>
+        <td style="color:var(--t3);">Utility</td>
+        <td class="mono" style="font-size:10px;">17–18px</td>
+        <td style="font-size:11px;color:var(--t4);">glassTap</td>
+        <td style="font-size:11px;color:var(--t3);">Bottom nav · /settings</td>
+      </tr>
+      <tr><td>B1</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12 C19 8.5 16.5 5.5 12.5 5.5 C9.5 5.5 7 7 6 9" stroke="rgba(244,240,232,0.45)" stroke-width="1.3" fill="none" stroke-linecap="round"/><polyline points="3.5,7.5 6,9 8.5,7" stroke="rgba(244,240,232,0.65)" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="9" r="1.1" fill="rgba(244,240,232,0.55)"/></svg></td><td style="color:var(--t2);">Back</td><td><span class="badge badge-grey">Dir</span></td><td style="color:var(--t3);">Utility</td><td class="mono" style="font-size:10px;">16–20px</td><td style="font-size:11px;color:var(--t4);">navigateBack</td><td style="font-size:11px;color:var(--t3);">All onboarding topbars</td></tr>
+      <tr><td>B2</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><line x1="7" y1="7" x2="17" y2="17" stroke="rgba(244,240,232,0.60)" stroke-width="1.4" stroke-linecap="round"/><line x1="17" y1="7" x2="7" y2="17" stroke="rgba(244,240,232,0.60)" stroke-width="1.4" stroke-linecap="round"/><circle cx="7" cy="7" r="1.1" fill="rgba(244,240,232,0.40)"/><circle cx="17" cy="17" r="1.1" fill="rgba(244,240,232,0.40)"/><circle cx="17" cy="7" r="1.1" fill="rgba(244,240,232,0.40)"/><circle cx="7" cy="17" r="1.1" fill="rgba(244,240,232,0.40)"/><circle cx="12" cy="12" r="1.4" fill="rgba(244,240,232,0.18)"/></svg></td><td style="color:var(--t2);">Close</td><td><span class="badge badge-grey">Dir</span></td><td style="color:var(--t3);">Utility</td><td class="mono" style="font-size:10px;">16–20px</td><td style="font-size:11px;color:var(--t4);">glassTap</td><td style="font-size:11px;color:var(--t3);">Modals, sheets, overlays</td></tr>
+      <tr><td>C1</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><line x1="5" y1="18" x2="19" y2="18" stroke="rgba(244,240,232,0.18)" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="1 2"/><line x1="12" y1="16" x2="12" y2="7" stroke="rgba(232,201,106,0.65)" stroke-width="1.4" stroke-linecap="round"/><line x1="12" y1="7" x2="8.5" y2="11" stroke="rgba(232,201,106,0.75)" stroke-width="1.4" stroke-linecap="round"/><line x1="12" y1="7" x2="15.5" y2="11" stroke="rgba(232,201,106,0.75)" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="7" r="1.5" fill="var(--star-gold)"/><circle cx="12" cy="18" r="1.0" fill="rgba(244,240,232,0.25)"/></svg></td><td style="color:var(--t2);">Upload</td><td><span class="badge badge-gold">Act</span></td><td style="color:var(--star-dim);">Gold</td><td class="mono" style="font-size:10px;">16–22px</td><td style="font-size:11px;color:var(--t4);">photoUpload</td><td style="font-size:11px;color:var(--t3);">/onboarding/photos slots</td></tr>
+      <tr><td>C2</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 19.5 C12 19.5 4 14 4 8.5 C4 6 6 4 8.5 4 C10 4 11.2 4.8 12 6 C12.8 4.8 14 4 15.5 4 C18 4 20 6 20 8.5 C20 14 12 19.5 12 19.5Z" stroke="rgba(200,120,120,0.60)" stroke-width="1.3" fill="none" stroke-linejoin="round"/><circle cx="12" cy="5.5" r="1.3" fill="var(--accent-d)" opacity="0.88"/><circle cx="12" cy="19.5" r="1.2" fill="var(--accent-d)" opacity="0.65"/></svg></td><td style="color:var(--t2);">Like</td><td><span class="badge badge-rose">Act</span></td><td style="color:#c87878;">Rose</td><td class="mono" style="font-size:10px;">18–22px</td><td style="font-size:11px;color:var(--t4);">microStar</td><td style="font-size:11px;color:var(--t3);">Discover cards · Matches</td></tr>
+      <tr><td>C3</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 9 C7 6 11 5.5 14 7 C17 8.5 18.5 12 17 15 C15.5 18 12 19 9 18.5" stroke="rgba(244,240,232,0.40)" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="5" cy="9" r="1.2" fill="rgba(244,240,232,0.42)"/><circle cx="9" cy="18.5" r="1.1" fill="rgba(244,240,232,0.28)"/></svg></td><td style="color:var(--t2);">Skip</td><td><span class="badge badge-grey">Act</span></td><td style="color:var(--t3);">Utility</td><td class="mono" style="font-size:10px;">18–22px</td><td style="font-size:11px;color:var(--t4);">glassTapLow</td><td style="font-size:11px;color:var(--t3);">Discover cards</td></tr>
+      <tr><td>D1</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M2 12 C5 7 8.5 5 12 5 C15.5 5 19 7 22 12 C19 17 15.5 19 12 19 C8.5 19 5 17 2 12Z" stroke="rgba(244,240,232,0.45)" stroke-width="1.3" fill="none"/><circle cx="12" cy="12" r="3.5" stroke="rgba(244,240,232,0.38)" stroke-width="1.0" fill="none"/><circle cx="12" cy="12" r="1.3" fill="rgba(244,240,232,0.62)"/></svg></td><td style="color:var(--t2);">Eye</td><td><span class="badge badge-grey">Form</span></td><td style="color:var(--t3);">Utility</td><td class="mono" style="font-size:10px;">16–18px</td><td style="font-size:11px;color:var(--t4);">glassTap</td><td style="font-size:11px;color:var(--t3);">OTP input visibility</td></tr>
+      <tr><td>D3</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><polyline points="4,13 9,18 20,6" stroke="rgba(138,184,122,0.75)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="13" r="1.1" fill="rgba(138,184,122,0.48)"/><circle cx="20" cy="6" r="1.4" fill="var(--accent-e)" opacity="0.88"/></svg></td><td style="color:var(--t2);">Check</td><td><span class="badge badge-grey">Form</span></td><td style="color:#8ab87a;">Sage</td><td class="mono" style="font-size:10px;">16–20px</td><td style="font-size:11px;color:var(--t4);">stepComplete</td><td style="font-size:11px;color:var(--t3);">OTP success · Step done</td></tr>
+      <tr><td>E1</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="1.3" fill="rgba(244,240,232,0.60)"/><path d="M8 8.5 C10.5 8.5 12.5 10 12.5 12 C12.5 14 10.5 15.5 8 15.5" stroke="rgba(244,240,232,0.38)" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M9.5 6 C13.5 6 16.5 8.5 16.5 12 C16.5 15.5 13.5 18 9.5 18" stroke="rgba(244,240,232,0.22)" stroke-width="1.0" fill="none" stroke-linecap="round"/></svg></td><td style="color:var(--t2);">Sound On</td><td><span class="badge badge-grey">UI</span></td><td style="color:var(--t3);">Utility</td><td class="mono" style="font-size:10px;">14–16px</td><td style="font-size:11px;color:var(--t4);">glassTap</td><td style="font-size:11px;color:var(--t3);">All topbars (SFX toggle)</td></tr>
+      <tr><td>E3</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><line x1="4" y1="7" x2="20" y2="7" stroke="rgba(244,240,232,0.48)" stroke-width="1.35" stroke-linecap="round"/><line x1="4" y1="12" x2="17.5" y2="12" stroke="rgba(244,240,232,0.36)" stroke-width="1.2" stroke-linecap="round"/><line x1="4" y1="17" x2="14.5" y2="17" stroke="rgba(244,240,232,0.25)" stroke-width="1.0" stroke-linecap="round"/><circle cx="20" cy="7" r="1.2" fill="rgba(244,240,232,0.48)"/><circle cx="17.5" cy="12" r="1.1" fill="rgba(244,240,232,0.36)"/><circle cx="14.5" cy="17" r="1.0" fill="rgba(244,240,232,0.25)"/></svg></td><td style="color:var(--t2);">Settings</td><td><span class="badge badge-grey">UI</span></td><td style="color:var(--t3);">Utility</td><td class="mono" style="font-size:10px;">16–18px</td><td style="font-size:11px;color:var(--t4);">glassTap</td><td style="font-size:11px;color:var(--t3);">/settings topbar</td></tr>
+      <tr><td>C4</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 5 L12 12" stroke="rgba(244,240,232,0.28)" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="1.5 2"/><path d="M19 5 L12 12" stroke="rgba(244,240,232,0.28)" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="1.5 2"/><path d="M5 19 L12 12" stroke="rgba(244,240,232,0.28)" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="1.5 2"/><path d="M19 19 L12 12" stroke="rgba(244,240,232,0.28)" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="1.5 2"/><circle cx="5" cy="5" r="1.1" fill="rgba(244,240,232,0.32)"/><circle cx="19" cy="5" r="1.1" fill="rgba(244,240,232,0.32)"/><circle cx="5" cy="19" r="1.1" fill="rgba(244,240,232,0.32)"/><circle cx="19" cy="19" r="1.1" fill="rgba(244,240,232,0.32)"/><circle cx="12" cy="12" r="1.7" fill="rgba(244,240,232,0.52)"/></svg></td><td style="color:var(--t2);">Delete</td><td><span class="badge badge-grey">Act</span></td><td style="color:var(--t3);">Utility</td><td class="mono" style="font-size:10px;">18–22px</td><td style="font-size:11px;color:var(--t4);">removeAction</td><td style="font-size:11px;color:var(--t3);">Photo slot remove · Club remove</td></tr>
+      <tr><td>D2</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M2 12 C5 7 8.5 5 12 5 C15.5 5 19 7 22 12 C19 17 15.5 19 12 19 C8.5 19 5 17 2 12Z" stroke="rgba(244,240,232,0.22)" stroke-width="1.3" fill="none"/><line x1="4" y1="4" x2="20" y2="20" stroke="rgba(244,240,232,0.55)" stroke-width="1.4" stroke-linecap="round"/><circle cx="4" cy="4" r="1.1" fill="rgba(244,240,232,0.36)"/><circle cx="20" cy="20" r="1.1" fill="rgba(244,240,232,0.36)"/><circle cx="12" cy="12" r="1.1" fill="rgba(244,240,232,0.20)"/></svg></td><td style="color:var(--t2);">Eye Off</td><td><span class="badge badge-grey">Form</span></td><td style="color:var(--t3);">Utility</td><td class="mono" style="font-size:10px;">16–18px</td><td style="font-size:11px;color:var(--t4);">glassTap</td><td style="font-size:11px;color:var(--t3);">OTP input · visibility toggle</td></tr>
+      <tr><td>D4</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><polyline points="2,12 4.5,12 6,8 8,16 10,10" stroke="rgba(200,120,120,0.65)" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><line x1="10" y1="10" x2="13" y2="10" stroke="rgba(200,120,120,0.18)" stroke-width="1.0" stroke-dasharray="0.8 2" stroke-linecap="round"/><polyline points="13,12 15,12 17,9 19,15 21,12" stroke="rgba(200,120,120,0.28)" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="10" r="1.3" fill="var(--accent-d)" opacity="0.82"/></svg></td><td style="color:var(--t2);">Error</td><td><span class="badge badge-rose">Form</span></td><td style="color:#c87878;">Rose</td><td class="mono" style="font-size:10px;">16–20px</td><td style="font-size:11px;color:var(--t4);">errorShake</td><td style="font-size:11px;color:var(--t3);">Form validation · Signal break</td></tr>
+      <tr><td>E2</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="1.3" fill="rgba(244,240,232,0.28)"/><line x1="8" y1="12" x2="17" y2="12" stroke="rgba(244,240,232,0.25)" stroke-width="1.1" stroke-linecap="round"/><line x1="15.5" y1="9.5" x2="19" y2="14.5" stroke="rgba(244,240,232,0.42)" stroke-width="1.3" stroke-linecap="round"/><line x1="19" y1="9.5" x2="15.5" y2="14.5" stroke="rgba(244,240,232,0.42)" stroke-width="1.3" stroke-linecap="round"/><circle cx="15.5" cy="9.5" r="1.0" fill="rgba(244,240,232,0.30)"/><circle cx="19" cy="9.5" r="1.0" fill="rgba(244,240,232,0.30)"/><circle cx="15.5" cy="14.5" r="1.0" fill="rgba(244,240,232,0.30)"/><circle cx="19" cy="14.5" r="1.0" fill="rgba(244,240,232,0.30)"/></svg></td><td style="color:var(--t2);">Sound Off</td><td><span class="badge badge-grey">UI</span></td><td style="color:var(--t3);">Utility</td><td class="mono" style="font-size:10px;">14–16px</td><td style="font-size:11px;color:var(--t4);">glassTap</td><td style="font-size:11px;color:var(--t3);">All topbars · muted state</td></tr>
+      <tr><td>E4</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="3" stroke="rgba(244,240,232,0.33)" stroke-width="1.2" fill="none"/><line x1="3" y1="9.5" x2="21" y2="9.5" stroke="rgba(244,240,232,0.48)" stroke-width="1.1"/><line x1="8" y1="2.5" x2="8" y2="7" stroke="rgba(244,240,232,0.38)" stroke-width="1.3" stroke-linecap="round"/><line x1="16" y1="2.5" x2="16" y2="7" stroke="rgba(244,240,232,0.38)" stroke-width="1.3" stroke-linecap="round"/><circle cx="3" cy="5" r="1.0" fill="rgba(244,240,232,0.26)"/><circle cx="21" cy="5" r="1.0" fill="rgba(244,240,232,0.26)"/><rect x="10" y="13" width="4" height="4" rx="1" fill="rgba(232,201,106,0.38)"/></svg></td><td style="color:var(--t2);">Calendar</td><td><span class="badge badge-grey">Form</span></td><td style="color:var(--t3);">Utility</td><td class="mono" style="font-size:10px;">18–22px</td><td style="font-size:11px;color:var(--t4);">glassTap</td><td style="font-size:11px;color:var(--t3);">Identity · DOB picker</td></tr>
+      <tr><td>F1</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="1.3" fill="rgba(244,240,232,0.33)"/><circle cx="15" cy="8" r="1.3" fill="rgba(244,240,232,0.33)"/><circle cx="9" cy="12" r="1.3" fill="rgba(244,240,232,0.33)"/><circle cx="15" cy="12" r="1.3" fill="rgba(244,240,232,0.33)"/><circle cx="9" cy="16" r="1.3" fill="rgba(244,240,232,0.33)"/><circle cx="15" cy="16" r="1.3" fill="rgba(244,240,232,0.33)"/></svg></td><td style="color:var(--t2);">Drag Handle</td><td><span class="badge badge-grey">UI</span></td><td style="color:var(--t3);">Utility</td><td class="mono" style="font-size:10px;">20–24px</td><td style="font-size:11px;color:var(--t4);">dragStart</td><td style="font-size:11px;color:var(--t3);">Photo reorder · Photos screen</td></tr>
+    </tbody>
+  </table>
+</div>
+
+
+
+<!-- ═══════════════════════ §12 V2 COVERAGE DELTA ═══════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">§12</span> V2 Coverage Delta</div>
+  <h2 class="sec">New UI surfaces and<br/><em>icon coverage matrix</em></h2>
+  <p class="lead" style="margin-top:16px;margin-bottom:30px;">
+    This extension maps every newly approved Connexa surface to either existing v1 icons (REUSE) or newly added v2 icon families (NEW).
+    All NEW icons follow the same hybrid grammar: instrument silhouette (legibility) + semantic star node placement (identity).
+  </p>
+
+  <table class="usage-table" style="margin-top:20px;">
+    <thead>
+      <tr>
+        <th>UI Surface</th>
+        <th>Routes / Components</th>
+        <th>Reuse (v1)</th>
+        <th>New (v2)</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td style="color:var(--t2);">Discover AI/manual mode</td><td class="mono" style="font-size:10px;">/discover, match-mode sheet</td><td>A1, C2, C3, E3</td><td>G1-G8</td><td><span class="badge badge-gold">Additional</span></td></tr>
+      <tr><td style="color:var(--t2);">Tea feed + composer</td><td class="mono" style="font-size:10px;">/tea, tea cards, composer</td><td>B1, B2, D4, E3</td><td>H1-H14</td><td><span class="badge badge-gold">Additional</span></td></tr>
+      <tr><td style="color:var(--t2);">Chat split + intents</td><td class="mono" style="font-size:10px;">/chat, /chat/[matchId]</td><td>A3, C2, E1, E2</td><td>I1-I8</td><td><span class="badge badge-gold">Additional</span></td></tr>
+      <tr><td style="color:var(--t2);">Mode shift protocol</td><td class="mono" style="font-size:10px;">mode-shift drawer + thread states</td><td>D3, D4</td><td>J1-J5</td><td><span class="badge badge-gold">Additional</span></td></tr>
+      <tr><td style="color:var(--t2);">Hostel route reveal</td><td class="mono" style="font-size:10px;">/matches route card</td><td>-</td><td>K1-K5</td><td><span class="badge badge-gold">Additional</span></td></tr>
+      <tr><td style="color:var(--t2);">Study pooling sub-mode</td><td class="mono" style="font-size:10px;">pool B study session UI</td><td>-</td><td>L1-L6</td><td><span class="badge badge-gold">Additional</span></td></tr>
+      <tr><td style="color:var(--t2);">Avatar system</td><td class="mono" style="font-size:10px;">profile + chat bubble avatar layer</td><td>A4, F1</td><td>M1-M8</td><td><span class="badge badge-gold">Additional</span></td></tr>
+      <tr><td style="color:var(--t2);">Policy/consent controls</td><td class="mono" style="font-size:10px;">/settings policy + consent</td><td>E3, D3, D4</td><td>N1-N3</td><td><span class="badge badge-gold">Additional</span></td></tr>
+      <tr><td style="color:var(--t2);">Spotify deferred</td><td class="mono" style="font-size:10px;">deferred integration settings</td><td>-</td><td>Z1-Z2</td><td><span class="badge badge-grey">Not Necessary Before Production</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="rule"></div>
+
+<!-- ═══════════════════════ §13 FAMILY G-N/Z ═══════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">§13</span> New Icon Families</div>
+  <h2 class="sec">v2 icon catalog<br/><em>G through N, plus deferred Z</em></h2>
+  <p class="lead" style="margin-top:16px;margin-bottom:28px;">
+    Each row specifies intent logic, semantic node, size behavior, and technical production constraints. Preview is shown at 18px; implementation uses 24x24 viewBox and scales to 14/18/24.
+  </p>
+
+  <table class="usage-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Form rationale</th>
+        <th>Dot rationale</th>
+        <th>Preview</th>
+        <th>Spec</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>G1</td><td style="color:var(--t2);">Match Mode AI</td><td>Orbital fork with inward logic branch.</td><td>Anchor at decision center.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="rgba(122,184,200,.4)"/><path d="M8 12h8M12 8v8" stroke="rgba(122,184,200,.7)"/><circle cx="12" cy="12" r="1.4" fill="var(--accent-c)"/></svg></td><td class="mono" style="font-size:10px;">Aqua, stroke 1.2/0.8, sizes 14/18/24</td></tr>
+      <tr><td>G2</td><td style="color:var(--t2);">Match Mode Manual</td><td>Instrument slider with fixed tick marks.</td><td>Terminal at selected tick.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><line x1="5" y1="12" x2="19" y2="12" stroke="rgba(244,240,232,.35)"/><circle cx="14" cy="12" r="1.8" fill="rgba(232,201,106,.82)"/></svg></td><td class="mono" style="font-size:10px;">Gold utility blend, stroke 1.2</td></tr>
+      <tr><td>G3</td><td style="color:var(--t2);">Preference Filters</td><td>Tri-level calibration bars.</td><td>Three terminal dots = active dimensions.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><line x1="4" y1="7" x2="20" y2="7" stroke="rgba(244,240,232,.42)"/><line x1="4" y1="12" x2="16" y2="12" stroke="rgba(244,240,232,.32)"/><line x1="4" y1="17" x2="12" y2="17" stroke="rgba(244,240,232,.26)"/><circle cx="20" cy="7" r="1.1" fill="rgba(244,240,232,.5)"/></svg></td><td class="mono" style="font-size:10px;">Utility white, 1.35/1.1/0.95</td></tr>
+      <tr><td>G4</td><td style="color:var(--t2);">Year of Study</td><td>Stacked annual rings.</td><td>Top dot = current year focus.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="9" rx="6" ry="2.5" stroke="rgba(168,159,212,.5)"/><ellipse cx="12" cy="13" rx="6" ry="2.5" stroke="rgba(168,159,212,.35)"/><circle cx="12" cy="9" r="1.1" fill="var(--accent-b)"/></svg></td><td class="mono" style="font-size:10px;">Lavender, 1.1 stroke</td></tr>
+      <tr><td>G5</td><td style="color:var(--t2);">Age Priority</td><td>Dial arc with narrowed window.</td><td>Window edge dot marks tolerance bound.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 14a7 7 0 0 1 14 0" stroke="rgba(232,201,106,.5)"/><circle cx="16.5" cy="9.5" r="1.2" fill="var(--star-gold)"/></svg></td><td class="mono" style="font-size:10px;">Gold, cap round</td></tr>
+      <tr><td>G6</td><td style="color:var(--t2);">Interests Cluster</td><td>Three-node cluster graph.</td><td>Intersection dot marks shared interest core.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><line x1="7" y1="8" x2="16" y2="12" stroke="rgba(138,184,122,.45)"/><line x1="16" y1="12" x2="9" y2="17" stroke="rgba(138,184,122,.35)"/><circle cx="7" cy="8" r="1.2" fill="rgba(138,184,122,.55)"/><circle cx="16" cy="12" r="1.3" fill="var(--accent-e)"/><circle cx="9" cy="17" r="1.1" fill="rgba(138,184,122,.42)"/></svg></td><td class="mono" style="font-size:10px;">Sage, hierarchy 55/42/35</td></tr>
+      <tr><td>G7</td><td style="color:var(--t2);">AI Consent On</td><td>Shielded orbit open-state.</td><td>Center anchor lit when consent enabled.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4l6 2v5c0 4-2.7 6.7-6 9-3.3-2.3-6-5-6-9V6z" stroke="rgba(122,184,200,.5)"/><circle cx="12" cy="11" r="1.3" fill="var(--accent-c)"/></svg></td><td class="mono" style="font-size:10px;">Aqua shield, state=active</td></tr>
+      <tr><td>G8</td><td style="color:var(--t2);">AI Consent Off</td><td>Same shield with cut line.</td><td>Center anchor dimmed to 20%.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4l6 2v5c0 4-2.7 6.7-6 9-3.3-2.3-6-5-6-9V6z" stroke="rgba(244,240,232,.25)"/><line x1="6" y1="6" x2="18" y2="18" stroke="rgba(244,240,232,.5)"/><circle cx="12" cy="11" r="1.3" fill="rgba(244,240,232,.22)"/></svg></td><td class="mono" style="font-size:10px;">Utility-off state</td></tr>
+
+      <tr><td>H1</td><td style="color:var(--t2);">Tea Nav</td><td>Steam orbit over vessel arc.</td><td>Top dot marks hottest discourse point.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 15h10" stroke="rgba(200,120,120,.45)"/><path d="M10 14c0-2 1-2 1-4" stroke="rgba(200,120,120,.4)"/><circle cx="11" cy="9" r="1.1" fill="var(--accent-d)"/></svg></td><td class="mono" style="font-size:10px;">Rose accent</td></tr>
+      <tr><td>H2</td><td style="color:var(--t2);">Anonymous Post</td><td>Mask aperture over message glyph.</td><td>Center dot withheld (low alpha) for anonymity.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="12" rx="4" stroke="rgba(244,240,232,.36)"/><circle cx="9" cy="12" r="1.2" fill="rgba(244,240,232,.28)"/><circle cx="15" cy="12" r="1.2" fill="rgba(244,240,232,.28)"/></svg></td><td class="mono" style="font-size:10px;">Muted utility</td></tr>
+      <tr><td>H3</td><td style="color:var(--t2);">Identity Post</td><td>Message orbit with visible node tag.</td><td>Primary dot lit at author anchor.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="12" rx="4" stroke="rgba(122,184,200,.45)"/><circle cx="8" cy="10" r="1.2" fill="var(--accent-c)"/></svg></td><td class="mono" style="font-size:10px;">Aqua marker</td></tr>
+      <tr><td>H4</td><td style="color:var(--t2);">Hot Score Decay</td><td>Thermal curve descending in time.</td><td>Peak node bright, tail nodes dim.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><polyline points="4,16 8,10 12,8 16,11 20,15" stroke="rgba(232,201,106,.55)"/><circle cx="12" cy="8" r="1.2" fill="var(--star-gold)"/></svg></td><td class="mono" style="font-size:10px;">Gold scoring token</td></tr>
+      <tr><td>H5</td><td style="color:var(--t2);">Upvote</td><td>Ascend chevron + horizon.</td><td>Apex dot marks vote impact event.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 6l4 5h-3v7h-2v-7H8z" stroke="rgba(232,201,106,.58)"/><circle cx="12" cy="6" r="1.1" fill="var(--star-gold)"/></svg></td><td class="mono" style="font-size:10px;">Gold action</td></tr>
+      <tr><td>H6</td><td style="color:var(--t2);">Comment Thread</td><td>Nested conversation rails.</td><td>Reply junction dot at branch split.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 7h12v7H9l-4 3z" stroke="rgba(122,184,200,.45)"/><circle cx="9" cy="14" r="1.1" fill="var(--accent-c)"/></svg></td><td class="mono" style="font-size:10px;">Aqua thread</td></tr>
+      <tr><td>H7</td><td style="color:var(--t2);">GIF Attach</td><td>Frame gate with pulse track.</td><td>Pulse node marks animated loop start.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="12" rx="2" stroke="rgba(168,159,212,.45)"/><text x="8" y="14" font-size="5" fill="rgba(168,159,212,.8)">GIF</text></svg></td><td class="mono" style="font-size:10px;">Lavender media</td></tr>
+      <tr><td>H8</td><td style="color:var(--t2);">Image Attach</td><td>Landscape frame with ridge line.</td><td>Sun-node marks media focal light.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="12" rx="2" stroke="rgba(244,240,232,.36)"/><path d="M6 15l4-3 3 2 4-4 1 1" stroke="rgba(244,240,232,.4)"/><circle cx="15" cy="9" r="1.1" fill="rgba(232,201,106,.7)"/></svg></td><td class="mono" style="font-size:10px;">Utility + gold focal</td></tr>
+      <tr><td>H9</td><td style="color:var(--t2);">Report</td><td>Triangular alert instrument.</td><td>Center dot is incident anchor.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5l7 13H5z" stroke="rgba(200,120,120,.6)"/><circle cx="12" cy="14" r="1.2" fill="var(--accent-d)"/></svg></td><td class="mono" style="font-size:10px;">Rose warning</td></tr>
+      <tr><td>H10</td><td style="color:var(--t2);">Block</td><td>Barrier ring with strike bar.</td><td>Terminals mark blocked corridor ends.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="rgba(200,120,120,.55)"/><line x1="7" y1="17" x2="17" y2="7" stroke="rgba(200,120,120,.65)"/></svg></td><td class="mono" style="font-size:10px;">Rose hard-state</td></tr>
+      <tr><td>H11</td><td style="color:var(--t2);">Mute</td><td>Signal source with flatline strike.</td><td>Source node stays, emission removed.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="7" cy="12" r="1.2" fill="rgba(244,240,232,.35)"/><line x1="9" y1="12" x2="18" y2="12" stroke="rgba(244,240,232,.3)"/><line x1="14" y1="9" x2="19" y2="15" stroke="rgba(244,240,232,.42)"/></svg></td><td class="mono" style="font-size:10px;">Utility mute</td></tr>
+      <tr><td>H12</td><td style="color:var(--t2);">Moderation Shield</td><td>Guard plate + calibrated check.</td><td>Verification node at center.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4l6 2v5c0 4-3 7-6 9-3-2-6-5-6-9V6z" stroke="rgba(138,184,122,.55)"/><polyline points="9,12 11,14 15,9" stroke="rgba(138,184,122,.75)"/></svg></td><td class="mono" style="font-size:10px;">Sage moderation</td></tr>
+      <tr><td>H13</td><td style="color:var(--t2);">Strike Warning</td><td>Single-strike baton with alert ring.</td><td>One bright node = first and last warning.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="rgba(224,144,48,.45)"/><line x1="12" y1="8" x2="12" y2="15" stroke="rgba(224,144,48,.72)"/><circle cx="12" cy="17" r="1" fill="rgba(224,144,48,.82)"/></svg></td><td class="mono" style="font-size:10px;">Filament warning</td></tr>
+      <tr><td>H14</td><td style="color:var(--t2);">Ban State</td><td>Closed gate ring with sealed center.</td><td>Center node darkened = access revoked.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="rgba(200,120,120,.65)"/><path d="M8 8l8 8M16 8l-8 8" stroke="rgba(200,120,120,.75)"/></svg></td><td class="mono" style="font-size:10px;">Rose ban</td></tr>
+
+      <tr><td>I1</td><td style="color:var(--t2);">Pool A Badge</td><td>Twin-orbit social field marker.</td><td>Top node signals relational pool.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><ellipse cx="10" cy="12" rx="5" ry="7" stroke="rgba(200,120,120,.55)"/><ellipse cx="14" cy="12" rx="5" ry="7" stroke="rgba(200,120,120,.3)"/><circle cx="12" cy="5" r="1.1" fill="var(--accent-d)"/></svg></td><td class="mono" style="font-size:10px;">Rose pool tag</td></tr>
+      <tr><td>I2</td><td style="color:var(--t2);">Pool B Badge</td><td>Structured study lattice marker.</td><td>Center node = shared topic core.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="6" y="6" width="12" height="12" rx="2" stroke="rgba(138,184,122,.45)"/><line x1="6" y1="12" x2="18" y2="12" stroke="rgba(138,184,122,.4)"/><circle cx="12" cy="12" r="1.2" fill="var(--accent-e)"/></svg></td><td class="mono" style="font-size:10px;">Sage pool tag</td></tr>
+      <tr><td>I3</td><td style="color:var(--t2);">Intent Friendship</td><td>Parallel arc pair, non-merged.</td><td>Dual equal nodes = balanced social intent.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 15c2-3 4-3 6 0" stroke="rgba(122,184,200,.5)"/><path d="M12 15c2-3 4-3 6 0" stroke="rgba(122,184,200,.5)"/><circle cx="9" cy="10" r="1.1" fill="var(--accent-c)"/><circle cx="15" cy="10" r="1.1" fill="var(--accent-c)"/></svg></td><td class="mono" style="font-size:10px;">Aqua equal weight</td></tr>
+      <tr><td>I4</td><td style="color:var(--t2);">Intent Dating</td><td>Converging heart-path arcs.</td><td>Intersection node at conjunction apex.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 19s-6-4-6-8a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 4-6 8-6 8z" stroke="rgba(200,120,120,.58)"/><circle cx="12" cy="9" r="1.1" fill="var(--accent-d)"/></svg></td><td class="mono" style="font-size:10px;">Rose emotional</td></tr>
+      <tr><td>I5</td><td style="color:var(--t2);">Study Intent</td><td>Book-plane with signal notch.</td><td>Anchor node on topic spine.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 7h6v10H5zM13 7h6v10h-6z" stroke="rgba(138,184,122,.48)"/><circle cx="12" cy="12" r="1.1" fill="var(--accent-e)"/></svg></td><td class="mono" style="font-size:10px;">Sage study</td></tr>
+      <tr><td>I6</td><td style="color:var(--t2);">Chat Theme Romantic</td><td>Warm waveform with soft pulse.</td><td>Peak node uses rose active.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><polyline points="4,12 7,8 10,15 13,9 16,14 20,12" stroke="rgba(200,120,120,.62)"/><circle cx="13" cy="9" r="1.1" fill="var(--accent-d)"/></svg></td><td class="mono" style="font-size:10px;">Rose theme marker</td></tr>
+      <tr><td>I7</td><td style="color:var(--t2);">Chat Theme Friendship</td><td>Neutral social waveform.</td><td>Even node amplitudes.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><polyline points="4,12 7,10 10,13 13,10 16,13 20,11" stroke="rgba(122,184,200,.62)"/><circle cx="10" cy="13" r="1.1" fill="var(--accent-c)"/></svg></td><td class="mono" style="font-size:10px;">Aqua theme marker</td></tr>
+      <tr><td>I8</td><td style="color:var(--t2);">Chat Theme Study</td><td>Measured stepped waveform.</td><td>Node at solved-step pivot.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><polyline points="4,13 8,13 8,10 12,10 12,14 16,14 16,11 20,11" stroke="rgba(138,184,122,.62)"/><circle cx="12" cy="10" r="1.1" fill="var(--accent-e)"/></svg></td><td class="mono" style="font-size:10px;">Sage theme marker</td></tr>
+
+      <tr><td>J1</td><td style="color:var(--t2);">Shift Proposal</td><td>Two-mode bridge glyph.</td><td>Midpoint node = proposal sent.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 8h6M13 16h6" stroke="rgba(244,240,232,.42)"/><path d="M11 8l2 8" stroke="rgba(244,240,232,.35)"/><circle cx="12" cy="12" r="1.2" fill="rgba(232,201,106,.72)"/></svg></td><td class="mono" style="font-size:10px;">Gold pending action</td></tr>
+      <tr><td>J2</td><td style="color:var(--t2);">Shift Pending</td><td>Clocked bridge form.</td><td>Single waiting node with ring.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="6" stroke="rgba(232,201,106,.42)"/><path d="M12 9v4l2 1" stroke="rgba(232,201,106,.68)"/><circle cx="12" cy="12" r="1" fill="rgba(232,201,106,.8)"/></svg></td><td class="mono" style="font-size:10px;">Gold pending</td></tr>
+      <tr><td>J3</td><td style="color:var(--t2);">Shift Accepted</td><td>Bridge + success check.</td><td>Terminal node bright on target side.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 9h10" stroke="rgba(138,184,122,.45)"/><polyline points="11,13 13,15 17,10" stroke="rgba(138,184,122,.75)"/><circle cx="17" cy="10" r="1" fill="var(--accent-e)"/></svg></td><td class="mono" style="font-size:10px;">Sage accepted</td></tr>
+      <tr><td>J4</td><td style="color:var(--t2);">Shift Declined</td><td>Bridge interrupted with cross.</td><td>Decline node stamped at threshold.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 9h10" stroke="rgba(200,120,120,.38)"/><path d="M13 10l4 4M17 10l-4 4" stroke="rgba(200,120,120,.72)"/><circle cx="13" cy="12" r="1" fill="var(--accent-d)"/></svg></td><td class="mono" style="font-size:10px;">Rose declined</td></tr>
+      <tr><td>J5</td><td style="color:var(--t2);">Shift Cancelled</td><td>Soft return loop.</td><td>Loop origin node indicates self-cancel.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 13a6 6 0 1 1-2-4" stroke="rgba(244,240,232,.35)"/><polyline points="15,7 16,10 13,10" stroke="rgba(244,240,232,.6)"/><circle cx="8" cy="13" r="1" fill="rgba(244,240,232,.42)"/></svg></td><td class="mono" style="font-size:10px;">Utility cancel</td></tr>
+
+      <tr><td>K1</td><td style="color:var(--t2);">Route Locked</td><td>Path with lock gate.</td><td>Gate node closed before reveal.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 16c4-6 8-6 16-10" stroke="rgba(244,240,232,.28)" stroke-dasharray="2 2"/><rect x="10" y="11" width="5" height="5" rx="1" stroke="rgba(244,240,232,.5)"/></svg></td><td class="mono" style="font-size:10px;">Locked utility</td></tr>
+      <tr><td>K2</td><td style="color:var(--t2);">Route Unlocked</td><td>Path with open-gate arc.</td><td>Destination node illuminated.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 16c4-6 8-6 16-10" stroke="rgba(168,159,212,.55)" stroke-dasharray="2 2"/><circle cx="20" cy="6" r="1.2" fill="var(--star-gold)"/></svg></td><td class="mono" style="font-size:10px;">Lavender + gold</td></tr>
+      <tr><td>K3</td><td style="color:var(--t2);">Walking Path</td><td>Curved route spline.</td><td>Start/end nodes define traversal.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 17Q10 8 20 11" stroke="rgba(168,159,212,.62)" stroke-dasharray="2.5 2"/><circle cx="4" cy="17" r="1" fill="rgba(168,159,212,.58)"/><circle cx="20" cy="11" r="1.1" fill="var(--star-gold)"/></svg></td><td class="mono" style="font-size:10px;">Path token</td></tr>
+      <tr><td>K4</td><td style="color:var(--t2);">Distance Marker</td><td>Calibrated ruler arc.</td><td>Center node marks measured segment.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 14h14" stroke="rgba(244,240,232,.4)"/><line x1="8" y1="12" x2="8" y2="16" stroke="rgba(244,240,232,.35)"/><line x1="16" y1="12" x2="16" y2="16" stroke="rgba(244,240,232,.35)"/><circle cx="12" cy="14" r="1" fill="rgba(232,201,106,.7)"/></svg></td><td class="mono" style="font-size:10px;">Utility measure</td></tr>
+      <tr><td>K5</td><td style="color:var(--t2);">Hostel Node</td><td>Anchor pin softened to orbital style.</td><td>Core node = hostel anchor.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 19s5-5 5-9a5 5 0 1 0-10 0c0 4 5 9 5 9z" stroke="rgba(168,159,212,.55)"/><circle cx="12" cy="10" r="1.2" fill="var(--accent-b)"/></svg></td><td class="mono" style="font-size:10px;">Lavender location</td></tr>
+
+      <tr><td>L1</td><td style="color:var(--t2);">Study Session Start</td><td>Play-start on study panel.</td><td>Start node bright at trigger point.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="5" y="6" width="14" height="12" rx="2" stroke="rgba(138,184,122,.45)"/><path d="M10 9l5 3-5 3z" stroke="rgba(138,184,122,.72)"/><circle cx="10" cy="9" r="1" fill="var(--accent-e)"/></svg></td><td class="mono" style="font-size:10px;">Sage action</td></tr>
+      <tr><td>L2</td><td style="color:var(--t2);">Topic Exchange</td><td>Bidirectional topic transfer arcs.</td><td>Two terminal nodes show mutual help.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 9h8" stroke="rgba(138,184,122,.48)"/><path d="M18 15h-8" stroke="rgba(138,184,122,.48)"/><polyline points="12,7 14,9 12,11" stroke="rgba(138,184,122,.7)"/><polyline points="12,13 10,15 12,17" stroke="rgba(138,184,122,.7)"/></svg></td><td class="mono" style="font-size:10px;">Sage exchange</td></tr>
+      <tr><td>L3</td><td style="color:var(--t2);">Exam Timer</td><td>Chrono ring with exam tick.</td><td>Tick node at deadline coordinate.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="6.5" stroke="rgba(138,184,122,.45)"/><path d="M12 12V9m0 3l3 2" stroke="rgba(138,184,122,.72)"/><circle cx="15" cy="14" r="1" fill="var(--accent-e)"/></svg></td><td class="mono" style="font-size:10px;">Sage timer</td></tr>
+      <tr><td>L4</td><td style="color:var(--t2);">Auto-Close</td><td>Collapsing session ring.</td><td>Center fade node = session expiry.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="rgba(244,240,232,.28)"/><path d="M8 8l8 8" stroke="rgba(244,240,232,.45)"/><circle cx="12" cy="12" r="1" fill="rgba(244,240,232,.3)"/></svg></td><td class="mono" style="font-size:10px;">Utility close</td></tr>
+      <tr><td>L5</td><td style="color:var(--t2);">Extend Session</td><td>Timer ring with plus branch.</td><td>Extension node at outer edge.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="12" r="6" stroke="rgba(138,184,122,.45)"/><path d="M17 10v6M14 13h6" stroke="rgba(138,184,122,.72)"/><circle cx="17" cy="13" r="1" fill="var(--accent-e)"/></svg></td><td class="mono" style="font-size:10px;">Sage extend</td></tr>
+      <tr><td>L6</td><td style="color:var(--t2);">Rematch Study</td><td>Return-loop over study lattice.</td><td>Loop node = mutual rematch point.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 10a6 6 0 1 0 1 4" stroke="rgba(138,184,122,.45)"/><polyline points="16,7 18,10 15,10" stroke="rgba(138,184,122,.7)"/><circle cx="9" cy="16" r="1" fill="var(--accent-e)"/></svg></td><td class="mono" style="font-size:10px;">Sage rematch</td></tr>
+
+      <tr><td>M1</td><td style="color:var(--t2);">Avatar Orb</td><td>Identity sphere with facial axis.</td><td>Center anchor = avatar core ID.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="rgba(168,159,212,.5)"/><circle cx="12" cy="12" r="1.2" fill="var(--accent-b)"/></svg></td><td class="mono" style="font-size:10px;">Lavender identity</td></tr>
+      <tr><td>M2</td><td style="color:var(--t2);">Avatar Animate</td><td>Orb with motion orbit trail.</td><td>Trail nodes denote subtle float dynamic.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="12" r="6" stroke="rgba(168,159,212,.45)"/><path d="M17 8a5 5 0 0 1 0 8" stroke="rgba(168,159,212,.35)"/><circle cx="17" cy="8" r="1" fill="rgba(168,159,212,.62)"/></svg></td><td class="mono" style="font-size:10px;">Lavender motion</td></tr>
+      <tr><td>M3</td><td style="color:var(--t2);">Trait Skin</td><td>Tone palette chip stack.</td><td>Selected tone dot at active chip.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="5" y="7" width="4" height="10" rx="1" fill="rgba(198,151,112,.8)"/><rect x="10" y="7" width="4" height="10" rx="1" fill="rgba(157,107,76,.8)"/><rect x="15" y="7" width="4" height="10" rx="1" fill="rgba(104,70,50,.8)"/><circle cx="12" cy="18" r="1" fill="var(--star-gold)"/></svg></td><td class="mono" style="font-size:10px;">Trait utility</td></tr>
+      <tr><td>M4</td><td style="color:var(--t2);">Trait Hair</td><td>Crown contour selector.</td><td>Crown node marks style variant.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 13c0-4 2-6 6-6s6 2 6 6" stroke="rgba(168,159,212,.55)"/><circle cx="12" cy="7" r="1" fill="var(--accent-b)"/></svg></td><td class="mono" style="font-size:10px;">Lavender trait</td></tr>
+      <tr><td>M5</td><td style="color:var(--t2);">Trait Specs</td><td>Dual lens ring pair.</td><td>Bridge node marks alignment.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="12" r="3" stroke="rgba(244,240,232,.45)"/><circle cx="15" cy="12" r="3" stroke="rgba(244,240,232,.45)"/><line x1="12" y1="12" x2="12" y2="12" stroke="rgba(244,240,232,.45)"/><circle cx="12" cy="12" r="1" fill="rgba(244,240,232,.58)"/></svg></td><td class="mono" style="font-size:10px;">Utility trait</td></tr>
+      <tr><td>M6</td><td style="color:var(--t2);">Trait Outfit</td><td>Torso contour panel.</td><td>Collar node indicates selected fit.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 18v-6l3-2 2 2 2-2 3 2v6" stroke="rgba(168,159,212,.48)"/><circle cx="12" cy="12" r="1" fill="var(--accent-b)"/></svg></td><td class="mono" style="font-size:10px;">Lavender outfit</td></tr>
+      <tr><td>M7</td><td style="color:var(--t2);">Avatar Apply</td><td>Orb + check merge.</td><td>Terminal node confirms applied state.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="10" cy="12" r="5" stroke="rgba(138,184,122,.45)"/><polyline points="12,13 14,15 18,10" stroke="rgba(138,184,122,.75)"/><circle cx="18" cy="10" r="1" fill="var(--accent-e)"/></svg></td><td class="mono" style="font-size:10px;">Sage apply</td></tr>
+      <tr><td>M8</td><td style="color:var(--t2);">Avatar Regenerate</td><td>Orb + refresh loop.</td><td>Loop node marks new generation cycle.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="12" r="5" stroke="rgba(168,159,212,.45)"/><path d="M16 8l2 2-2 2" stroke="rgba(168,159,212,.72)"/><circle cx="17" cy="10" r="1" fill="var(--accent-b)"/></svg></td><td class="mono" style="font-size:10px;">Lavender regenerate</td></tr>
+
+      <tr><td>N1</td><td style="color:var(--t2);">Temporary Data Retention</td><td>Timer + storage capsule.</td><td>Expiry node indicates temporary window.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="6" y="7" width="12" height="10" rx="2" stroke="rgba(244,240,232,.36)"/><circle cx="17" cy="8" r="2" stroke="rgba(232,201,106,.55)"/><circle cx="17" cy="8" r="1" fill="var(--star-gold)"/></svg></td><td class="mono" style="font-size:10px;">Utility + gold timer</td></tr>
+      <tr><td>N2</td><td style="color:var(--t2);">Privacy Scope</td><td>Layered rings of visibility.</td><td>Selected scope node on ring edge.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="rgba(244,240,232,.28)"/><circle cx="12" cy="12" r="4" stroke="rgba(244,240,232,.4)"/><circle cx="16" cy="12" r="1" fill="rgba(244,240,232,.62)"/></svg></td><td class="mono" style="font-size:10px;">Utility privacy</td></tr>
+      <tr><td>N3</td><td style="color:var(--t2);">Safety Policy</td><td>Rule pillar + strike gate.</td><td>One warning node, one ban node.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M8 6h8v12H8z" stroke="rgba(224,144,48,.48)"/><circle cx="10" cy="10" r="1" fill="rgba(224,144,48,.82)"/><circle cx="14" cy="14" r="1" fill="rgba(200,120,120,.82)"/></svg></td><td class="mono" style="font-size:10px;">Filament + rose policy</td></tr>
+
+      <tr><td>Z1</td><td style="color:var(--t2);">Spotify Connect</td><td>Wave-circle media link.</td><td>Media node at playback core.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="rgba(138,184,122,.35)"/><path d="M8 11c3-1 5-1 8 1" stroke="rgba(138,184,122,.55)"/><circle cx="12" cy="12" r="1" fill="var(--accent-e)"/></svg></td><td class="mono" style="font-size:10px;">Deferred only</td></tr>
+      <tr><td>Z2</td><td style="color:var(--t2);">Music Sync Status</td><td>Dual-wave sync marker.</td><td>Sync node lights when connected.</td><td class="icon-col"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 14c2-2 4-2 6 0" stroke="rgba(138,184,122,.45)"/><path d="M12 10c2-2 4-2 6 0" stroke="rgba(138,184,122,.45)"/><circle cx="12" cy="12" r="1" fill="var(--accent-e)"/></svg></td><td class="mono" style="font-size:10px;">Deferred only</td></tr>
+    </tbody>
+  </table>
+
+  <div class="rule-thin"></div>
+  <div class="body-copy">Technical baseline for all v2 entries: 24x24 viewBox, rounded linecaps where directional, no filled silhouette bodies, semantic nodes only at terminal/intersection/anchor/threshold coordinates, and state variants across <span class="mono" style="font-size:11px;">default/active/inactive/disabled/warning/banned</span>.</div>
+</div>
+
+<div class="rule"></div>
+
+<!-- ═══════════════════════ §14 UI MAPPING TABLES ═══════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">§14</span> Engineering Mapping</div>
+  <h2 class="sec">UI-to-icon maps and<br/><em>runtime interface contract</em></h2>
+
+  <h3 class="sub" style="margin-top:20px;margin-bottom:14px;">Table 1 · UI screen to icon IDs</h3>
+  <table class="usage-table">
+    <thead><tr><th>Screen</th><th>Primary icon IDs</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="mono" style="font-size:10px;">/discover</td><td>A1, C2, C3, E3, G1-G8</td><td>AI/manual mode selector + preference/consent overlays.</td></tr>
+      <tr><td class="mono" style="font-size:10px;">/tea</td><td>H1-H14, B1, B2, E3</td><td>Anonymous posting, moderation controls, realtime hot ranking UI.</td></tr>
+      <tr><td class="mono" style="font-size:10px;">/chat, /chat/[matchId]</td><td>A3, I1-I8, J1-J5, E1, E2</td><td>Pool split, intent theme markers, mode-shift state machine.</td></tr>
+      <tr><td class="mono" style="font-size:10px;">/matches</td><td>A2, K1-K5</td><td>Route reveal gate and walking path/distance states.</td></tr>
+      <tr><td class="mono" style="font-size:10px;">Pool B Study UI</td><td>I2, I5, L1-L6</td><td>Session lifecycle, extend/rematch actions.</td></tr>
+      <tr><td class="mono" style="font-size:10px;">/profile + avatar editor</td><td>A4, F1, M1-M8</td><td>Primary photo unchanged; avatar rendered in chat/profile sub-surfaces.</td></tr>
+      <tr><td class="mono" style="font-size:10px;">/settings</td><td>E3, N1-N3, G7, G8</td><td>Consent, temporary storage, privacy and moderation policy signaling.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub" style="margin-top:24px;margin-bottom:14px;">Table 2 · ID to component export</h3>
+  <table class="usage-table">
+    <thead><tr><th>Icon ID</th><th>TSX export</th><th>Domain</th></tr></thead>
+    <tbody>
+      <tr><td>G1-G8</td><td class="mono" style="font-size:10px;">AiModeIcon, ManualModeIcon, PreferenceFilterIcon, YearStudyIcon, AgePriorityIcon, InterestsClusterIcon, AiConsentOnIcon, AiConsentOffIcon</td><td>discover</td></tr>
+      <tr><td>H1-H14</td><td class="mono" style="font-size:10px;">TeaNavIcon ... BanStateIcon</td><td>tea</td></tr>
+      <tr><td>I1-I8</td><td class="mono" style="font-size:10px;">PoolABadgeIcon ... ChatThemeStudyIcon</td><td>chat</td></tr>
+      <tr><td>J1-J5</td><td class="mono" style="font-size:10px;">ShiftProposalIcon ... ShiftCancelledIcon</td><td>chat</td></tr>
+      <tr><td>K1-K5</td><td class="mono" style="font-size:10px;">RouteLockedIcon ... HostelNodeIcon</td><td>route</td></tr>
+      <tr><td>L1-L6</td><td class="mono" style="font-size:10px;">StudySessionStartIcon ... StudyRematchIcon</td><td>study</td></tr>
+      <tr><td>M1-M8</td><td class="mono" style="font-size:10px;">AvatarOrbIcon ... AvatarRegenerateIcon</td><td>avatar</td></tr>
+      <tr><td>N1-N3</td><td class="mono" style="font-size:10px;">TemporaryRetentionIcon, PrivacyScopeIcon, SafetyPolicyIcon</td><td>settings</td></tr>
+      <tr><td>Z1-Z2</td><td class="mono" style="font-size:10px;">SpotifyConnectIcon, MusicSyncStatusIcon</td><td>deferred</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub" style="margin-top:24px;margin-bottom:14px;">Table 3 · Color and motion contract</h3>
+  <table class="usage-table">
+    <thead><tr><th>Domain</th><th>Primary token</th><th>Motion behavior</th></tr></thead>
+    <tbody>
+      <tr><td>discover</td><td class="mono" style="font-size:10px;">--accent-c / --star-gold</td><td>modeTogglePulse · 180ms · var(--ease-out)</td></tr>
+      <tr><td>tea</td><td class="mono" style="font-size:10px;">--accent-d / --filament</td><td>upvoteIgnite · 160ms · var(--ease-spring)</td></tr>
+      <tr><td>chat</td><td class="mono" style="font-size:10px;">--accent-d / --accent-c / --accent-e</td><td>themeShiftFade · 220ms · var(--ease-glass)</td></tr>
+      <tr><td>route</td><td class="mono" style="font-size:10px;">--accent-b / --star-gold</td><td>routeRevealTrace · 260ms · var(--ease-out)</td></tr>
+      <tr><td>study</td><td class="mono" style="font-size:10px;">--accent-e</td><td>studyTick · 140ms · var(--ease-out)</td></tr>
+      <tr><td>avatar</td><td class="mono" style="font-size:10px;">--accent-b</td><td>avatarFloat · 300ms · var(--ease-glass)</td></tr>
+      <tr><td>settings</td><td class="mono" style="font-size:10px;">utility + role accents</td><td>stateToggleCalibrate · 180ms · var(--ease-out)</td></tr>
+      <tr><td>deferred</td><td class="mono" style="font-size:10px;">--accent-e (muted)</td><td>none in P0/P1</td></tr>
+    </tbody>
+  </table>
+
+  <div class="rule-thin"></div>
+  <div style="background:var(--lift);border:1px solid rgba(255,255,255,0.06);padding:20px;">
+    <div class="caption" style="margin-bottom:10px;">Runtime interfaces (documentation contract)</div>
+    <pre style="font-family:'DM Mono',monospace;font-size:10px;color:var(--t2);line-height:1.9;white-space:pre-wrap;">
+export type IconId =
+  | 'G1'|'G2'|'G3'|'G4'|'G5'|'G6'|'G7'|'G8'
+  | 'H1'|'H2'|'H3'|'H4'|'H5'|'H6'|'H7'|'H8'|'H9'|'H10'|'H11'|'H12'|'H13'|'H14'
+  | 'I1'|'I2'|'I3'|'I4'|'I5'|'I6'|'I7'|'I8'
+  | 'J1'|'J2'|'J3'|'J4'|'J5'
+  | 'K1'|'K2'|'K3'|'K4'|'K5'
+  | 'L1'|'L2'|'L3'|'L4'|'L5'|'L6'
+  | 'M1'|'M2'|'M3'|'M4'|'M5'|'M6'|'M7'|'M8'
+  | 'N1'|'N2'|'N3'
+  | 'Z1'|'Z2'
+
+export type IconDomain = 'discover'|'tea'|'chat'|'route'|'study'|'avatar'|'settings'|'deferred'
+export type IconState  = 'default'|'active'|'inactive'|'disabled'|'warning'|'banned'
+export type IntentTheme = 'friendship'|'dating'|'study'
+export type PoolTheme = 'pool_a'|'pool_b'
+
+export interface UiSurfaceIconMap {
+  surface: string
+  icons: IconId[]
+  domain: IconDomain
+}
+
+export interface IconMotionSpec {
+  iconId: IconId
+  interaction: 'press'|'hover'|'state-change'|'reveal'
+  durationMs: number
+  easingToken: '--ease-out'|'--ease-spring'|'--ease-glass'
+}
+    </pre>
+  </div>
+</div>
+
+<div class="rule"></div>
+
+<!-- ═══════════════════════ §15 SVG PACKS ═══════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">§15</span> SVG Export Packs</div>
+  <h2 class="sec">Grouped copy-ready assets<br/><em>for implementation handoff</em></h2>
+  <p class="lead" style="margin-top:16px;margin-bottom:28px;">Each pack exposes direct SVG snippets at 24x24 with tokenized colors. Use these as source for `src/components/icons/index.tsx` exports.</p>
+
+  <div class="rule-block">
+    <div class="rule-block-head">Discover Pack · G1-G8</div>
+    <pre style="font-family:'DM Mono',monospace;font-size:10px;color:var(--t2);white-space:pre-wrap;line-height:1.8;">// G1
+&lt;svg viewBox="0 0 24 24" fill="none"&gt;&lt;circle cx="12" cy="12" r="8" stroke="rgba(122,184,200,.4)"/&gt;&lt;path d="M8 12h8M12 8v8" stroke="rgba(122,184,200,.7)"/&gt;&lt;circle cx="12" cy="12" r="1.4" fill="var(--accent-c)"/&gt;&lt;/svg&gt;
+// G2
+&lt;svg viewBox="0 0 24 24" fill="none"&gt;&lt;line x1="5" y1="12" x2="19" y2="12" stroke="rgba(244,240,232,.35)"/&gt;&lt;circle cx="14" cy="12" r="1.8" fill="rgba(232,201,106,.82)"/&gt;&lt;/svg&gt;
+// G3-G8 follow table specs above (same naming and token contract).
+    </pre>
+  </div>
+
+  <div class="rule-block">
+    <div class="rule-block-head">Tea Pack · H1-H14</div>
+    <pre style="font-family:'DM Mono',monospace;font-size:10px;color:var(--t2);white-space:pre-wrap;line-height:1.8;">// H1
+&lt;svg viewBox="0 0 24 24" fill="none"&gt;&lt;path d="M7 15h10" stroke="rgba(200,120,120,.45)"/&gt;&lt;path d="M10 14c0-2 1-2 1-4" stroke="rgba(200,120,120,.4)"/&gt;&lt;circle cx="11" cy="9" r="1.1" fill="var(--accent-d)"/&gt;&lt;/svg&gt;
+// H5
+&lt;svg viewBox="0 0 24 24" fill="none"&gt;&lt;path d="M12 6l4 5h-3v7h-2v-7H8z" stroke="rgba(232,201,106,.58)"/&gt;&lt;circle cx="12" cy="6" r="1.1" fill="var(--star-gold)"/&gt;&lt;/svg&gt;
+// H14
+&lt;svg viewBox="0 0 24 24" fill="none"&gt;&lt;circle cx="12" cy="12" r="7" stroke="rgba(200,120,120,.65)"/&gt;&lt;path d="M8 8l8 8M16 8l-8 8" stroke="rgba(200,120,120,.75)"/&gt;&lt;/svg&gt;
+    </pre>
+  </div>
+
+  <div class="rule-block">
+    <div class="rule-block-head">Chat and Intent Pack · I1-I8 + J1-J5</div>
+    <pre style="font-family:'DM Mono',monospace;font-size:10px;color:var(--t2);white-space:pre-wrap;line-height:1.8;">// I4 Dating Intent
+&lt;svg viewBox="0 0 24 24" fill="none"&gt;&lt;path d="M12 19s-6-4-6-8a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 4-6 8-6 8z" stroke="rgba(200,120,120,.58)"/&gt;&lt;circle cx="12" cy="9" r="1.1" fill="var(--accent-d)"/&gt;&lt;/svg&gt;
+// J2 Pending
+&lt;svg viewBox="0 0 24 24" fill="none"&gt;&lt;circle cx="12" cy="12" r="6" stroke="rgba(232,201,106,.42)"/&gt;&lt;path d="M12 9v4l2 1" stroke="rgba(232,201,106,.68)"/&gt;&lt;/svg&gt;
+// J3/J4/J5 follow state palette contract (sage/rose/utility).
+    </pre>
+  </div>
+
+  <div class="rule-block">
+    <div class="rule-block-head">Route Pack · K1-K5</div>
+    <pre style="font-family:'DM Mono',monospace;font-size:10px;color:var(--t2);white-space:pre-wrap;line-height:1.8;">// K3 Walking Path
+&lt;svg viewBox="0 0 24 24" fill="none"&gt;&lt;path d="M4 17Q10 8 20 11" stroke="rgba(168,159,212,.62)" stroke-dasharray="2.5 2"/&gt;&lt;circle cx="4" cy="17" r="1" fill="rgba(168,159,212,.58)"/&gt;&lt;circle cx="20" cy="11" r="1.1" fill="var(--star-gold)"/&gt;&lt;/svg&gt;
+// K1/K2/K4/K5 use same route token family.
+    </pre>
+  </div>
+
+  <div class="rule-block">
+    <div class="rule-block-head">Study Pack · L1-L6</div>
+    <pre style="font-family:'DM Mono',monospace;font-size:10px;color:var(--t2);white-space:pre-wrap;line-height:1.8;">// L2 Topic Exchange
+&lt;svg viewBox="0 0 24 24" fill="none"&gt;&lt;path d="M6 9h8" stroke="rgba(138,184,122,.48)"/&gt;&lt;path d="M18 15h-8" stroke="rgba(138,184,122,.48)"/&gt;&lt;polyline points="12,7 14,9 12,11" stroke="rgba(138,184,122,.7)"/&gt;&lt;/svg&gt;
+// L3 Exam Timer and L5 Extend are timer-state siblings.
+    </pre>
+  </div>
+
+  <div class="rule-block">
+    <div class="rule-block-head">Avatar Pack · M1-M8</div>
+    <pre style="font-family:'DM Mono',monospace;font-size:10px;color:var(--t2);white-space:pre-wrap;line-height:1.8;">// M1 Avatar Orb
+&lt;svg viewBox="0 0 24 24" fill="none"&gt;&lt;circle cx="12" cy="12" r="7" stroke="rgba(168,159,212,.5)"/&gt;&lt;circle cx="12" cy="12" r="1.2" fill="var(--accent-b)"/&gt;&lt;/svg&gt;
+// M7 Apply
+&lt;svg viewBox="0 0 24 24" fill="none"&gt;&lt;circle cx="10" cy="12" r="5" stroke="rgba(138,184,122,.45)"/&gt;&lt;polyline points="12,13 14,15 18,10" stroke="rgba(138,184,122,.75)"/&gt;&lt;/svg&gt;
+    </pre>
+  </div>
+
+  <div class="rule-block">
+    <div class="rule-block-head">Settings and Policy Pack · N1-N3</div>
+    <pre style="font-family:'DM Mono',monospace;font-size:10px;color:var(--t2);white-space:pre-wrap;line-height:1.8;">// N1 Temporary retention
+&lt;svg viewBox="0 0 24 24" fill="none"&gt;&lt;rect x="6" y="7" width="12" height="10" rx="2" stroke="rgba(244,240,232,.36)"/&gt;&lt;circle cx="17" cy="8" r="2" stroke="rgba(232,201,106,.55)"/&gt;&lt;/svg&gt;
+// N3 Safety policy
+&lt;svg viewBox="0 0 24 24" fill="none"&gt;&lt;path d="M8 6h8v12H8z" stroke="rgba(224,144,48,.48)"/&gt;&lt;circle cx="10" cy="10" r="1" fill="rgba(224,144,48,.82)"/&gt;&lt;circle cx="14" cy="14" r="1" fill="rgba(200,120,120,.82)"/&gt;&lt;/svg&gt;
+    </pre>
+  </div>
+
+  <div class="rule-block">
+    <div class="rule-block-head">Deferred Pack · Z1-Z2</div>
+    <pre style="font-family:'DM Mono',monospace;font-size:10px;color:var(--t2);white-space:pre-wrap;line-height:1.8;">// Z1 Spotify connect (deferred)
+&lt;svg viewBox="0 0 24 24" fill="none"&gt;&lt;circle cx="12" cy="12" r="7" stroke="rgba(138,184,122,.35)"/&gt;&lt;path d="M8 11c3-1 5-1 8 1" stroke="rgba(138,184,122,.55)"/&gt;&lt;/svg&gt;
+// Z2 Music sync status (deferred)
+&lt;svg viewBox="0 0 24 24" fill="none"&gt;&lt;path d="M6 14c2-2 4-2 6 0" stroke="rgba(138,184,122,.45)"/&gt;&lt;path d="M12 10c2-2 4-2 6 0" stroke="rgba(138,184,122,.45)"/&gt;&lt;/svg&gt;
+    </pre>
+  </div>
+</div>
+
+<div class="rule"></div>
+
+<!-- ═══════════════════════ §16 IMPLEMENTATION ═══════════════════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">§16</span> Implementation</div>
+  <h2 class="sec">Ready to <em>ship</em></h2>
+  <p class="lead" style="margin-top:16px;margin-bottom:36px;">
+    Every icon below is implementation-ready. Copy the SVG directly into your JSX. The component pattern below wraps each icon with the correct SFX pairing, aria-label, and size prop.
+  </p>
+
+  <div style="background:var(--raised);border:1px solid rgba(255,255,255,0.06);padding:32px;margin-bottom:2px;">
+    <div class="caption" style="margin-bottom:16px;">Component pattern — use this wrapper for every interactive icon</div>
+    <pre style="font-family:'DM Mono',monospace;font-size:11px;color:var(--t2);line-height:1.85;overflow-x:auto;white-space:pre-wrap;"><span style="color:var(--t4);">// src/components/icons/CxIcon.tsx</span>
+<span style="color:var(--accent-c);">'use client'</span>
+<span style="color:var(--t4);">import</span> { useSFX } <span style="color:var(--t4);">from</span> <span style="color:var(--accent-e);">'@/lib/sfx'</span>
+
+<span style="color:var(--t4);">interface</span> CxIconProps {
+  size?: <span style="color:var(--accent-c);">number</span>          <span style="color:var(--t4);">// default 18</span>
+  active?: <span style="color:var(--accent-c);">boolean</span>      <span style="color:var(--t4);">// nav active state</span>
+  className?: <span style="color:var(--accent-c);">string</span>
+  onClick?: () => <span style="color:var(--accent-c);">void</span>
+}
+
+<span style="color:var(--t4);">// Example: BottomNav usage</span>
+<span style="color:var(--t4);">import</span> { DiscoverIcon, MatchesIcon, ChatIcon, ProfileIcon } <span style="color:var(--t4);">from</span> <span style="color:var(--accent-e);">'@/components/icons'</span>
+
+<span style="color:var(--t4);">// In BottomNav.tsx — replace lucide imports entirely:</span>
+<span style="color:var(--t4);">// Before: import { Compass, Heart, MessageCircle, User } from 'lucide-react'</span>
+<span style="color:var(--accent-c);">// After:</span>
+<span style="color:var(--t4);">import</span> { DiscoverIcon, MatchesIcon, ChatIcon, ProfileIcon } <span style="color:var(--t4);">from</span> <span style="color:var(--accent-e);">'@/components/icons'</span>
+
+<span style="color:var(--t4);">// navItems becomes:</span>
+<span style="color:var(--t4);">const</span> navItems = [
+  { href: <span style="color:var(--accent-e);">'/discover'</span>, Icon: DiscoverIcon,  label: <span style="color:var(--accent-e);">'Discover'</span>  },
+  { href: <span style="color:var(--accent-e);">'/matches'</span>,  Icon: MatchesIcon,   label: <span style="color:var(--accent-e);">'Matches'</span>   },
+  { href: <span style="color:var(--accent-e);">'/chat'</span>,     Icon: ChatIcon,      label: <span style="color:var(--accent-e);">'Chats'</span>     },
+  { href: <span style="color:var(--accent-e);">'/settings'</span>, Icon: ProfileIcon,   label: <span style="color:var(--accent-e);">'Profile'</span>   },
+]</pre>
+  </div>
+
+  <div style="background:var(--raised);border:1px solid rgba(255,255,255,0.06);padding:32px;margin-bottom:2px;">
+    <div class="caption" style="margin-bottom:16px;">src/components/icons/index.tsx — full icon module</div>
+    <pre style="font-family:'DM Mono',monospace;font-size:10.5px;color:var(--t2);line-height:1.85;overflow-x:auto;white-space:pre-wrap;"><span style="color:var(--accent-c);">'use client'</span>
+<span style="color:var(--t4);">// Connexa Icon System · Hybrid T1 × T3 · v2.0
+// All icons on 24×24 viewBox. Pass size prop to scale.</span>
+
+<span style="color:var(--t4);">interface</span> I { size?: number; active?: boolean; className?: string }
+<span style="color:var(--t4);">const</span> d = (size = 18) => ({ width: size, height: size, viewBox: <span style="color:var(--accent-e);">"0 0 24 24"</span>, fill: <span style="color:var(--accent-e);">"none"</span> })
+
+<span style="color:var(--t4);">// ── A1 · DISCOVER ───────────────────────────────────────────────────────</span>
+<span style="color:var(--t4);">export const</span> DiscoverIcon = ({ size = 18, active = false, className }: I) => (
+  &lt;svg {...d(size)} className={className}&gt;
+    &lt;circle cx="12" cy="12" r="9"
+      stroke={active ? "rgba(232,201,106,0.28)" : "rgba(244,240,232,0.08)"} strokeWidth="0.75"/&gt;
+    &lt;circle cx="12" cy="12" r="5.5"
+      stroke={active ? "rgba(232,201,106,0.16)" : "rgba(244,240,232,0.05)"} strokeWidth="0.5"/&gt;
+    {[["12","3.5","12","5.5"],["12","18.5","12","20.5"],["3.5","12","5.5","12"],["18.5","12","20.5","12"]].map(([x1,y1,x2,y2], i) => (
+      &lt;line key={i} x1={x1} y1={y1} x2={x2} y2={y2}
+        stroke={active ? "rgba(232,201,106,0.55)" : "rgba(244,240,232,0.20)"} strokeWidth="0.75"/&gt;
+    ))}
+    &lt;polygon points="12,6.5 10.8,12 12,12.8 13.2,12"
+      fill={active ? "var(--star-gold)" : "rgba(244,240,232,0.50)"}/&gt;
+    &lt;polygon points="12,17.5 10.8,12 12,12.8 13.2,12"
+      fill={active ? "rgba(232,201,106,0.32)" : "rgba(244,240,232,0.12)"}/&gt;
+    &lt;circle cx="12" cy="6.5" r="1.5"  <span style="color:var(--t4);">/* Terminal — the star navigated toward */</span>
+      fill={active ? "var(--star-gold)" : "rgba(244,240,232,0.55)"}/&gt;
+    &lt;circle cx="12" cy="12" r="1.1"   <span style="color:var(--t4);">/* Anchor — the fixed self */</span>
+      fill={active ? "rgba(232,201,106,0.62)" : "rgba(244,240,232,0.25)"}/&gt;
+  &lt;/svg&gt;
+)
+
+<span style="color:var(--t4);">// ── A2 · MATCHES ────────────────────────────────────────────────────────</span>
+<span style="color:var(--t4);">export const</span> MatchesIcon = ({ size = 18, active = false, className }: I) => (
+  &lt;svg {...d(size)} className={className}&gt;
+    &lt;ellipse cx="9" cy="12" rx="5.5" ry="8"
+      stroke={active ? "rgba(200,120,120,0.80)" : "rgba(244,240,232,0.22)"} strokeWidth="1.2"/&gt;
+    &lt;ellipse cx="15" cy="12" rx="5.5" ry="8"
+      stroke={active ? "rgba(200,120,120,0.45)" : "rgba(244,240,232,0.12)"} strokeWidth="1.0"/&gt;
+    &lt;circle cx="12" cy="4.5" r="1.5"  <span style="color:var(--t4);">/* Intersection — primary match moment */</span>
+      fill={active ? "var(--accent-d)" : "rgba(244,240,232,0.40)"} opacity={active ? 1 : 1}/&gt;
+    &lt;circle cx="12" cy="19.5" r="1.5" <span style="color:var(--t4);">/* Intersection — second orbit crossing */</span>
+      fill={active ? "var(--accent-d)" : "rgba(244,240,232,0.20)"} opacity={active ? 0.7 : 1}/&gt;
+  &lt;/svg&gt;
+)
+
+<span style="color:var(--t4);">// ── A3 · CHAT ────────────────────────────────────────────────────────────</span>
+<span style="color:var(--t4);">export const</span> ChatIcon = ({ size = 18, active = false, className }: I) => (
+  &lt;svg {...d(size)} className={className}&gt;
+    &lt;polyline points="2.5,12 5,12 7,7.5 9,16.5 11,9.5 13,14.5 15,12 17.5,12"
+      stroke={active ? "rgba(122,184,200,0.95)" : "rgba(244,240,232,0.25)"}
+      strokeWidth={active ? "1.45" : "1.35"} strokeLinecap="round" strokeLinejoin="round"/&gt;
+    &lt;line x1="17.5" y1="12" x2="21.5" y2="12"
+      stroke={active ? "rgba(122,184,200,0.40)" : "rgba(244,240,232,0.10)"}
+      strokeWidth="1.0" strokeDasharray="1.2 1.8" strokeLinecap="round"/&gt;
+    &lt;circle cx="7" cy="7.5" r="1.4"   <span style="color:var(--t4);">/* Terminal — the message that mattered */</span>
+      fill={active ? "var(--accent-c)" : "rgba(244,240,232,0.40)"}/&gt;
+    &lt;circle cx="11" cy="9.5" r="1.1"  <span style="color:var(--t4);">/* Terminal — second significant moment */</span>
+      fill={active ? "var(--accent-c)" : "rgba(244,240,232,0.22)"} opacity={active ? 0.75 : 1}/&gt;
+  &lt;/svg&gt;
+)
+
+<span style="color:var(--t4);">// ── A4 · PROFILE ─────────────────────────────────────────────────────────</span>
+<span style="color:var(--t4);">export const</span> ProfileIcon = ({ size = 18, active = false, className }: I) => (
+  &lt;svg {...d(size)} className={className}&gt;
+    &lt;circle cx="12" cy="12" r="8.5"
+      stroke={active ? "rgba(244,240,232,0.18)" : "rgba(244,240,232,0.07)"} strokeWidth="0.75"/&gt;
+    &lt;path d="M12 3.5 C15 5 16.5 8.5 15.5 12 C18.5 10.5 21 11.5 21.5 12"
+      stroke={active ? "rgba(244,240,232,0.62)" : "rgba(244,240,232,0.22)"}
+      strokeWidth={active ? "1.35" : "1.35"} fill="none" strokeLinecap="round"/&gt;
+    &lt;path d="M12 3.5 C9 5 7.5 8.5 8.5 12 C5.5 10.5 3 11.5 2.5 12"
+      stroke={active ? "rgba(244,240,232,0.45)" : "rgba(244,240,232,0.15)"}
+      strokeWidth="1.15" fill="none" strokeLinecap="round"/&gt;
+    &lt;path d="M8.5 12 C9 15.5 10.5 18.5 12 20.5 C13.5 18.5 15 15.5 15.5 12"
+      stroke={active ? "rgba(244,240,232,0.52)" : "rgba(244,240,232,0.18)"}
+      strokeWidth="1.2" fill="none" strokeLinecap="round"/&gt;
+    &lt;circle cx="12" cy="12" r="2.5"
+      stroke={active ? "rgba(244,240,232,0.65)" : "rgba(244,240,232,0.25)"} strokeWidth="1.0"/&gt;
+    &lt;circle cx="12" cy="12" r="1.1"   <span style="color:var(--t4);">/* Anchor — the irreducible self */</span>
+      fill={active ? "rgba(244,240,232,0.78)" : "rgba(244,240,232,0.30)"}/&gt;
+  &lt;/svg&gt;
+)
+
+<span style="color:var(--t4);">// ── B1 · BACK ────────────────────────────────────────────────────────────</span>
+<span style="color:var(--t4);">export const</span> BackIcon = ({ size = 18, className }: I) => (
+  &lt;svg {...d(size)} className={className}&gt;
+    &lt;path d="M19 12 C19 8.5 16.5 5.5 12.5 5.5 C9.5 5.5 7 7 6 9"
+      stroke="rgba(244,240,232,0.50)" strokeWidth="1.4" fill="none" strokeLinecap="round"/&gt;
+    &lt;polyline points="3.5,7.5 6,9 8.5,7"
+      stroke="rgba(244,240,232,0.70)" strokeWidth="1.5" fill="none"
+      strokeLinecap="round" strokeLinejoin="round"/&gt;
+    &lt;circle cx="19" cy="12" r="1.2"  <span style="color:var(--t4);">/* Terminal (receding) — origin screen */</span>
+      fill="rgba(244,240,232,0.34)"/&gt;
+    &lt;circle cx="6" cy="9" r="1.1"    <span style="color:var(--t4);">/* Threshold — the moment of return */</span>
+      fill="rgba(244,240,232,0.58)"/&gt;
+  &lt;/svg&gt;
+)
+
+<span style="color:var(--t4);">// ── B2 · CLOSE ───────────────────────────────────────────────────────────</span>
+<span style="color:var(--t4);">export const</span> CloseIcon = ({ size = 18, className }: I) => (
+  &lt;svg {...d(size)} className={className}&gt;
+    &lt;line x1="7" y1="7" x2="17" y2="17" stroke="rgba(244,240,232,0.65)" strokeWidth="1.45" strokeLinecap="round"/&gt;
+    &lt;line x1="17" y1="7" x2="7" y2="17" stroke="rgba(244,240,232,0.65)" strokeWidth="1.45" strokeLinecap="round"/&gt;
+    {[[7,7],[17,17],[17,7],[7,17]].map(([x,y], i) => (
+      &lt;circle key={i} cx={x} cy={y} r="1.2"  <span style="color:var(--t4);">/* Terminal — star collapsing inward */</span>
+        fill="rgba(244,240,232,0.44)"/&gt;
+    ))}
+    &lt;circle cx="12" cy="12" r="1.5"  <span style="color:var(--t4);">/* Anchor (collapsing) — dimmest in set */</span>
+      fill="rgba(244,240,232,0.20)"/&gt;
+  &lt;/svg&gt;
+)
+
+<span style="color:var(--t4);">// ── C1 · UPLOAD ──────────────────────────────────────────────────────────</span>
+<span style="color:var(--t4);">export const</span> UploadIcon = ({ size = 18, className }: I) => (
+  &lt;svg {...d(size)} className={className}&gt;
+    &lt;line x1="5" y1="18" x2="19" y2="18"
+      stroke="rgba(244,240,232,0.22)" strokeWidth="1.0" strokeLinecap="round" strokeDasharray="1 2"/&gt;
+    &lt;line x1="12" y1="16" x2="12" y2="7"
+      stroke="rgba(232,201,106,0.65)" strokeWidth="1.4" strokeLinecap="round"/&gt;
+    &lt;line x1="12" y1="7" x2="8.5" y2="11"
+      stroke="rgba(232,201,106,0.75)" strokeWidth="1.45" strokeLinecap="round"/&gt;
+    &lt;line x1="12" y1="7" x2="15.5" y2="11"
+      stroke="rgba(232,201,106,0.75)" strokeWidth="1.45" strokeLinecap="round"/&gt;
+    &lt;circle cx="12" cy="7" r="1.6"   <span style="color:var(--t4);">/* Terminal — new star entering system */</span>
+      fill="var(--star-gold)" opacity="0.95"/&gt;
+    &lt;circle cx="12" cy="18" r="1.1"  <span style="color:var(--t4);">/* Threshold — crossing into Connexa */</span>
+      fill="rgba(244,240,232,0.28)"/&gt;
+  &lt;/svg&gt;
+)
+
+<span style="color:var(--t4);">// ── E1/E2 · SOUND (used by MuteButton in SFX system) ────────────────────</span>
+<span style="color:var(--t4);">export const</span> SoundOnIcon = ({ size = 16, className }: I) => (
+  &lt;svg {...d(size)} className={className}&gt;
+    &lt;circle cx="6" cy="12" r="1.4" fill="rgba(244,240,232,0.65)"/&gt; <span style="color:var(--t4);">/* Anchor — sound origin */</span>
+    &lt;path d="M8 8.5 C10.5 8.5 12.5 10 12.5 12 C12.5 14 10.5 15.5 8 15.5"
+      stroke="rgba(244,240,232,0.40)" strokeWidth="1.2" fill="none" strokeLinecap="round"/&gt;
+    &lt;path d="M9.5 6 C13.5 6 16.5 8.5 16.5 12 C16.5 15.5 13.5 18 9.5 18"
+      stroke="rgba(244,240,232,0.25)" strokeWidth="1.0" fill="none" strokeLinecap="round"/&gt;
+    &lt;path d="M11 3.5 C16.5 3.5 20.5 7.2 20.5 12 C20.5 16.8 16.5 20.5 11 20.5"
+      stroke="rgba(244,240,232,0.12)" strokeWidth="0.8" fill="none" strokeLinecap="round"/&gt;
+  &lt;/svg&gt;
+)
+
+<span style="color:var(--t4);">export const</span> SoundOffIcon = ({ size = 16, className }: I) => (
+  &lt;svg {...d(size)} className={className}&gt;
+    &lt;circle cx="6" cy="12" r="1.4" fill="rgba(244,240,232,0.30)"/&gt; <span style="color:var(--t4);">/* Anchor — dimmed, not transmitting */</span>
+    &lt;line x1="8" y1="12" x2="17" y2="12" stroke="rgba(244,240,232,0.25)" strokeWidth="1.1" strokeLinecap="round"/&gt;
+    &lt;line x1="15.5" y1="9.5" x2="19" y2="14.5" stroke="rgba(244,240,232,0.42)" strokeWidth="1.3" strokeLinecap="round"/&gt;
+    &lt;line x1="19" y1="9.5" x2="15.5" y2="14.5" stroke="rgba(244,240,232,0.42)" strokeWidth="1.3" strokeLinecap="round"/&gt;
+    {[[15.5,9.5],[19,9.5],[15.5,14.5],[19,14.5]].map(([x,y],i) => (
+      &lt;circle key={i} cx={x} cy={y} r="1.0" fill="rgba(244,240,232,0.30)"/&gt; <span style="color:var(--t4);">/* Terminal — Close grammar reused */</span>
+    ))}
+  &lt;/svg&gt;
+)</pre>
+  </div>
+
+  <div style="background:var(--lift);border:1px solid rgba(255,255,255,0.05);padding:24px;margin-bottom:2px;">
+    <div class="caption" style="margin-bottom:12px;">Drop-in for BottomNav.tsx — 3 lines to replace lucide entirely</div>
+    <pre style="font-family:'DM Mono',monospace;font-size:11px;color:var(--t3);line-height:1.85;overflow-x:auto;white-space:pre-wrap;"><span style="color:var(--t4);">// Remove this:</span>
+<span style="color:rgba(200,120,120,0.7);">import { Compass, Heart, MessageCircle, User } from 'lucide-react'</span>
+
+<span style="color:var(--t4);">// Add this:</span>
+<span style="color:var(--accent-e);">import { DiscoverIcon, MatchesIcon, ChatIcon, ProfileIcon } from '@/components/icons'</span>
+
+<span style="color:var(--t4);">// In the render — replace &lt;Icon size={17} strokeWidth={2.1} /&gt; with:</span>
+<span style="color:var(--accent-e);">&lt;Icon size={17} active={active} /&gt;</span>
+
+<span style="color:var(--t4);">// Remove: import { ArrowLeft } from 'lucide-react' in login page</span>
+<span style="color:var(--accent-e);">import { BackIcon } from '@/components/icons'</span>
+<span style="color:var(--t4);">// Replace &lt;ArrowLeft size={18} /&gt; with:</span>
+<span style="color:var(--accent-e);">&lt;BackIcon size={18} /&gt;</span></pre>
+  </div>
+</div>
+
+
+<!-- FOOTER -->
+<div class="footer">
+  <div>
+    <div class="footer-brand">connexa</div>
+    <div style="font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);letter-spacing:0.2em;text-transform:uppercase;margin-top:6px;">Icon System · Internal Blueprint · v2.0</div>
+  </div>
+  <div class="footer-meta">
+    22 Icons · 6 Families<br/>
+    Hybrid: Astral Instruments × Constellation Script<br/>
+    IIT Bombay · Connexa · 2025<br/>
+    <span style="color:rgba(232,201,106,0.30);">Internal · Not for External Distribution</span>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

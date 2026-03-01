@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexa — Brand Voice & Copy Guide</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --void:#09080c;--base:#0d0c11;--lift:#121118;--raised:#171622;--float:#1d1c2a;
+  --star-gold:#e8c96a;--star-mid:#c9a84c;--star-dim:#8a7040;--filament:#e09030;--ember:#c06820;
+  --t1:#f4f0e8;--t2:#c8c0b0;--t3:#7a7268;--t4:#4a4540;
+  --glass-bg:rgba(255,255,255,0.055);--glass-bg-h:rgba(255,255,255,0.085);
+  --glass-bd:rgba(255,255,255,0.10);--glass-bd-h:rgba(255,255,255,0.18);
+  --glass-sh:rgba(255,255,255,0.07);
+  --shadow:0 8px 32px rgba(0,0,0,0.45),0 2px 8px rgba(0,0,0,0.3);
+  --shadow-sm:0 4px 16px rgba(0,0,0,0.35),0 1px 4px rgba(0,0,0,0.25);
+  --gold-bg:rgba(232,201,106,0.12);--gold-bd:rgba(232,201,106,0.25);
+  --gold-sh:rgba(255,240,180,0.10);--gold-glow:0 0 24px rgba(232,185,80,0.18),0 4px 16px rgba(0,0,0,0.4);
+  --accent-b:#a89fd4;--accent-c:#7ab8c8;--accent-d:#c87878;--accent-e:#8ab87a;
+  --r1:6px;--r2:12px;--r3:16px;--r4:20px;--r5:26px;--r6:100px;
+  --ease-out:cubic-bezier(0.16,1,0.3,1);
+  --ease-spring:cubic-bezier(0.34,1.4,0.64,1);
+  --ease-glass:cubic-bezier(0.25,0.46,0.45,0.94);
+}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'DM Sans',sans-serif;font-optical-sizing:auto;
+  background:var(--void);color:var(--t1);min-height:100vh;
+  overflow-x:hidden;line-height:1.6;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 5%,rgba(168,159,212,0.06) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 60% at 85% 20%,rgba(232,201,106,0.05) 0%,transparent 55%),
+    radial-gradient(ellipse 80% 40% at 50% 100%,rgba(192,104,32,0.07) 0%,transparent 50%),
+    radial-gradient(ellipse 100% 100% at 50% 50%,var(--base) 0%,var(--void) 100%);
+  pointer-events:none;z-index:0;
+}
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:0.5;mix-blend-mode:overlay;
+}
+.wrap{max-width:980px;margin:0 auto;padding:0 28px;position:relative;z-index:1;}
+
+/* ══ HERO ══ */
+.hero{padding:80px 0 72px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:80px;}
+.hero-eye{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.35em;text-transform:uppercase;color:var(--star-mid);margin-bottom:22px;display:flex;align-items:center;gap:12px;}
+.hero-eye::before{content:'';display:inline-block;width:20px;height:1px;background:var(--star-gold);}
+h1.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(48px,7.5vw,94px);font-weight:300;line-height:0.93;letter-spacing:-0.025em;color:var(--t1);margin-bottom:16px;}
+h1.hero-title em{font-style:italic;color:var(--star-gold);}
+.hero-sub{font-size:14px;font-weight:300;color:var(--t2);max-width:600px;line-height:1.85;margin-top:18px;margin-bottom:32px;}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.hero-chip{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;padding:7px 14px;border:1px solid rgba(255,255,255,0.08);color:var(--t3);background:rgba(255,255,255,0.03);border-radius:var(--r1);}
+
+/* ══ SECTION ══ */
+.section{margin-bottom:96px;}
+.sec-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--star-mid);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.sec-tag .n{color:var(--t4);}
+.sec-tag::after{content:'';flex:1;max-width:60px;height:1px;background:rgba(255,255,255,0.06);}
+h2.sec-head{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,4.5vw,54px);font-weight:300;line-height:1.05;letter-spacing:-0.015em;color:var(--t1);margin-bottom:18px;}
+h2.sec-head em{font-style:italic;color:var(--star-gold);}
+.sec-lead{font-size:13.5px;font-weight:300;color:var(--t2);max-width:680px;line-height:1.9;margin-bottom:44px;}
+.divider{height:1px;background:linear-gradient(90deg,var(--star-dim) 0%,rgba(255,255,255,0.04) 50%,transparent 100%);margin:80px 0;opacity:0.5;}
+
+/* ══ THESIS CARD ══ */
+.thesis-card{background:var(--gold-bg);border:1px solid var(--gold-bd);border-left:3px solid var(--star-mid);border-radius:var(--r3);padding:28px 32px;position:relative;overflow:hidden;margin-bottom:44px;}
+.thesis-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold-sh) 40%,rgba(255,240,180,0.18) 60%,transparent);}
+.thesis-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.3em;text-transform:uppercase;color:var(--star-dim);margin-bottom:12px;}
+.thesis-card blockquote{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;font-style:italic;color:var(--t1);line-height:1.4;border:none;padding:0;}
+.thesis-card blockquote em{color:var(--star-gold);font-style:normal;}
+
+/* ══ INSIGHT ══ */
+.insight{background:var(--glass-bg);border:1px solid var(--glass-bd);border-left:3px solid var(--accent-b);border-radius:var(--r2);padding:18px 22px;margin:20px 0;position:relative;overflow:hidden;}
+.insight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-sh) 50%,transparent);}
+.insight-lbl{font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:0.28em;text-transform:uppercase;color:var(--accent-b);margin-bottom:7px;}
+.insight p{font-size:12.5px;font-weight:300;color:var(--t2);line-height:1.85;}
+.insight p strong{color:var(--t1);font-weight:500;}
+.insight.gold{border-left-color:var(--star-mid);}.insight.gold .insight-lbl{color:var(--star-mid);}
+.insight.rose{border-left-color:var(--accent-d);}.insight.rose .insight-lbl{color:var(--accent-d);}
+.insight.aqua{border-left-color:var(--accent-c);}.insight.aqua .insight-lbl{color:var(--accent-c);}
+.insight.sage{border-left-color:var(--accent-e);}.insight.sage .insight-lbl{color:var(--accent-e);}
+.insight.ember{border-left-color:var(--filament);}.insight.ember .insight-lbl{color:var(--filament);}
+
+/* ══ VOICE PERSONA CARD ══ */
+.persona-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:32px 0;}
+.persona-card{background:var(--glass-bg);border:1px solid var(--glass-bd);border-radius:var(--r4);padding:26px 22px;position:relative;overflow:hidden;transition:background 220ms var(--ease-glass),transform 220ms var(--ease-spring);}
+.persona-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-sh) 50%,transparent);}
+.persona-card:hover{background:var(--glass-bg-h);transform:translateY(-2px);}
+.persona-icon{font-size:24px;margin-bottom:12px;display:block;}
+.persona-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-style:italic;color:var(--t1);margin-bottom:6px;}
+.persona-role{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.22em;text-transform:uppercase;color:var(--t4);margin-bottom:14px;}
+.persona-desc{font-size:12px;font-weight:300;color:var(--t3);line-height:1.8;}
+
+/* ══ DO / DON'T TABLE ══ */
+.dodo-table{border:1px solid rgba(255,255,255,0.06);border-radius:var(--r2);overflow:hidden;margin:28px 0;}
+.dodo-header{display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,0.025);}
+.dodo-hcell{padding:12px 22px;font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.28em;text-transform:uppercase;}
+.dodo-hcell.do{color:var(--accent-e);}
+.dodo-hcell.dont{color:var(--accent-d);border-left:1px solid rgba(255,255,255,0.06);}
+.dodo-row{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,0.04);transition:background 120ms;}
+.dodo-row:hover{background:rgba(255,255,255,0.015);}
+.dodo-cell{padding:16px 22px;font-size:12.5px;font-weight:300;line-height:1.7;color:var(--t2);}
+.dodo-cell.do{border-right:1px solid rgba(255,255,255,0.04);}
+.dodo-cell.dont{color:var(--t3);}
+.dodo-cell .tick{color:var(--accent-e);font-size:11px;margin-right:7px;}
+.dodo-cell .cross{color:var(--accent-d);font-size:11px;margin-right:7px;opacity:0.7;}
+.dodo-cell em{font-style:italic;color:var(--star-gold);}
+.dodo-cell s{text-decoration:line-through;opacity:0.45;}
+
+/* ══ COPY EXAMPLE CARD ══ */
+.copy-block{background:var(--lift);border:1px solid var(--glass-bd);border-radius:var(--r3);overflow:hidden;margin:12px 0;}
+.copy-block-tag{padding:10px 18px;background:rgba(255,255,255,0.025);font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.24em;text-transform:uppercase;color:var(--t4);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.04);}
+.copy-block-tag .context{color:var(--star-dim);}
+.copy-block-body{padding:18px 22px;}
+.copy-correct{font-size:14px;font-weight:300;color:var(--t1);line-height:1.6;margin-bottom:4px;}
+.copy-correct em{font-style:italic;color:var(--star-gold);}
+.copy-wrong{font-size:14px;font-weight:300;color:var(--t4);line-height:1.6;text-decoration:line-through;}
+.copy-note{font-family:'DM Mono',monospace;font-size:9px;color:var(--t4);letter-spacing:0.1em;margin-top:10px;}
+
+/* ══ FULL COPY LIBRARY TABLE ══ */
+.lib-table{border:1px solid rgba(255,255,255,0.06);border-radius:var(--r2);overflow:hidden;margin:28px 0;}
+.lib-header{display:grid;grid-template-columns:160px 1fr 200px;background:rgba(255,255,255,0.025);border-bottom:1px solid rgba(255,255,255,0.06);}
+.lib-row{display:grid;grid-template-columns:160px 1fr 200px;border-bottom:1px solid rgba(255,255,255,0.04);transition:background 120ms;}
+.lib-row:last-child{border-bottom:none;}
+.lib-row:hover{background:rgba(255,255,255,0.02);}
+.lib-cell{padding:15px 18px;border-right:1px solid rgba(255,255,255,0.04);}
+.lib-cell:last-child{border-right:none;}
+.lib-cell.head{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.24em;text-transform:uppercase;color:var(--star-dim);}
+.lib-cell.loc{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--t4);line-height:1.5;}
+.lib-cell.copy{font-size:13px;font-weight:300;color:var(--t1);line-height:1.6;}
+.lib-cell.copy em{font-style:italic;color:var(--star-gold);}
+.lib-cell.copy .var{color:var(--accent-b);font-family:'DM Mono',monospace;font-size:11px;}
+.lib-cell.note{font-size:11px;font-weight:300;color:var(--t3);line-height:1.6;}
+.lib-section-head{background:rgba(232,201,106,0.04);padding:10px 18px;border-bottom:1px solid rgba(255,255,255,0.04);}
+.lib-section-name{font-family:'Cormorant Garamond',serif;font-size:16px;font-style:italic;color:var(--t2);}
+
+/* ══ BANNED WORDS ══ */
+.banned-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:var(--r2);overflow:hidden;margin:28px 0;}
+.banned-cell{background:var(--lift);padding:18px 20px;}
+.banned-word{font-family:'DM Mono',monospace;font-size:13px;letter-spacing:0.05em;color:var(--accent-d);text-decoration:line-through;margin-bottom:6px;}
+.banned-replace{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.14em;color:var(--accent-e);margin-bottom:6px;}
+.banned-replace::before{content:'→ ';color:var(--t4);}
+.banned-why{font-size:11px;font-weight:300;color:var(--t4);line-height:1.6;}
+
+/* ══ TONE DIAL ══ */
+.tone-dial{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:rgba(255,255,255,0.04);border-radius:var(--r2);overflow:hidden;margin:28px 0;}
+.tone-cell{background:var(--lift);padding:20px 16px;text-align:center;transition:background 220ms;}
+.tone-cell:hover{background:var(--raised);}
+.tone-val{font-family:'Cormorant Garamond',serif;font-size:22px;font-style:italic;color:var(--t1);margin-bottom:6px;}
+.tone-lbl{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--t4);margin-bottom:12px;}
+.tone-bar{height:3px;border-radius:2px;background:rgba(255,255,255,0.06);overflow:hidden;}
+.tone-fill{height:100%;border-radius:2px;transition:width 600ms var(--ease-out);}
+.tone-eg{font-size:11px;font-weight:300;color:var(--t3);line-height:1.65;margin-top:10px;font-style:italic;}
+
+/* ══ VOCAB TABLE ══ */
+.vocab-table{border:1px solid rgba(255,255,255,0.06);border-radius:var(--r2);overflow:hidden;margin:28px 0;}
+.vocab-row{display:grid;grid-template-columns:160px 160px 1fr;border-bottom:1px solid rgba(255,255,255,0.04);transition:background 120ms;}
+.vocab-row:last-child{border-bottom:none;}
+.vocab-row:hover{background:rgba(255,255,255,0.02);}
+.vocab-row.header{background:rgba(255,255,255,0.025);}
+.vocab-cell{padding:14px 18px;border-right:1px solid rgba(255,255,255,0.04);}
+.vocab-cell:last-child{border-right:none;}
+.vocab-cell.head{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.24em;text-transform:uppercase;color:var(--star-dim);}
+.vocab-cell.word{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.1em;color:var(--accent-d);text-decoration:line-through;}
+.vocab-cell.replace{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.1em;color:var(--accent-e);}
+.vocab-cell.why{font-size:12px;font-weight:300;color:var(--t3);line-height:1.6;}
+
+/* ══ VOICE SPECTRUM CHART ══ */
+.spectrum{margin:32px 0;}
+.spectrum-row{display:flex;align-items:center;gap:16px;margin-bottom:14px;}
+.spectrum-lbl{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--t4);width:110px;flex-shrink:0;text-align:right;}
+.spectrum-track{flex:1;height:4px;background:rgba(255,255,255,0.06);border-radius:2px;position:relative;}
+.spectrum-pos{position:absolute;top:50%;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;background:var(--star-gold);box-shadow:0 0 8px rgba(232,185,80,0.4);}
+.spectrum-lbl-r{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--t4);width:110px;flex-shrink:0;}
+
+/* ══ SECTION ANIMATIONS ══ */
+@keyframes fade-up{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.section{animation:fade-up 0.5s var(--ease-out) both;}
+.section:nth-child(1){animation-delay:0.04s;}.section:nth-child(2){animation-delay:0.08s;}
+.section:nth-child(3){animation-delay:0.12s;}.section:nth-child(4){animation-delay:0.16s;}
+.section:nth-child(5){animation-delay:0.20s;}.section:nth-child(6){animation-delay:0.24s;}
+.section:nth-child(7){animation-delay:0.28s;}.section:nth-child(8){animation-delay:0.32s;}
+.section:nth-child(9){animation-delay:0.36s;}.section:nth-child(10){animation-delay:0.40s;}
+.section:nth-child(11){animation-delay:0.44s;}.section:nth-child(12){animation-delay:0.48s;}
+.section:nth-child(13){animation-delay:0.52s;}
+
+/* ══ FOOTER ══ */
+.footer{border-top:1px solid rgba(255,255,255,0.06);padding:44px 0 64px;display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:80px;}
+.footer-brand{font-family:'Cormorant Garamond',serif;font-size:28px;font-style:italic;color:var(--star-gold);letter-spacing:-0.01em;}
+.footer-tagline{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--t4);margin-top:4px;}
+.footer-note{font-family:'DM Mono',monospace;font-size:9px;color:var(--t4);text-align:right;line-height:2;letter-spacing:0.08em;text-transform:uppercase;}
+
+@media(max-width:700px){
+  .persona-grid{grid-template-columns:1fr;}.tone-dial{grid-template-columns:1fr 1fr;}.dodo-row,.dodo-header{grid-template-columns:1fr;}.lib-header,.lib-row{grid-template-columns:1fr;}.vocab-row{grid-template-columns:1fr;}.banned-grid{grid-template-columns:1fr 1fr;}.footer{flex-direction:column;}.footer-note{text-align:left;}h1.hero-title{font-size:42px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+
+<!-- ══════════ HERO ══════════ -->
+<div class="hero">
+  <div class="hero-eye">Connexa · IIT Bombay · Brand Voice & Copy Guide v1.0</div>
+  <h1 class="hero-title">How Connexa<br><em>speaks.</em></h1>
+  <p class="hero-sub">
+    The visual system is locked. This document locks the verbal system. Every word in the app is a brand decision. This guide covers tone of voice, banned vocabulary, the complete microcopy library, and writing rules that apply to every screen — built and unbuilt.
+  </p>
+  <div class="hero-chips">
+    <div class="hero-chip">Voice Persona</div>
+    <div class="hero-chip">Tone Spectrum</div>
+    <div class="hero-chip">Banned Vocabulary</div>
+    <div class="hero-chip">Connexa Lexicon</div>
+    <div class="hero-chip">Writing Rules</div>
+    <div class="hero-chip">Onboarding Copy</div>
+    <div class="hero-chip">Action Copy</div>
+    <div class="hero-chip">Toast & Error Library</div>
+    <div class="hero-chip">Notification Copy</div>
+    <div class="hero-chip">Empty State Copy</div>
+  </div>
+</div>
+
+
+<!-- ══════════ 00: THE VOICE IN ONE SENTENCE ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">00</span> The Voice in One Sentence</div>
+  <h2 class="sec-head">A friend who <em>reads poetry</em><br>and aces their exams.</h2>
+  <p class="sec-lead">Not a chatbot. Not a mentor. Not a hype machine. The voice of Connexa is someone who is genuinely intelligent, genuinely warm, and not trying to impress you with either.</p>
+
+  <div class="thesis-card">
+    <div class="thesis-label">The voice brief</div>
+    <blockquote>Connexa speaks like the person at IIT who has read widely, thinks deeply, and chooses their words like they <em>matter</em> — because here, they do.</blockquote>
+  </div>
+
+  <div class="persona-grid">
+    <div class="persona-card">
+      <span class="persona-icon">✦</span>
+      <div class="persona-name">The Poet</div>
+      <div class="persona-role">Cormorant moments</div>
+      <div class="persona-desc">Emotional, precise, never purple. Knows when a single word lands harder than a sentence. Used for step headlines, match moments, constellation names, prompt questions.</div>
+    </div>
+    <div class="persona-card">
+      <span class="persona-icon">◎</span>
+      <div class="persona-name">The Engineer</div>
+      <div class="persona-role">DM Mono moments</div>
+      <div class="persona-desc">Precise, factual, efficient. No warmth here — just clean information. Used for labels, system states, progress indicators, timestamps, field labels.</div>
+    </div>
+    <div class="persona-card">
+      <span class="persona-icon">⟡</span>
+      <div class="persona-name">The Friend</div>
+      <div class="persona-role">DM Sans moments</div>
+      <div class="persona-desc">Conversational, direct, never formal. Doesn't preach. Doesn't over-explain. Tells you what you need to know and steps back. Used for toasts, errors, guidance copy.</div>
+    </div>
+  </div>
+
+  <div class="insight gold">
+    <div class="insight-lbl">The Golden Rule</div>
+    <p>The three voices never overlap. <strong>The Poet sets the stage. The Engineer tracks the system. The Friend handles the in-between.</strong> If a piece of copy could be moved to a different font and still feel right, it was written for the wrong voice.</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 01: TONE SPECTRUM ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">01</span> Tone Spectrum</div>
+  <h2 class="sec-head">Where we <em>sit</em> on every dial.</h2>
+  <p class="sec-lead">Tone is not fixed — it shifts with context. These dials show the default setting and the acceptable range. Never go to either extreme.</p>
+
+  <div class="spectrum">
+    <div class="spectrum-row">
+      <div class="spectrum-lbl">Formal</div>
+      <div class="spectrum-track"><div class="spectrum-pos" style="left:30%"></div></div>
+      <div class="spectrum-lbl-r">Casual</div>
+    </div>
+    <div class="spectrum-row">
+      <div class="spectrum-lbl">Cold</div>
+      <div class="spectrum-track"><div class="spectrum-pos" style="left:38%"></div></div>
+      <div class="spectrum-lbl-r">Warm</div>
+    </div>
+    <div class="spectrum-row">
+      <div class="spectrum-lbl">Literal</div>
+      <div class="spectrum-track"><div class="spectrum-pos" style="left:62%"></div></div>
+      <div class="spectrum-lbl-r">Poetic</div>
+    </div>
+    <div class="spectrum-row">
+      <div class="spectrum-lbl">Playful</div>
+      <div class="spectrum-track"><div class="spectrum-pos" style="left:42%"></div></div>
+      <div class="spectrum-lbl-r">Serious</div>
+    </div>
+    <div class="spectrum-row">
+      <div class="spectrum-lbl">Loud</div>
+      <div class="spectrum-track"><div class="spectrum-pos" style="left:22%"></div></div>
+      <div class="spectrum-lbl-r">Quiet</div>
+    </div>
+    <div class="spectrum-row">
+      <div class="spectrum-lbl">Urgent</div>
+      <div class="spectrum-track"><div class="spectrum-pos" style="left:28%"></div></div>
+      <div class="spectrum-lbl-r">Patient</div>
+    </div>
+    <div class="spectrum-row">
+      <div class="spectrum-lbl">Instructive</div>
+      <div class="spectrum-track"><div class="spectrum-pos" style="left:25%"></div></div>
+      <div class="spectrum-lbl-r">Observational</div>
+    </div>
+  </div>
+
+  <div class="tone-dial">
+    <div class="tone-cell">
+      <div class="tone-lbl">Match reveal</div>
+      <div class="tone-val">Poetic</div>
+      <div class="tone-bar"><div class="tone-fill" style="width:90%;background:var(--star-gold);"></div></div>
+      <div class="tone-eg">"You're in orbit." — three words, no exclamation mark.</div>
+    </div>
+    <div class="tone-cell">
+      <div class="tone-lbl">Error states</div>
+      <div class="tone-val">Dry</div>
+      <div class="tone-bar"><div class="tone-fill" style="width:30%;background:var(--accent-c);"></div></div>
+      <div class="tone-eg">"Couldn't reach the field. Try again." — no drama.</div>
+    </div>
+    <div class="tone-cell">
+      <div class="tone-lbl">Onboarding</div>
+      <div class="tone-val">Warm</div>
+      <div class="tone-bar"><div class="tone-fill" style="width:65%;background:var(--accent-d);"></div></div>
+      <div class="tone-eg">"Your constellation is taking shape." — not "Profile 60% complete."</div>
+    </div>
+    <div class="tone-cell">
+      <div class="tone-lbl">Validation</div>
+      <div class="tone-val">Direct</div>
+      <div class="tone-bar"><div class="tone-fill" style="width:40%;background:var(--accent-e);"></div></div>
+      <div class="tone-eg">"4 clubs maximum. Swap one out." — not an apology.</div>
+    </div>
+    <div class="tone-cell">
+      <div class="tone-lbl">Push notifs</div>
+      <div class="tone-val">Quiet</div>
+      <div class="tone-bar"><div class="tone-fill" style="width:20%;background:var(--accent-b);"></div></div>
+      <div class="tone-eg">"A signal just reached you." — pulls, doesn't push.</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 02: BANNED VOCABULARY ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">02</span> Banned Vocabulary</div>
+  <h2 class="sec-head">Words we <em>never</em> use.</h2>
+  <p class="sec-lead">Every banned word has a Connexa replacement. When a banned word appears in the codebase, in copy, in a push notification — it is a brand violation. No exceptions.</p>
+
+  <div class="banned-grid">
+    <div class="banned-cell">
+      <div class="banned-word">Match</div>
+      <div class="banned-replace">Orbit</div>
+      <div class="banned-why">"Match" is a commodity word. An orbit is a physics relationship — mutual, dynamic, ongoing.</div>
+    </div>
+    <div class="banned-cell">
+      <div class="banned-word">Like</div>
+      <div class="banned-replace">Pulse</div>
+      <div class="banned-why">Likes are collected. Pulses are transmitted. One is accumulation, the other is communication.</div>
+    </div>
+    <div class="banned-cell">
+      <div class="banned-word">Swipe</div>
+      <div class="banned-replace">Explore / Drift</div>
+      <div class="banned-why">Swiping is dismissal. Exploring is curiosity. The word frames the entire interaction differently.</div>
+    </div>
+    <div class="banned-cell">
+      <div class="banned-word">Profile</div>
+      <div class="banned-replace">Signal</div>
+      <div class="banned-why">A profile is a document. A signal is alive, broadcasting, reaching out. Use "signal" for the identity and "profile" only in settings/technical context.</div>
+    </div>
+    <div class="banned-cell">
+      <div class="banned-word">Bio</div>
+      <div class="banned-replace">Transmission</div>
+      <div class="banned-why">Bio is a résumé field. Transmissions are things you chose to say into the void — they carry weight.</div>
+    </div>
+    <div class="banned-cell">
+      <div class="banned-word">Chat / Message</div>
+      <div class="banned-replace">Transmission</div>
+      <div class="banned-why">Chat is WhatsApp. Transmissions between two people in orbit are something rarer. In formal contexts (settings) "message" is acceptable.</div>
+    </div>
+    <div class="banned-cell">
+      <div class="banned-word">Users</div>
+      <div class="banned-replace">Signals</div>
+      <div class="banned-why">"Users" is an engineering word that should never appear in public-facing copy. Every person in the field is a signal.</div>
+    </div>
+    <div class="banned-cell">
+      <div class="banned-word">Find love</div>
+      <div class="banned-replace">Find your orbit</div>
+      <div class="banned-why">"Find love" makes a promise the app can't keep and sounds like every other dating app tagline ever written.</div>
+    </div>
+    <div class="banned-cell">
+      <div class="banned-word">Connect</div>
+      <div class="banned-replace">Orbit / Resonate</div>
+      <div class="banned-why">"Connect" is LinkedIn. The word has been drained of meaning by professional networking. Never use it for human relationships.</div>
+    </div>
+    <div class="banned-cell">
+      <div class="banned-word">It's a Match!</div>
+      <div class="banned-replace">You're in orbit.</div>
+      <div class="banned-why">The exclamation mark alone disqualifies it. Connexa doesn't shout. Its most important moments are spoken quietly.</div>
+    </div>
+    <div class="banned-cell">
+      <div class="banned-word">Super Like</div>
+      <div class="banned-replace">Super Signal ✦</div>
+      <div class="banned-why">"Super Like" sounds like a child's enthusiasm. A Super Signal is an amplified transmission — a deliberate, intentional act.</div>
+    </div>
+    <div class="banned-cell">
+      <div class="banned-word">Oops!</div>
+      <div class="banned-replace">[describe what happened]</div>
+      <div class="banned-why">Error states are not opportunities for personality. They are information. "Oops" is infantilising and says nothing useful.</div>
+    </div>
+  </div>
+
+  <div class="insight rose">
+    <div class="insight-lbl">The Exclamation Mark Rule</div>
+    <p>Connexa uses exactly <strong>zero exclamation marks</strong> in all product copy. Not in toasts. Not in match notifications. Not in onboarding steps. The voice that needs exclamation marks to convey excitement is a voice that doesn't trust its own words. One exception: if a user writes an exclamation mark in their own answer, that is their voice, not ours.</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 03: THE CONNEXA LEXICON ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">03</span> The Connexa Lexicon</div>
+  <h2 class="sec-head">Our <em>universe,</em><br>our language.</h2>
+  <p class="sec-lead">These are the canonical terms. They appear in the UI, in notifications, in verbal descriptions. Use them consistently. Do not improvise synonyms.</p>
+
+  <div class="vocab-table">
+    <div class="vocab-row header">
+      <div class="vocab-cell head">Generic Term</div>
+      <div class="vocab-cell head">Connexa Term</div>
+      <div class="vocab-cell head">When &amp; Why</div>
+    </div>
+    <div class="vocab-row">
+      <div class="vocab-cell word">Discover screen</div>
+      <div class="vocab-cell replace">The Deep Field</div>
+      <div class="vocab-cell why">The main explore screen. Capitalised — it is a proper noun, like a place name.</div>
+    </div>
+    <div class="vocab-row">
+      <div class="vocab-cell word">Profile card</div>
+      <div class="vocab-cell replace">Signal</div>
+      <div class="vocab-cell why">What others see of you. "Your signal" in possessive. "A strong signal" as descriptor.</div>
+    </div>
+    <div class="vocab-row">
+      <div class="vocab-cell word">Personality type</div>
+      <div class="vocab-cell replace">Signal Class</div>
+      <div class="vocab-cell why">Computed from prompt pool combination. Orion-class, Lyra-class, etc. Always hyphenated.</div>
+    </div>
+    <div class="vocab-row">
+      <div class="vocab-cell word">Prompt answers</div>
+      <div class="vocab-cell replace">Transmissions</div>
+      <div class="vocab-cell why">The answers a person wrote in Step 4. "Their transmissions." Singular: "a transmission."</div>
+    </div>
+    <div class="vocab-row">
+      <div class="vocab-cell word">Club / interest</div>
+      <div class="vocab-cell replace">Nebula</div>
+      <div class="vocab-cell why">The category system for clubs. "Technical Nebula." Never "Technical Belt" in user-facing copy (that's an internal DS term).</div>
+    </div>
+    <div class="vocab-row">
+      <div class="vocab-cell word">Likes inbox</div>
+      <div class="vocab-cell replace">Signals Tab</div>
+      <div class="vocab-cell why">Where incoming pulses live. Tab label is just "Signals" — not "Incoming Signals."</div>
+    </div>
+    <div class="vocab-row">
+      <div class="vocab-cell word">Matches screen</div>
+      <div class="vocab-cell replace">Orbits Tab</div>
+      <div class="vocab-cell why">Where mutual connections live. Tab label is "Orbits" — not "My Orbits" or "Your Matches."</div>
+    </div>
+    <div class="vocab-row">
+      <div class="vocab-cell word">My profile</div>
+      <div class="vocab-cell replace">My Signal</div>
+      <div class="vocab-cell why">Own profile tab. "My Signal" — possessive, personal. Never "My Profile."</div>
+    </div>
+    <div class="vocab-row">
+      <div class="vocab-cell word">First message</div>
+      <div class="vocab-cell replace">First Transmission</div>
+      <div class="vocab-cell why">The CTA to start a conversation. "Send First Transmission." Capitalised as a named action.</div>
+    </div>
+    <div class="vocab-row">
+      <div class="vocab-cell word">Match notification</div>
+      <div class="vocab-cell replace">Orbital Resonance</div>
+      <div class="vocab-cell why">The internal name for a mutual pulse. In user-facing copy: "You're in orbit." Not "Orbital resonance detected" — that's the dramatic subtitle, not the headline.</div>
+    </div>
+    <div class="vocab-row">
+      <div class="vocab-cell word">Person / people</div>
+      <div class="vocab-cell replace">Signal (singular)</div>
+      <div class="vocab-cell why">In system strings only. In conversational copy, use the person's actual name when available. Never "user."</div>
+    </div>
+    <div class="vocab-row">
+      <div class="vocab-cell word">Activity</div>
+      <div class="vocab-cell replace">Field Activity</div>
+      <div class="vocab-cell why">NSO/NCC/NSS context. Always "field activity" not "extracurricular" — that's a school word.</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 04: WRITING RULES ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">04</span> Writing Rules</div>
+  <h2 class="sec-head">The mechanics of <em>good copy.</em></h2>
+  <p class="sec-lead">Rules that apply to every piece of copy written for Connexa, forever.</p>
+
+  <div class="dodo-table">
+    <div class="dodo-header">
+      <div class="dodo-hcell do">✓ &nbsp;Connexa does this</div>
+      <div class="dodo-hcell dont">✕ &nbsp;Connexa never does this</div>
+    </div>
+    <div class="dodo-row">
+      <div class="dodo-cell do"><span class="tick">✓</span>Speaks in second person, present tense. <em>"Your signal is live."</em></div>
+      <div class="dodo-cell dont"><span class="cross">✕</span><s>Speaks in third person. "The user's profile has been created."</s></div>
+    </div>
+    <div class="dodo-row">
+      <div class="dodo-cell do"><span class="tick">✓</span>Ends sentences without exclamation marks. The weight of the words is enough.</div>
+      <div class="dodo-cell dont"><span class="cross">✕</span><s>"It's a match! Your profile is complete! Welcome!"</s></div>
+    </div>
+    <div class="dodo-row">
+      <div class="dodo-cell do"><span class="tick">✓</span>Names are used when known. <em>"Pulse sent to Arjun."</em> Not "Pulse sent."</div>
+      <div class="dodo-cell dont"><span class="cross">✕</span><s>Generic placeholders. "Your message was sent to the other user."</s></div>
+    </div>
+    <div class="dodo-row">
+      <div class="dodo-cell do"><span class="tick">✓</span>Errors describe what happened and what to do. <em>"Couldn't reach the field. Try again."</em></div>
+      <div class="dodo-cell dont"><span class="cross">✕</span><s>"Oops! Something went wrong." — says nothing, helps no one.</s></div>
+    </div>
+    <div class="dodo-row">
+      <div class="dodo-cell do"><span class="tick">✓</span>Limits on actions are stated as rules, not restrictions. <em>"4 clubs maximum. Swap one out."</em></div>
+      <div class="dodo-cell dont"><span class="cross">✕</span><s>"You cannot add more than 4 clubs. Error: limit reached."</s></div>
+    </div>
+    <div class="dodo-row">
+      <div class="dodo-cell do"><span class="tick">✓</span>Empty states are poetic, not apologetic. <em>"The field is quiet right now."</em></div>
+      <div class="dodo-cell dont"><span class="cross">✕</span><s>"No results found. Check back later." — generic and cold.</s></div>
+    </div>
+    <div class="dodo-row">
+      <div class="dodo-cell do"><span class="tick">✓</span>Progress is framed as becoming. <em>"Your constellation is taking shape."</em></div>
+      <div class="dodo-cell dont"><span class="cross">✕</span><s>"Profile 60% complete." — you are not a form.</s></div>
+    </div>
+    <div class="dodo-row">
+      <div class="dodo-cell do"><span class="tick">✓</span>Onboarding copy assumes intelligence. No over-explanation.</div>
+      <div class="dodo-cell dont"><span class="cross">✕</span><s>"Tap the + button to add a photo. You can add up to 5 photos." (if the UI is clear, the copy is redundant)</s></div>
+    </div>
+    <div class="dodo-row">
+      <div class="dodo-cell do"><span class="tick">✓</span>Sentence case always. <em>"Find your orbit"</em></div>
+      <div class="dodo-cell dont"><span class="cross">✕</span><s>"Find Your Orbit" — Title Case reads like a PowerPoint slide.</s></div>
+    </div>
+    <div class="dodo-row">
+      <div class="dodo-cell do"><span class="tick">✓</span>DM Mono labels are ALL CAPS. This is their register. It marks them as system language.</div>
+      <div class="dodo-cell dont"><span class="cross">✕</span>Mixing cases in labels. "Step 1 of 4" in DM Mono should be "STEP 1 OF 4."</div>
+    </div>
+    <div class="dodo-row">
+      <div class="dodo-cell do"><span class="tick">✓</span>Ellipsis (…) for loading states. <em>"Scanning the field…"</em></div>
+      <div class="dodo-cell dont"><span class="cross">✕</span><s>"Loading..." — three separate dots instead of the typographic character. Always use the ellipsis character.</s></div>
+    </div>
+    <div class="dodo-row">
+      <div class="dodo-cell do"><span class="tick">✓</span>Em dash (—) for pauses. <em>"signal class identified — Orion"</em></div>
+      <div class="dodo-cell dont"><span class="cross">✕</span><s>Hyphen as dash. "signal class identified - Orion" — this is a typographic error.</s></div>
+    </div>
+  </div>
+
+  <div class="insight">
+    <div class="insight-lbl">The Quietness Principle</div>
+    <p>When in doubt, say less. Connexa's copy earns attention by <strong>not demanding it</strong>. The most powerful moment in the product — "You're in orbit." — is three words. The app has been designed to speak through its visuals and animations. Words are used to confirm, not to explain.</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 05: ONBOARDING COPY LIBRARY ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">05</span> Onboarding Copy Library</div>
+  <h2 class="sec-head">Every word on every <em>step.</em></h2>
+  <p class="sec-lead">The canonical copy for each onboarding screen. Every headline, subhead, CTA, label, placeholder, hint, and validation message. This is the source of truth.</p>
+
+  <!-- STEP 1 -->
+  <div class="lib-table">
+    <div class="lib-section-head"><div class="lib-section-name">Step 1 — Profile Foundation</div></div>
+    <div class="lib-header">
+      <div class="lib-cell head">Location</div>
+      <div class="lib-cell head">Copy</div>
+      <div class="lib-cell head">Notes</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Eyebrow label</div>
+      <div class="lib-cell copy">STEP 1 OF 4 — IDENTITY</div>
+      <div class="lib-cell note">DM Mono, ALL CAPS. "Identity" not "Profile" — more cosmic.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Step headline</div>
+      <div class="lib-cell copy">Place yourself<br>in the <em>constellation.</em></div>
+      <div class="lib-cell note">Cormorant 300. "constellation" in gold italic. Two lines, not one.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Step subhead</div>
+      <div class="lib-cell copy">Five positions. Each one is a side of you the field will know you by.</div>
+      <div class="lib-cell note">DM Sans 300. Explains the 5-photo limit without listing a rule.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Photo slot (empty)</div>
+      <div class="lib-cell copy">✦</div>
+      <div class="lib-cell note">Star glyph only. No text. The empty state is visual.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Zodiac section label</div>
+      <div class="lib-cell copy">YOUR CONSTELLATION</div>
+      <div class="lib-cell note">DM Mono ALL CAPS. Not "Zodiac Sign."</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Zodiac hint</div>
+      <div class="lib-cell copy">Derived from your date of birth. This anchors you in the sky.</div>
+      <div class="lib-cell note">DM Sans 300 italic. Not "We'll use this for matching."</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">CTA — locked</div>
+      <div class="lib-cell copy">Add at least one photo to continue</div>
+      <div class="lib-cell note">DM Mono, muted. Tells them exactly what's missing.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">CTA — unlocked</div>
+      <div class="lib-cell copy">Plot your position →</div>
+      <div class="lib-cell note">Gold gradient button. "Plot your position" → action in the metaphor.</div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="lib-table">
+    <div class="lib-section-head"><div class="lib-section-name">Step 2 — Campus Map</div></div>
+    <div class="lib-header">
+      <div class="lib-cell head">Location</div>
+      <div class="lib-cell head">Copy</div>
+      <div class="lib-cell head">Notes</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Eyebrow</div>
+      <div class="lib-cell copy">STEP 2 OF 4 — COORDINATES</div>
+      <div class="lib-cell note">"Coordinates" not "Location" — metaphor-consistent.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Step headline</div>
+      <div class="lib-cell copy">Where do you<br>hold <em>orbit?</em></div>
+      <div class="lib-cell note">Cormorant 300. "orbit" in gold italic. Hostel as gravitational base.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Step subhead</div>
+      <div class="lib-cell copy">Tap your hostel on the map. This is where you begin.</div>
+      <div class="lib-cell note">One instruction. One sentence. No over-explanation.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Map hint</div>
+      <div class="lib-cell copy">★ Gymkhana marks the cultural centre of the field.</div>
+      <div class="lib-cell note">Appears as floating label on the map. Contextual, not instructional.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Orbit preview card</div>
+      <div class="lib-cell copy"><span class="var">[X] mins</span> to Gymkhana · <span class="var">[N]</span> clubs nearby</div>
+      <div class="lib-cell note">Dynamic. First use of the word "orbit" in context — primes Step 3.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Programme label</div>
+      <div class="lib-cell copy">PROGRAMME</div>
+      <div class="lib-cell note">Not "Course" (school language) or "Degree" (resume language).</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Year label</div>
+      <div class="lib-cell copy">YEAR IN FIELD</div>
+      <div class="lib-cell note">Not "Year of Study." Continues the field/expedition metaphor.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">CTA — locked</div>
+      <div class="lib-cell copy">Tap your hostel to continue</div>
+      <div class="lib-cell note">Precise instruction for the exact missing action.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">CTA — unlocked</div>
+      <div class="lib-cell copy">Lock in coordinates →</div>
+      <div class="lib-cell note">Gold gradient. "Lock in" feels deliberate — you're choosing this position.</div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="lib-table">
+    <div class="lib-section-head"><div class="lib-section-name">Step 3 — Orbits (Clubs)</div></div>
+    <div class="lib-header">
+      <div class="lib-cell head">Location</div>
+      <div class="lib-cell head">Copy</div>
+      <div class="lib-cell head">Notes</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Eyebrow</div>
+      <div class="lib-cell copy">STEP 3 OF 4 — ORBITS</div>
+      <div class="lib-cell note">The step name is the metaphor word for this data type.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Step headline</div>
+      <div class="lib-cell copy">What pulls<br>you into <em>orbit?</em></div>
+      <div class="lib-cell note">Cormorant 300. Clubs as gravitational forces, not interests.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Step subhead</div>
+      <div class="lib-cell copy">Choose 1 to 4 clubs and one field activity. These are the forces that keep you in motion.</div>
+      <div class="lib-cell note">Explains the rules inside the metaphor — not as bureaucratic limits.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Tray status — 0 selected</div>
+      <div class="lib-cell copy">Choose at least one club to begin</div>
+      <div class="lib-cell note">Quiet instruction. Not an error — a gentle direction.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Tray status — in progress</div>
+      <div class="lib-cell copy"><span class="var">[N]</span> orbit<span class="var">[s]</span> locked</div>
+      <div class="lib-cell note">Plural-aware. "1 orbit locked" / "3 orbits locked." Never "orbits(s)."</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Max clubs toast</div>
+      <div class="lib-cell copy">4 clubs maximum. Swap one out.</div>
+      <div class="lib-cell note">Two sentences. Statement of rule + immediate action. No apology.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Field activity label</div>
+      <div class="lib-cell copy">FIELD ACTIVITY</div>
+      <div class="lib-cell note">Not "Extracurricular" or "NSO/NCC/NSS."</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Nebula tab labels</div>
+      <div class="lib-cell copy">Technical · Arts · Frequency · Social</div>
+      <div class="lib-cell note">Single words. Not "Technical Belt" in tab labels — that's an internal DS term.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">CTA — locked</div>
+      <div class="lib-cell copy">Select a club and a field activity</div>
+      <div class="lib-cell note">Both requirements stated. User knows exactly what's needed.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">CTA — unlocked</div>
+      <div class="lib-cell copy">Transmit signal →</div>
+      <div class="lib-cell note">Gold gradient. The animation that follows IS the transmission.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Radar animation label</div>
+      <div class="lib-cell copy">signal.locked</div>
+      <div class="lib-cell note">DM Mono. Lowercase. No space. Reads as code — intentional.</div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="lib-table">
+    <div class="lib-section-head"><div class="lib-section-name">Step 4 — Prompt Questions</div></div>
+    <div class="lib-header">
+      <div class="lib-cell head">Location</div>
+      <div class="lib-cell head">Copy</div>
+      <div class="lib-cell head">Notes</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Eyebrow</div>
+      <div class="lib-cell copy">STEP 4 OF 4 — DEPTH</div>
+      <div class="lib-cell note">"Depth" — the name for this data type. The last step.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Step headline</div>
+      <div class="lib-cell copy">Answer your<br><em>stars.</em></div>
+      <div class="lib-cell note">The most poetic step headline in the app. Stars = the questions you're about to answer.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Step subhead</div>
+      <div class="lib-cell copy">Choose 3 to 5 questions across the pools. No more than 2 from the same pool. Your answers become your constellation.</div>
+      <div class="lib-cell note">Rules stated as story. "become your constellation" — the finale is foreshadowed.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Name input label</div>
+      <div class="lib-cell copy">YOUR NAME IN THE FIELD</div>
+      <div class="lib-cell note">Not "Full Name" or "Display Name." The field metaphor applied to identity.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Name placeholder</div>
+      <div class="lib-cell copy">How others will know you…</div>
+      <div class="lib-cell note">Ellipsis character (…). Italic. Poetic hint, not a label.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Selection tray status</div>
+      <div class="lib-cell copy"><span class="var">[N]</span> of 5 answered · <span class="var">[X]</span> more optional</div>
+      <div class="lib-cell note">Always shows current state AND remaining optional capacity.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Pool max toast</div>
+      <div class="lib-cell copy">2 from this pool already. Try a different one.</div>
+      <div class="lib-cell note">Statement + gentle redirect. Not an error.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Answer sheet placeholder</div>
+      <div class="lib-cell copy">[Pool-specific whisper text — see pool whispers below]</div>
+      <div class="lib-cell note">Each pool has its own whisper. See Section 06.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Char counter — normal</div>
+      <div class="lib-cell copy"><span class="var">0</span>/280</div>
+      <div class="lib-cell note">DM Mono. Count only. No label.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Char counter — near limit</div>
+      <div class="lib-cell copy"><span class="var">260</span>/280 · running short</div>
+      <div class="lib-cell note">Ember colour at 260. Gentle nudge, not a warning.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Save button — locked</div>
+      <div class="lib-cell copy">Keep going…</div>
+      <div class="lib-cell note">Not "Minimum 8 characters." Encouragement, not restriction.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Save button — unlocked</div>
+      <div class="lib-cell copy">Save transmission →</div>
+      <div class="lib-cell note">Gold gradient. "Save transmission" — language of the metaphor.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">CTA — locked (no name)</div>
+      <div class="lib-cell copy">Enter your name to continue</div>
+      <div class="lib-cell note">Specific. Not "Please complete all fields."</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">CTA — locked (&lt;3 answers)</div>
+      <div class="lib-cell copy">Answer <span class="var">[X]</span> more to launch your signal</div>
+      <div class="lib-cell note">Dynamic. Always tells them exactly how many more are needed.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">CTA — unlocked</div>
+      <div class="lib-cell copy">Launch signal →</div>
+      <div class="lib-cell note">Gold gradient. The finale animation follows immediately.</div>
+    </div>
+  </div>
+
+  <!-- FINALE -->
+  <div class="lib-table">
+    <div class="lib-section-head"><div class="lib-section-name">Finale Animation Copy</div></div>
+    <div class="lib-header">
+      <div class="lib-cell head">Moment</div>
+      <div class="lib-cell head">Copy</div>
+      <div class="lib-cell head">Notes</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Phase 1 label</div>
+      <div class="lib-cell copy">signal class identified</div>
+      <div class="lib-cell note">DM Mono lowercase. Appears as constellation forms. All lowercase — intimate, not dramatic.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Constellation class</div>
+      <div class="lib-cell copy"><span class="var">Orion</span>-class Signal</div>
+      <div class="lib-cell note">Cormorant 32px italic gold. The most important text in the entire onboarding.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Profile reveal line 1</div>
+      <div class="lib-cell copy">your signal is live</div>
+      <div class="lib-cell note">DM Mono lowercase. Not "Welcome to Connexa." Not "Your profile is complete."</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Profile reveal — name</div>
+      <div class="lib-cell copy"><span class="var">[Name]</span></div>
+      <div class="lib-cell note">Cormorant 34px italic. The name they entered. Their name in gold — the brand's gift to them.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Final CTA</div>
+      <div class="lib-cell copy">Find my orbit →</div>
+      <div class="lib-cell note">Gold gradient button. The first action as a full Connexa signal. No "Get Started" or "Enter App."</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 06: PROMPT WHISPER TEXTS ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">06</span> Prompt Whisper Texts</div>
+  <h2 class="sec-head">The question <em>beneath</em><br>the question.</h2>
+  <p class="sec-lead">Each answer sheet has a whisper — the italic placeholder text that shows before the user types. These are not instructions. They are invitations. Written to lower defenses and invite honesty.</p>
+
+  <div class="copy-block">
+    <div class="copy-block-tag"><span>Pool A — Self &amp; Identity</span><span class="context">Lavender · #a89fd4</span></div>
+    <div class="copy-block-body">
+      <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--t4);margin-bottom:14px;letter-spacing:.15em;">Q1 · Which version of you do people misread the most?</div>
+      <div class="copy-correct"><em>The one they see isn't wrong. It's just incomplete.</em></div>
+      <div class="copy-note">Whisper · validates that they have multiple versions, lowers the guard</div>
+    </div>
+  </div>
+  <div class="copy-block">
+    <div class="copy-block-tag"><span>Pool A — Self &amp; Identity</span><span class="context">Lavender · #a89fd4</span></div>
+    <div class="copy-block-body">
+      <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--t4);margin-bottom:14px;letter-spacing:.15em;">Q2 · What are you most proud of that you never talk about?</div>
+      <div class="copy-correct"><em>You don't have to be modest here. No one's watching.</em></div>
+      <div class="copy-note">Whisper · gives explicit permission to be immodest — rare for IIT students</div>
+    </div>
+  </div>
+  <div class="copy-block">
+    <div class="copy-block-tag"><span>Pool B — Ambition &amp; Grind</span><span class="context">Ember · #e09030</span></div>
+    <div class="copy-block-body">
+      <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--t4);margin-bottom:14px;letter-spacing:.15em;">Q5 · Are you here chasing something, or running from something?</div>
+      <div class="copy-correct"><em>Be honest. Both can be true at once.</em></div>
+      <div class="copy-note">Whisper · the six most important words in the app — makes binary questions feel safe to answer complexly</div>
+    </div>
+  </div>
+  <div class="copy-block">
+    <div class="copy-block-tag"><span>Pool C — Connection &amp; Love</span><span class="context">Rose · #c87878</span></div>
+    <div class="copy-block-body">
+      <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--t4);margin-bottom:14px;letter-spacing:.15em;">Q9 · When you really like someone, do you pull closer or push away?</div>
+      <div class="copy-correct"><em>There's no right answer. Only your answer.</em></div>
+      <div class="copy-note">Whisper · removes the anxiety of judgment entirely</div>
+    </div>
+  </div>
+  <div class="copy-block">
+    <div class="copy-block-tag"><span>Pool D — Campus &amp; Chaos</span><span class="context">Aqua · #7ab8c8</span></div>
+    <div class="copy-block-body">
+      <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--t4);margin-bottom:14px;letter-spacing:.15em;">Q13 · 3am at Gulmohar — what are you ordering?</div>
+      <div class="copy-correct"><em>And are you alone, or did someone drag you there?</em></div>
+      <div class="copy-note">Whisper · adds a social dimension to a solo question, opens up the answer</div>
+    </div>
+  </div>
+  <div class="copy-block">
+    <div class="copy-block-tag"><span>Pool E — Depth &amp; Philosophy</span><span class="context">Sage · #8ab87a</span></div>
+    <div class="copy-block-body">
+      <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--t4);margin-bottom:14px;letter-spacing:.15em;">Q17 · What's a belief you held six months ago that you've quietly let go of?</div>
+      <div class="copy-correct"><em>Changing your mind isn't weakness. It's the whole point.</em></div>
+      <div class="copy-note">Whisper · reframes intellectual evolution as strength — very specific to IIT culture's fear of being "wrong"</div>
+    </div>
+  </div>
+
+  <div class="insight">
+    <div class="insight-lbl">Whisper Writing Rule</div>
+    <p>Every whisper must do one of three things: <strong>(1) give permission to be honest, (2) reframe the question as safer than it sounds, or (3) add a second dimension the user hadn't considered.</strong> A whisper that just restates the question in different words is a wasted whisper.</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 07: ACTION & DISCOVER COPY ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">07</span> Action &amp; Discover Copy</div>
+  <h2 class="sec-head">The words on the <em>buttons.</em></h2>
+  <p class="sec-lead">Every interactive moment in the main app. Every tap is a word. Every word is the brand.</p>
+
+  <div class="lib-table">
+    <div class="lib-header">
+      <div class="lib-cell head">Action</div>
+      <div class="lib-cell head">Copy</div>
+      <div class="lib-cell head">Notes</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Send Pulse button</div>
+      <div class="lib-cell copy">Send Pulse ◎</div>
+      <div class="lib-cell note">The ◎ glyph is part of the label. Sentence case. The ripple animation reinforces the word.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Pass button</div>
+      <div class="lib-cell copy">✕</div>
+      <div class="lib-cell note">Glyph only. No word. Passing is low friction — no language needed.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Super Signal button</div>
+      <div class="lib-cell copy">✦</div>
+      <div class="lib-cell note">Glyph only in the button. Full label in tooltip: "Super Signal — amplify your transmission"</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Profile back button</div>
+      <div class="lib-cell copy">← Field</div>
+      <div class="lib-cell note">Returns to "the field" — not "← Back" which is generic navigation language.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Match CTA</div>
+      <div class="lib-cell copy">Send First Transmission</div>
+      <div class="lib-cell note">Capitalised as a named action. Opens conversation screen.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Match dismiss</div>
+      <div class="lib-cell copy">Return to field</div>
+      <div class="lib-cell note">Lowercase. Quiet. Returns them to the Deep Field without fanfare.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Profile tab — answers</div>
+      <div class="lib-cell copy">Transmissions</div>
+      <div class="lib-cell note">First tab. One word. Capitalised in tab, lowercase in body copy.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Profile tab — photos</div>
+      <div class="lib-cell copy">Photos</div>
+      <div class="lib-cell note">The one exception to the metaphor vocabulary. "Photos" is clearer than any alternative.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Profile tab — info</div>
+      <div class="lib-cell copy">Signal Info</div>
+      <div class="lib-cell note">Not "About" or "Details." Their identity data = signal information.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">HUD signal count</div>
+      <div class="lib-cell copy"><span class="var">24</span> signals nearby</div>
+      <div class="lib-cell note">DM Mono. Dynamic count. "nearby" not "available" — spatial not commercial.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Zoom hint</div>
+      <div class="lib-cell copy">tap any galaxy to explore</div>
+      <div class="lib-cell note">DM Mono lowercase. Appears once, fades. Instruction that vanishes after use.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Const overlay label</div>
+      <div class="lib-cell copy">signal constellation</div>
+      <div class="lib-cell note">DM Mono lowercase. Above the constellation name. The quietest label in the app.</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 08: TOAST & SYSTEM MESSAGES ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">08</span> Toast &amp; System Messages</div>
+  <h2 class="sec-head">The quiet <em>confirmations.</em></h2>
+  <p class="sec-lead">Toasts are the most frequent brand touchpoint in the main app. They appear briefly, say exactly what needs to be said, and disappear. They never apologise and never perform.</p>
+
+  <div class="lib-table">
+    <div class="lib-header">
+      <div class="lib-cell head">Trigger</div>
+      <div class="lib-cell head">Toast Copy</div>
+      <div class="lib-cell head">Colour / Notes</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Pulse sent (no match)</div>
+      <div class="lib-cell copy">Pulse sent to <span class="var">[Name]</span></div>
+      <div class="lib-cell note">Gold. Name always used when available.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Super Signal sent</div>
+      <div class="lib-cell copy">Super Signal sent ✦</div>
+      <div class="lib-cell note">Lavender. The glyph is part of the confirmation.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Pass action</div>
+      <div class="lib-cell copy">Passed on <span class="var">[Name]</span></div>
+      <div class="lib-cell note">Default (neutral). Not "Skipped" or "No thanks" — clinical and clean.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Club max reached</div>
+      <div class="lib-cell copy">4 clubs maximum. Swap one out.</div>
+      <div class="lib-cell note">Default. Statement + action. No apology.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Pool max reached</div>
+      <div class="lib-cell copy">2 from this pool already. Try a different one.</div>
+      <div class="lib-cell note">Default. Rule + redirect. Not "Error: pool limit reached."</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Answer saved</div>
+      <div class="lib-cell copy">Transmission saved.</div>
+      <div class="lib-cell note">Gold. Period at the end — full stop, decisive.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Network error</div>
+      <div class="lib-cell copy">Couldn't reach the field. Try again.</div>
+      <div class="lib-cell note">Rose. "the field" maintains metaphor even in failure.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Photo upload fail</div>
+      <div class="lib-cell copy">That one didn't make it through. Try another.</div>
+      <div class="lib-cell note">Default. Casual — the failure is temporary, not final.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Loading (generic)</div>
+      <div class="lib-cell copy">Scanning the field…</div>
+      <div class="lib-cell note">Gold. Ellipsis character. Not "Loading…" — in metaphor always.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Other tab tapped</div>
+      <div class="lib-cell copy"><span class="var">[Tab name]</span> — coming soon</div>
+      <div class="lib-cell note">Default. Honest. No ETAs, no hype.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Conversation opened</div>
+      <div class="lib-cell copy">Opening conversation…</div>
+      <div class="lib-cell note">Gold. "conversation" not "chat." Ellipsis character.</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 09: PUSH NOTIFICATIONS ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">09</span> Push Notification Copy</div>
+  <h2 class="sec-head">Words that <em>pull,</em><br>not push.</h2>
+  <p class="sec-lead">Push notifications are the most intrusive brand touchpoint. Connexa earns the right to interrupt by saying something worth reading. No marketing language. No manufactured urgency. Never "Don't miss out."</p>
+
+  <div class="lib-table">
+    <div class="lib-header">
+      <div class="lib-cell head">Trigger</div>
+      <div class="lib-cell head">Notification Copy</div>
+      <div class="lib-cell head">Notes</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">New pulse received</div>
+      <div class="lib-cell copy">A signal just reached you.</div>
+      <div class="lib-cell note">No name in push for privacy. Intriguing without being manipulative.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Orbital match</div>
+      <div class="lib-cell copy">You're in orbit with <span class="var">[Name]</span>.</div>
+      <div class="lib-cell note">The most important notification in the app. Period. No exclamation mark. The weight of the words carries it.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">First message received</div>
+      <div class="lib-cell copy"><span class="var">[Name]</span> sent you a transmission.</div>
+      <div class="lib-cell note">"transmission" — maintains the language inside the notification.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">New message (in orbit)</div>
+      <div class="lib-cell copy"><span class="var">[Name]</span> is in your orbit.</div>
+      <div class="lib-cell note">Follow-up message notification. Reminds of relationship context without quoting the message.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Profile view nudge</div>
+      <div class="lib-cell copy">Something in the field is moving.</div>
+      <div class="lib-cell note">Used sparingly (max 1/week). Mystery, not FOMO. No "X people viewed your profile."</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Re-engagement (7 days)</div>
+      <div class="lib-cell copy">The field is still out there.</div>
+      <div class="lib-cell note">The quietest re-engagement notification ever written. Respectful. Not needy.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Re-engagement (14 days)</div>
+      <div class="lib-cell copy">Your signal is still live, <span class="var">[Name]</span>.</div>
+      <div class="lib-cell note">Uses name. Reminds them of their own identity in the app, not what they're missing.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Super Signal received</div>
+      <div class="lib-cell copy">Someone amplified their signal for you. ✦</div>
+      <div class="lib-cell note">The ✦ glyph in the push notification. No name — the mystery is the value.</div>
+    </div>
+  </div>
+
+  <div class="insight rose">
+    <div class="insight-lbl">Notification Frequency Cap</div>
+    <p>Maximum <strong>3 push notifications per day</strong> per user. Maximum <strong>1 re-engagement notification per week</strong>. If a notification competes with another from within the last 2 hours, suppress the less important one. <strong>An app that respects silence earns more attention when it does speak.</strong></p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 10: EMPTY STATES ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">10</span> Empty State Copy</div>
+  <h2 class="sec-head">When the field<br>is <em>quiet.</em></h2>
+  <p class="sec-lead">Empty states are the most anxious moments in any app. They are the gap between what the user expected and what they found. Connexa's empty states are poetic, never apologetic, and always suggest a next step.</p>
+
+  <div class="lib-table">
+    <div class="lib-header">
+      <div class="lib-cell head">Screen / Context</div>
+      <div class="lib-cell head">Empty State Copy</div>
+      <div class="lib-cell head">Notes</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Deep Field — no signals near you</div>
+      <div class="lib-cell copy"><em>The field is expanding.</em><br>You might be the first signal in this zone. More are coming.</div>
+      <div class="lib-cell note">Cormorant italic headline. DM Sans sub. Frames scarcity as pioneering, not abandonment.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Signals Tab — no incoming pulses</div>
+      <div class="lib-cell copy"><em>No transmissions received yet.</em><br>Your signal is live. The field takes time to respond.</div>
+      <div class="lib-cell note">Patient, not apologetic. "The field takes time to respond" reduces anxiety.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Orbits Tab — no matches yet</div>
+      <div class="lib-cell copy"><em>Your orbits begin here.</em><br>Send a pulse to someone in the field to start.</div>
+      <div class="lib-cell note">Frames the empty state as a starting point. Gives exact action to take.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Conversation — no messages yet</div>
+      <div class="lib-cell copy"><em>First transmissions carry the most weight.</em><br>Say something true.</div>
+      <div class="lib-cell note">Sets the tone for how this conversation should begin. "Say something true" — a command in the voice of the app.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Transmissions tab — no answers yet</div>
+      <div class="lib-cell copy"><em>This signal hasn't spoken yet.</em></div>
+      <div class="lib-cell note">Used on other users' profiles with no prompts answered. Short. Doesn't judge them.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Photos tab — no photos yet</div>
+      <div class="lib-cell copy"><em>No light captured yet.</em></div>
+      <div class="lib-cell note">Cormorant italic. Photos = light. The metaphor applied to the one visual thing the app shows.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Search / filter — no results</div>
+      <div class="lib-cell copy"><em>Nothing in this part of the field.</em><br>Expand your search or drift in a different direction.</div>
+      <div class="lib-cell note">"drift in a different direction" — navigation in metaphor. Reframes the zero-result as a direction choice.</div>
+    </div>
+    <div class="lib-row">
+      <div class="lib-cell loc">Campus map — no hostel selected</div>
+      <div class="lib-cell copy">Tap your hostel to anchor yourself.</div>
+      <div class="lib-cell note">Single instruction. "Anchor" — physical metaphor for choosing a base.</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 11: MATCH OVERLAY COPY ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">11</span> Match Overlay — Full Copy</div>
+  <h2 class="sec-head">The most important <em>three words</em><br>in the app.</h2>
+
+  <div class="thesis-card">
+    <div class="thesis-label">The match moment — full copy spec</div>
+    <blockquote style="font-size:18px;line-height:1.6;">
+      <span style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.3em;color:var(--star-dim);display:block;margin-bottom:14px;font-style:normal;">EYEBROW</span>
+      orbital resonance detected<br>
+      <span style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.3em;color:var(--star-dim);display:block;margin:16px 0 14px;font-style:normal;">HEADLINE</span>
+      You're in orbit.<br>
+      <span style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.3em;color:var(--star-dim);display:block;margin:16px 0 14px;font-style:normal;">SUBHEAD</span>
+      mutual signal · constellation linked<br>
+      <span style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.3em;color:var(--star-dim);display:block;margin:16px 0 14px;font-style:normal;">PRIMARY CTA</span>
+      Send First Transmission<br>
+      <span style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.3em;color:var(--star-dim);display:block;margin:16px 0 14px;font-style:normal;">SECONDARY CTA</span>
+      Return to field
+    </blockquote>
+  </div>
+
+  <div class="insight gold">
+    <div class="insight-lbl">Why "You're in orbit." not "It's a Match!"</div>
+    <p>Three things: <strong>(1) No exclamation mark.</strong> Connexa doesn't shout, especially at its most emotional moment. <strong>(2) "You're" not "It's."</strong> The subject is the person, not the event. They are in orbit — they have become something new. <strong>(3) "Orbit" not "match."</strong> An orbit is ongoing, dynamic, mutual physics. A match is a completed selection from a catalogue. The difference in language is the difference in how they feel about each other 20 minutes later.</p>
+  </div>
+</div>
+
+
+<!-- ══ FOOTER ══ -->
+<div class="footer">
+  <div>
+    <div class="footer-brand">connexa</div>
+    <div class="footer-tagline">Brand Voice & Copy Guide v1.0</div>
+  </div>
+  <div class="footer-note">
+    Design System · connexa-design-system.html<br>
+    Product Blueprint · connexa-blueprint.html<br>
+    Voice & Copy Guide · connexa-voice.html<br>
+    IIT Bombay · February 2026
+  </div>
+</div>
+
+</div><!-- /wrap -->
+</body>
+</html>

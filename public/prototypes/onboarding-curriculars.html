@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Connexa — Find your orbit</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void:#09080c; --base:#0d0c11; --lift:#121118; --raised:#171622; --float:#1d1c2a;
+  --star-gold:#e8c96a; --star-mid:#c9a84c; --star-dim:#8a7040;
+  --filament:#e09030; --ember:#c06820;
+  --t1:#f4f0e8; --t2:#c8c0b0; --t3:#7a7268; --t4:#4a4540;
+  --glass-bg:rgba(255,255,255,0.055);
+  --glass-bg-h:rgba(255,255,255,0.085);
+  --glass-bg-a:rgba(255,255,255,0.11);
+  --glass-bd:rgba(255,255,255,0.10);
+  --glass-bd-h:rgba(255,255,255,0.18);
+  --glass-sh:rgba(255,255,255,0.07);
+  --shadow:0 8px 32px rgba(0,0,0,0.45),0 2px 8px rgba(0,0,0,0.3);
+  --shadow-sm:0 4px 16px rgba(0,0,0,0.35),0 1px 4px rgba(0,0,0,0.25);
+  --accent-b:#a89fd4; --accent-c:#7ab8c8; --accent-d:#c87878; --accent-e:#8ab87a;
+  --r1:6px; --r2:12px; --r3:16px; --r4:20px; --r5:26px; --r6:100px;
+  --ease-out:cubic-bezier(0.16,1,0.3,1);
+  --ease-spring:cubic-bezier(0.34,1.4,0.64,1);
+  --ease-glass:cubic-bezier(0.25,0.46,0.45,0.94);
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;min-height:100%;background:var(--void);font-family:'DM Sans',sans-serif;color:var(--t1);overflow-x:hidden;line-height:1.6;}
+
+/* ── ATMOSPHERE */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 5%,rgba(168,159,212,0.07) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 60% at 85% 20%,rgba(232,201,106,0.06) 0%,transparent 55%),
+    radial-gradient(ellipse 80% 40% at 50% 100%,rgba(192,104,32,0.08) 0%,transparent 50%),
+    radial-gradient(ellipse 100% 100% at 50% 50%,var(--base) 0%,var(--void) 100%);}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E");
+  mix-blend-mode:overlay;}
+#starCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+/* ── LAYOUT */
+#app{position:relative;z-index:2;min-height:100vh;display:flex;justify-content:center;padding-bottom:140px;}
+.phone{width:min(390px,100vw);display:flex;flex-direction:column;align-items:center;}
+
+/* ── TOPBAR */
+.topbar{width:100%;display:flex;align-items:center;justify-content:space-between;padding:52px 22px 0;
+  opacity:0;transform:translateY(-12px);animation:fadeUp .6s var(--ease-out) .05s forwards;}
+.back-btn{display:flex;align-items:center;gap:6px;background:var(--glass-bg);
+  backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);
+  border:1px solid var(--glass-bd);border-radius:var(--r6);padding:9px 18px;
+  color:var(--t2);font-size:12px;font-family:'DM Sans',sans-serif;font-weight:500;
+  letter-spacing:.08em;cursor:pointer;transition:all 220ms var(--ease-glass);
+  position:relative;overflow:hidden;}
+.back-btn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--glass-sh) 40%,rgba(255,255,255,.12) 60%,transparent);}
+.back-btn:hover{background:var(--glass-bg-h);border-color:var(--glass-bd-h);color:var(--t1);}
+.logo{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:300;letter-spacing:5px;color:rgba(244,240,232,.45);text-transform:lowercase;}
+
+/* ── STEP BAR */
+.stepbar{margin-top:20px;display:flex;flex-direction:column;align-items:center;gap:8px;
+  opacity:0;transform:translateY(10px);animation:fadeUp .6s var(--ease-out) .18s forwards;}
+.step-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--star-mid);}
+.step-dots{display:flex;gap:5px;}
+.sdot{width:22px;height:2px;border-radius:2px;background:rgba(232,201,106,.1);transition:all 500ms var(--ease-glass);}
+.sdot.done{background:var(--star-dim);}
+.sdot.active{background:linear-gradient(90deg,var(--star-mid),var(--star-gold));box-shadow:0 0 8px rgba(232,185,80,.35);width:40px;}
+
+/* ── HEADLINE */
+.headline-block{margin-top:24px;padding:0 26px;text-align:center;
+  opacity:0;transform:translateY(12px);animation:fadeUp .7s var(--ease-out) .28s forwards;}
+.headline-block h1{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:300;line-height:1.05;letter-spacing:-.02em;}
+.headline-block h1 em{font-style:italic;color:var(--star-gold);}
+.headline-block p{margin-top:10px;font-size:13.5px;font-weight:300;color:var(--t2);line-height:1.8;}
+
+/* ── SECTION LABEL */
+.sec-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--star-mid);margin-bottom:10px;}
+
+/* ══════════════════════════════════════
+   SELECTION TRAY
+══════════════════════════════════════ */
+.tray-wrap{
+  margin-top:28px;width:calc(100% - 36px);
+  opacity:0;transform:translateY(10px);animation:fadeUp .65s var(--ease-out) .38s forwards;}
+.tray-card{
+  background:var(--glass-bg);backdrop-filter:blur(24px) saturate(1.4);
+  -webkit-backdrop-filter:blur(24px) saturate(1.4);
+  border:1px solid var(--glass-bd);border-radius:var(--r5);
+  padding:16px 18px;position:relative;overflow:hidden;box-shadow:var(--shadow);}
+.tray-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--glass-sh) 30%,rgba(255,255,255,.1) 50%,var(--glass-sh) 70%,transparent);pointer-events:none;}
+.tray-card::after{content:'';position:absolute;top:0;left:0;right:0;height:50%;
+  background:linear-gradient(to bottom,rgba(255,255,255,.02) 0%,transparent 100%);pointer-events:none;border-radius:inherit;}
+
+.tray-row{display:flex;align-items:center;gap:10px;position:relative;z-index:2;}
+.tray-divider{width:1px;height:36px;background:rgba(255,255,255,.08);flex-shrink:0;}
+
+/* field slot */
+.field-slot{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.field-gem{
+  width:36px;height:36px;border-radius:50%;
+  border:1.5px solid rgba(224,144,48,.25);
+  background:rgba(224,144,48,.06);
+  display:flex;align-items:center;justify-content:center;
+  transition:all 380ms var(--ease-spring);position:relative;}
+.field-gem.filled{
+  border-color:var(--filament);
+  background:rgba(224,144,48,.15);
+  box-shadow:0 0 0 3px rgba(224,144,48,.1),0 0 18px rgba(224,144,48,.25);}
+.field-gem-inner{font-size:11px;color:rgba(224,144,48,.35);transition:all 380ms var(--ease-spring);}
+.field-gem.filled .field-gem-inner{color:var(--filament);font-weight:500;}
+.field-gem-lbl{font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.15em;text-transform:uppercase;color:var(--t4);transition:color .3s;}
+.field-gem.filled + .field-gem-lbl{color:rgba(224,144,48,.65);}
+
+/* club slots */
+.club-slots{display:flex;gap:7px;flex:1;justify-content:space-around;}
+.club-slot{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.club-star{
+  width:32px;height:32px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.03);
+  display:flex;align-items:center;justify-content:center;
+  transition:all 380ms var(--ease-spring);position:relative;overflow:hidden;}
+.club-star::before{content:'';position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.06) 0%,transparent 70%);}
+.club-star.filled{
+  border-color:var(--star-mid);
+  background:rgba(232,201,106,.12);
+  box-shadow:0 0 0 2px rgba(232,185,80,.1),0 0 14px rgba(232,185,80,.2);}
+.club-star-abbr{font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.04em;
+  color:var(--t4);text-align:center;line-height:1.2;transition:color .3s;position:relative;z-index:1;}
+.club-star.filled .club-star-abbr{color:var(--star-gold);}
+.club-star-lbl{font-family:'DM Mono',monospace;font-size:6.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--t4);white-space:nowrap;}
+.club-star.filled + .club-star-lbl{color:var(--star-dim);}
+
+/* tray status */
+.tray-status{margin-top:12px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2;}
+.tray-count{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--t4);transition:color .3s;}
+.tray-count.lit{color:var(--star-mid);}
+.tray-clear{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--t4);cursor:pointer;transition:color .22s;opacity:0;pointer-events:none;}
+.tray-clear.show{opacity:1;pointer-events:auto;}
+.tray-clear:hover{color:var(--t2);}
+
+/* ══════════════════════════════════════
+   FIELD ACTIVITY SECTION
+══════════════════════════════════════ */
+.field-wrap{
+  margin-top:24px;width:calc(100% - 36px);
+  opacity:0;transform:translateY(10px);animation:fadeUp .65s var(--ease-out) .5s forwards;}
+
+/* field type pills */
+.field-type-row{display:flex;gap:8px;}
+.ftype{
+  flex:1;padding:11px 8px;border-radius:var(--r4);text-align:center;
+  border:1px solid var(--glass-bd);background:var(--glass-bg);
+  cursor:pointer;transition:all 220ms var(--ease-spring);
+  position:relative;overflow:hidden;}
+.ftype::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--glass-sh) 50%,transparent);}
+.ftype-icon{font-size:18px;display:block;margin-bottom:4px;}
+.ftype-name{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--t3);transition:color .22s;}
+.ftype-sub{font-family:'DM Sans',sans-serif;font-size:10px;color:var(--t4);margin-top:2px;font-weight:300;}
+.ftype:hover:not(.sel){background:var(--glass-bg-h);border-color:var(--glass-bd-h);}
+.ftype.sel{
+  background:rgba(224,144,48,.1);
+  border-color:rgba(224,144,48,.38);
+  box-shadow:0 0 0 1px rgba(224,144,48,.08),0 4px 18px rgba(192,104,32,.18);}
+.ftype.sel .ftype-name{color:var(--filament);}
+
+/* sub-picker (NSO sport / NCC wing) */
+.sub-picker{
+  margin-top:12px;overflow:hidden;
+  max-height:0;opacity:0;
+  transition:max-height 450ms var(--ease-glass),opacity 350ms var(--ease-glass),margin 350ms;}
+.sub-picker.open{max-height:160px;opacity:1;}
+.sub-picker-inner{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0;}
+.schip{
+  padding:6px 14px;border-radius:var(--r6);
+  border:1px solid var(--glass-bd);background:var(--glass-bg);
+  font-family:'DM Sans',sans-serif;font-size:12px;color:var(--t3);
+  cursor:pointer;transition:all 200ms var(--ease-spring);
+  position:relative;overflow:hidden;}
+.schip::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--glass-sh) 50%,transparent);}
+.schip:hover:not(.sel){background:var(--glass-bg-h);color:var(--t1);border-color:var(--glass-bd-h);}
+.schip.sel{
+  background:rgba(224,144,48,.12);color:var(--filament);
+  border-color:rgba(224,144,48,.4);font-weight:500;
+  box-shadow:0 0 0 1px rgba(224,144,48,.08),0 3px 12px rgba(192,104,32,.2);}
+
+/* ══════════════════════════════════════
+   CLUBS SECTION
+══════════════════════════════════════ */
+.clubs-wrap{
+  margin-top:24px;width:calc(100% - 36px);
+  opacity:0;transform:translateY(10px);animation:fadeUp .7s var(--ease-out) .62s forwards;}
+
+/* tab strip */
+.tab-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+.tab-strip::-webkit-scrollbar{display:none;}
+.tab{
+  flex-shrink:0;padding:7px 15px;border-radius:var(--r6);
+  border:1px solid var(--glass-bd);background:var(--glass-bg);
+  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--t4);cursor:pointer;transition:all 220ms var(--ease-spring);
+  position:relative;overflow:hidden;white-space:nowrap;}
+.tab::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--glass-sh) 50%,transparent);}
+.tab:hover:not(.active){background:var(--glass-bg-h);color:var(--t2);border-color:var(--glass-bd-h);}
+
+/* tab active per nebula */
+.tab.active[data-neb="technical"]{background:rgba(122,184,200,.1);color:var(--accent-c);border-color:rgba(122,184,200,.35);box-shadow:0 0 12px rgba(122,184,200,.1);}
+.tab.active[data-neb="arts"]     {background:rgba(200,120,120,.1);color:var(--accent-d);border-color:rgba(200,120,120,.35);box-shadow:0 0 12px rgba(200,120,120,.1);}
+.tab.active[data-neb="frequency"]{background:rgba(168,159,212,.1);color:var(--accent-b);border-color:rgba(168,159,212,.35);box-shadow:0 0 12px rgba(168,159,212,.1);}
+.tab.active[data-neb="social"]   {background:rgba(138,184,122,.1);color:var(--accent-e);border-color:rgba(138,184,122,.35);box-shadow:0 0 12px rgba(138,184,122,.1);}
+
+/* chip panel */
+.chip-panel{
+  margin-top:12px;
+  background:var(--glass-bg);backdrop-filter:blur(20px) saturate(1.4);
+  -webkit-backdrop-filter:blur(20px) saturate(1.4);
+  border:1px solid var(--glass-bd);border-radius:var(--r5);
+  padding:16px;position:relative;overflow:hidden;box-shadow:var(--shadow-sm);}
+.chip-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--glass-sh) 30%,rgba(255,255,255,.1) 50%,var(--glass-sh) 70%,transparent);}
+.chip-panel::after{content:'';position:absolute;top:0;left:0;right:0;height:50%;
+  background:linear-gradient(to bottom,rgba(255,255,255,.02) 0%,transparent 100%);border-radius:inherit;}
+
+.chip-grid{display:flex;flex-wrap:wrap;gap:7px;position:relative;z-index:2;}
+.chip{
+  padding:7px 14px;border-radius:var(--r6);
+  border:1px solid var(--glass-bd);background:var(--glass-bg);
+  font-family:'DM Sans',sans-serif;font-size:12.5px;color:var(--t3);
+  cursor:pointer;transition:all 200ms var(--ease-spring);
+  position:relative;overflow:hidden;user-select:none;}
+.chip::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--glass-sh) 50%,transparent);}
+.chip:hover:not(.sel):not(.disabled){background:var(--glass-bg-h);color:var(--t1);border-color:var(--glass-bd-h);transform:scale(1.03);}
+.chip.disabled{opacity:.35;pointer-events:none;}
+
+/* selected per nebula */
+.chip.sel[data-neb="technical"]{background:rgba(122,184,200,.12);color:var(--accent-c);border-color:rgba(122,184,200,.4);font-weight:500;box-shadow:0 0 12px rgba(122,184,200,.12);}
+.chip.sel[data-neb="arts"]     {background:rgba(200,120,120,.12);color:var(--accent-d);border-color:rgba(200,120,120,.4);font-weight:500;box-shadow:0 0 12px rgba(200,120,120,.12);}
+.chip.sel[data-neb="frequency"]{background:rgba(168,159,212,.12);color:var(--accent-b);border-color:rgba(168,159,212,.4);font-weight:500;box-shadow:0 0 12px rgba(168,159,212,.12);}
+.chip.sel[data-neb="social"]   {background:rgba(138,184,122,.12);color:var(--accent-e);border-color:rgba(138,184,122,.4);font-weight:500;box-shadow:0 0 12px rgba(138,184,122,.12);}
+
+/* nebula header inside panel */
+.neb-header{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;position:relative;z-index:2;}
+.neb-name{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:300;font-style:italic;color:var(--t2);}
+.neb-sub{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:var(--t4);}
+.neb-count{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.12em;color:var(--t4);margin-left:auto;}
+
+/* ── SEARCH */
+.search-wrap{margin-top:10px;position:relative;z-index:2;}
+.search-input{
+  width:100%;background:var(--glass-bg);backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--glass-bd);border-radius:var(--r3);
+  padding:9px 14px;font-family:'DM Sans',sans-serif;font-size:13px;
+  color:var(--t1);outline:none;transition:border-color 220ms var(--ease-glass);}
+.search-input::placeholder{color:var(--t4);}
+.search-input:focus{border-color:rgba(232,201,106,.3);}
+
+/* hint under search */
+.clubs-hint{margin-top:8px;font-family:'DM Mono',monospace;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--t4);}
+
+/* ══════════════════════════════════════
+   CTA
+══════════════════════════════════════ */
+.cta-wrap{
+  position:fixed;bottom:0;left:0;right:0;margin:0 auto;width:min(390px,100vw);
+  padding:16px 18px 38px;
+  background:linear-gradient(0deg,var(--void) 55%,transparent 100%);
+  z-index:50;opacity:0;animation:fadeUp .7s var(--ease-out) 1s forwards;}
+.cta-btn{
+  width:100%;padding:17px;border-radius:var(--r6);
+  border:1px solid var(--glass-bd);background:var(--glass-bg);color:var(--t4);
+  font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;cursor:pointer;
+  position:relative;overflow:hidden;transition:all 380ms var(--ease-glass);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);}
+.cta-btn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--glass-sh) 40%,rgba(255,255,255,.12) 60%,transparent);z-index:2;}
+.cta-btn::after{content:'';position:absolute;inset:0;border-radius:var(--r6);
+  background:linear-gradient(145deg,#f0d880 0%,#e8b840 40%,#d49020 100%);
+  opacity:0;transition:opacity 380ms var(--ease-glass);z-index:0;}
+.cta-bevel{position:absolute;top:0;left:0;right:0;height:50%;border-radius:var(--r6) var(--r6) 0 0;
+  background:linear-gradient(to bottom,rgba(255,255,255,.18) 0%,transparent 100%);
+  opacity:0;transition:opacity .38s;z-index:3;pointer-events:none;}
+.cta-btn span{position:relative;z-index:4;display:flex;align-items:center;justify-content:center;gap:8px;}
+.cta-btn.ready{color:#1a1510;border-color:transparent;
+  box-shadow:0 0 0 1px rgba(232,185,80,.3),0 4px 24px rgba(200,140,30,.3);}
+.cta-btn.ready::after{opacity:1;}
+.cta-btn.ready .cta-bevel{opacity:1;}
+.cta-btn.ready:hover{transform:translateY(-2px) scale(1.01);
+  box-shadow:0 0 0 1px rgba(232,185,80,.4),0 8px 32px rgba(200,140,30,.4);}
+.cta-btn.ready:active{transform:translateY(0) scale(.99);}
+.arr{font-size:15px;transition:transform .3s;}
+.cta-btn.ready:hover .arr{transform:translateX(4px);}
+
+.cta-sub{margin-top:7px;text-align:center;font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--t4);
+  opacity:0;transition:opacity .4s;}
+.cta-sub.show{opacity:1;}
+
+/* ── TOAST */
+.toast{position:fixed;bottom:112px;left:0;right:0;margin:0 auto;width:fit-content;
+  background:var(--raised);backdrop-filter:blur(20px) saturate(1.4);
+  border:1px solid var(--glass-bd);border-radius:var(--r6);
+  padding:10px 22px;font-family:'DM Mono',monospace;font-size:10px;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--t2);
+  white-space:nowrap;z-index:500;
+  transition:transform 400ms var(--ease-spring),opacity .35s;opacity:0;transform:translateY(60px);}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.gold{border-color:rgba(232,201,106,.4);color:var(--star-gold);}
+.toast.err{border-color:rgba(200,120,120,.4);color:var(--accent-d);}
+.toast.ember{border-color:rgba(224,144,48,.4);color:var(--filament);}
+
+.spacer{height:130px;}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0);}}
+@keyframes slotPop{0%{transform:scale(0.7);opacity:0;}60%{transform:scale(1.15);}100%{transform:scale(1);opacity:1;}}
+
+/* ══════════════════════════════════════
+   ORBIT ANIMATION OVERLAY
+══════════════════════════════════════ */
+#orbitOverlay{
+  position:fixed;inset:0;z-index:1000;
+  display:flex;align-items:center;justify-content:center;
+  pointer-events:none;opacity:0;
+  background:rgba(9,8,12,0);
+  transition:background 600ms ease, opacity 0ms;
+}
+#orbitOverlay.active{ pointer-events:all; opacity:1; }
+#orbitOverlay.dimmed{ background:rgba(9,8,12,0.96); }
+
+/* main canvas for everything */
+#orbitCanvas{ position:absolute;inset:0;width:100%;height:100%; }
+
+/* centre flash */
+#burstFlash{
+  position:absolute;left:50%;top:50%;
+  width:0;height:0;border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(255,240,180,1) 0%,rgba(232,185,80,0.6) 40%,transparent 70%);
+  opacity:0;pointer-events:none;
+}
+
+/* star map layer — fades in last */
+#starMapLayer{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;transition:opacity 1200ms ease;
+}
+#starMapLayer.show{ opacity:1; }
+
+#starMapCanvas{
+  width:min(340px,90vw);height:min(340px,90vw);
+  border-radius:50%;
+  border:1px solid rgba(232,201,106,0.18);
+  box-shadow:0 0 80px rgba(232,185,80,0.08), 0 0 0 1px rgba(232,201,106,0.06);
+}
+
+.map-typeout{
+  margin-top:28px;
+  font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.32em;
+  text-transform:uppercase;color:var(--star-gold);
+  text-align:center;min-height:18px;
+}
+.map-sub-typeout{
+  margin-top:10px;
+  font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;font-style:italic;
+  color:var(--t2);text-align:center;opacity:0;
+  transition:opacity 800ms ease 200ms;
+}
+.map-sub-typeout.show{ opacity:1; }
+
+.map-continue{
+  margin-top:28px;
+  padding:12px 32px;border-radius:var(--r6);
+  border:1px solid rgba(232,201,106,0.3);
+  background:rgba(232,201,106,0.08);
+  font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.22em;
+  text-transform:uppercase;color:var(--star-gold);
+  cursor:pointer;opacity:0;
+  transition:opacity 600ms ease, background 200ms, transform 200ms var(--ease-spring);
+  position:relative;overflow:hidden;
+}
+.map-continue::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,240,180,0.18) 50%,transparent);
+}
+.map-continue.show{ opacity:1; }
+.map-continue:hover{
+  background:rgba(232,201,106,0.16);transform:scale(1.04);
+}
+
+/* flying chip shards that converge */
+.fly-shard{
+  position:fixed;z-index:1001;
+  border-radius:var(--r6);padding:5px 12px;
+  font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;
+  pointer-events:none;white-space:nowrap;
+  transition:transform 900ms cubic-bezier(0.4,0,0.2,1),
+             opacity 900ms ease,
+             filter 900ms ease;
+  will-change:transform,opacity;
+}
+</style>
+</head>
+<body>
+<canvas id="starCanvas"></canvas>
+<div class="bg"></div>
+<div class="grain"></div>
+
+<div id="app"><div class="phone">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <button class="back-btn">← Back</button>
+    <span class="logo">connexa</span>
+  </div>
+
+  <!-- STEPS -->
+  <div class="stepbar">
+    <span class="step-lbl">Step 3 of 5 — Orbits</span>
+    <div class="step-dots">
+      <div class="sdot done"></div>
+      <div class="sdot done"></div>
+      <div class="sdot active"></div>
+      <div class="sdot"></div>
+      <div class="sdot"></div>
+    </div>
+  </div>
+
+  <!-- HEADLINE -->
+  <div class="headline-block">
+    <h1>Find your<br><em>orbit.</em></h1>
+    <p>Clubs place you in the campus universe.<br>Pick up to 4, and your field activity.</p>
+  </div>
+
+  <!-- ══ SELECTION TRAY ══ -->
+  <div class="tray-wrap">
+    <div class="sec-lbl">Your constellation</div>
+    <div class="tray-card">
+      <div class="tray-row">
+
+        <!-- Field slot -->
+        <div class="field-slot">
+          <div class="field-gem" id="fieldGem">
+            <span class="field-gem-inner" id="fieldGemInner">◎</span>
+          </div>
+          <span class="field-gem-lbl" id="fieldGemLbl">Field</span>
+        </div>
+
+        <div class="tray-divider"></div>
+
+        <!-- 4 club slots -->
+        <div class="club-slots" id="clubSlots">
+          <div class="club-slot">
+            <div class="club-star" id="slot0"><span class="club-star-abbr" id="abbr0">+</span></div>
+            <span class="club-star-lbl" id="lbl0">Club 1</span>
+          </div>
+          <div class="club-slot">
+            <div class="club-star" id="slot1"><span class="club-star-abbr" id="abbr1">+</span></div>
+            <span class="club-star-lbl" id="lbl1">Club 2</span>
+          </div>
+          <div class="club-slot">
+            <div class="club-star" id="slot2"><span class="club-star-abbr" id="abbr2">+</span></div>
+            <span class="club-star-lbl" id="lbl2">Club 3</span>
+          </div>
+          <div class="club-slot">
+            <div class="club-star" id="slot3"><span class="club-star-abbr" id="abbr3">+</span></div>
+            <span class="club-star-lbl" id="lbl3">Club 4</span>
+          </div>
+        </div>
+
+      </div>
+      <div class="tray-status">
+        <span class="tray-count" id="trayCount">0 of 4 clubs · field unset</span>
+        <span class="tray-clear" id="trayClear">Clear all</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ FIELD ACTIVITY ══ -->
+  <div class="field-wrap">
+    <div class="sec-lbl">Field Activity — pick one (mandatory)</div>
+
+    <!-- NSO / NCC / NSS type picker -->
+    <div class="field-type-row">
+      <div class="ftype" data-ft="nso">
+        <span class="ftype-icon">🏃</span>
+        <span class="ftype-name">NSO</span>
+        <span class="ftype-sub">National Sports Org.</span>
+      </div>
+      <div class="ftype" data-ft="ncc">
+        <span class="ftype-icon">🎖</span>
+        <span class="ftype-name">NCC</span>
+        <span class="ftype-sub">National Cadet Corps</span>
+      </div>
+      <div class="ftype" data-ft="nss">
+        <span class="ftype-icon">🤝</span>
+        <span class="ftype-name">NSS</span>
+        <span class="ftype-sub">National Service Scheme</span>
+      </div>
+    </div>
+
+    <!-- Sub-picker -->
+    <div class="sub-picker" id="subPicker">
+      <div class="sub-picker-inner" id="subPickerInner"></div>
+    </div>
+
+  </div>
+
+  <!-- ══ CLUBS ══ -->
+  <div class="clubs-wrap">
+    <div class="sec-lbl">Clubs — 1 minimum · 4 maximum</div>
+
+    <!-- Search -->
+    <input class="search-input" id="searchInput" type="text" placeholder="Search clubs…" autocomplete="off">
+
+    <!-- Tab strip -->
+    <div class="tab-strip" id="tabStrip" style="margin-top:12px">
+      <div class="tab active" data-neb="technical">⚙ Technical</div>
+      <div class="tab" data-neb="arts">🎭 Arts</div>
+      <div class="tab" data-neb="frequency">♪ Frequency</div>
+      <div class="tab" data-neb="social">🌿 Social</div>
+    </div>
+
+    <!-- Chip panel -->
+    <div class="chip-panel" id="chipPanel">
+      <div class="neb-header">
+        <span class="neb-name" id="nebName">Technical Belt</span>
+        <span class="neb-sub" id="nebSub">Engineering · Robotics · Astronomy</span>
+        <span class="neb-count" id="nebCount"></span>
+      </div>
+      <div class="chip-grid" id="chipGrid"></div>
+    </div>
+
+    <div class="clubs-hint" id="clubsHint">1 minimum required · tap to toggle</div>
+
+  </div>
+
+  <div class="spacer"></div>
+</div></div>
+
+<!-- FIXED CTA -->
+<div class="cta-wrap">
+  <button class="cta-btn" id="ctaBtn">
+    <div class="cta-bevel"></div>
+    <span>Continue <span class="arr">→</span></span>
+  </button>
+  <div class="cta-sub" id="ctaSub">Select field activity + at least 1 club</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- ══ ORBIT ANIMATION OVERLAY ══ -->
+<div id="orbitOverlay">
+  <canvas id="orbitCanvas"></canvas>
+  <div id="burstFlash"></div>
+  <div id="starMapLayer">
+    <canvas id="starMapCanvas" width="680" height="680"></canvas>
+    <div class="map-typeout" id="mapTypeout"></div>
+    <div class="map-sub-typeout" id="mapSubTypeout">your constellation is written</div>
+    <button class="map-continue" id="mapContinue">Enter Step 4 →</button>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   STARFIELD — DS gold / lavender / aqua
+══════════════════════════════════════ */
+const cv=document.getElementById('starCanvas'),ctx=cv.getContext('2d');
+let stars=[],shooters=[],mx=innerWidth/2,my=innerHeight/2;
+function rsz(){cv.width=innerWidth;cv.height=innerHeight;}rsz();
+window.addEventListener('resize',rsz);
+window.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+function mkStars(){
+  stars=[];const n=Math.floor(cv.width*cv.height/3800);
+  const cols=['rgba(244,240,232,','rgba(232,201,106,','rgba(168,159,212,','rgba(122,184,200,'];
+  const w=[.50,.30,.13,.07];
+  for(let i=0;i<n;i++){
+    const r=Math.random();let a=0,ci=0;
+    for(let j=0;j<w.length;j++){a+=w[j];if(r<=a){ci=j;break;}}
+    stars.push({x:Math.random()*cv.width,y:Math.random()*cv.height,
+      r:Math.random()*1.1+.18,al:Math.random()*.45+.07,ts:Math.random()*.013+.004,
+      td:Math.random()>.5?1:-1,dr:(Math.random()-.5)*.09,col:cols[ci]});
+  }
+}mkStars();
+let sT=0;
+function mkShooter(){const fl=Math.random()>.5;shooters.push({x:fl?-20:cv.width+20,y:Math.random()*cv.height*.45,vx:fl?3+Math.random()*4.5:-(3+Math.random()*4.5),vy:.7+Math.random()*2,life:1,dec:.013+Math.random()*.009});}
+function drawFrame(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  for(const s of stars){
+    s.al+=s.ts*s.td;if(s.al>.72||s.al<.05)s.td*=-1;
+    s.x+=s.dr;if(s.x>cv.width+4)s.x=-4;if(s.x<-4)s.x=cv.width+4;
+    const dx=s.x-mx,dy=s.y-my,d=Math.sqrt(dx*dx+dy*dy),g=d<100?(1-d/100)*.35:0;
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r+g*1.6,0,Math.PI*2);
+    if(g>.1){ctx.shadowBlur=4+g*7;ctx.shadowColor=s.col+'0.6)';}else ctx.shadowBlur=0;
+    ctx.fillStyle=`${s.col}${Math.min(s.al+g,.95)})`;ctx.fill();ctx.shadowBlur=0;
+  }
+  sT++;if(sT>320){mkShooter();sT=0;}
+  for(let i=shooters.length-1;i>=0;i--){
+    const s=shooters[i],tl=50,sp=Math.abs(s.vx);
+    const g2=ctx.createLinearGradient(s.x,s.y,s.x-s.vx*(tl/sp),s.y-s.vy*(tl/sp));
+    g2.addColorStop(0,`rgba(232,201,106,${s.life*.85})`);
+    g2.addColorStop(.4,`rgba(168,159,212,${s.life*.25})`);
+    g2.addColorStop(1,'transparent');
+    ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x-s.vx*(tl/sp),s.y-s.vy*(tl/sp));
+    ctx.strokeStyle=g2;ctx.lineWidth=1.2*s.life;ctx.stroke();
+    s.x+=s.vx;s.y+=s.vy;s.life-=s.dec;if(s.life<=0)shooters.splice(i,1);
+  }
+  requestAnimationFrame(drawFrame);
+}drawFrame();
+
+/* ══════════════════════════════════════
+   DATA
+══════════════════════════════════════ */
+const NEBS=[
+  {id:'technical', name:'Technical Belt',  sub:'Engineering · Robotics · Astronomy',
+   clubs:['Team Rakshak','Team Endeavour','Krittika (Astronomy)','Tinkerers\' Lab','IITB Racing','Aeromodelling Club','Robotics Club','Electronics Club','Web & Coding Club','Enactus IITB','iGEM IITB']},
+  {id:'arts',      name:'Arts Nebula',     sub:'Theatre · Dance · Film · Visual Arts',
+   clubs:['Fourth Wall','Vaani','Rang Biraang','Abhivyakti','Filmi Circle','Photography Club','Fine Arts Club','Unmaad','Literary Arts Club','Nukkad']},
+  {id:'frequency', name:'Frequency Band',  sub:'Music · Culture · Debate · Quiz',
+   clubs:['Music Club','Shunya','Cult Council','Mood Indigo Council','Salsa Club','Debating Society','Quiz Club']},
+  {id:'social',    name:'Social Orbit',    sub:'Community · Welfare · Entrepreneurship',
+   clubs:['Abhyuday','Aastha','STAB','Student Wellness Centre','Mentorship Programme','Insight IITB','Entrepreneurship Cell']},
+];
+
+const FIELD_SUB={
+  nso:{label:'Choose your sport',
+    opts:['Cricket','Football','Basketball','Swimming','Badminton','Tennis','Volleyball','Table Tennis','Athletics','Hockey','Squash','Weightlifting','Chess','Gymnastics','Cycling']},
+  ncc:{label:'Choose your wing',
+    opts:['Army Wing','Naval Wing','Air Wing']},
+  nss:{label:null, opts:[]},
+};
+
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+const ST={
+  fieldType: null,   // 'nso'|'ncc'|'nss'
+  fieldSub:  null,   // sport/wing name (null for NSS)
+  clubs:     new Set(), // Set of 'nebId::clubName'
+};
+const MAX_CLUBS=4;
+let activeNeb='technical';
+
+/* abbreviate club name for slot */
+function abbrev(name){
+  if(name.length<=6) return name.toUpperCase();
+  const words=name.split(/\s+/);
+  if(words.length>=2) return words.map(w=>w[0]).join('').toUpperCase().slice(0,4);
+  return name.slice(0,4).toUpperCase();
+}
+
+/* ══════════════════════════════════════
+   TRAY RENDER
+══════════════════════════════════════ */
+function renderTray(){
+  // field gem
+  const gem=document.getElementById('fieldGem');
+  const gemInner=document.getElementById('fieldGemInner');
+  const gemLbl=document.getElementById('fieldGemLbl');
+  if(ST.fieldType){
+    gem.classList.add('filled');
+    const label=ST.fieldSub || ST.fieldType.toUpperCase();
+    gemInner.textContent=abbrev(label);
+    gemLbl.textContent=ST.fieldType.toUpperCase();
+  } else {
+    gem.classList.remove('filled');
+    gemInner.textContent='◎';
+    gemLbl.textContent='Field';
+  }
+
+  // club slots
+  const clubArr=[...ST.clubs];
+  for(let i=0;i<4;i++){
+    const slot=document.getElementById(`slot${i}`);
+    const abbrEl=document.getElementById(`abbr${i}`);
+    const lblEl=document.getElementById(`lbl${i}`);
+    if(clubArr[i]){
+      slot.classList.add('filled');
+      const clubName=clubArr[i].split('::')[1];
+      abbrEl.textContent=abbrev(clubName);
+      lblEl.textContent=clubName.length>12?clubName.slice(0,11)+'…':clubName;
+      slot.style.animation='none';
+      requestAnimationFrame(()=>{slot.style.animation='slotPop 400ms var(--ease-spring) forwards';});
+    } else {
+      slot.classList.remove('filled');
+      abbrEl.textContent='+';
+      lblEl.textContent=`Club ${i+1}`;
+      slot.style.animation='none';
+    }
+  }
+
+  // status
+  const cnt=ST.clubs.size;
+  const trayCount=document.getElementById('trayCount');
+  const fieldOk=ST.fieldType && (ST.fieldType==='nss' || ST.fieldSub);
+  trayCount.textContent=`${cnt} of ${MAX_CLUBS} clubs · field ${fieldOk?'✓':'unset'}`;
+  trayCount.classList.toggle('lit', cnt>0 || fieldOk);
+
+  // clear btn
+  const hasSomething=cnt>0 || ST.fieldType;
+  document.getElementById('trayClear').classList.toggle('show', hasSomething);
+
+  checkCTA();
+}
+
+/* ══════════════════════════════════════
+   FIELD ACTIVITY
+══════════════════════════════════════ */
+document.querySelectorAll('.ftype').forEach(el=>{
+  el.addEventListener('click',()=>{
+    const ft=el.dataset.ft;
+    // toggle off if same
+    if(ST.fieldType===ft){
+      ST.fieldType=null; ST.fieldSub=null;
+      document.querySelectorAll('.ftype').forEach(x=>x.classList.remove('sel'));
+      closeSub();
+      renderTray();
+      return;
+    }
+    ST.fieldType=ft; ST.fieldSub=null;
+    document.querySelectorAll('.ftype').forEach(x=>x.classList.remove('sel'));
+    el.classList.add('sel');
+    openSub(ft);
+    renderTray();
+  });
+});
+
+function openSub(ft){
+  const data=FIELD_SUB[ft];
+  const picker=document.getElementById('subPicker');
+  const inner=document.getElementById('subPickerInner');
+
+  if(!data.opts.length){
+    // NSS — no sub-pick needed
+    picker.classList.remove('open');
+    ST.fieldSub='NSS Unit';
+    renderTray();
+    showToast('NSS · Community service selected','ember');
+    return;
+  }
+
+  inner.innerHTML='';
+  data.opts.forEach(opt=>{
+    const chip=document.createElement('div');
+    chip.className='schip';
+    chip.textContent=opt;
+    if(ST.fieldSub===opt) chip.classList.add('sel');
+    chip.addEventListener('click',()=>{
+      document.querySelectorAll('.schip').forEach(c=>c.classList.remove('sel'));
+      chip.classList.add('sel');
+      ST.fieldSub=opt;
+      renderTray();
+      showToast(`${ST.fieldType.toUpperCase()} · ${opt}`,'ember');
+    });
+    inner.appendChild(chip);
+  });
+  picker.classList.add('open');
+}
+
+function closeSub(){
+  document.getElementById('subPicker').classList.remove('open');
+}
+
+/* ══════════════════════════════════════
+   TABS
+══════════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    activeNeb=tab.dataset.neb;
+    renderChips();
+  });
+});
+
+/* ══════════════════════════════════════
+   CHIPS RENDER
+══════════════════════════════════════ */
+function renderChips(query=''){
+  const neb=NEBS.find(n=>n.id===activeNeb);
+  document.getElementById('nebName').textContent=neb.name;
+  document.getElementById('nebSub').textContent=neb.sub;
+
+  const selInNeb=[...ST.clubs].filter(k=>k.startsWith(activeNeb+'::'));
+  document.getElementById('nebCount').textContent=
+    selInNeb.length>0?`${selInNeb.length} selected`:'';
+
+  const clubsFull=ST.clubs.size>=MAX_CLUBS;
+  const grid=document.getElementById('chipGrid');
+  grid.innerHTML='';
+
+  const q=query.toLowerCase().trim();
+  let visible=0;
+  neb.clubs.forEach(name=>{
+    if(q && !name.toLowerCase().includes(q)) return;
+    visible++;
+    const key=`${activeNeb}::${name}`;
+    const isSel=ST.clubs.has(key);
+    const chip=document.createElement('div');
+    chip.className='chip'+(isSel?' sel':'')+((!isSel&&clubsFull)?' disabled':'');
+    chip.dataset.neb=activeNeb;
+    chip.textContent=name;
+    chip.addEventListener('click',()=>toggleClub(key, name, chip));
+    grid.appendChild(chip);
+  });
+
+  if(visible===0){
+    grid.innerHTML=`<span style="font-family:'DM Sans',sans-serif;font-size:12px;color:var(--t4);font-style:italic">No clubs match "${query}"</span>`;
+  }
+
+  // hint
+  const hint=document.getElementById('clubsHint');
+  if(clubsFull){
+    hint.textContent='4 clubs selected · swap to change';
+    hint.style.color='var(--star-mid)';
+  } else if(ST.clubs.size===0){
+    hint.textContent='1 minimum required · tap to toggle';
+    hint.style.color='';
+  } else {
+    hint.textContent=`${4-ST.clubs.size} more slot${4-ST.clubs.size!==1?'s':''} available`;
+    hint.style.color='';
+  }
+}
+
+function toggleClub(key, name, chip){
+  if(ST.clubs.has(key)){
+    ST.clubs.delete(key);
+    chip.classList.remove('sel','disabled');
+    showToast(`${name} removed`,'');
+  } else {
+    if(ST.clubs.size>=MAX_CLUBS){
+      showToast('4 clubs maximum — swap one out','err');
+      return;
+    }
+    ST.clubs.add(key);
+    chip.classList.add('sel');
+    const nebName=NEBS.find(n=>n.id===activeNeb)?.name||'';
+    showToast(`${name} · ${nebName}`,'gold');
+  }
+  renderChips(document.getElementById('searchInput').value);
+  renderTray();
+}
+
+/* ══════════════════════════════════════
+   SEARCH
+══════════════════════════════════════ */
+document.getElementById('searchInput').addEventListener('input',e=>{
+  renderChips(e.target.value);
+});
+
+/* ══════════════════════════════════════
+   CLEAR ALL
+══════════════════════════════════════ */
+document.getElementById('trayClear').addEventListener('click',()=>{
+  ST.clubs.clear();
+  ST.fieldType=null;
+  ST.fieldSub=null;
+  document.querySelectorAll('.ftype').forEach(x=>x.classList.remove('sel'));
+  closeSub();
+  renderChips(document.getElementById('searchInput').value);
+  renderTray();
+  showToast('Cleared — start fresh','');
+});
+
+/* ══════════════════════════════════════
+   CTA
+══════════════════════════════════════ */
+function checkCTA(){
+  const fieldOk=ST.fieldType && (ST.fieldType==='nss' || ST.fieldSub);
+  const clubOk=ST.clubs.size>=1;
+  const ready=fieldOk&&clubOk;
+  document.getElementById('ctaBtn').classList.toggle('ready',ready);
+  const sub=document.getElementById('ctaSub');
+  sub.classList.add('show');
+  if(ready){
+    sub.textContent=`${ST.clubs.size} club${ST.clubs.size!==1?'s':''} · ${ST.fieldType.toUpperCase()}${ST.fieldSub?' · '+ST.fieldSub:''} · orbit set`;
+    sub.style.color='var(--star-mid)';
+  } else {
+    const miss=[];
+    if(!fieldOk) miss.push('field activity');
+    if(!clubOk)  miss.push('at least 1 club');
+    sub.textContent='Need '+miss.join(' and ')+' to continue';
+    sub.style.color='';
+  }
+}
+
+document.getElementById('ctaBtn').addEventListener('click',()=>{
+  const fieldOk=ST.fieldType&&(ST.fieldType==='nss'||ST.fieldSub);
+  if(!fieldOk){showToast('Pick your field activity first','err');return;}
+  if(ST.clubs.size<1){showToast('Add at least 1 club','err');return;}
+  launchOrbitAnimation();
+});
+
+/* ══════════════════════════════════════════════════════════
+   ORBIT ANIMATION ENGINE
+   Sequence:
+   0ms    — overlay fades in, screen dims
+   300ms  — chip shards fly to centre
+   1100ms — implosion flash + particle burst
+   1400ms — orbit rings spin in on canvas
+   2800ms — star map canvas draws in
+   4200ms — typeout text, sub text, continue btn
+══════════════════════════════════════════════════════════ */
+function launchOrbitAnimation(){
+  const overlay = document.getElementById('orbitOverlay');
+  const oc      = document.getElementById('orbitCanvas');
+  const flash   = document.getElementById('burstFlash');
+  const mapLayer= document.getElementById('starMapLayer');
+
+  // Size overlay canvas
+  oc.width  = innerWidth;
+  oc.height = innerHeight;
+  const octx= oc.getContext('2d');
+
+  const cx = innerWidth  / 2;
+  const cy = innerHeight / 2;
+
+  // Accent colours per nebula
+  const NEB_COLS = {
+    technical: '#7ab8c8',
+    arts:      '#c87878',
+    frequency: '#a89fd4',
+    social:    '#8ab87a',
+    field:     '#e09030',
+  };
+
+  // Gather selections with labels + colours
+  const selections = [];
+  if(ST.fieldType){
+    selections.push({
+      label: ST.fieldSub || ST.fieldType.toUpperCase(),
+      col:   NEB_COLS.field,
+      type:  'field'
+    });
+  }
+  [...ST.clubs].forEach(key=>{
+    const [nebId, name] = key.split('::');
+    selections.push({ label: name, col: NEB_COLS[nebId]||'#e8c96a', type: nebId });
+  });
+
+  /* ── PHASE 0: overlay active + dim ── */
+  overlay.classList.add('active');
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=> overlay.classList.add('dimmed'));
+  });
+
+  /* ── PHASE 1: create flying shards ── */
+  const shards = [];
+  // Chip elements currently on screen (selected ones)
+  document.querySelectorAll('.chip.sel, .ftype.sel').forEach((el,i)=>{
+    const rect = el.getBoundingClientRect();
+    const shard = document.createElement('div');
+    shard.className = 'fly-shard';
+    shard.textContent = el.textContent.trim().split('\n')[0].trim();
+
+    // Pull the colour from data-neb or field
+    const nebId = el.dataset.neb || 'field';
+    const col   = NEB_COLS[nebId] || '#e8c96a';
+    shard.style.cssText = `
+      left:${rect.left}px; top:${rect.top}px;
+      background:rgba(${hexToRgb(col)},0.12);
+      border:1px solid rgba(${hexToRgb(col)},0.35);
+      color:${col};
+      transform:translate(0,0) scale(1);
+      opacity:1;
+    `;
+    document.body.appendChild(shard);
+    shards.push({ el:shard, rect, col });
+  });
+
+  // Also animate tray gems
+  ['fieldGem',...[0,1,2,3].map(i=>`slot${i}`)].forEach((id,i)=>{
+    const el = document.getElementById(id);
+    if(!el || !el.classList.contains('filled')) return;
+    const rect = el.getBoundingClientRect();
+    const shard = document.createElement('div');
+    shard.className = 'fly-shard';
+    shard.style.cssText = `
+      left:${rect.left}px; top:${rect.top}px;
+      width:${rect.width}px; height:${rect.height}px;
+      background:rgba(232,185,80,0.12);
+      border:1px solid rgba(232,185,80,0.35);
+      border-radius:50%;
+      opacity:1;
+    `;
+    document.body.appendChild(shard);
+    shards.push({ el:shard, rect, col:'#e8c96a', isGem:true });
+  });
+
+  /* ── PHASE 2 (300ms): fly all shards to centre ── */
+  setTimeout(()=>{
+    shards.forEach((s,i)=>{
+      const {el,rect} = s;
+      const dx = cx - (rect.left + rect.width/2);
+      const dy = cy - (rect.top  + rect.height/2);
+      const delay = i * 55;
+      el.style.transition=`transform ${820}ms cubic-bezier(0.4,0,0.2,1) ${delay}ms,
+                            opacity   ${820}ms ease ${delay}ms,
+                            filter    ${820}ms ease ${delay}ms`;
+      el.style.transform = `translate(${dx}px,${dy}px) scale(0.15)`;
+      el.style.opacity   = '0';
+      el.style.filter    = 'blur(4px)';
+    });
+  }, 300);
+
+  /* ── PHASE 3 (1100ms): implosion flash + particle burst ── */
+  setTimeout(()=>{
+    // Remove shards
+    shards.forEach(s=>s.el.remove());
+
+    // Flash
+    flash.style.cssText = `
+      width:300px;height:300px;opacity:1;
+      left:50%;top:50%;
+      transform:translate(-50%,-50%) scale(0.1);
+      transition:transform 120ms ease-out, opacity 0ms;
+    `;
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{
+        flash.style.transform = 'translate(-50%,-50%) scale(1)';
+        setTimeout(()=>{
+          flash.style.transition = 'opacity 250ms ease, transform 250ms ease';
+          flash.style.opacity = '0';
+          flash.style.transform = 'translate(-50%,-50%) scale(1.8)';
+        }, 130);
+      });
+    });
+
+    // Particle burst
+    spawnParticles(octx, cx, cy, selections);
+
+    // Orbit rings start drawing
+    setTimeout(()=> drawOrbitRings(octx, cx, cy, selections), 300);
+
+  }, 1100);
+
+  /* ── PHASE 4 (2800ms): star map canvas ── */
+  setTimeout(()=>{
+    // fade out orbit canvas
+    oc.style.transition='opacity 600ms ease';
+    oc.style.opacity='0.25';
+    mapLayer.classList.add('show');
+    drawStarMap(selections);
+
+    // typeout text
+    setTimeout(()=> typeOut('orbit.mapped.', document.getElementById('mapTypeout'), 60), 400);
+    setTimeout(()=> document.getElementById('mapSubTypeout').classList.add('show'), 1200);
+    setTimeout(()=> document.getElementById('mapContinue').classList.add('show'), 1800);
+  }, 2800);
+
+  document.getElementById('mapContinue').onclick=()=>{
+    window.location.href='/onboarding/prompts';
+  };
+}
+
+/* ── PARTICLE BURST ── */
+function spawnParticles(ctx, cx, cy, selections){
+  const particles=[];
+  const COUNT=110;
+  const cols=['#e8c96a','#a89fd4','#7ab8c8','#c87878','#8ab87a','#e09030','#f4f0e8'];
+
+  // also use selection colours prominently
+  selections.forEach(s=>{
+    for(let i=0;i<8;i++) cols.push(s.col);
+  });
+
+  for(let i=0;i<COUNT;i++){
+    const angle = (Math.PI*2/COUNT)*i + Math.random()*0.3;
+    const speed = 2.5 + Math.random()*7;
+    const size  = Math.random()<0.15 ? Math.random()*3+2 : Math.random()*1.5+0.4;
+    const isStar= Math.random()<0.18;
+    particles.push({
+      x:cx, y:cy,
+      vx: Math.cos(angle)*speed,
+      vy: Math.sin(angle)*speed,
+      life:1, dec:0.008+Math.random()*0.018,
+      size, col:cols[Math.floor(Math.random()*cols.length)],
+      isStar, spin:Math.random()*0.3-0.15,
+      trail:[], maxTrail:8
+    });
+  }
+
+  // Also: 12 large streaking shards
+  for(let i=0;i<12;i++){
+    const angle=(Math.PI*2/12)*i;
+    particles.push({
+      x:cx,y:cy,
+      vx:Math.cos(angle)*(10+Math.random()*5),
+      vy:Math.sin(angle)*(10+Math.random()*5),
+      life:1,dec:0.022+Math.random()*0.012,
+      size:1.2,col:selections[i%selections.length]?.col||'#e8c96a',
+      isStar:false,isStreak:true,trail:[],maxTrail:16
+    });
+  }
+
+  let frame;
+  function animate(){
+    frame=requestAnimationFrame(animate);
+    let alive=false;
+    for(const p of particles){
+      if(p.life<=0) continue;
+      alive=true;
+      p.trail.push({x:p.x,y:p.y});
+      if(p.trail.length>p.maxTrail) p.trail.shift();
+
+      if(p.isStreak && p.trail.length>1){
+        ctx.beginPath();
+        ctx.moveTo(p.trail[0].x,p.trail[0].y);
+        for(let i=1;i<p.trail.length;i++) ctx.lineTo(p.trail[i].x,p.trail[i].y);
+        ctx.strokeStyle=`${p.col.replace('#','rgba(').replace(/(..)(..)(..)/, (_,r,g,b)=>
+          `${parseInt(r,16)},${parseInt(g,16)},${parseInt(b,16)}`)},${ p.life*0.6})`;
+        ctx.lineWidth=p.life*2;
+        ctx.stroke();
+      } else {
+        // glow halo
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.size*3,0,Math.PI*2);
+        const rgb=hexToRgb(p.col);
+        ctx.fillStyle=`rgba(${rgb},${p.life*0.06})`;
+        ctx.fill();
+
+        // core dot
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+        ctx.fillStyle=`rgba(${rgb},${p.life*0.95})`;
+        ctx.fill();
+      }
+
+      p.x+=p.vx; p.y+=p.vy;
+      p.vx*=0.97; p.vy*=0.97;
+      p.life-=p.dec;
+    }
+    if(!alive) cancelAnimationFrame(frame);
+  }
+  animate();
+}
+
+/* ── ORBIT RINGS ── */
+function drawOrbitRings(ctx, cx, cy, selections){
+  const rings = selections.map((s,i)=>({
+    col:     s.col,
+    radius:  55 + i*38,
+    label:   s.label,
+    type:    s.type,
+    angle:   0,
+    speed:   (i%2===0?1:-1) * (0.006 - i*0.0007),
+    drawPct: 0,         // 0→1 arc draw progress
+    dotAngle:Math.random()*Math.PI*2,
+    opacity: 0,
+  }));
+
+  // field ring is innermost and ember coloured — put first
+  const fieldIdx = rings.findIndex(r=>r.type==='field');
+  if(fieldIdx>0){
+    const [f]=rings.splice(fieldIdx,1);
+    rings.unshift(f);
+    rings.forEach((r,i)=>{ r.radius = 55+i*38; });
+  }
+
+  let startTime=null;
+  const RING_DUR=1400; // ms to fully draw all rings
+
+  function animRings(ts){
+    if(!startTime) startTime=ts;
+    const elapsed=ts-startTime;
+    ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+
+    rings.forEach((r,i)=>{
+      const ringStart = i*(RING_DUR/rings.length);
+      const ringElapsed = Math.max(0, elapsed-ringStart);
+      r.drawPct = Math.min(1, ringElapsed/500);
+      r.opacity = Math.min(1, ringElapsed/300);
+      r.angle  += r.speed;
+      r.dotAngle += Math.abs(r.speed)*1.8;
+
+      if(r.drawPct<=0) return;
+
+      const rgb=hexToRgb(r.col);
+
+      // ring track (faint full circle)
+      ctx.beginPath();
+      ctx.arc(cx,cy,r.radius,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(${rgb},${r.opacity*0.08})`;
+      ctx.lineWidth=1;
+      ctx.stroke();
+
+      // animated arc
+      ctx.beginPath();
+      ctx.arc(cx,cy,r.radius, -Math.PI/2, -Math.PI/2 + Math.PI*2*r.drawPct);
+      const grad=ctx.createLinearGradient(
+        cx+Math.cos(-Math.PI/2)*r.radius, cy+Math.sin(-Math.PI/2)*r.radius,
+        cx+Math.cos(-Math.PI/2+Math.PI)*r.radius, cy+Math.sin(-Math.PI/2+Math.PI)*r.radius
+      );
+      grad.addColorStop(0,`rgba(${rgb},0)`);
+      grad.addColorStop(0.4,`rgba(${rgb},${r.opacity*0.7})`);
+      grad.addColorStop(1,`rgba(${rgb},${r.opacity*0.9})`);
+      ctx.strokeStyle=grad;
+      ctx.lineWidth=r.type==='field'?2:1.2;
+      ctx.stroke();
+
+      // orbiting dot
+      if(r.drawPct>0.3){
+        const dotProgress=Math.min(1,(r.drawPct-0.3)/0.7);
+        const da=-Math.PI/2 + Math.PI*2*r.drawPct + r.angle*15;
+        const dx=cx+Math.cos(da)*r.radius;
+        const dy=cy+Math.sin(da)*r.radius;
+
+        // glow
+        ctx.beginPath();
+        ctx.arc(dx,dy,r.type==='field'?8:5,0,Math.PI*2);
+        ctx.fillStyle=`rgba(${rgb},${dotProgress*r.opacity*0.2})`;
+        ctx.fill();
+        // core
+        ctx.beginPath();
+        ctx.arc(dx,dy,r.type==='field'?3:2,0,Math.PI*2);
+        ctx.fillStyle=`rgba(${rgb},${dotProgress*r.opacity})`;
+        ctx.fill();
+
+        // label at dot
+        if(dotProgress>0.7){
+          ctx.font=`${Math.floor(8+dotProgress)}px 'DM Mono', monospace`;
+          ctx.fillStyle=`rgba(${rgb},${(dotProgress-0.7)*r.opacity*2.5})`;
+          ctx.textAlign='center';
+          const short=r.label.length>12?r.label.slice(0,10)+'…':r.label;
+          ctx.fillText(short, dx, dy-(r.type==='field'?14:10));
+        }
+      }
+
+      // centre glow
+      ctx.beginPath();
+      ctx.arc(cx,cy,3,0,Math.PI*2);
+      ctx.fillStyle=`rgba(232,185,80,${Math.min(1,elapsed/500)*0.9})`;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx,cy,12,0,Math.PI*2);
+      ctx.fillStyle=`rgba(232,185,80,${Math.min(1,elapsed/500)*0.08})`;
+      ctx.fill();
+    });
+
+    if(elapsed<RING_DUR+800) requestAnimationFrame(animRings);
+  }
+  requestAnimationFrame(animRings);
+}
+
+/* ── STAR MAP ── */
+function drawStarMap(selections){
+  const canvas=document.getElementById('starMapCanvas');
+  const size=canvas.width; // 680
+  const c=canvas.getContext('2d');
+  const half=size/2;
+
+  // Background
+  c.fillStyle='rgba(9,8,12,0.95)';
+  c.fillRect(0,0,size,size);
+
+  // Clip to circle
+  c.save();
+  c.beginPath();
+  c.arc(half,half,half-1,0,Math.PI*2);
+  c.clip();
+
+  // Deep space grain
+  for(let i=0;i<700;i++){
+    const x=Math.random()*size, y=Math.random()*size;
+    const r=Math.random()*0.9+0.1;
+    const op=Math.random()*0.35+0.05;
+    const cols2=['rgba(244,240,232,','rgba(232,201,106,','rgba(168,159,212,','rgba(122,184,200,'];
+    const col=cols2[Math.floor(Math.random()*cols2.length)];
+    c.beginPath();c.arc(x,y,r,0,Math.PI*2);
+    c.fillStyle=`${col}${op})`;c.fill();
+  }
+
+  // Subtle grid arcs (astronomical)
+  for(let ring=1;ring<=4;ring++){
+    c.beginPath();
+    c.arc(half,half,(half-20)*(ring/4),0,Math.PI*2);
+    c.strokeStyle='rgba(232,201,106,0.04)';
+    c.lineWidth=0.5;c.stroke();
+  }
+  for(let a=0;a<8;a++){
+    const ang=(Math.PI/4)*a;
+    c.beginPath();
+    c.moveTo(half,half);
+    c.lineTo(half+Math.cos(ang)*(half-10), half+Math.sin(ang)*(half-10));
+    c.strokeStyle='rgba(232,201,106,0.03)';
+    c.lineWidth=0.5;c.stroke();
+  }
+
+  // Place selections as stars at distributed positions
+  const starPositions=[];
+  const SPREAD=half*0.7;
+  selections.forEach((s,i)=>{
+    const angle=(Math.PI*2/selections.length)*i - Math.PI/2;
+    const dist=s.type==='field'?0:SPREAD*(0.45+Math.random()*0.3);
+    const x=half + Math.cos(angle)*dist;
+    const y=half + Math.sin(angle)*dist;
+    starPositions.push({x,y,...s});
+  });
+
+  // Field star at centre-ish
+  const fieldStar=starPositions.find(p=>p.type==='field');
+  if(fieldStar){ fieldStar.x=half; fieldStar.y=half; }
+
+  // Constellation lines first (behind stars)
+  if(starPositions.length>1){
+    starPositions.forEach((p,i)=>{
+      const next=starPositions[(i+1)%starPositions.length];
+      const rgb1=hexToRgb(p.col), rgb2=hexToRgb(next.col);
+      const grad=c.createLinearGradient(p.x,p.y,next.x,next.y);
+      grad.addColorStop(0,`rgba(${rgb1},0.18)`);
+      grad.addColorStop(1,`rgba(${rgb2},0.18)`);
+      c.beginPath();
+      c.moveTo(p.x,p.y);c.lineTo(next.x,next.y);
+      c.strokeStyle=grad;c.lineWidth=0.7;
+      c.setLineDash([4,6]);c.stroke();c.setLineDash([]);
+
+      // also connect field to all (if field exists)
+      if(fieldStar && p!==fieldStar){
+        const fg=c.createLinearGradient(fieldStar.x,fieldStar.y,p.x,p.y);
+        fg.addColorStop(0,'rgba(224,144,48,0.15)');
+        fg.addColorStop(1,`rgba(${hexToRgb(p.col)},0.08)`);
+        c.beginPath();
+        c.moveTo(fieldStar.x,fieldStar.y);c.lineTo(p.x,p.y);
+        c.strokeStyle=fg;c.lineWidth=0.5;
+        c.setLineDash([2,8]);c.stroke();c.setLineDash([]);
+      }
+    });
+  }
+
+  // Draw each star
+  starPositions.forEach((p,i)=>{
+    const rgb=hexToRgb(p.col);
+    const isField=p.type==='field';
+    const r=isField?14:8;
+
+    // outer glow
+    const glow=c.createRadialGradient(p.x,p.y,0,p.x,p.y,r*3);
+    glow.addColorStop(0,`rgba(${rgb},${isField?0.35:0.2})`);
+    glow.addColorStop(1,'transparent');
+    c.beginPath();c.arc(p.x,p.y,r*3,0,Math.PI*2);
+    c.fillStyle=glow;c.fill();
+
+    // halo ring
+    c.beginPath();c.arc(p.x,p.y,r+4,0,Math.PI*2);
+    c.strokeStyle=`rgba(${rgb},${isField?0.3:0.18})`;
+    c.lineWidth=0.8;c.stroke();
+
+    // star body
+    if(isField){
+      // 4-point star shape for field
+      drawStar4(c,p.x,p.y,r,`rgba(${rgb},0.95)`);
+    } else {
+      c.beginPath();c.arc(p.x,p.y,r,0,Math.PI*2);
+      c.fillStyle=`rgba(${rgb},0.92)`;c.fill();
+      // specular
+      c.beginPath();c.arc(p.x-r*0.28,p.y-r*0.28,r*0.38,0,Math.PI*2);
+      c.fillStyle='rgba(255,255,255,0.25)';c.fill();
+    }
+
+    // label
+    const name=p.label.length>14?p.label.slice(0,13)+'…':p.label;
+    c.font=`${isField?'500 11px':'300 10px'} 'DM Sans', sans-serif`;
+    c.fillStyle=`rgba(${rgb},0.8)`;
+    c.textAlign='center';
+    c.textBaseline='middle';
+    const labelY=p.y+(isField?r+14:r+12);
+    c.fillText(name,p.x,labelY);
+
+    // type label below name
+    if(isField){
+      c.font='300 8px \'DM Mono\', monospace';
+      c.letterSpacing='0.12em';
+      c.fillStyle=`rgba(${rgb},0.5)`;
+      c.fillText(p.type.toUpperCase(),p.x,labelY+13);
+    }
+  });
+
+  c.restore();
+
+  // Outer border shimmer
+  c.beginPath();
+  c.arc(half,half,half-0.5,0,Math.PI*2);
+  const rimGrad=c.createLinearGradient(0,0,size,size);
+  rimGrad.addColorStop(0,'rgba(232,201,106,0.22)');
+  rimGrad.addColorStop(0.5,'rgba(168,159,212,0.12)');
+  rimGrad.addColorStop(1,'rgba(232,201,106,0.18)');
+  c.strokeStyle=rimGrad;
+  c.lineWidth=1;c.stroke();
+}
+
+function drawStar4(ctx,cx,cy,r,fill){
+  ctx.beginPath();
+  for(let i=0;i<8;i++){
+    const ang=(Math.PI/4)*i-Math.PI/2;
+    const dist=i%2===0?r:r*0.42;
+    const x=cx+Math.cos(ang)*dist;
+    const y=cy+Math.sin(ang)*dist;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  ctx.fillStyle=fill;ctx.fill();
+}
+
+/* ── TYPE OUT ── */
+function typeOut(text, el, speed){
+  el.textContent='';
+  let i=0;
+  const t=setInterval(()=>{
+    el.textContent+=text[i];
+    i++;
+    if(i>=text.length) clearInterval(t);
+  },speed);
+}
+
+/* ── HEX → RGB STRING HELPER ── */
+function hexToRgb(hex){
+  hex=hex.replace('#','');
+  if(hex.length===3) hex=hex.split('').map(c=>c+c).join('');
+  const n=parseInt(hex,16);
+  return `${(n>>16)&255},${(n>>8)&255},${n&255}`;
+}
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+let tt;
+function showToast(msg,type=''){
+  clearTimeout(tt);
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className=`toast show ${type}`;
+  tt=setTimeout(()=>t.className='toast',3000);
+}
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+renderChips();
+renderTray();
+checkCTA();
+</script>
+</body>
+</html>

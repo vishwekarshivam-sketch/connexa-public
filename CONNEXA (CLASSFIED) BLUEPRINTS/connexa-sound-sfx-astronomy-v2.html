@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Connexa Sound/SFX Astronomy v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #090a0e;
+    --panel: #11131a;
+    --panel-2: #151822;
+    --ink-1: #f3efe6;
+    --ink-2: rgba(243, 239, 230, 0.78);
+    --ink-3: rgba(243, 239, 230, 0.52);
+    --ink-4: rgba(243, 239, 230, 0.30);
+    --line: rgba(255, 255, 255, 0.08);
+    --gold: #e7c56f;
+    --jade: #7ab8c8;
+    --violet: #a89fd4;
+    --ember: #c87878;
+    --sage: #8ab87a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background:
+      radial-gradient(80% 60% at 10% -10%, rgba(168, 159, 212, 0.15), transparent 60%),
+      radial-gradient(60% 50% at 90% 0%, rgba(122, 184, 200, 0.10), transparent 65%),
+      var(--bg);
+    color: var(--ink-2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.72;
+  }
+
+  a { color: var(--gold); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .wrap {
+    width: min(1180px, 100%);
+    margin: 0 auto;
+    padding: 0 28px 120px;
+  }
+
+  .hero {
+    padding: 76px 0 54px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(231, 197, 111, 0.75);
+    margin-bottom: 14px;
+  }
+
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    color: var(--ink-1);
+    font-size: clamp(44px, 7vw, 74px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin-bottom: 18px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero p {
+    max-width: 780px;
+    color: var(--ink-3);
+    font-size: 15px;
+  }
+
+  .hero-meta {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--ink-3);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .section {
+    padding-top: 42px;
+    margin-top: 42px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(231, 197, 111, 0.76);
+  }
+
+  .tag .num {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    border: 1px solid rgba(231, 197, 111, 0.28);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold);
+    font-size: 10px;
+  }
+
+  h2 {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--ink-1);
+    font-size: clamp(30px, 4.8vw, 46px);
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    margin-bottom: 12px;
+  }
+
+  h2 em { color: var(--gold); font-style: italic; }
+
+  .lead {
+    color: var(--ink-3);
+    max-width: 840px;
+    margin-bottom: 22px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    margin-top: 16px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    padding: 18px 16px;
+  }
+
+  .card h3 {
+    color: var(--ink-1);
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  .card p { color: var(--ink-3); font-size: 13px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+    font-size: 12px;
+  }
+
+  th, td {
+    border: 1px solid var(--line);
+    padding: 10px 10px;
+    vertical-align: top;
+    text-align: left;
+  }
+
+  th {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  td { color: var(--ink-2); }
+
+  .note {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-top: 8px;
+  }
+
+  .small {
+    font-size: 11px;
+    color: var(--ink-4);
+  }
+
+  ul {
+    margin-left: 18px;
+    margin-top: 8px;
+  }
+
+  li { margin-bottom: 5px; }
+
+  pre {
+    margin-top: 12px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow-x: auto;
+    background: #0b0d13;
+    color: #e8edf8;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  code { font-family: 'DM Mono', monospace; }
+
+  .primitive-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    margin-top: 14px;
+  }
+
+  .primitive {
+    background: var(--panel-2);
+    padding: 16px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .primitive h4 {
+    font-family: 'DM Mono', monospace;
+    color: var(--ink-1);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+
+  .primitive .meta {
+    font-size: 11px;
+    color: var(--ink-4);
+    margin-bottom: 7px;
+  }
+
+  .primitive p { font-size: 12px; color: var(--ink-3); }
+
+  .refs {
+    margin-top: 16px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 12px 14px;
+  }
+
+  .refs h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 8px;
+  }
+
+  .refs ol { margin-left: 18px; }
+  .refs li { margin-bottom: 7px; font-size: 12px; color: var(--ink-3); }
+
+  .future-label {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #0d0f14;
+    background: var(--gold);
+    padding: 5px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+
+  .footer {
+    margin-top: 44px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-4);
+    font-size: 11px;
+  }
+
+  @media (max-width: 980px) {
+    .grid-2, .primitive-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Connexa Audio System</div>
+    <h1>Connexa-Sound/SFX-Astronomy-<em>v2</em></h1>
+    <p>
+      A standalone master blueprint for physics-grounded UI sonification in Connexa. This v2 system maps user interaction to astrophysical processes using
+      procedural Web Audio synthesis only. No decorative audio: each cue must have a measurable astronomy rationale and a clear UI function.
+    </p>
+    <div class="hero-meta">
+      <span class="pill">Status: Design + Engineering Spec</span>
+      <span class="pill">Scope: Current + Future Routes</span>
+      <span class="pill">Taxonomy: 8 Astro Primitives</span>
+      <span class="pill">Assets: Zero External Audio Files</span>
+    </div>
+  </header>
+
+  <section class="section" id="s00">
+    <div class="tag"><span class="num">00</span>Context and Intent</div>
+    <h2>Why astronomy-true sonification for <em>Connexa</em></h2>
+    <p class="lead">
+      Connexa already uses astronomy metaphors for interaction and motion. v2 extends the same design language into audio by binding each interaction class
+      to an astrophysical process signature (oscillation, chirp, pulse train, infrasound sweep, plasma whistler, flare burst). This keeps sound coherent with
+      visual semantics and prevents arbitrary "fancy" effects.
+    </p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Product Goal</h3>
+        <p>Increase clarity, confidence, and emotional signal in key moments without adding noise. Audio must communicate state transitions and significance.</p>
+      </div>
+      <div class="card">
+        <h3>Non-Negotiable Constraints</h3>
+        <p>Web Audio only, no external assets, muted by default respect, route-accurate mapping, low cognitive load, and strict anti-spam throttling.</p>
+      </div>
+      <div class="card">
+        <h3>Success Criteria</h3>
+        <p>Users can infer interaction meaning from sound alone; milestone moments feel distinct; repeated interactions stay subtle and fatigue-safe.</p>
+      </div>
+      <div class="card">
+        <h3>Architecture Direction</h3>
+        <p>Retain current provider/hook architecture, replace primitive taxonomy in spec, and include compatibility aliases for existing call sites.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="s01">
+    <div class="tag"><span class="num">01</span>Astrophysical Evidence Corpus</div>
+    <h2>Measured signals we map from <em>space physics</em></h2>
+    <p class="lead">
+      The table below captures extractable signal properties from primary references and how they drive Connexa synthesis behavior.
+      Confidence A = direct measurable signal in cited source, B = measured but transformed for UX, C = sonification-design mapping.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Process</th>
+          <th>Extracted Measurement</th>
+          <th>Audio Design Implication</th>
+          <th>Confidence</th>
+          <th>Sources</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Solar acoustic p-modes</td>
+          <td>Solar surface oscillations around 5-minute period, low-frequency (~3 mHz).</td>
+          <td>Use slow AM drift and long envelopes for ambient stellar bed.</td>
+          <td>A</td>
+          <td>[S1], [S2]</td>
+        </tr>
+        <tr>
+          <td>Interstellar plasma waves (Voyager)</td>
+          <td>Inside heliosphere ~300 Hz; outside ~2-3 kHz; rising tone pattern indicates density change.</td>
+          <td>Navigation cues as short, directional whistler glissandi with density-like upward slope.</td>
+          <td>A</td>
+          <td>[S3], [S4]</td>
+        </tr>
+        <tr>
+          <td>Pulsar rotation pulses</td>
+          <td>Pulsar periods from milliseconds to seconds; example 0.00155780644887275 s (~642 Hz repetition rate source cadence).</td>
+          <td>Notification design as regular pulse trains with strict interval consistency.</td>
+          <td>A</td>
+          <td>[S5], [S6]</td>
+        </tr>
+        <tr>
+          <td>Meteor/bolide infrasound</td>
+          <td>Infrasound below 20 Hz; meteoroid event frequencies often in sub-audible band (example ranges 0.2-3 Hz and lower).</td>
+          <td>Represent drag/swipe with low sweeps via modulation, not direct pitch playback.</td>
+          <td>A/B</td>
+          <td>[S7], [S8], [S9]</td>
+        </tr>
+        <tr>
+          <td>Solar flare quasi-periodic pulsations</td>
+          <td>Characteristic periods from fractions of a second to several minutes.</td>
+          <td>Error/warning bursts should be noisy, short, and non-tonal with optional pulse clustering.</td>
+          <td>A</td>
+          <td>[S10]</td>
+        </tr>
+        <tr>
+          <td>Binary black hole gravitational wave chirp</td>
+          <td>Frequency sweep from 35 to 250 Hz, followed by ringdown profile.</td>
+          <td>Milestone match reveal uses chirp + ringdown macro envelope.</td>
+          <td>A</td>
+          <td>[S11]</td>
+        </tr>
+        <tr>
+          <td>Supernova remnant sonification practice</td>
+          <td>Data mapped radially from remnant center; intensity controls volume across element channels.</td>
+          <td>Use burst + outward-decay ring model for completion and release moments.</td>
+          <td>C</td>
+          <td>[S12], [S13]</td>
+        </tr>
+        <tr>
+          <td>NASA sonification method policy</td>
+          <td>Astronomy sonifications are mappings of data, not literal "recorded space sounds".</td>
+          <td>All Connexa cues include explicit transform note from source signal to UX sound.</td>
+          <td>A</td>
+          <td>[S14]</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section" id="s02">
+    <div class="tag"><span class="num">02</span>Physics-to-Audio Translation Method</div>
+    <h2>From astronomical measurements to usable <em>UI sound</em></h2>
+    <p class="lead">
+      Many astrophysical signals are sub-audible or ultra-slow. v2 uses deterministic transforms so every primitive remains physically motivated and reproducible.
+    </p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Frequency Translation</h3>
+        <pre><code>// Source to audible band transform
+// f_src in Hz, output constrained to UI-safe region
+f_aud = clamp(f_src * kf, 80, 3200)
+
+// choose kf so signature shape is preserved
+kf = 2^round(log2(target_center / f_src))</code></pre>
+      </div>
+      <div class="card">
+        <h3>Time Compression</h3>
+        <pre><code>// Astrophysical timescales -> interaction timescales
+t_aud = clamp(t_src / kt, tier_min, tier_max)
+
+// tier windows:
+// micro 70-120ms, fast 180-260ms, mid 320-420ms
+// slow 520-760ms, scene 850-1200ms</code></pre>
+      </div>
+      <div class="card">
+        <h3>Loudness Derivation</h3>
+        <pre><code>// E_norm in [0..1] from interaction significance
+gain = gain_floor + (gain_ceiling - gain_floor) * E_norm
+
+// frequent interactions use stricter ceiling
+// rare milestones can use higher ceiling with longer decay</code></pre>
+      </div>
+      <div class="card">
+        <h3>Sub-audible Process Rendering</h3>
+        <pre><code>// For infrasound (meteor-like) processes
+// do not fake low pitch directly; render via modulation
+carrier = 140..220Hz
+lfoRate = clamp(f_src * km, 0.3, 10)
+output = FM(carrier, lfoRate) + filtered_noise_tail</code></pre>
+      </div>
+    </div>
+    <p class="note">
+      Rule: every primitive definition includes a "Transform Note" field documenting source measurement, transform constants, and why the result remains faithful to process character.
+    </p>
+  </section>
+
+  <section class="section" id="s03">
+    <div class="tag"><span class="num">03</span>Connexa v2 Primitive Taxonomy</div>
+    <h2>Eight astrophysical primitives with synthesis <em>graphs</em></h2>
+    <p class="lead">This taxonomy supersedes v1 naming in blueprint space. Runtime migration is handled via compatibility aliases (see Section 11).</p>
+    <div class="primitive-grid">
+      <article class="primitive">
+        <h4>stellar_fusion_hum</h4>
+        <div class="meta">Process: stellar interior oscillation | Tier: ambient</div>
+        <p>Dual sine bed (detuned by 1.5-2.5 Hz) + slow AM (0.03-0.08 Hz) + high-pass-cleaned low noise. Target gain ceiling 0.03.</p>
+      </article>
+      <article class="primitive">
+        <h4>helioseismic_tap</h4>
+        <div class="meta">Process: p-mode impulse analog | Tier: micro/fast</div>
+        <p>Triangle transient with micro pitch settle and fast 80-120 ms decay. Select/deselect variants differ by 2-3 semitones.</p>
+      </article>
+      <article class="primitive">
+        <h4>magnetosphere_whistler</h4>
+        <div class="meta">Process: plasma whistler / rising tone | Tier: fast/mid</div>
+        <p>Sine/triangle gliss with bandpass contour. Forward uses up-gliss, back uses down-gliss. Duration 200-380 ms.</p>
+      </article>
+      <article class="primitive">
+        <h4>meteor_infrasweep</h4>
+        <div class="meta">Process: bolide infrasound sweep | Tier: micro/mid</div>
+        <p>Low FM carrier plus filtered broadband tail. Direction parameter controls sweep slope and decay asymmetry.</p>
+      </article>
+      <article class="primitive">
+        <h4>pulsar_beacon</h4>
+        <div class="meta">Process: rotational pulse train | Tier: fast/slow</div>
+        <p>Gated pulse train at strict intervals (e.g. 70/140/280 ms spacing variants), harmonics kept low to avoid harshness.</p>
+      </article>
+      <article class="primitive">
+        <h4>solar_flare_rattle</h4>
+        <div class="meta">Process: flare/QPP turbulence | Tier: micro/fast</div>
+        <p>Short filtered noise burst (band-limited), optional two-pulse cluster for warning severity. No melodic pitch center.</p>
+      </article>
+      <article class="primitive">
+        <h4>supernova_release</h4>
+        <div class="meta">Process: shock release + expansion tail | Tier: slow/scene</div>
+        <p>Fast attack harmonic burst into decaying ring with reverb-tail control. Used for step completion and high-value success.</p>
+      </article>
+      <article class="primitive">
+        <h4>gravity_chirp</h4>
+        <div class="meta">Process: inspiral chirp + ringdown | Tier: scene</div>
+        <p>Exponential frequency sweep (35-like low anchor to 250-like top feel in UI-safe octave) plus short ringdown node.</p>
+      </article>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Primitive</th>
+          <th>Default Gain</th>
+          <th>Default Reverb</th>
+          <th>Typical Duration</th>
+          <th>Primary UX Use</th>
+          <th>Evidence Links</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>stellar_fusion_hum</td><td>0.02-0.03</td><td>0.00-0.10</td><td>Continuous</td><td>Ambient presence</td><td>[S1], [S2]</td></tr>
+        <tr><td>helioseismic_tap</td><td>0.06-0.16</td><td>0.00-0.12</td><td>70-120 ms</td><td>Taps/selects</td><td>[S1], [S2]</td></tr>
+        <tr><td>magnetosphere_whistler</td><td>0.18-0.34</td><td>0.15-0.40</td><td>180-420 ms</td><td>Navigation/panels</td><td>[S3], [S4]</td></tr>
+        <tr><td>meteor_infrasweep</td><td>0.08-0.22</td><td>0.00-0.18</td><td>90-350 ms</td><td>Drag/swipe motion</td><td>[S7], [S8], [S9]</td></tr>
+        <tr><td>pulsar_beacon</td><td>0.14-0.32</td><td>0.08-0.25</td><td>180-760 ms</td><td>Async confirms</td><td>[S5], [S6]</td></tr>
+        <tr><td>solar_flare_rattle</td><td>0.06-0.18</td><td>0.00</td><td>80-230 ms</td><td>Error/warn/destruct</td><td>[S10]</td></tr>
+        <tr><td>supernova_release</td><td>0.42-0.82</td><td>0.45-1.20</td><td>520-1200 ms</td><td>Milestone success</td><td>[S12], [S13]</td></tr>
+        <tr><td>gravity_chirp</td><td>0.64-0.86</td><td>0.65-1.25</td><td>850-1200 ms</td><td>Mutual match moment</td><td>[S11]</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section" id="s04">
+    <div class="tag"><span class="num">04</span>Global Sound Rules</div>
+    <h2>Silence policy, safety rails, and anti-spam <em>constraints</em></h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Silent-by-Design Interactions</h3>
+        <ul>
+          <li>Scroll and inertial pan</li>
+          <li>Per-keystroke typing</li>
+          <li>Skeleton/loading shimmer</li>
+          <li>Auto-focus triggered by code</li>
+          <li>Typing indicators in chat</li>
+          <li>Passive progress bar movement</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Accessibility and User Control</h3>
+        <ul>
+          <li>Global mute persisted in <code>cx-sfx-muted</code></li>
+          <li>200 ms master gain ramp on mute/unmute</li>
+          <li>No critical state communicated by sound only</li>
+          <li>Reduce-motion friendly timing fallback</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Debounce / Gating</h3>
+        <ul>
+          <li><code>helioseismic_tap</code>: 80 ms</li>
+          <li><code>magnetosphere_whistler</code>: 300 ms</li>
+          <li><code>solar_flare_rattle</code>: 500 ms</li>
+          <li><code>supernova_release</code>: 800 ms</li>
+          <li><code>gravity_chirp</code>: one-shot per match/thread id</li>
+          <li>ambient singleton only</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Tier Policy (Locked)</h3>
+        <ul>
+          <li>micro: 70-120 ms</li>
+          <li>fast: 180-260 ms</li>
+          <li>mid: 320-420 ms</li>
+          <li>slow: 520-760 ms</li>
+          <li>scene: 850-1200 ms</li>
+          <li>ambient: continuous with strict gain ceiling</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="s05">
+    <div class="tag"><span class="num">05</span>Interaction-Class Mapping</div>
+    <h2>Baseline class-to-primitive <em>matrix</em></h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Interaction Class</th>
+          <th>Primary Primitive</th>
+          <th>Fallback Primitive</th>
+          <th>Default Params</th>
+          <th>Intent</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>tap_select</td><td>helioseismic_tap</td><td>-</td><td>freq +2 semitones, gain 0.12</td><td>Affirm selection</td></tr>
+        <tr><td>tap_deselect</td><td>helioseismic_tap</td><td>-</td><td>freq -2 semitones, gain 0.10</td><td>Reversal/removal</td></tr>
+        <tr><td>nav_forward</td><td>magnetosphere_whistler</td><td>helioseismic_tap</td><td>direction forward, gain 0.28</td><td>Move deeper</td></tr>
+        <tr><td>nav_back</td><td>magnetosphere_whistler</td><td>helioseismic_tap</td><td>direction backward, gain 0.24</td><td>Move outward</td></tr>
+        <tr><td>drag_motion</td><td>meteor_infrasweep</td><td>helioseismic_tap</td><td>sweep short, gain 0.10-0.16</td><td>Physical movement cue</td></tr>
+        <tr><td>async_success</td><td>pulsar_beacon</td><td>supernova_release</td><td>single or double pulse</td><td>Confirmed server state</td></tr>
+        <tr><td>error_warning</td><td>solar_flare_rattle</td><td>meteor_infrasweep</td><td>short noisy burst</td><td>Friction/caution</td></tr>
+        <tr><td>milestone_major</td><td>supernova_release</td><td>gravity_chirp</td><td>long release tail</td><td>Step completion / entry</td></tr>
+        <tr><td>mutual_match</td><td>gravity_chirp</td><td>supernova_release</td><td>full chirp + ringdown</td><td>Highest emotional event</td></tr>
+        <tr><td>ambient_presence</td><td>stellar_fusion_hum</td><td>-</td><td>gain 0.02-0.03</td><td>Contextual atmosphere</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section" id="s06">
+    <div class="tag"><span class="num">06</span>Screen Override Map (Current Screens)</div>
+    <h2>Current route-specific mapping and <em>exceptions</em></h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Route</th>
+          <th>Trigger Event</th>
+          <th>Primitive(s)</th>
+          <th>Tier</th>
+          <th>Implementation Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>/</td>
+          <td>Landing mount/unmount</td>
+          <td>stellar_fusion_hum start/stop</td>
+          <td>ambient</td>
+          <td>Fade in 2s, fade out 800ms. Singleton node.</td>
+        </tr>
+        <tr>
+          <td>/</td>
+          <td>Enter Connexa CTA</td>
+          <td>magnetosphere_whistler (forward)</td>
+          <td>mid</td>
+          <td>Route transition cue; keep below 0.32 gain.</td>
+        </tr>
+        <tr>
+          <td>/login</td>
+          <td>Tab toggle register/login</td>
+          <td>helioseismic_tap (pitched variants)</td>
+          <td>fast</td>
+          <td>Distinct pitch identities preserved.</td>
+        </tr>
+        <tr>
+          <td>/login</td>
+          <td>OTP send pressed</td>
+          <td>pulsar_beacon (single short)</td>
+          <td>slow</td>
+          <td>Fire on request dispatch, not on resolve.</td>
+        </tr>
+        <tr>
+          <td>/login</td>
+          <td>OTP verified success</td>
+          <td>supernova_release + low magnetosphere_whistler</td>
+          <td>slow</td>
+          <td>Paired confirm + forward motion.</td>
+        </tr>
+        <tr>
+          <td>/login</td>
+          <td>Wrong OTP/form shake</td>
+          <td>solar_flare_rattle</td>
+          <td>micro</td>
+          <td>Align with shake frame 0.</td>
+        </tr>
+        <tr>
+          <td>/onboarding/photos</td>
+          <td>Photo upload success</td>
+          <td>supernova_release</td>
+          <td>scene</td>
+          <td>Primary onboarding centerpiece.</td>
+        </tr>
+        <tr>
+          <td>/onboarding/photos</td>
+          <td>Drag reorder</td>
+          <td>meteor_infrasweep + helioseismic_tap settle</td>
+          <td>micro</td>
+          <td>Start cue + drop cue pair.</td>
+        </tr>
+        <tr>
+          <td>/onboarding/photos</td>
+          <td>Remove photo</td>
+          <td>solar_flare_rattle (low gain)</td>
+          <td>micro</td>
+          <td>Quick acknowledgment, no punitive volume.</td>
+        </tr>
+        <tr>
+          <td>/onboarding/prompts</td>
+          <td>Prompt sheet/card open</td>
+          <td>magnetosphere_whistler (low)</td>
+          <td>mid</td>
+          <td>Single cue on expand only.</td>
+        </tr>
+        <tr>
+          <td>/onboarding/prompts</td>
+          <td>First-intent typing</td>
+          <td>helioseismic_tap (low)</td>
+          <td>micro</td>
+          <td>Only first input, not per key.</td>
+        </tr>
+        <tr>
+          <td>/onboarding/prompts</td>
+          <td>Continue after completion</td>
+          <td>supernova_release</td>
+          <td>slow</td>
+          <td>Same completion language as other steps.</td>
+        </tr>
+        <tr>
+          <td>/onboarding/curriculars</td>
+          <td>Nebula tab switch</td>
+          <td>helioseismic_tap with pitch map</td>
+          <td>fast</td>
+          <td>Technical/Arts/Frequency/Social pitch identity.</td>
+        </tr>
+        <tr>
+          <td>/onboarding/curriculars</td>
+          <td>Field select</td>
+          <td>helioseismic_tap + magnetosphere_whistler</td>
+          <td>mid</td>
+          <td>Paired cue indicates higher semantic weight.</td>
+        </tr>
+        <tr>
+          <td>/onboarding/curriculars</td>
+          <td>Orbit reveal animation</td>
+          <td>solar_flare_rattle intro + gravity_chirp body</td>
+          <td>scene</td>
+          <td>Single scene cue; lock to animation timeline.</td>
+        </tr>
+        <tr>
+          <td>/onboarding/campus</td>
+          <td>Hostel/department selection</td>
+          <td>helioseismic_tap</td>
+          <td>fast</td>
+          <td>Select/deselect pitch duality.</td>
+        </tr>
+        <tr>
+          <td>/onboarding/campus</td>
+          <td>Zone change</td>
+          <td>meteor_infrasweep (short)</td>
+          <td>fast</td>
+          <td>Directional sweep by zone move orientation.</td>
+        </tr>
+        <tr>
+          <td>/onboarding/campus</td>
+          <td>Final Enter Connexa</td>
+          <td>supernova_release (full scene)</td>
+          <td>scene</td>
+          <td>One-time onboarding finale.</td>
+        </tr>
+        <tr>
+          <td>/onboarding/details</td>
+          <td>Redirect plumbing</td>
+          <td>none (silent)</td>
+          <td>-</td>
+          <td>No sound on automatic routing.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section" id="s07">
+    <div class="tag"><span class="num">07</span>Future Routes Map</div>
+    <h2>Future route plan: discover, matches, chat, settings, profile, pulse, contact</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Route</th>
+          <th>Event</th>
+          <th>Primitive</th>
+          <th>Tier</th>
+          <th>Guardrail</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>/discover</td><td>Like/skip card</td><td>helioseismic_tap high/low</td><td>fast</td><td>No sound for passive scroll.</td></tr>
+        <tr><td>/discover</td><td>Filter panel open</td><td>magnetosphere_whistler</td><td>mid</td><td>Single fire per open action.</td></tr>
+        <tr><td>/discover</td><td>Pool switch</td><td>pulsar_beacon variant</td><td>fast</td><td>Pitch ID per pool.</td></tr>
+        <tr><td>/matches</td><td>Mutual match reveal</td><td>gravity_chirp full</td><td>scene</td><td>Once per match id.</td></tr>
+        <tr><td>/matches</td><td>Constellation draw</td><td>pulsar_beacon low cadence</td><td>mid</td><td>Layer under visual line animation.</td></tr>
+        <tr><td>/chat</td><td>Inbox open</td><td>magnetosphere_whistler low</td><td>fast</td><td>Suppress on background refresh.</td></tr>
+        <tr><td>/chat</td><td>Unread pulse indicator</td><td>pulsar_beacon micro</td><td>micro</td><td>Minimum 8s spacing.</td></tr>
+        <tr><td>/chat/[matchId]</td><td>Message sent</td><td>helioseismic_tap soft</td><td>micro</td><td>No double fire on optimistic updates.</td></tr>
+        <tr><td>/chat/[matchId]</td><td>Message received</td><td>pulsar_beacon soft</td><td>fast</td><td>Do not play for historical hydration.</td></tr>
+        <tr><td>/chat/[matchId]</td><td>First message in thread</td><td>gravity_chirp lite</td><td>slow</td><td>One-shot per thread id.</td></tr>
+        <tr><td>/settings</td><td>Toggles on/off</td><td>helioseismic_tap dual pitch</td><td>fast</td><td>No sound if toggle is disabled.</td></tr>
+        <tr><td>/settings</td><td>Mute toggle</td><td>helioseismic_tap pre/post</td><td>fast</td><td>Use ramp-safe sequencing.</td></tr>
+        <tr><td>/my-profile</td><td>Section expand</td><td>magnetosphere_whistler low</td><td>mid</td><td>Only on transition closed->open.</td></tr>
+        <tr><td>/my-profile</td><td>Photo expand</td><td>supernova_release micro</td><td>slow</td><td>Keep under 0.22 gain.</td></tr>
+        <tr><td>/profile/[id]</td><td>Profile reveal interactions</td><td>same as /my-profile</td><td>mid/slow</td><td>Mirror behavior for consistency.</td></tr>
+        <tr><td>/pulse</td><td>Inbox pulse updates</td><td>pulsar_beacon constrained</td><td>fast</td><td>Server-confirmed events only.</td></tr>
+        <tr><td>/pulse</td><td>Detail open</td><td>magnetosphere_whistler low</td><td>mid</td><td>No sound on scroll-to-focus.</td></tr>
+        <tr><td>/contact</td><td>Submit/confirm</td><td>pulsar_beacon soft</td><td>slow</td><td>Play on successful response.</td></tr>
+        <tr><td>/contact</td><td>Validation warning</td><td>solar_flare_rattle</td><td>micro</td><td>500 ms debounce.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section" id="s08">
+    <div class="tag"><span class="num">08</span>Future Update: Tea</div>
+    <span class="future-label">Future Update - Tea Section</span>
+    <h2>Dedicated Tea audio mapping (explicitly separate)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Route</th>
+          <th>Tea Event</th>
+          <th>Primitive</th>
+          <th>Tier</th>
+          <th>Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>/tea</td><td>Reaction taps (star/eclipse/know)</td><td>helioseismic_tap variants</td><td>micro</td><td>Tone-family mapping per reaction type.</td></tr>
+        <tr><td>/tea</td><td>Compose open/close</td><td>magnetosphere_whistler</td><td>mid</td><td>Forward for open, reverse for close.</td></tr>
+        <tr><td>/tea</td><td>Post publish success</td><td>pulsar_beacon</td><td>slow</td><td>Single confirm pulse.</td></tr>
+        <tr><td>/tea</td><td>Moderation/report action</td><td>solar_flare_rattle</td><td>fast</td><td>Intentional friction.</td></tr>
+        <tr><td>/tea</td><td>Trending threshold crossed</td><td>supernova_release micro</td><td>slow</td><td>Low gain; prevent hype overload.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section" id="s09">
+    <div class="tag"><span class="num">09</span>Engineering Architecture</div>
+    <h2>Runtime architecture, routing strategy, and one-shot control</h2>
+    <pre><code>RootLayout
+  -> SFXProvider (singleton AudioContext + master gain + convolver + ambient node)
+      -> useSFX()
+          -> playPrimitive(primitive, options)
+          -> playClass(interactionClass, context)
+          -> playRouteEvent(route, event, context)
+
+Internal modules:
+  1) Primitive Synth Library
+     - 8 oscillator/noise synthesis graphs
+     - transform helpers (freq/time/gain)
+  2) Rule Engine
+     - debounce registry
+     - one-shot registry (match/thread scoped)
+     - silent-policy guard
+  3) Route Override Resolver
+     - baseline class mapping
+     - route-specific override map
+  4) Compatibility Layer
+     - alias old semantic calls to v2 primitives
+     - emit deprecation warnings in dev</code></pre>
+    <p class="note">No external media files are loaded. All sound is generated procedurally at runtime.</p>
+  </section>
+
+  <section class="section" id="s10">
+    <div class="tag"><span class="num">10</span>File-by-File Integration Plan</div>
+    <h2>Where implementation changes go</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>File</th>
+          <th>Change Type</th>
+          <th>Implementation Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>src/lib/sfx/SFXContext.ts</td>
+          <td>Type/API upgrade</td>
+          <td>Replace primitive union with <code>AstroPrimitive</code>; add <code>SFXTier</code>, <code>AstroPlayOptions</code>, and route event typing.</td>
+        </tr>
+        <tr>
+          <td>src/lib/sfx/SFXProvider.tsx</td>
+          <td>Synth engine rewrite</td>
+          <td>Implement 8 primitive graphs, shared transform helpers, updated debounce and one-shot registries.</td>
+        </tr>
+        <tr>
+          <td>src/lib/sfx/useSFX.ts</td>
+          <td>Hook API migration</td>
+          <td>Add class-based methods (<code>playClass</code>) + route event helpers. Keep temporary legacy wrappers.</td>
+        </tr>
+        <tr>
+          <td>src/lib/sfx/index.ts</td>
+          <td>Export update</td>
+          <td>Re-export new types and helper contracts.</td>
+        </tr>
+        <tr>
+          <td>src/lib/sfx/MuteButton.tsx</td>
+          <td>Behavior-preserving update</td>
+          <td>Maintain pre/post mute tap sequencing using <code>helioseismic_tap</code> variants.</td>
+        </tr>
+        <tr>
+          <td>src/app/layout.tsx</td>
+          <td>No structural change</td>
+          <td>Retain provider placement; optional reduced-motion/sound preference handshake.</td>
+        </tr>
+        <tr>
+          <td>src/app/**/page.tsx</td>
+          <td>Route wiring</td>
+          <td>Apply baseline class mapping and route overrides from Sections 06-08.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section" id="s11">
+    <div class="tag"><span class="num">11</span>TypeScript Contracts + Reference Code</div>
+    <h2>Public interfaces and migration aliases</h2>
+    <pre><code>export type AstroPrimitive =
+  | 'stellar_fusion_hum'
+  | 'helioseismic_tap'
+  | 'magnetosphere_whistler'
+  | 'meteor_infrasweep'
+  | 'pulsar_beacon'
+  | 'solar_flare_rattle'
+  | 'supernova_release'
+  | 'gravity_chirp'
+
+export type SFXTier =
+  | 'micro'
+  | 'fast'
+  | 'mid'
+  | 'slow'
+  | 'scene'
+  | 'ambient'
+
+export interface AstroPlayOptions {
+  gain?: number
+  freq?: number
+  reverb?: number
+  delayMs?: number
+  direction?: 'forward' | 'backward'
+  variation?: 'select' | 'deselect' | 'success' | 'warning'
+}
+
+export interface AstroSourceCitation {
+  primitive: AstroPrimitive
+  sourceTitle: string
+  sourceUrl: string
+  extractedSignal: string
+  transformNote: string
+}
+
+export type InteractionClass =
+  | 'tap_select'
+  | 'tap_deselect'
+  | 'nav_forward'
+  | 'nav_back'
+  | 'drag_motion'
+  | 'async_success'
+  | 'error_warning'
+  | 'milestone_major'
+  | 'mutual_match'
+  | 'ambient_presence'</code></pre>
+
+    <pre><code>// Compatibility alias layer (temporary)
+// This keeps v1 call sites running while migration proceeds.
+const legacyAlias: Record&lt;string, AstroPrimitive&gt; = {
+  starTone: 'supernova_release',
+  corridorTone: 'magnetosphere_whistler',
+  glassTap: 'helioseismic_tap',
+  matchPulse: 'gravity_chirp',
+  errorShake: 'solar_flare_rattle',
+  starShimmer: 'stellar_fusion_hum',
+}
+
+function playLegacy(legacy: keyof typeof legacyAlias, opts?: AstroPlayOptions) {
+  const mapped = legacyAlias[legacy]
+  playPrimitive(mapped, opts)
+}</code></pre>
+
+    <pre><code>// Route override resolver skeleton
+function resolveRoutePrimitive(
+  route: string,
+  event: string,
+  fallbackClass: InteractionClass
+): { primitive: AstroPrimitive; opts?: AstroPlayOptions } {
+  const routeKey = `${route}:${event}`
+  if (routeOverrides[routeKey]) return routeOverrides[routeKey]
+  return classMap[fallbackClass]
+}</code></pre>
+  </section>
+
+  <section class="section" id="s12">
+    <div class="tag"><span class="num">12</span>QA and Test Matrix</div>
+    <h2>Validation scenarios and acceptance criteria</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Test</th>
+          <th>Method</th>
+          <th>Pass Criteria</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Primitive synthesis compile/runtime</td><td>Unit + browser integration</td><td>All 8 primitives play with no throw in supported browsers.</td></tr>
+        <tr><td>Mute lifecycle</td><td>E2E manual + automated checks</td><td>Persistent state restored, 200 ms ramp, no click artifact.</td></tr>
+        <tr><td>Debounce correctness</td><td>Rapid interaction replay</td><td>No audio spam outside defined debounce limits.</td></tr>
+        <tr><td>Silence contract</td><td>Scroll/typing/autofocus scripts</td><td>No sound from silent-by-design interactions.</td></tr>
+        <tr><td>One-shot gating</td><td>Match/thread event replay</td><td><code>gravity_chirp</code> plays once per scoped id.</td></tr>
+        <tr><td>Route coverage</td><td>Checklist by route/event table</td><td>Each listed route has mapped or explicit silent behavior.</td></tr>
+        <tr><td>Performance</td><td>CPU/memory sampling in idle + interaction bursts</td><td>No persistent audio-node leaks, ambient remains lightweight.</td></tr>
+        <tr><td>Accessibility</td><td>Manual testing with mute + reduced motion</td><td>Sound never blocks core flows; visual alternatives always present.</td></tr>
+        <tr><td>Compatibility aliases</td><td>Regression run on existing pages</td><td>Legacy method names still route to valid v2 output.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section" id="s13">
+    <div class="tag"><span class="num">13</span>Rollout Plan and Regression Guards</div>
+    <h2>Phased shipping strategy with rollback safety</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Phase A: Infrastructure</h3>
+        <p>Implement new primitive engine + compatibility aliases. Zero route behavior change except internal plumbing.</p>
+      </div>
+      <div class="card">
+        <h3>Phase B: Existing Live Routes</h3>
+        <p>Migrate landing/login/onboarding to v2 mapping. Keep old call sites as wrappers until complete parity is verified.</p>
+      </div>
+      <div class="card">
+        <h3>Phase C: App Core Routes</h3>
+        <p>Wire discover/matches/chat/settings/profile/pulse/contact with one-shot guards and analytics hooks.</p>
+      </div>
+      <div class="card">
+        <h3>Phase D: Tea Future Update</h3>
+        <p>Implement Tea mapping separately after Phase C stabilization; track fatigue metrics for high-frequency reactions.</p>
+      </div>
+    </div>
+    <p class="note">
+      Regression guardrails: feature flag for v2 audio engine, runtime fallback to v1 aliases on provider error, and route-level opt-out switch for incident isolation.
+    </p>
+  </section>
+
+  <section class="section" id="refs">
+    <div class="tag"><span class="num">R</span>References</div>
+    <h2>Primary links and citation index</h2>
+    <div class="refs">
+      <h4>Source Index</h4>
+      <ol>
+        <li id="s1">[S1] NASA Marshall Helioseismology: 5-minute oscillations and p-modes. <a href="https://solarscience.msfc.nasa.gov/Helioseismology.shtml">https://solarscience.msfc.nasa.gov/Helioseismology.shtml</a></li>
+        <li id="s2">[S2] National Solar Observatory Helioseismology: ~3 mHz (five-minute) modes. <a href="https://nso.edu/research/helioseismology/">https://nso.edu/research/helioseismology/</a></li>
+        <li id="s3">[S3] NASA Science: The Sounds of Interstellar Space (Voyager plasma wave tones). <a href="https://science.nasa.gov/science-research/planetary-science/01nov_ismsounds/">https://science.nasa.gov/science-research/planetary-science/01nov_ismsounds/</a></li>
+        <li id="s4">[S4] NASA Voyager Instruments: Plasma Wave Subsystem range 10 Hz to 56 kHz. <a href="https://science.nasa.gov/mission/voyager/instruments">https://science.nasa.gov/mission/voyager/instruments</a></li>
+        <li id="s5">[S5] ATNF Pulsars introduction: periods from milliseconds to seconds. <a href="https://www.atnf.csiro.au/resources/education/pulsars/">https://www.atnf.csiro.au/resources/education/pulsars/</a></li>
+        <li id="s6">[S6] Jodrell Bank Pulsar Sounds: example millisecond pulsar period and rotation rates. <a href="https://www.jb.man.ac.uk/pulsar/Education/Sounds/">https://www.jb.man.ac.uk/pulsar/Education/Sounds/</a></li>
+        <li id="s7">[S7] CTBTO Infrasound monitoring basics (sub-audible low frequency domain). <a href="https://www.ctbto.org/our-work/monitoring-technologies/infrasound-monitoring">https://www.ctbto.org/our-work/monitoring-technologies/infrasound-monitoring</a></li>
+        <li id="s8">[S8] CTBTO Russian fireball release: meteor infrasound less than 10 Hz. <a href="https://www.ctbto.org/resources/for-the-media/press-releases/russian-fireball-largest-ever-detected-ctbtos-infrasound">https://www.ctbto.org/resources/for-the-media/press-releases/russian-fireball-largest-ever-detected-ctbtos-infrasound</a></li>
+        <li id="s9">[S9] Surveys in Geophysics review: meteoroid infrasound ranges including 0.2-3 Hz and lower examples. <a href="https://link.springer.com/article/10.1007/s10712-022-09713-4">https://link.springer.com/article/10.1007/s10712-022-09713-4</a></li>
+        <li id="s10">[S10] Space Science Reviews (open): solar flare QPPs from fractions of a second to minutes. <a href="https://link.springer.com/article/10.1007/s11214-018-0478-5">https://link.springer.com/article/10.1007/s11214-018-0478-5</a></li>
+        <li id="s11">[S11] LIGO GW150914 publication page: chirp sweep 35 to 250 Hz with ringdown. <a href="https://dcc.ligo.org/P150914/public">https://dcc.ligo.org/P150914/public</a></li>
+        <li id="s12">[S12] Chandra Universe of Sound (Cassiopeia A) mapping of supernova element distribution and intensity-volume relation. <a href="https://chandra.si.edu/sound/casa.html">https://chandra.si.edu/sound/casa.html</a></li>
+        <li id="s13">[S13] NASA Open Science sonification context (Universe of Sound program). <a href="https://science.nasa.gov/open-science/astronomy-data-sonification/">https://science.nasa.gov/open-science/astronomy-data-sonification/</a></li>
+        <li id="s14">[S14] NASA Webb Sonifications: data mappings are not literal recorded sounds in space. <a href="https://science.nasa.gov/mission/webb/sonifications/">https://science.nasa.gov/mission/webb/sonifications/</a></li>
+      </ol>
+      <p class="small">
+        Note: Several referenced processes are physically measured but not naturally audible to human hearing. v2 intentionally documents deterministic transform rules for reproducible, non-arbitrary UI sonification.
+      </p>
+    </div>
+  </section>
+
+  <div class="footer">
+    Connexa Sound/SFX Astronomy v2 Blueprint<br />
+    Version: 1.0 | Date: 2026-02-26 | Scope: Standalone blueprint (no destructive changes to existing v1 blueprint).
+  </div>
+</div>
+</body>
+</html>

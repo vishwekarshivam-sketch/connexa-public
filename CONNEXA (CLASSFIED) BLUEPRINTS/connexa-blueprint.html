@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexa — Product Blueprint</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --void:         #09080c;
+  --base:         #0d0c11;
+  --lift:         #121118;
+  --raised:       #171622;
+  --float:        #1d1c2a;
+  --wall:         #13110f;
+  --plaster:      #1a1714;
+  --amber-deep:   #1e1810;
+  --star-gold:    #e8c96a;
+  --star-mid:     #c9a84c;
+  --star-dim:     #8a7040;
+  --filament:     #e09030;
+  --ember:        #c06820;
+  --t1:           #f4f0e8;
+  --t2:           #c8c0b0;
+  --t3:           #7a7268;
+  --t4:           #4a4540;
+  --glass-bg:           rgba(255,255,255,0.055);
+  --glass-bg-hover:     rgba(255,255,255,0.085);
+  --glass-border:       rgba(255,255,255,0.10);
+  --glass-border-hover: rgba(255,255,255,0.18);
+  --glass-shine:        rgba(255,255,255,0.07);
+  --glass-shadow:       0 8px 32px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.3);
+  --glass-shadow-sm:    0 4px 16px rgba(0,0,0,0.35), 0 1px 4px rgba(0,0,0,0.25);
+  --gold-glass-bg:      rgba(232,201,106,0.12);
+  --gold-glass-border:  rgba(232,201,106,0.25);
+  --gold-glass-shine:   rgba(255,240,180,0.10);
+  --gold-glow:          0 0 24px rgba(232,185,80,0.18), 0 4px 16px rgba(0,0,0,0.4);
+  --accent-a: #e8c96a;
+  --accent-b: #a89fd4;
+  --accent-c: #7ab8c8;
+  --accent-d: #c87878;
+  --accent-e: #8ab87a;
+  --r1: 6px; --r2: 12px; --r3: 16px; --r4: 20px; --r5: 26px; --r6: 100px;
+  --ease-out:    cubic-bezier(0.16,1,0.3,1);
+  --ease-spring: cubic-bezier(0.34,1.4,0.64,1);
+  --ease-glass:  cubic-bezier(0.25,0.46,0.45,0.94);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  font-optical-sizing: auto;
+  background: var(--void);
+  color: var(--t1);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 5%,  rgba(168,159,212,0.06) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 60% at 85% 20%,  rgba(232,201,106,0.05) 0%, transparent 55%),
+    radial-gradient(ellipse 80% 40% at 50% 100%, rgba(192,104,32,0.07) 0%, transparent 50%),
+    radial-gradient(ellipse 100% 100% at 50% 50%,var(--base) 0%, var(--void) 100%);
+  pointer-events: none; z-index: 0;
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 0; opacity: 0.5; mix-blend-mode: overlay;
+}
+
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 1; }
+
+/* ══ HERO ══ */
+.hero {
+  padding: 80px 0 72px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  margin-bottom: 80px;
+}
+.hero-eye {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; letter-spacing: 0.35em; text-transform: uppercase;
+  color: var(--star-mid); margin-bottom: 22px;
+  display: flex; align-items: center; gap: 12px;
+}
+.hero-eye::before { content:''; display:inline-block; width:20px; height:1px; background:var(--star-gold); }
+h1.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(48px,7.5vw,94px);
+  font-weight: 300; line-height: 0.93; letter-spacing: -0.025em;
+  color: var(--t1); margin-bottom: 16px;
+}
+h1.hero-title em { font-style: italic; color: var(--star-gold); }
+.hero-sub {
+  font-size: 14px; font-weight: 300; color: var(--t2);
+  max-width: 600px; line-height: 1.85; margin-top: 18px; margin-bottom: 32px;
+}
+.hero-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.hero-chip {
+  font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.2em;
+  text-transform: uppercase; padding: 7px 14px;
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--t3); background: rgba(255,255,255,0.03); border-radius: var(--r1);
+}
+
+/* ══ SECTION ══ */
+.section { margin-bottom: 96px; }
+.sec-tag {
+  font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.3em;
+  text-transform: uppercase; color: var(--star-mid); margin-bottom: 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+.sec-tag .n { color: var(--t4); }
+.sec-tag::after { content:''; flex:1; max-width:60px; height:1px; background:rgba(255,255,255,0.06); }
+h2.sec-head {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(30px,4.5vw,54px); font-weight: 300;
+  line-height: 1.05; letter-spacing: -0.015em;
+  color: var(--t1); margin-bottom: 18px;
+}
+h2.sec-head em { font-style: italic; color: var(--star-gold); }
+.sec-lead {
+  font-size: 13.5px; font-weight: 300; color: var(--t2);
+  max-width: 680px; line-height: 1.9; margin-bottom: 44px;
+}
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, var(--star-dim) 0%, rgba(255,255,255,0.04) 50%, transparent 100%);
+  margin: 80px 0; opacity: 0.5;
+}
+
+/* ══ THESIS CARD — full-width emphasis ══ */
+.thesis-card {
+  background: var(--gold-glass-bg);
+  border: 1px solid var(--gold-glass-border);
+  border-left: 3px solid var(--star-mid);
+  border-radius: var(--r3);
+  padding: 28px 32px;
+  position: relative; overflow: hidden;
+  margin-bottom: 44px;
+}
+.thesis-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background: linear-gradient(90deg, transparent, var(--gold-glass-shine) 40%, rgba(255,240,180,0.18) 60%, transparent);
+}
+.thesis-card .thesis-label {
+  font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.3em;
+  text-transform: uppercase; color: var(--star-dim); margin-bottom: 12px;
+}
+.thesis-card blockquote {
+  font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300;
+  font-style: italic; color: var(--t1); line-height: 1.4; border:none; padding:0;
+}
+.thesis-card blockquote em { color: var(--star-gold); font-style: normal; }
+
+/* ══ REASON TABLE — two-col grid ══ */
+.reason-grid {
+  display: flex; flex-direction: column; gap: 2px; margin: 32px 0;
+}
+.reason-row {
+  display: grid; grid-template-columns: 220px 1fr;
+  gap: 1px; background: rgba(255,255,255,0.04);
+}
+.reason-cell {
+  background: var(--lift); padding: 22px 26px;
+}
+.reason-cell.head { background: var(--raised); }
+.reason-key {
+  font-family: 'DM Mono', monospace; font-size: 8.5px; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--star-dim); margin-bottom: 6px;
+}
+.reason-label {
+  font-family: 'Cormorant Garamond', serif; font-size: 17px; font-style: italic;
+  color: var(--t1);
+}
+.reason-body {
+  font-size: 13px; font-weight: 300; color: var(--t2); line-height: 1.85;
+}
+.reason-body strong { color: var(--t1); font-weight: 500; }
+.reason-header-cell {
+  background: rgba(255,255,255,0.025); padding: 12px 26px;
+  font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.28em;
+  text-transform: uppercase; color: var(--t4);
+}
+
+/* ══ INSIGHT CARD — standalone callout ══ */
+.insight {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-left: 3px solid var(--accent-b);
+  border-radius: var(--r2);
+  padding: 18px 22px; margin: 20px 0;
+  position: relative; overflow: hidden;
+}
+.insight::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background: linear-gradient(90deg,transparent,var(--glass-shine) 50%,transparent);
+}
+.insight-lbl {
+  font-family: 'DM Mono', monospace; font-size: 7.5px; letter-spacing: 0.28em;
+  text-transform: uppercase; color: var(--accent-b); margin-bottom: 7px;
+}
+.insight p {
+  font-size: 12.5px; font-weight: 300; color: var(--t2); line-height: 1.85;
+}
+.insight p strong { color: var(--t1); font-weight: 500; }
+.insight.gold  { border-left-color: var(--star-mid); }
+.insight.gold .insight-lbl { color: var(--star-mid); }
+.insight.rose  { border-left-color: var(--accent-d); }
+.insight.rose .insight-lbl { color: var(--accent-d); }
+.insight.aqua  { border-left-color: var(--accent-c); }
+.insight.aqua .insight-lbl { color: var(--accent-c); }
+.insight.sage  { border-left-color: var(--accent-e); }
+.insight.sage .insight-lbl { color: var(--accent-e); }
+
+/* ══ RULE TABLE — for quick-reference rules ══ */
+.rule-table {
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--r2); overflow: hidden; margin: 28px 0;
+}
+.rule-row {
+  display: grid; grid-template-columns: 180px 1fr 140px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background 120ms;
+}
+.rule-row:last-child { border-bottom: none; }
+.rule-row:hover { background: rgba(255,255,255,0.02); }
+.rule-row.header { background: rgba(255,255,255,0.025); }
+.rule-cell {
+  padding: 16px 20px;
+  font-size: 12.5px; font-weight: 300; color: var(--t2); line-height: 1.7;
+  border-right: 1px solid rgba(255,255,255,0.04);
+}
+.rule-cell:last-child { border-right: none; }
+.rule-cell.mono {
+  font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--t4);
+}
+.rule-cell.head {
+  font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.24em;
+  text-transform: uppercase; color: var(--star-dim);
+}
+.rule-cell strong { color: var(--t1); font-weight: 500; }
+.tag-pill {
+  display: inline-block; padding: 3px 10px; border-radius: var(--r6);
+  font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.14em;
+  text-transform: uppercase; background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08); color: var(--t4);
+  margin-right: 4px; margin-bottom: 4px; vertical-align: middle;
+}
+.tag-pill.gold { background: rgba(232,201,106,0.1); border-color: rgba(232,201,106,0.25); color: var(--star-mid); }
+.tag-pill.lav  { background: rgba(168,159,212,0.1); border-color: rgba(168,159,212,0.25); color: var(--accent-b); }
+.tag-pill.aqua { background: rgba(122,184,200,0.1); border-color: rgba(122,184,200,0.25); color: var(--accent-c); }
+.tag-pill.rose { background: rgba(200,120,120,0.1); border-color: rgba(200,120,120,0.25); color: var(--accent-d); }
+.tag-pill.sage { background: rgba(138,184,122,0.1); border-color: rgba(138,184,122,0.25); color: var(--accent-e); }
+.tag-pill.ember{ background: rgba(224,144,48,0.1);  border-color: rgba(224,144,48,0.25);  color: var(--filament); }
+
+/* ══ SCREEN FLOW ROW ══ */
+.flow-grid {
+  display: flex; flex-direction: column; gap: 2px; margin: 32px 0;
+}
+.flow-row {
+  display: grid; grid-template-columns: 160px 1fr 1fr 120px;
+  gap: 1px; background: rgba(255,255,255,0.04);
+}
+.flow-cell { background: var(--lift); padding: 20px 24px; }
+.flow-cell.accent { background: rgba(232,201,106,0.04); }
+.flow-screen {
+  font-family: 'Cormorant Garamond', serif; font-size: 16px; font-style: italic;
+  color: var(--t1); margin-bottom: 4px;
+}
+.flow-route {
+  font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.15em;
+  color: var(--t4); text-transform: uppercase;
+}
+.flow-lbl {
+  font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--star-dim); margin-bottom: 8px;
+}
+.flow-body { font-size: 12px; font-weight: 300; color: var(--t2); line-height: 1.75; }
+.flow-status {
+  font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--t4); text-align: right;
+  display: flex; flex-direction: column; gap: 4px; align-items: flex-end;
+}
+.status-dot {
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.status-dot::before {
+  content:''; width:5px; height:5px; border-radius:50%;
+  background: var(--accent-e); flex-shrink:0;
+}
+.status-dot.pending::before { background: var(--star-dim); }
+.status-dot.amber::before  { background: var(--filament); }
+
+/* ══ POOL MATRIX TABLE ══ */
+.pool-matrix {
+  display: grid; grid-template-columns: repeat(5,1fr);
+  gap: 2px; background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06); border-radius: var(--r2); overflow: hidden;
+  margin: 28px 0;
+}
+.pool-cell {
+  background: var(--lift); padding: 18px 16px;
+}
+.pool-cell.header { background: rgba(255,255,255,0.025); }
+.pool-cell-name {
+  font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.2em;
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.pool-cell-title {
+  font-family: 'Cormorant Garamond', serif; font-size: 15px; font-style: italic; color: var(--t1);
+  margin-bottom: 8px;
+}
+.pool-cell-body { font-size: 11px; font-weight: 300; color: var(--t3); line-height: 1.7; }
+
+/* ══ DATA ARCHITECTURE TABLE ══ */
+.data-table {
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--r2); overflow: hidden; margin: 32px 0;
+}
+.data-row {
+  display: grid; grid-template-columns: 160px 200px 1fr 120px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.data-row:last-child { border-bottom: none; }
+.data-row.header { background: rgba(255,255,255,0.025); }
+.data-row:not(.header):hover { background: rgba(255,255,255,0.02); }
+.data-cell {
+  padding: 16px 20px; border-right: 1px solid rgba(255,255,255,0.04);
+  font-size: 12px; font-weight: 300; color: var(--t2); line-height: 1.7;
+}
+.data-cell:last-child { border-right: none; }
+.data-cell.head {
+  font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--star-dim);
+}
+.data-cell.step-name {
+  font-family: 'Cormorant Garamond', serif; font-size: 15px; font-style: italic; color: var(--t1);
+}
+.data-cell.mono {
+  font-family: 'DM Mono', monospace; font-size: 9.5px; letter-spacing: 0.08em; color: var(--t4);
+}
+
+/* ══ FUTURE SCREEN CARD ══ */
+.future-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 28px 0; }
+.future-card {
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: var(--r4); padding: 24px 22px;
+  position: relative; overflow: hidden;
+  transition: background 220ms var(--ease-glass), border-color 220ms, transform 220ms var(--ease-spring);
+}
+.future-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background: linear-gradient(90deg,transparent,var(--glass-shine) 50%,transparent);
+}
+.future-card:hover { background: var(--glass-bg-hover); border-color: var(--glass-border-hover); transform:translateY(-2px); }
+.future-card-tag {
+  font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.26em;
+  text-transform: uppercase; color: var(--t4); margin-bottom: 10px;
+}
+.future-card-title {
+  font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300;
+  font-style: italic; color: var(--t1); margin-bottom: 10px;
+}
+.future-card-body {
+  font-size: 12px; font-weight: 300; color: var(--t3); line-height: 1.8;
+}
+.future-card-accent {
+  display: inline-block; margin-top: 12px;
+  font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* ══ PRINCIPLE BADGE ══ */
+.law-strip {
+  display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0;
+}
+.law-badge {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--r6); padding: 7px 14px;
+}
+.law-name {
+  font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--star-mid);
+}
+.law-desc {
+  font-size: 11px; color: var(--t4);
+}
+
+/* ══ SEQUENCE STEPS (animation timeline) ══ */
+.sequence {
+  display: flex; flex-direction: column; gap: 0;
+  border-left: 1px solid rgba(255,255,255,0.07); margin: 28px 0 28px 16px;
+}
+.seq-step {
+  display: flex; gap: 20px; padding: 18px 0 18px 24px; position: relative;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.seq-step:last-child { border-bottom: none; }
+.seq-step::before {
+  content:''; position:absolute; left:-5px; top:22px;
+  width:9px; height:9px; border-radius:50%;
+  background: var(--raised); border: 1.5px solid var(--star-dim);
+}
+.seq-step.highlight::before { background: var(--star-dim); border-color: var(--star-gold); box-shadow: 0 0 8px rgba(232,185,80,0.3); }
+.seq-time {
+  font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.1em;
+  color: var(--star-dim); flex-shrink: 0; width: 72px; margin-top: 2px;
+}
+.seq-content {}
+.seq-title { font-size: 13px; font-weight: 500; color: var(--t1); margin-bottom: 4px; }
+.seq-body { font-size: 12px; font-weight: 300; color: var(--t3); line-height: 1.75; }
+
+/* ══ SECTION ANIMATIONS ══ */
+@keyframes fade-up {
+  from { opacity:0; transform:translateY(14px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.section { animation: fade-up 0.5s var(--ease-out) both; }
+.section:nth-child(1)  { animation-delay: 0.04s; }
+.section:nth-child(2)  { animation-delay: 0.08s; }
+.section:nth-child(3)  { animation-delay: 0.12s; }
+.section:nth-child(4)  { animation-delay: 0.16s; }
+.section:nth-child(5)  { animation-delay: 0.20s; }
+.section:nth-child(6)  { animation-delay: 0.24s; }
+.section:nth-child(7)  { animation-delay: 0.28s; }
+.section:nth-child(8)  { animation-delay: 0.32s; }
+.section:nth-child(9)  { animation-delay: 0.36s; }
+.section:nth-child(10) { animation-delay: 0.40s; }
+.section:nth-child(11) { animation-delay: 0.44s; }
+
+/* ══ FOOTER ══ */
+.footer {
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 44px 0 64px; display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-top: 80px;
+}
+.footer-brand {
+  font-family: 'Cormorant Garamond', serif; font-size: 28px;
+  font-style: italic; color: var(--star-gold); letter-spacing: -0.01em;
+}
+.footer-tagline {
+  font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--t4); margin-top: 4px;
+}
+.footer-note {
+  font-family: 'DM Mono', monospace; font-size: 9px; color: var(--t4);
+  text-align: right; line-height: 2; letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:680px){
+  .reason-row { grid-template-columns: 1fr; }
+  .flow-row { grid-template-columns: 1fr; }
+  .pool-matrix { grid-template-columns: 1fr 1fr; }
+  .data-row { grid-template-columns: 1fr 1fr; }
+  .future-grid { grid-template-columns: 1fr; }
+  .rule-row { grid-template-columns: 1fr; }
+  h1.hero-title { font-size: 42px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+
+<!-- ══════════ HERO ══════════ -->
+<div class="hero">
+  <div class="hero-eye">Connexa · IIT Bombay · Product Blueprint v1.0</div>
+  <h1 class="hero-title">The <em>reasoning</em><br>behind it all.</h1>
+  <p class="hero-sub">
+    This is not a design spec. It is a reasoning record — why every screen exists the way it does, what psychological principle drives each decision, and what the product is trying to accomplish at each moment. Anyone reading this should be able to rebuild Connexa from scratch with the same intent.
+  </p>
+  <div class="hero-chips">
+    <div class="hero-chip">Core Thesis</div>
+    <div class="hero-chip">Design System Logic</div>
+    <div class="hero-chip">Onboarding Steps 1–4</div>
+    <div class="hero-chip">Discover Screen</div>
+    <div class="hero-chip">Data Architecture</div>
+    <div class="hero-chip">Cross-Cutting Decisions</div>
+    <div class="hero-chip">Screens Not Yet Built</div>
+    <div class="hero-chip">Brand Promise</div>
+  </div>
+</div>
+
+
+<!-- ══════════ 00: CORE THESIS ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">00</span> Core Thesis</div>
+  <h2 class="sec-head">Why this <em>exists.</em></h2>
+  <p class="sec-lead">Dating apps built for 18–25 year olds treat users like consumers browsing a catalogue. Tinder, Bumble, Hinge — all reduce a person to a photo stack and a bio. For IIT Bombay specifically, this fails doubly.</p>
+
+  <div class="thesis-card">
+    <div class="thesis-label">The founding bet</div>
+    <blockquote>If you make identity expression <em>beautiful</em> and discovery cosmic in scale, users will engage more honestly and match more meaningfully.</blockquote>
+  </div>
+
+  <div class="reason-grid">
+    <div class="reason-row" style="background:rgba(255,255,255,0.025);">
+      <div class="reason-header-cell">The Problem</div>
+      <div class="reason-header-cell">Why It's Worse Here</div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell">
+        <div class="reason-key">Problem 01</div>
+        <div class="reason-label">Photo-first design</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">Swiping trains snap judgments based on appearance alone. For a campus where intellectual depth is the primary social currency, leading with photos actively filters for the wrong signal.</div>
+      </div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell">
+        <div class="reason-key">Problem 02</div>
+        <div class="reason-label">Slot machine mechanics</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">Swiping is variable ratio reinforcement — the same mechanic as gambling. It creates compulsive behavior and anxiety. IIT students already operate under high selection pressure. Adding swipe anxiety is cruel design.</div>
+      </div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell">
+        <div class="reason-key">Problem 03</div>
+        <div class="reason-label">Generic identity fields</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">"Bio" fields produce performed answers. No dating app is built around the actual social dynamics of this campus — hostel tribal identity, club communities, the SAC ecosystem, Powai Lake at midnight.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight gold">
+    <div class="insight-lbl">The Metaphor Is the Product</div>
+    <p>Stars, orbits, constellations, signals — this is not decoration. It is the <strong>functional logic</strong> of the product. Every person is a signal. Every compatibility is a resonance. Every match is an orbit. This language shapes how users think about themselves and each other inside the app.</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 01: DESIGN SYSTEM LOGIC ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">01</span> Design System Logic</div>
+  <h2 class="sec-head">Why these <em>choices.</em></h2>
+  <p class="sec-lead">Every token in the system has a reason. Nothing is aesthetic preference alone.</p>
+
+  <div class="reason-grid">
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Token</div>
+        <div class="reason-label">The Void</div>
+        <div style="margin-top:6px;font-family:'DM Mono',monospace;font-size:10px;color:var(--star-dim);">#09080c</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">Not black. <strong>A near-black with a trace of purple-brown warmth.</strong> Pure black feels dead. <code style="font-family:'DM Mono',monospace;font-size:10px;color:var(--accent-b);">#09080c</code> feels like deep space — infinite but alive. Every light element on top of it reads as a star, not a UI component.</div>
+      </div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Typeface 01</div>
+        <div class="reason-label">Cormorant Garamond</div>
+        <div style="margin-top:6px;font-family:'DM Mono',monospace;font-size:10px;color:var(--star-dim);">wt 300 · italic gold</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body"><strong>The emotional voice.</strong> At weight 300 it feels handwritten and vulnerable. Used for headlines, profile names, question text, constellation names. The italic gold variant (<code style="font-family:'DM Mono',monospace;font-size:10px;color:var(--star-gold);">&lt;em&gt;</code>) signals the brand moment — wherever you see gold italic, something emotionally significant is happening.</div>
+      </div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Typeface 02</div>
+        <div class="reason-label">DM Mono</div>
+        <div style="margin-top:6px;font-family:'DM Mono',monospace;font-size:10px;color:var(--star-dim);">labels · system · data</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body"><strong>The system voice.</strong> Monospace reads as technical truth — data you can trust. Intentional contrast with Cormorant: together they create the feeling of <strong>a machine that cares.</strong> Never used for paragraph text or emotional copy.</div>
+      </div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Typeface 03</div>
+        <div class="reason-label">DM Sans</div>
+        <div style="margin-top:6px;font-family:'DM Mono',monospace;font-size:10px;color:var(--star-dim);">wt 300–500 · functional</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body"><strong>The functional voice.</strong> Body copy, chip labels, answer text in prompts, navigation labels. Invisible but legible. Never the hero. The moment DM Sans becomes prominent, something has gone wrong.</div>
+      </div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Active Colour</div>
+        <div class="reason-label">Star Gold only</div>
+        <div style="margin-top:6px;font-family:'DM Mono',monospace;font-size:10px;color:var(--star-dim);">#e8c96a</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">Every other app uses multiple accent colours for active states. Connexa uses exactly one: star gold. <strong>Gold reads as rare and earned.</strong> Selecting a club, saving an answer, unlocking the CTA — all feel like small achievements rather than routine interactions. Pool colours (lavender/rose/aqua/sage/ember) are for categorisation only — never compete with gold for hierarchy.</div>
+      </div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Surface Texture</div>
+        <div class="reason-label">Liquid Glass</div>
+        <div style="margin-top:6px;font-family:'DM Mono',monospace;font-size:10px;color:var(--star-dim);">blur(24px) · saturate(1.4)</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">On a near-black void with animated starfields behind everything, solid cards would look tombstone-heavy. <strong>Glass lets the cosmos breathe through the UI.</strong> The inner shimmer line (1px gradient <code style="font-family:'DM Mono',monospace;font-size:10px;color:var(--accent-b);">::before</code>) simulates the top-edge light catch of a real glass surface.</div>
+      </div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Film Grain</div>
+        <div class="reason-label">Noise Overlay</div>
+        <div style="margin-top:6px;font-family:'DM Mono',monospace;font-size:10px;color:var(--star-dim);">opacity .5 · overlay</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">Prevents the screens from looking digital-flat. On OLED screens (which most IIT students use) the deep void combined with grain looks genuinely cinematic. Zero performance cost — SVG data URI, no HTTP request.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 02: ONBOARDING PHILOSOPHY ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">02</span> Onboarding Philosophy</div>
+  <h2 class="sec-head">Five steps, <em>exactly.</em></h2>
+  <p class="sec-lead">The onboarding collects identity, location, interests, and depth. Five steps maps cleanly onto these four data types with the finale as a fifth emotional beat.</p>
+
+  <div class="insight gold">
+    <div class="insight-lbl">Zeigarnik Effect + Goal-Gradient</div>
+    <p>Users will complete what they start, but only if the end is visible. The step progress dots are always visible at the top. The active dot is wider than the rest — the brain anticipates the next step. <strong>Drop-off spikes after step 4 in multi-step flows. This is why 5 is the maximum.</strong></p>
+  </div>
+
+  <div class="rule-table">
+    <div class="rule-row header">
+      <div class="rule-cell head">Step</div>
+      <div class="rule-cell head">Collects</div>
+      <div class="rule-cell head">The Completion Reward</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell"><strong style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;">Step 1</strong><br><span style="font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">PROFILE</span></div>
+      <div class="rule-cell">Photos, name, zodiac, date of birth</div>
+      <div class="rule-cell">Gold CTA unlocks. Stars ignite.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell"><strong style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;">Step 2</strong><br><span style="font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">CAMPUS MAP</span></div>
+      <div class="rule-cell">Hostel, academic programme, year</div>
+      <div class="rule-cell">Pin placed. Orbit preview reveals walk time.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell"><strong style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;">Step 3</strong><br><span style="font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">ORBITS</span></div>
+      <div class="rule-cell">Clubs (1–4), field activity</div>
+      <div class="rule-cell">Signal Transmission animation. Radar. Lock.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell"><strong style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;">Step 4</strong><br><span style="font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">PROMPTS</span></div>
+      <div class="rule-cell">3–5 prompt answers from 5 pools</div>
+      <div class="rule-cell">Constellation forms → implosion → profile reveal.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell"><strong style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;">Finale</strong><br><span style="font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">SIGNAL LIVE</span></div>
+      <div class="rule-cell">Name confirmation, signal class</div>
+      <div class="rule-cell">"Your signal is live, [name]." Find my orbit →</div>
+    </div>
+  </div>
+
+  <div class="insight">
+    <div class="insight-lbl">Completion Animations — Why They Exist</div>
+    <p>Each step ends with a canvas animation rather than a page transition. <strong>The moment between "I submitted" and "what happens next" is the highest drop-off point.</strong> A cinematic animation fills that gap with reward. This is operant conditioning — the animation is the reward for completing the step.</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 03: STEP 1 — PROFILE ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">03</span> Step 1 — Profile Foundation</div>
+  <h2 class="sec-head">Photos as <em>stars.</em></h2>
+  <p class="sec-lead">Every decision in Step 1 reframes the act of self-presentation from catalogue to identity.</p>
+
+  <div class="reason-grid">
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Decision</div>
+        <div class="reason-label">Circular star gems, not rectangles</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">Rectangular photo grids prime the user to think "catalogue." Circular stars prime them to think "identity." <strong>The framing changes the psychology of self-presentation.</strong> You're not uploading photos — you're placing yourself in the constellation. Research from Hinge: 4–6 photos is the sweet spot for match rate in this demographic. Hence 5 slots.</div>
+      </div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Decision</div>
+        <div class="reason-label">Zodiac as social shorthand</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">Not about astrology. <strong>"What's your sign?" is a real IIT opening line.</strong> Including it signals the app understands actual campus social dynamics, not a generic demographic. It also collects data predictive of conversational compatibility — not because of astrology but because people who identify strongly with a sign share certain self-narrative tendencies. Displayed with a constellation calendar, not a generic date picker.</div>
+      </div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Decision</div>
+        <div class="reason-label">No bio field in Step 1</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">Deliberately absent. A bio on Step 1 primes users to perform. <strong>They write what sounds good, not what's true.</strong> The real version of a person emerges through Step 4 prompts, which are structured, specific, and harder to fake. The bio equivalent emerges naturally from prompt answers.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 04: STEP 2 — CAMPUS MAP ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">04</span> Step 2 — Campus Map</div>
+  <h2 class="sec-head">Place as <em>identity.</em></h2>
+  <p class="sec-lead">The hostel picker could be a dropdown. It's an SVG campus map instead.</p>
+
+  <div class="insight aqua">
+    <div class="insight-lbl">Why an Interactive Map</div>
+    <p><strong>Place creates identity at IIT Bombay in a way that's true nowhere else.</strong> H7 students, H10 students, Gymkhana regulars — hostel identity is tribal. Letting users physically tap their location on a campus map they recognise creates emotional investment. You're not filling a form field. You're placing your pin in a world you live in.</p>
+  </div>
+
+  <div class="reason-grid">
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Element</div>
+        <div class="reason-label">Gymkhana gold star</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">Gymkhana is the cultural heart of campus — not just a building. Marking it in gold (the only gold landmark on the map) signals that Connexa understands IITB's actual cultural geography.</div>
+      </div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Element</div>
+        <div class="reason-label">Walk time to Gymkhana</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">When a hostel is selected, the orbit preview shows estimated walk time. This is: (a) practically useful, (b) demonstrates the app knows IITB geography, (c) a subtle compatibility signal — hostels that are close make spontaneous meetups easier. First use of the word "orbit" — primes the Step 3 metaphor.</div>
+      </div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Element</div>
+        <div class="reason-label">Powai Lake shimmer</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">A CSS shimmer animation on the lake polygon. Pure visual language that says "we know this campus." It functions as a recognition moment — the user sees it and feels seen. Zero functional purpose. Maximum brand value.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 05: STEP 3 — ORBITS ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">05</span> Step 3 — Clubs & Field Activity</div>
+  <h2 class="sec-head">Signal <em>transmission.</em></h2>
+  <p class="sec-lead">Clubs are the primary compatibility signal for this demographic. Shared communities are how IIT relationships actually form.</p>
+
+  <div class="rule-table">
+    <div class="rule-row header">
+      <div class="rule-cell head">Rule</div>
+      <div class="rule-cell head">Value</div>
+      <div class="rule-cell head">Reasoning</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell mono">Min clubs</div>
+      <div class="rule-cell"><span class="tag-pill gold">1 required</span></div>
+      <div class="rule-cell">Without a minimum, users skip it. Zero clubs = no compatibility signal.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell mono">Max clubs</div>
+      <div class="rule-cell"><span class="tag-pill">4 max</span></div>
+      <div class="rule-cell">Prevents dilution. 11 clubs is as meaningless as 0. Four forces prioritisation, producing honest data.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell mono">Field activity</div>
+      <div class="rule-cell"><span class="tag-pill gold">1 mandatory</span></div>
+      <div class="rule-cell">Every IIT student has one. Mandatory = never blank. Reveals physical/social orientation that clubs don't capture.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell mono">NSS placement</div>
+      <div class="rule-cell"><span class="tag-pill ember">Field, not Social</span></div>
+      <div class="rule-cell">NSS is government-mandated service — assigned, not chosen. It belongs in field activity, not clubs.</div>
+    </div>
+  </div>
+
+  <div class="insight">
+    <div class="insight-lbl">The 4-Nebula System</div>
+    <p>Technical Belt · Arts Nebula · Frequency Band · Social Orbit. This mirrors how IIT students self-categorise. <strong>"Are you a tech person or a cult person?"</strong> is a real campus identity question. Each nebula has its own accent colour: aqua (cool, precise), rose (warm, expressive), lavender (dreamy, intellectual), sage (grounded, communal).</p>
+  </div>
+
+  <div class="insight rose">
+    <div class="insight-lbl">The Selection Tray — Why Always Visible</div>
+    <p>Users in multi-select screens frequently lose track of what they've picked. The always-visible tray with field gem + 4 club slots solves <strong>selection anxiety</strong>. Each slot animates in with a spring pop — micro-reward for each selection. <em>Law of Proximity:</em> the tray visually confirms selection state without requiring a scroll.</p>
+  </div>
+
+  <div style="margin-top:32px;">
+    <div class="sec-tag" style="margin-bottom:16px;"><span class="n">·</span> Signal Transmission Animation — Why Radar</div>
+    <p class="sec-lead" style="margin-bottom:24px;">Why sonar/radar instead of something conventionally beautiful? Because radar is the correct metaphor for what's actually happening: your selections are being <em>transmitted as a signal.</em></p>
+    <div class="sequence">
+      <div class="seq-step highlight">
+        <div class="seq-time">0ms</div>
+        <div class="seq-content">
+          <div class="seq-title">Radar origin pulses</div>
+          <div class="seq-body">4 concentric range rings, crosshairs, a gold dot at centre. The user's identity is the origin of the signal.</div>
+        </div>
+      </div>
+      <div class="seq-step">
+        <div class="seq-time">600ms</div>
+        <div class="seq-content">
+          <div class="seq-title">Sweep arc begins rotating</div>
+          <div class="seq-body">Phosphor afterglow trail — the sweep history decays behind the arc. Each rotation discovers the world.</div>
+        </div>
+      </div>
+      <div class="seq-step highlight">
+        <div class="seq-time">staggered</div>
+        <div class="seq-content">
+          <div class="seq-title">Targets ping as sweep crosses them</div>
+          <div class="seq-body">Each club/field selection appears as a target. Ping flash, expanding ripples, label fades in radially. The phosphor afterglow makes each discovery momentary and precious — you watch it fading. This makes selections feel real and found, not submitted.</div>
+        </div>
+      </div>
+      <div class="seq-step">
+        <div class="seq-time">+400ms</div>
+        <div class="seq-content">
+          <div class="seq-title">Morse code types out</div>
+          <div class="seq-body">— · — · · — · — · · · — Pure theatre that reinforces the signal metaphor at the highest emotional moment of Step 3.</div>
+        </div>
+      </div>
+      <div class="seq-step highlight">
+        <div class="seq-time">+700ms</div>
+        <div class="seq-content">
+          <div class="seq-title">signal.locked types in DM Mono</div>
+          <div class="seq-body">Dashed signal lines draw from origin to each target. Lock confirmed. Identity transmitted. Step 3 complete.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 06: STEP 4 — PROMPTS ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">06</span> Step 4 — Prompt Questions</div>
+  <h2 class="sec-head">Answer your <em>stars.</em></h2>
+  <p class="sec-lead">The most psychologically complex step. Every decision — number of pools, question count, selection rules, answer UI — is reasoned from compatibility science and IIT social dynamics.</p>
+
+  <div class="pool-matrix">
+    <div class="pool-cell header">
+      <div class="pool-cell-name" style="color:var(--t4);">Pool</div>
+      <div class="pool-cell-title" style="color:var(--t3);font-size:12px;">Theme</div>
+    </div>
+    <div class="pool-cell header">
+      <div class="pool-cell-name" style="color:var(--t4);">Pool</div>
+      <div class="pool-cell-title" style="color:var(--t3);font-size:12px;">Theme</div>
+    </div>
+    <div class="pool-cell header">
+      <div class="pool-cell-name" style="color:var(--t4);">Pool</div>
+      <div class="pool-cell-title" style="color:var(--t3);font-size:12px;">Theme</div>
+    </div>
+    <div class="pool-cell header">
+      <div class="pool-cell-name" style="color:var(--t4);">Pool</div>
+      <div class="pool-cell-title" style="color:var(--t3);font-size:12px;">Theme</div>
+    </div>
+    <div class="pool-cell header">
+      <div class="pool-cell-name" style="color:var(--t4);">Pool</div>
+      <div class="pool-cell-title" style="color:var(--t3);font-size:12px;">Theme</div>
+    </div>
+    <div class="pool-cell">
+      <div class="pool-cell-name" style="color:var(--accent-b);">Pool A</div>
+      <div class="pool-cell-title">Self &amp; Identity</div>
+      <div class="pool-cell-body">Who are you when no one's watching? Self-concept dimension.</div>
+    </div>
+    <div class="pool-cell">
+      <div class="pool-cell-name" style="color:var(--filament);">Pool B</div>
+      <div class="pool-cell-title">Ambition &amp; Grind</div>
+      <div class="pool-cell-body">The IIT pressure cooker. Ambition style dimension.</div>
+    </div>
+    <div class="pool-cell">
+      <div class="pool-cell-name" style="color:var(--accent-d);">Pool C</div>
+      <div class="pool-cell-title">Connection &amp; Love</div>
+      <div class="pool-cell-body">How you do relationships. Attachment style dimension.</div>
+    </div>
+    <div class="pool-cell">
+      <div class="pool-cell-name" style="color:var(--accent-c);">Pool D</div>
+      <div class="pool-cell-title">Campus &amp; Chaos</div>
+      <div class="pool-cell-body">The IITB-specific lens. Social identity dimension.</div>
+    </div>
+    <div class="pool-cell">
+      <div class="pool-cell-name" style="color:var(--accent-e);">Pool E</div>
+      <div class="pool-cell-title">Depth &amp; Philosophy</div>
+      <div class="pool-cell-body">For people who think too much at 2am. Depth dimension.</div>
+    </div>
+  </div>
+
+  <div class="rule-table" style="margin-top:28px;">
+    <div class="rule-row header">
+      <div class="rule-cell head">Rule</div>
+      <div class="rule-cell head">Value</div>
+      <div class="rule-cell head">Reasoning</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell mono">Total questions</div>
+      <div class="rule-cell"><span class="tag-pill gold">20 (4 per pool)</span></div>
+      <div class="rule-cell">Enough variety that every type of person finds questions that feel personal. Fewer than 16 = thin pools. More than 24 = selection overwhelm. 4 per pool is Hick's Law sweet spot.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell mono">Min answers</div>
+      <div class="rule-cell"><span class="tag-pill gold">3 required</span></div>
+      <div class="rule-cell">Minimum viable profile. Three thoughtful answers is enough to understand someone's voice.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell mono">Max answers</div>
+      <div class="rule-cell"><span class="tag-pill">5 max</span></div>
+      <div class="rule-cell">Prevents over-sharing. Hinge's research shows 3 prompts outperform 6 for match rate. Best profiles feel curated, not exhaustive.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell mono">Max per pool</div>
+      <div class="rule-cell"><span class="tag-pill lav">2 per pool</span></div>
+      <div class="rule-cell">Forces breadth. A user answering 3 ambition questions and nothing else reveals less than one who answers ambition + love style + depth. <strong>This is a psychological forcing function for honesty.</strong></div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell mono">Char limit</div>
+      <div class="rule-cell"><span class="tag-pill">280 chars</span></div>
+      <div class="rule-cell">Twitter constraint. Forces concision. Short answers that are honest outperform long answers that are performative.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell mono">Min to save</div>
+      <div class="rule-cell"><span class="tag-pill ember">8 chars</span></div>
+      <div class="rule-cell">Not validation — a psychological nudge. Users who type "idk" can't save. They have to try. Every time they engage more than planned, the product wins.</div>
+    </div>
+  </div>
+
+  <div class="insight rose">
+    <div class="insight-lbl">Full Screen Answer Sheet — Why Not Inline</div>
+    <p>Inline expand keeps the user visually aware of other questions while composing an honest answer to "what are you afraid of becoming?" <strong>That awareness is distraction.</strong> Full-screen isolates the moment. The pool-coloured atmospheric background makes each answer session feel like entering a different emotional zone.</p>
+  </div>
+
+  <div class="insight gold">
+    <div class="insight-lbl">Whisper Placeholder Text</div>
+    <p>Each question shows italic hint text before the user types — designed to be the question behind the question. "Be honest. Both can be true at once." under the chasing/running question gives permission to answer complexly. <strong>Specificity produces honesty. Vague questions produce performed answers.</strong></p>
+  </div>
+
+  <div class="insight">
+    <div class="insight-lbl">Name Input Placement — Step 4, Not Step 1</div>
+    <p>By Step 4, the user has invested significant time and emotional energy. They are <strong>committed</strong>. Asking for their name in Step 1 is a cold transaction. Asking in Step 4 is a warm one — they're already inside the product's world. The avatar circle showing their initial in Cormorant italic, glowing gold when filled, makes the name feel like a constellation being named rather than a form field being completed.</p>
+  </div>
+
+  <div style="margin-top:32px;">
+    <div class="sec-tag" style="margin-bottom:16px;"><span class="n">·</span> Finale Animation — Peak-End Rule</div>
+    <p class="sec-lead" style="margin-bottom:24px;">Kahneman's Peak-End Rule: people remember an experience by its peak emotional moment and its ending. The finale IS both the peak and the ending of onboarding. Every second is designed to produce a specific emotional beat.</p>
+    <div class="sequence">
+      <div class="seq-step highlight">
+        <div class="seq-time">0–2.8s</div>
+        <div class="seq-content">
+          <div class="seq-title">Constellation forms</div>
+          <div class="seq-body">"My answers became something beautiful." — Validation. Answer-stars plot one by one with pool-colour glows. Gold lines draw between them.</div>
+        </div>
+      </div>
+      <div class="seq-step">
+        <div class="seq-time">~2.4s</div>
+        <div class="seq-content">
+          <div class="seq-title">Signal class named</div>
+          <div class="seq-body">"I have an identity in this system." — Belonging. Orion-class / Lyra-class / Zenith-class in 32px Cormorant italic. 12 possible classes from pool combinations.</div>
+        </div>
+      </div>
+      <div class="seq-step">
+        <div class="seq-time">2.8–3.6s</div>
+        <div class="seq-content">
+          <div class="seq-title">Implosion</div>
+          <div class="seq-body">"Something is converging." — Anticipation. All stars accelerate toward centre. Full-screen white-gold flash at peak convergence.</div>
+        </div>
+      </div>
+      <div class="seq-step">
+        <div class="seq-time">3.6–4.3s</div>
+        <div class="seq-content">
+          <div class="seq-title">Void / Darkness</div>
+          <div class="seq-body">"A breath before something new." — Tension. Pure black. One expanding ring pulse fades. The silence before identity.</div>
+        </div>
+      </div>
+      <div class="seq-step highlight">
+        <div class="seq-time">4.3s+</div>
+        <div class="seq-content">
+          <div class="seq-title">Profile emerges + CTA</div>
+          <div class="seq-body">"I am ready. The universe sees me." — Arrival. Initials in 200px avatar. Three orbit rings animate. Name in Cormorant italic. "Your signal is live, [name]" · Find my orbit →</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 07: DISCOVER SCREEN ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">07</span> Discover Screen — Deep Field</div>
+  <h2 class="sec-head">Exploration, not <em>selection.</em></h2>
+  <p class="sec-lead">The most radical product decision: no swiping. The discover screen is a living, draggable universe. Every other app leads with a photo stack. Connexa leads with the cosmos.</p>
+
+  <div class="insight rose">
+    <div class="insight-lbl">Why Not Swiping</div>
+    <p>Swiping is a slot machine — variable ratio reinforcement, the same mechanism as gambling. It trains snap judgments based on photos, creates anxiety, and commodifies people on screen. <strong>For IIT students who already deal with high selection pressure (exam ranks, internship filtering, placement anxiety), adding swipe-based selection anxiety is cruel design.</strong></p>
+  </div>
+
+  <div class="reason-grid">
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Layer 01</div>
+        <div class="reason-label">The Deep Field</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">Inspired by the Hubble Ultra Deep Field — a single image of apparently empty space that revealed thousands of galaxies when exposed long enough. <strong>Every person who looks unremarkable from a distance is a whole universe up close.</strong> Galaxy clusters (not cards, not circles) are the correct visual metaphor. Profiles are placed at distances from the user's origin that correspond to compatibility — spatial encoding of invisible data. No percentages. No ratings. You understand compatibility through physical proximity.</div>
+      </div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Layer 02</div>
+        <div class="reason-label">Constellation Reveal</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">Tap a galaxy → split screen opens. <strong>Their constellation draws first (top 42%). Their information comes second (bottom 58%).</strong> Seeing the pattern of their answers in space — before reading the answers, before seeing the photo — primes the viewer to engage with the person as a whole. This is the most radical UX decision in Connexa. Every other app leads with the photo. Connexa leads with the shape of a person's mind.</div>
+      </div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Layer 03</div>
+        <div class="reason-label">Transmission Feed</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">Inside the profile, <strong>Transmissions is the first tab. Photos is second.</strong> Their Step 4 answers in Cormorant italic, pool-tagged. "Transmissions" not "Answers" — maintains the signal metaphor. At this level of detail, brand work and UX work become the same thing.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight aqua">
+    <div class="insight-lbl">The Interaction Loop</div>
+    <p style="font-family:'DM Mono',monospace;font-size:11px;line-height:2;color:var(--t3);">
+      DEEP FIELD (drift + explore) → tap any galaxy<br>
+      CONSTELLATION RESOLVE (their star map blooms open) → card slides up<br>
+      TRANSMISSION FEED (read words → see photo → view constellation) → double-tap to pulse<br>
+      ORBITAL MATCH (if mutual → gold line · "You're in orbit.")
+    </p>
+  </div>
+
+  <div class="rule-table" style="margin-top:28px;">
+    <div class="rule-row header">
+      <div class="rule-cell head">Element</div>
+      <div class="rule-cell head">Name Used</div>
+      <div class="rule-cell head">Why Not the Generic Name</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell mono">Like</div>
+      <div class="rule-cell"><span class="tag-pill gold">Send Pulse</span></div>
+      <div class="rule-cell">A pulse radiates from the button as a ripple animation — physics metaphor: your signal travels through space to reach them.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell mono">Super Like</div>
+      <div class="rule-cell"><span class="tag-pill lav">Super Signal ✦</span></div>
+      <div class="rule-cell">Implies amplifying your transmission specifically for this person. More intentional, less desperate than "super like."</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell mono">It's a Match!</div>
+      <div class="rule-cell"><span class="tag-pill gold">You're in Orbit.</span></div>
+      <div class="rule-cell">Two people who've mutually expressed interest are in each other's orbit. Maintains the language system at the highest emotional moment.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell mono">Matches</div>
+      <div class="rule-cell"><span class="tag-pill aqua">Orbits ⟡</span></div>
+      <div class="rule-cell">The tab name for matched connections. You're not collecting matches — you're mapping orbits.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-cell mono">Discover</div>
+      <div class="rule-cell"><span class="tag-pill gold">Deep Field ✦</span></div>
+      <div class="rule-cell">The discover tab name. You're not discovering — you're exploring a field. Cosmological scale deliberately chosen.</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 08: CROSS-CUTTING DECISIONS ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">08</span> Cross-Cutting Decisions</div>
+  <h2 class="sec-head">Rules that apply <em>everywhere.</em></h2>
+  <p class="sec-lead">These decisions are not screen-specific. They are product-wide principles that apply to every screen built and every screen yet to be built.</p>
+
+  <div class="reason-grid">
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Decision</div>
+        <div class="reason-label">No onboarding tooltips</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">Zero tutorials. The metaphors are so legible that instruction is unnecessary. <strong>"Find your orbit" tells you what to do. The step dots tell you where you are. The tray tells you what you've chosen. UI that requires explanation has failed at communication.</strong></div>
+      </div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Decision</div>
+        <div class="reason-label">Toast copy is brand copy</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">Every toast is conversational: <code style="font-family:'DM Mono',monospace;font-size:10px;color:var(--accent-b);">"Pulse sent to Arjun"</code> not "Message sent." <code style="font-family:'DM Mono',monospace;font-size:10px;color:var(--accent-b);">"4 clubs maximum — swap one out"</code> not "Error: limit reached." At this level of detail, microcopy is brand work.</div>
+      </div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Decision</div>
+        <div class="reason-label">Gold gradient CTAs with unlock animation</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">Every step's Continue button starts locked (glass, muted) and transitions to full gold gradient when minimum requirements are met. 380ms <code style="font-family:'DM Mono',monospace;font-size:10px;color:var(--accent-b);">ease-glass</code> transition. <strong>The most visible feedback signal in the onboarding — you always know when you've done enough.</strong> Gradient direction (145deg, lit top-left) simulates a real gold surface catching light.</div>
+      </div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Decision</div>
+        <div class="reason-label">Canvas over CSS for animations</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">Every major animation runs on HTML Canvas. Canvas gives frame-level control over particle physics, alpha decay, and procedural generation that CSS cannot. Starfields, spiral galaxies, radar sweeps, constellation draws all require real-time mathematical computation. The tradeoff (more JS complexity) is accepted because the visual result is qualitatively different from anything achievable in pure CSS.</div>
+      </div>
+    </div>
+    <div class="reason-row">
+      <div class="reason-cell head">
+        <div class="reason-key">Decision</div>
+        <div class="reason-label">pointer-events:none discipline</div>
+      </div>
+      <div class="reason-cell">
+        <div class="reason-body">Every decorative pseudo-element (<code style="font-family:'DM Mono',monospace;font-size:10px;color:var(--accent-b);">::before</code> shimmer lines, <code style="font-family:'DM Mono',monospace;font-size:10px;color:var(--accent-b);">::after</code> gradient overlays, bevel divs) must have <code style="font-family:'DM Mono',monospace;font-size:10px;color:var(--accent-b);">pointer-events:none</code>. Glass surfaces use z-indexed layers for visual stacking — but the button's actual click target must be the button. A real bug caused CTAs to only respond in the bottom half. Every decorative layer on top must explicitly step aside.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 09: DATA ARCHITECTURE ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">09</span> Data Architecture</div>
+  <h2 class="sec-head">What each step <em>collects.</em></h2>
+  <p class="sec-lead">Every data point collected has a declared purpose. Nothing is collected for its own sake.</p>
+
+  <div class="data-table">
+    <div class="data-row header">
+      <div class="data-cell head">Screen</div>
+      <div class="data-cell head">Data Collected</div>
+      <div class="data-cell head">Used For</div>
+      <div class="data-cell head">Status</div>
+    </div>
+    <div class="data-row">
+      <div class="data-cell step-name">Step 1<br><span style="font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">Profile</span></div>
+      <div class="data-cell mono">Photos (5) · Name · Zodiac · DOB</div>
+      <div class="data-cell">Visual identity, age filtering, icebreaker signal, constellation assignment</div>
+      <div class="data-cell"><span class="tag-pill sage">Built ✓</span></div>
+    </div>
+    <div class="data-row">
+      <div class="data-cell step-name">Step 2<br><span style="font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">Campus Map</span></div>
+      <div class="data-cell mono">Hostel · Programme · Year</div>
+      <div class="data-cell">Geographic proximity matching, tribal identity signal, walk-time compatibility</div>
+      <div class="data-cell"><span class="tag-pill sage">Built ✓</span></div>
+    </div>
+    <div class="data-row">
+      <div class="data-cell step-name">Step 3<br><span style="font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">Orbits</span></div>
+      <div class="data-cell mono">Clubs (1–4) · Field (NSO/NCC/NSS)</div>
+      <div class="data-cell">Interest-based compatibility, conversation starters, nebula assignment</div>
+      <div class="data-cell"><span class="tag-pill sage">Built ✓</span></div>
+    </div>
+    <div class="data-row">
+      <div class="data-cell step-name">Step 4<br><span style="font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">Prompts</span></div>
+      <div class="data-cell mono">3–5 answers · 5 pools</div>
+      <div class="data-cell">Personality compatibility, depth signal, first impression content, signal class computation</div>
+      <div class="data-cell"><span class="tag-pill sage">Built ✓</span></div>
+    </div>
+    <div class="data-row">
+      <div class="data-cell step-name">Discover<br><span style="font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">Deep Field</span></div>
+      <div class="data-cell mono">Galaxy interactions · Pulses · Passes · Dwell time</div>
+      <div class="data-cell">Behavioural data for ranking algorithm. Dwell time on transmissions = stronger signal than pulse alone.</div>
+      <div class="data-cell"><span class="tag-pill sage">Built ✓</span></div>
+    </div>
+    <div class="data-row">
+      <div class="data-cell step-name">Step 5<br><span style="font-family:'DM Mono',monospace;font-size:8px;color:var(--t4);">Preferences</span></div>
+      <div class="data-cell mono">Academic year range · Hostel zone · Nebula preference · IITB email</div>
+      <div class="data-cell">Discovery filtering. Email verification = verified campus user.</div>
+      <div class="data-cell"><span class="tag-pill" style="color:var(--filament);border-color:rgba(224,144,48,.25);background:rgba(224,144,48,.08);">Not built</span></div>
+    </div>
+  </div>
+
+  <div class="insight gold">
+    <div class="insight-lbl">Signal Class Computation</div>
+    <p>The signal class (Orion-class, Lyra-class, Void-class, etc.) is computed from which pools the user answered in Step 4. <strong>12 possible classes based on pool combinations.</strong> Visible on the user's profile to others — a quick personality shorthand that replaces Myers-Briggs with something that actually feels native to this universe. Pool B+C+E = Orion-class. Pool A+C = Lyra-class. All 5 pools = Zenith-class.</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 10: SCREENS NOT YET BUILT ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">10</span> Screens Not Yet Built</div>
+  <h2 class="sec-head">The rest of the <em>universe.</em></h2>
+  <p class="sec-lead">These screens exist in product logic. Their design direction is specified here so future builds remain metaphor-consistent.</p>
+
+  <div class="future-grid">
+    <div class="future-card">
+      <div class="future-card-tag">Screen 06</div>
+      <div class="future-card-title">Signals Tab</div>
+      <div class="future-card-body">The inbox for incoming pulses. When someone sends a pulse, it appears as a waveform visualisation — not a notification card. Each signal shows the sender's signal class and one transmission excerpt before you decide to open the full profile. Words before face, even in the inbox.</div>
+      <div class="future-card-accent" style="color:var(--accent-b);">◎ Incoming waveforms</div>
+    </div>
+    <div class="future-card">
+      <div class="future-card-tag">Screen 07</div>
+      <div class="future-card-title">Orbits Tab</div>
+      <div class="future-card-body">The matches screen. Mutual pulses = orbit. Both profile icons orbiting a shared centre point — not a generic chat list. Each orbit pair shows constellation compatibility class. Tap to open conversation. The visual is a two-star system.</div>
+      <div class="future-card-accent" style="color:var(--star-gold);">⟡ Two-star system visual</div>
+    </div>
+    <div class="future-card">
+      <div class="future-card-tag">Screen 08</div>
+      <div class="future-card-title">Conversation Screen</div>
+      <div class="future-card-body">No blue/grey chat bubbles — use the DS glass system. The other person's constellation visible at the top (like the profile split screen, smaller). "Send First Transmission" is the first message prompt. Messages = transmissions. Timestamps in DM Mono.</div>
+      <div class="future-card-accent" style="color:var(--accent-c);">✦ Glass message bubbles</div>
+    </div>
+    <div class="future-card">
+      <div class="future-card-tag">Screen 09</div>
+      <div class="future-card-title">My Signal Tab</div>
+      <div class="future-card-body">Own profile editor. Allows revising all Step 1–4 data post-onboarding. The design challenge: letting users revise answers without making the profile feel unstable. Solutions: version history, "last updated" timestamps, animated diff on save.</div>
+      <div class="future-card-accent" style="color:var(--star-mid);">◈ Signal editor</div>
+    </div>
+    <div class="future-card">
+      <div class="future-card-tag">Step 05</div>
+      <div class="future-card-title">Preferences + Verification</div>
+      <div class="future-card-body">Who they want to meet — academic year, hostel zone, nebula type. IITB email verification. The verification step should feel like a security clearance, not a form: "Transmit your institute credentials to enter the field."</div>
+      <div class="future-card-accent" style="color:var(--accent-e);">◉ IITB email gate</div>
+    </div>
+    <div class="future-card">
+      <div class="future-card-tag">Algorithm</div>
+      <div class="future-card-title">Matching Logic</div>
+      <div class="future-card-body">Weight order: (1) Pool overlap in Step 4 — shared psychological dimensions. (2) Club overlap in Step 3. (3) Signal class compatibility — some classes are more resonant. (4) Geographic proximity. (5) Dwell time on transmissions, not just whether they pulsed.</div>
+      <div class="future-card-accent" style="color:var(--filament);">◈ 5-factor weighting</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ══════════ 11: BRAND PROMISE ══════════ -->
+<div class="section">
+  <div class="sec-tag"><span class="n">11</span> The Brand Promise</div>
+  <h2 class="sec-head">One <em>sentence.</em></h2>
+
+  <div class="thesis-card" style="padding:36px 40px;">
+    <div class="thesis-label">The founding sentence — every future decision traces back to this</div>
+    <blockquote style="font-size:28px;line-height:1.3;">Connexa is the app that treats finding someone as an act of <em>exploration</em> rather than an act of selection.</blockquote>
+  </div>
+
+  <div class="law-strip" style="margin-top:32px;">
+    <div class="law-badge">
+      <div class="law-name">Deep Field</div>
+      <div class="law-desc">Exploration</div>
+    </div>
+    <div class="law-badge">
+      <div class="law-name">Constellation Reveal</div>
+      <div class="law-desc">Discovery</div>
+    </div>
+    <div class="law-badge">
+      <div class="law-name">Transmissions First</div>
+      <div class="law-desc">Depth before judgment</div>
+    </div>
+    <div class="law-badge">
+      <div class="law-name">Orbital Match</div>
+      <div class="law-desc">Arrival, not conquest</div>
+    </div>
+    <div class="law-badge">
+      <div class="law-name">Signal Class</div>
+      <div class="law-desc">Identity, not rating</div>
+    </div>
+    <div class="law-badge">
+      <div class="law-name">No Swipe</div>
+      <div class="law-desc">Navigation, not judgment</div>
+    </div>
+  </div>
+
+  <p class="sec-lead" style="margin-top:32px;margin-bottom:0;">If a future feature cannot be justified by the brand promise sentence, it does not belong in Connexa. This is the filter.</p>
+</div>
+
+
+<!-- ══ FOOTER ══ -->
+<div class="footer">
+  <div>
+    <div class="footer-brand">connexa</div>
+    <div class="footer-tagline">IIT Bombay · Product Blueprint v1.0</div>
+  </div>
+  <div class="footer-note">
+    Design System · connexa-design-system.html<br>
+    Step 1 · connexa-step1-ds.html<br>
+    Step 2 · connexa-step2-ds.html<br>
+    Step 3 · connexa-step3-signal.html<br>
+    Step 4 · connexa-step4-final.html<br>
+    Discover · connexa-discover.html<br>
+    Blueprint · connexa-blueprint.html<br>
+    February 2026
+  </div>
+</div>
+
+</div><!-- /wrap -->
+</body>
+</html>

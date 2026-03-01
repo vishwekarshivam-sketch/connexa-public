@@ -1,0 +1,79 @@
+name: Migration Guard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**'
+
+# Only run one migration guard per ref at a time; cancel outdated runs.
+concurrency:
+  group: migration-guard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  drift-check:
+    name: Drift check (staging)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Make scripts executable
+        run: chmod +x scripts/migration-safety/*.sh
+
+      - name: Run drift check against staging
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          STAGING_PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
+        run: ./scripts/migration-safety/01-drift-check.sh staging
+
+      - name: Upload drift check artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: migration-drift-staging-${{ github.run_number }}
+          path: artifacts/migration-drift-staging-*.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  schema-compat:
+    name: Schema compat check (staging)
+    runs-on: ubuntu-latest
+    # Only run compat check on pushes to main after the drift check passes.
+    # On PRs, drift check alone is sufficient to warn.
+    if: github.event_name == 'push'
+    needs: drift-check
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Make scripts executable
+        run: chmod +x scripts/migration-safety/*.sh
+
+      - name: Run schema compat check against staging
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          STAGING_PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
+          STAGING_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+        run: ./scripts/migration-safety/02-schema-compat-check.sh staging
+
+      - name: Upload compat check artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: schema-compat-staging-${{ github.run_number }}
+          path: artifacts/schema-compat-staging-*.log
+          if-no-files-found: ignore
+          retention-days: 14
