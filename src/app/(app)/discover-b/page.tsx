@@ -190,7 +190,10 @@ function buildCards(profiles: Profile[], mine: MyProfileData): CorridorCard[] {
 export default function DiscoverBPage() {
   const router = useRouter()
   const supabase = createClient()
-  const poolV2Enabled = process.env.NEXT_PUBLIC_POOL_B_V2_ENABLED === '1' || process.env.NEXT_PUBLIC_POOL_B_V2_ENABLED === 'true'
+  const rawPoolFlag = process.env.NEXT_PUBLIC_POOL_B_V2_ENABLED
+  const poolV2Enabled = rawPoolFlag == null || rawPoolFlag.trim() === ''
+    ? true
+    : rawPoolFlag === '1' || rawPoolFlag === 'true'
 
   const [poolReady, setPoolReady] = useState(false)
   const [activePool, setActivePool] = useState<Pool>('B')

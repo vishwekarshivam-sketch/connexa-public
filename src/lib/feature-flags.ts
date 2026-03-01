@@ -22,7 +22,10 @@ function parseAllowlist(raw: string | undefined): Set<string> {
 }
 
 export function isPoolBV2GloballyEnabled(): boolean {
-  return isTruthyEnv(process.env.NEXT_PUBLIC_POOL_B_V2_ENABLED)
+  const raw = process.env.NEXT_PUBLIC_POOL_B_V2_ENABLED
+  // Default to enabled if the flag is absent to avoid accidental lockout in previews.
+  if (raw === undefined || raw === null || raw.trim() === '') return true
+  return isTruthyEnv(raw)
 }
 
 function rolloutBucket(userId: string): number {
@@ -34,6 +37,9 @@ function rolloutBucket(userId: string): number {
 }
 
 export function isPoolBV2EnabledForUser(userId: string | null | undefined): boolean {
+  // Preview/dev should not be blocked by rollout flags.
+  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production') return true
+
   if (!isPoolBV2GloballyEnabled()) return false
   if (!userId) return false
 
