@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import clsx from 'clsx'
@@ -24,6 +23,8 @@ type ProfileRow = SignalProfileInput & {
 type ZoneKey = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G'
 
 const ZONES: ZoneKey[] = ['A', 'B', 'C', 'D', 'E', 'F', 'G']
+const MAX_PROFILE_PHOTOS = 5
+const MAX_PROFILE_PHOTO_BYTES = 8 * 1024 * 1024
 
 function seededUnit(seed: string): number {
   let h = 2166136261
@@ -90,6 +91,11 @@ export default function MySignalPage() {
   const [scrollY, setScrollY] = useState(0)
   const [idleNebula, setIdleNebula] = useState(false)
   const [toast, setToast] = useState('')
+  const [photoEditorOpen, setPhotoEditorOpen] = useState(false)
+  const [editorPhotos, setEditorPhotos] = useState<string[]>([])
+  const [editorUploading, setEditorUploading] = useState(false)
+  const [editorSaving, setEditorSaving] = useState(false)
+  const photoInputRef = useRef<HTMLInputElement | null>(null)
 
   const loadProfile = useCallback(async () => {
     setLoading(true)
@@ -300,6 +306,97 @@ export default function MySignalPage() {
     setToast('More controls soon')
   }
 
+  function openPhotoEditor() {
+    const current = Array.isArray(profile?.photos)
+      ? profile.photos.filter((item): item is string => typeof item === 'string' && item.trim().length > 0).slice(0, MAX_PROFILE_PHOTOS)
+      : []
+    setEditorPhotos(current)
+    setPhotoEditorOpen(true)
+  }
+
+  function closePhotoEditor() {
+    if (editorUploading || editorSaving) return
+    setPhotoEditorOpen(false)
+  }
+
+  function setMainPhoto(index: number) {
+    setEditorPhotos((prev) => {
+      if (index <= 0 || index >= prev.length) return prev
+      const next = [...prev]
+      const [picked] = next.splice(index, 1)
+      next.unshift(picked)
+      return next
+    })
+  }
+
+  function removeEditorPhoto(index: number) {
+    setEditorPhotos((prev) => prev.filter((_, idx) => idx !== index))
+  }
+
+  async function handleEditorPhotoSelect(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!file || !profile?.id) return
+
+    if (!file.type.startsWith('image/')) {
+      setToast('Select an image file')
+      event.target.value = ''
+      return
+    }
+    if (file.size > MAX_PROFILE_PHOTO_BYTES) {
+      setToast('Photo must be under 8MB')
+      event.target.value = ''
+      return
+    }
+    if (editorPhotos.length >= MAX_PROFILE_PHOTOS) {
+      setToast('Maximum 5 photos')
+      event.target.value = ''
+      return
+    }
+
+    setEditorUploading(true)
+    try {
+      const ext = file.name.split('.').pop() || 'jpg'
+      const path = `${profile.id}/profile-edit-${Date.now()}.${ext}`
+      const { error } = await supabase.storage.from('avatars').upload(path, file, {
+        cacheControl: '3600',
+        upsert: false,
+      })
+      if (error) throw error
+
+      const { data } = supabase.storage.from('avatars').getPublicUrl(path)
+      setEditorPhotos((prev) => [...prev, data.publicUrl])
+    } catch {
+      setToast('Upload failed')
+    } finally {
+      setEditorUploading(false)
+      event.target.value = ''
+    }
+  }
+
+  async function saveEditorPhotos() {
+    if (!profile?.id) return
+    if (editorPhotos.length === 0) {
+      setToast('Add at least one photo')
+      return
+    }
+    setEditorSaving(true)
+    try {
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({ photos: editorPhotos })
+        .eq('id', profile.id)
+      if (updateError) throw updateError
+
+      setProfile((prev) => (prev ? { ...prev, photos: editorPhotos } : prev))
+      setPhotoEditorOpen(false)
+      setToast('Photos updated')
+    } catch {
+      setToast('Could not save photos')
+    } finally {
+      setEditorSaving(false)
+    }
+  }
+
   if (loading) {
     return (
       <div className={`${styles.pageShell} pb-safe`} data-pool={visualPool}>
@@ -379,7 +476,9 @@ export default function MySignalPage() {
               </div>
             ) : null}
             <div className={styles.heroOverlay} />
-            <span className={styles.heroEditChip}>Edit</span>
+            <button type="button" className={styles.heroEditChip} onClick={openPhotoEditor}>
+              Edit
+            </button>
           </div>
         </div>
       </section>
@@ -527,9 +626,9 @@ export default function MySignalPage() {
             </div>
 
             <div className={styles.actionBar}>
-              <Link href="/onboarding/photos" className={clsx(styles.actionBtn, styles.actionBtnPrimary)}>
+              <button type="button" className={clsx(styles.actionBtn, styles.actionBtnPrimary)} onClick={openPhotoEditor}>
                 {visualPool === 'corridor' ? 'Edit Signal' : 'Tune Signal'}
-              </Link>
+              </button>
               <button type="button" className={styles.actionBtn} onClick={handleShare}>
                 Share
               </button>
@@ -593,6 +692,80 @@ export default function MySignalPage() {
           </div>
         </div>
       </section>
+
+      {photoEditorOpen ? (
+        <div className={styles.photoEditorOverlay} role="dialog" aria-modal="true" aria-label="Edit profile photos">
+          <div className={styles.photoEditorCard}>
+            <div className={styles.photoEditorHead}>
+              <h2 className={styles.photoEditorTitle}>Edit Photos</h2>
+              <button type="button" className={styles.photoEditorClose} onClick={closePhotoEditor}>
+                Close
+              </button>
+            </div>
+
+            <p className={styles.photoEditorSub}>Set your main photo first. You can upload up to 5 photos.</p>
+
+            <input
+              ref={photoInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleEditorPhotoSelect}
+              className={styles.photoEditorInput}
+            />
+
+            <div className={styles.photoEditorGrid}>
+              {Array.from({ length: MAX_PROFILE_PHOTOS }).map((_, index) => {
+                const photo = editorPhotos[index]
+                if (!photo) {
+                  return (
+                    <button
+                      key={`slot-${index}`}
+                      type="button"
+                      className={styles.photoSlot}
+                      onClick={() => photoInputRef.current?.click()}
+                      disabled={editorUploading || editorSaving}
+                    >
+                      + Add
+                    </button>
+                  )
+                }
+                return (
+                  <div key={`photo-${index}`} className={styles.photoCell}>
+                    <img src={photo} alt={`Profile photo ${index + 1}`} className={styles.photoCellImg} />
+                    <div className={styles.photoCellActions}>
+                      <button
+                        type="button"
+                        className={styles.photoCellBtn}
+                        onClick={() => setMainPhoto(index)}
+                        disabled={index === 0 || editorSaving}
+                      >
+                        {index === 0 ? 'Main' : 'Set Main'}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.photoCellBtn}
+                        onClick={() => removeEditorPhoto(index)}
+                        disabled={editorSaving}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            <div className={styles.photoEditorActions}>
+              <button type="button" className={styles.photoEditorGhost} onClick={closePhotoEditor} disabled={editorUploading || editorSaving}>
+                Cancel
+              </button>
+              <button type="button" className={styles.photoEditorSave} onClick={saveEditorPhotos} disabled={editorUploading || editorSaving}>
+                {editorSaving ? 'Saving…' : editorUploading ? 'Uploading…' : 'Save Photos'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       <div className={clsx(styles.toast, toast && styles.toastShow)}>{toast}</div>
     </div>

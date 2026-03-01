@@ -113,7 +113,12 @@ export default function ChatInboxPage() {
             ? `Study live · ${latestSession.topic || 'Topic not set'}`
             : match.pool === 'B' && latestSession?.status === 'proposed'
               ? `Session proposal · ${latestSession.topic || 'Topic not set'}`
-              : (lastMessage?.content || 'The corridor opens. Start with a signal.'),
+              : (
+                lastMessage?.content
+                || (match.pool === 'B'
+                  ? 'The corridor opens. Start with a signal.'
+                  : 'Your orbit is open. Start with a signal.')
+              ),
         lastAt: lastMessage?.created_at || latestSession?.created_at || match.created_at,
         pool: match.pool,
         status: match.status,
@@ -170,14 +175,20 @@ export default function ChatInboxPage() {
     return `${filteredThreads.length} active threads`
   }, [filteredThreads.length, loading])
 
+  const chatEyebrow = activePool === 'B' ? 'CLUSTER · CHAT' : 'SIGNAL · CHAT'
+  const headerTitle = activePool === 'B' ? 'Cluster threads' : 'Signal threads'
+  const emptyBody = activePool === 'B'
+    ? 'Your matches appear here once someone sends the first signal.'
+    : 'Your orbits appear here once someone sends the first signal.'
+
   return (
     <div className={styles.page}>
       <AppTopDiscoverCta />
 
       <header className={styles.header}>
         <PoolBGlassPanel size="md" className={styles.headerPanel}>
-          <p className={styles.eyebrow}>CLUSTER · /chat</p>
-          <PoolBSectionHeader title="Signal threads" meta={title} />
+          <p className={`${styles.eyebrow} ${activePool === 'B' ? styles.eyebrowB : styles.eyebrowA}`}>{chatEyebrow}</p>
+          <PoolBSectionHeader title={headerTitle} meta={title} />
         </PoolBGlassPanel>
       </header>
 
@@ -189,7 +200,7 @@ export default function ChatInboxPage() {
         ) : filteredThreads.length === 0 ? (
           <PoolBGlassPanel className={styles.emptyBox}>
             <h2 className={styles.emptyTitle}>No threads yet</h2>
-            <p className={styles.emptyCopy}>Your matches appear here once someone sends the first signal.</p>
+            <p className={styles.emptyCopy}>{emptyBody}</p>
             <Link href="/matches" className={styles.cta}>Go to Matches</Link>
           </PoolBGlassPanel>
         ) : (

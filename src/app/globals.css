@@ -1052,6 +1052,7 @@ button {
 /* Pool A/B parity tuning */
 .bottom-nav-shell.pool-a-shell {
   gap: 4px;
+  justify-content: center;
 }
 
 .bottom-nav-shell.pool-a-shell .bottom-nav-item {
@@ -1060,15 +1061,15 @@ button {
 
 .bottom-nav-shell.pool-b-shell {
   justify-content: center;
-  gap: 3px;
-  padding: 9px 8px 11px;
+  gap: 4px;
+  padding: 8px 8px 10px;
 }
 
 .bottom-nav-shell.pool-b-shell .bottom-nav-item {
-  flex: 0 1 94px;
+  flex: 1 1 0;
   min-width: 0;
-  gap: 5px;
-  padding: 8px 4px;
+  gap: 6px;
+  padding: 8px 6px;
   border-radius: var(--r3);
 }
 
@@ -1079,8 +1080,8 @@ button {
 
 .bottom-nav-shell.pool-b-shell .bottom-nav-label {
   max-width: none;
-  font-size: clamp(6.2px, 1.55vw, 7.6px);
-  letter-spacing: 0.08em;
+  font-size: clamp(7px, 1.95vw, 8.8px);
+  letter-spacing: clamp(0.08em, 0.25vw, 0.13em);
   text-align: center;
 }
 
@@ -1144,7 +1145,7 @@ button {
   position: relative;
   width: 62px;
   height: 64px;
-  margin-top: -24px;
+  margin-top: -18px;
   border: 0;
   background: transparent;
   display: flex;
@@ -1452,17 +1453,12 @@ button {
     padding-inline: 6px;
   }
   .bottom-nav-shell.pool-b-shell .bottom-nav-item {
-    flex-basis: 84px;
-    padding: 7px 2px;
-  }
-  .bottom-nav-shell.pool-b-shell .bottom-nav-label {
-    font-size: 6px;
-    letter-spacing: 0.065em;
+    padding: 7px 4px;
   }
   .bottom-nav-pool-switch {
     width: 58px;
     height: 60px;
-    margin-top: -22px;
+    margin-top: -16px;
   }
   .bottom-nav-astrolabe {
     width: 40px;
@@ -1648,4 +1644,49 @@ button {
   border-color: rgba(232, 201, 106, 0.22);
   color: var(--t1);
   font-weight: 500;
+}
+
+.side-menu-onboarding-cta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border-radius: var(--r2);
+  border: 1px solid var(--gold-glass-border);
+  background: var(--gold-glass-bg);
+  color: var(--gold);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  cursor: pointer;
+  text-align: left;
+  transition: background 220ms var(--ease-glass), border-color 220ms var(--ease-glass);
+}
+
+.side-menu-onboarding-cta:hover {
+  background: rgba(232, 201, 106, 0.18);
+  border-color: rgba(232, 201, 106, 0.38);
+}
+
+.side-menu-onboarding-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: side-onboarding-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes side-onboarding-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.side-menu-onboarding-arrow {
+  margin-left: auto;
+  opacity: 0.7;
 }

@@ -1,17 +1,53 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { CloseIcon, MySignalIcon, PreferenceFilterIcon, SafetyPolicyIcon, TeaNavIcon } from '@/components/icons/nav-icons'
 import NotificationDropdown from '@/components/notifications/NotificationDropdown'
+import { createClient } from '@/lib/supabase/client'
+import { isPoolComplete, onboardingEntryForPool, poolName, type Pool } from '@/lib/pool-onboarding'
 
 export default function SideNav() {
   const pathname = usePathname()
+  const router = useRouter()
+  const supabase = createClient()
   const [open, setOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
+  const [incompletePool, setIncompletePool] = useState<Pool | null>(null)
   const notifRef = useRef<HTMLDivElement | null>(null)
   const notifPanelId = 'connexa-notification-panel'
+
+  async function checkPoolCompletion() {
+    const activePool = window.localStorage.getItem('connexa_active_pool') as Pool | null
+    if (!activePool) return
+
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('pool_onboarding, onboarding_completed, looking_for')
+      .eq('id', user.id)
+      .maybeSingle()
+
+    const complete = isPoolComplete(
+      profile?.pool_onboarding ?? null,
+      activePool,
+      profile?.onboarding_completed ?? null,
+      profile?.looking_for ?? null,
+    )
+
+    setIncompletePool(complete ? null : activePool)
+  }
+
+  useEffect(() => {
+    void checkPoolCompletion()
+    function onPoolChange() { void checkPoolCompletion() }
+    window.addEventListener('connexa:pool-change', onPoolChange)
+    return () => window.removeEventListener('connexa:pool-change', onPoolChange)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     function onPointerDown(event: MouseEvent) {
@@ -67,6 +103,21 @@ export default function SideNav() {
               <CloseIcon size={14} />
             </button>
           </div>
+
+          {incompletePool ? (
+            <button
+              type="button"
+              className="side-menu-onboarding-cta"
+              onClick={() => {
+                setOpen(false)
+                router.push(onboardingEntryForPool(incompletePool, true))
+              }}
+            >
+              <span className="side-menu-onboarding-dot" />
+              Complete {poolName(incompletePool)} onboarding
+              <span className="side-menu-onboarding-arrow">→</span>
+            </button>
+          ) : null}
 
           <div className="side-menu-links">
             <Link href="/tea" className={`side-menu-item ${pathname.startsWith('/tea') ? 'is-active' : ''}`} onClick={() => setOpen(false)}>

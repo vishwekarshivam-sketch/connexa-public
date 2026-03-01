@@ -186,6 +186,10 @@ export default function SettingsPage() {
   const [hostelVisible, setHostelVisible] = useState(true) // inverted from hide_from_hostel
   const [hostelSaving, setHostelSaving] = useState(false)
 
+  const [isDiscoverable, setIsDiscoverable] = useState(true)
+  const [discoverableSaving, setDiscoverableSaving] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+
   const disclosureRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -202,7 +206,7 @@ export default function SettingsPage() {
 
       const { data: profile } = await supabase
         .from('profiles')
-        .select('clubs,field_activity_type,prompt_responses,name,photos,department,programme,bio,interests,hide_from_hostel')
+        .select('clubs,field_activity_type,prompt_responses,name,photos,department,programme,bio,interests,hide_from_hostel,is_discoverable')
         .eq('id', user.id)
         .maybeSingle()
 
@@ -231,6 +235,7 @@ export default function SettingsPage() {
       })
 
       setHostelVisible(!(profile?.hide_from_hostel ?? false))
+      setIsDiscoverable(profile?.is_discoverable ?? true)
 
       setFootprint({
         profile: profile?.name ? 'Profile complete and active' : 'Profile is partially complete',
@@ -348,6 +353,48 @@ export default function SettingsPage() {
       setToast({ kind: 'success', message: next ? 'Visible to hostel mates.' : 'Hidden from hostel mates.' })
     }
     setHostelSaving(false)
+  }
+
+  async function toggleDiscoverable() {
+    if (discoverableSaving) return
+    const next = !isDiscoverable
+    setIsDiscoverable(next) // optimistic
+    setDiscoverableSaving(true)
+
+    const { error } = await supabase
+      .from('profiles')
+      .update({ is_discoverable: next })
+      .eq('id', (await supabase.auth.getUser()).data.user?.id ?? '')
+
+    if (error) {
+      setIsDiscoverable(!next) // rollback
+      setToast({ kind: 'error', message: 'Could not update discover visibility. Try again.' })
+    } else {
+      setToast({ kind: 'success', message: next ? 'Your profile is visible in discover.' : 'Your profile is hidden from discover.' })
+    }
+    setDiscoverableSaving(false)
+  }
+
+  async function deleteAccount() {
+    if (deleting) return
+    setDeleting(true)
+
+    try {
+      const res = await fetch('/api/account', { method: 'DELETE' })
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}))
+        setToast({ kind: 'error', message: (body as { error?: string }).error ?? 'Failed to delete account. Try again.' })
+        setDeleting(false)
+        return
+      }
+      // Account deleted — sign out and redirect
+      await supabase.auth.signOut({ scope: 'local' })
+      router.replace('/')
+      router.refresh()
+    } catch {
+      setToast({ kind: 'error', message: 'Network error. Please try again.' })
+      setDeleting(false)
+    }
   }
 
   if (loading) {
@@ -505,6 +552,15 @@ export default function SettingsPage() {
           </div>
 
           <ToggleRow
+            title="Appear in discover"
+            description="When off, your profile is removed from the discover feed for everyone. You can still view matches you already have."
+            checked={isDiscoverable}
+            onChange={() => void toggleDiscoverable()}
+            icon={<SafetyPolicyIcon size={16} />}
+            synced={!discoverableSaving}
+            toneVariant="sage"
+          />
+          <ToggleRow
             title="Visible to hostel mates"
             description="When off, your profile is hidden from discover for people in the same hostel."
             checked={hostelVisible}
@@ -512,14 +568,6 @@ export default function SettingsPage() {
             icon={<PrivacyScopeIcon size={16} />}
             synced={!hostelSaving}
             toneVariant="sage"
-          />
-          <ToggleRow
-            title="Show department on profile"
-            description="Controls whether your department label appears on discover and profile views."
-            checked={true}
-            onChange={() => setToast({ kind: 'info', message: 'Department visibility coming in next release.' })}
-            icon={<TemporaryRetentionIcon size={16} />}
-            synced={false}
           />
         </section>
 
@@ -654,21 +702,20 @@ export default function SettingsPage() {
       {showDeleteConfirm ? (
         <div className={styles.modalWrap}>
           <div className={styles.modalCard}>
-            <h3>Delete account request</h3>
+            <h3>Delete your account?</h3>
             <p>
-              This opens the destructive account flow. No immediate deletion happens in this step.
+              This permanently deletes your profile, matches, pool memberships, and all personal data.
+              Your sent messages will remain but will be anonymised. This cannot be undone.
             </p>
             <div className={styles.modalActions}>
-              <button type="button" onClick={() => setShowDeleteConfirm(false)} className={styles.modalNeutral}>Cancel</button>
+              <button type="button" onClick={() => setShowDeleteConfirm(false)} className={styles.modalNeutral} disabled={deleting}>Cancel</button>
               <button
                 type="button"
                 className={styles.modalDanger}
-                onClick={() => {
-                  setShowDeleteConfirm(false)
-                  setToast({ kind: 'info', message: 'Delete request flow will be connected in next release.' })
-                }}
+                disabled={deleting}
+                onClick={() => void deleteAccount()}
               >
-                Continue
+                {deleting ? 'Deleting...' : 'Delete account'}
               </button>
             </div>
           </div>

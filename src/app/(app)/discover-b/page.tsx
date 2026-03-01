@@ -7,7 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import { AvatarOrbIcon } from '@/components/icons'
 import { DoorOpenIcon, FilterCorridorIcon, KnockIcon, LightSignalIcon, SortCorridorIcon, WalkPastIcon } from '@/components/icons/discover-b-icons'
 import { corridorAlignmentScore } from '@/lib/study'
-import { isPoolComplete, isPoolSchemaMissingError, onboardingEntryForPool } from '@/lib/pool-onboarding'
+import { isPoolComplete, isPoolSchemaMissingError, onboardingEntryForPool, resolvePoolForWrite } from '@/lib/pool-onboarding'
 import styles from './discover-corridor.module.css'
 
 type Pool = 'A' | 'B'
@@ -258,16 +258,7 @@ export default function DiscoverBPage() {
   }, [cards, mine.department])
 
   useEffect(() => {
-    const saved = window.localStorage.getItem('connexa_active_pool')
-    const initialPool: Pool = saved === 'A' || saved === 'B' ? saved : 'A'
-
-    if (initialPool === 'A') {
-      router.replace('/discover')
-      return
-    }
-
-    setActivePool('B')
-    setPoolReady(true)
+    let mounted = true
 
     const onPoolChange = (event: Event) => {
       const next = (event as CustomEvent<Pool>).detail
@@ -281,7 +272,69 @@ export default function DiscoverBPage() {
     }
 
     window.addEventListener('connexa:pool-change', onPoolChange as EventListener)
-    return () => window.removeEventListener('connexa:pool-change', onPoolChange as EventListener)
+    const saved = window.localStorage.getItem('connexa_active_pool')
+    const initialPool: Pool = saved === 'A' || saved === 'B' ? saved : 'B'
+    if (initialPool === 'B') {
+      setActivePool('B')
+      setPoolReady(true)
+    }
+
+    async function hydrateFromProfilePool() {
+      // If localStorage already says 'B', trust it — the user intentionally switched here.
+      // Only consult the DB when localStorage has no valid pool value.
+      if (saved === 'B') {
+        if (!mounted) return
+        setActivePool('B')
+        setPoolReady(true)
+        return
+      }
+
+      if (saved === 'A') {
+        // localStorage explicitly says Pool A — redirect to Pool A discover.
+        if (!mounted) return
+        router.replace('/discover')
+        return
+      }
+
+      // No valid localStorage — resolve from profile DB as initial seed.
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+      if (!mounted || !user) return
+
+      const profileQuery = await supabase
+        .from('profiles')
+        .select('primary_pool, looking_for')
+        .eq('id', user.id)
+        .maybeSingle()
+
+      const row = (profileQuery.data || null) as { primary_pool?: string | null; looking_for?: string | null } | null
+      const resolved = resolvePoolForWrite({
+        primary_pool: row?.primary_pool ?? null,
+        looking_for: row?.looking_for ?? null,
+        local_pool: saved,
+        fallback_pool: 'B',
+      })
+
+      if (!mounted) return
+      window.localStorage.setItem('connexa_active_pool', resolved)
+      window.dispatchEvent(new CustomEvent('connexa:pool-change', { detail: resolved }))
+
+      if (resolved === 'A') {
+        router.replace('/discover')
+        return
+      }
+      setActivePool('B')
+      setPoolReady(true)
+    }
+
+    void hydrateFromProfilePool()
+
+    return () => {
+      mounted = false
+      window.removeEventListener('connexa:pool-change', onPoolChange as EventListener)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router])
 
   useEffect(() => {
@@ -309,105 +362,108 @@ export default function DiscoverBPage() {
 
   async function loadProfiles() {
     setLoading(true)
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
+      if (!user) {
+        router.replace('/login')
+        return
+      }
 
-    if (!user) {
-      setLoading(false)
-      router.replace('/login')
-      return
-    }
+      setUserId(user.id)
 
-    setUserId(user.id)
-
-    const primaryMyProfileQuery = await supabase
-      .from('profiles')
-      .select('corridor_prefs, interests, department, pool_onboarding, onboarding_completed, looking_for')
-      .eq('id', user.id)
-      .maybeSingle()
-
-    let myProfile = primaryMyProfileQuery.data
-    if (isPoolSchemaMissingError(primaryMyProfileQuery.error)) {
-      const fallbackMyProfileQuery = await supabase
+      const primaryMyProfileQuery = await supabase
         .from('profiles')
-        .select('corridor_prefs, interests, department, onboarding_completed, looking_for')
+        .select('corridor_prefs, interests, department, pool_onboarding, onboarding_completed, looking_for')
         .eq('id', user.id)
         .maybeSingle()
-      myProfile = fallbackMyProfileQuery.data
-    }
 
-    const myData = (myProfile as MyProfileData | null) || {}
-    setMine(myData)
+      let myProfile = primaryMyProfileQuery.data
+      if (isPoolSchemaMissingError(primaryMyProfileQuery.error)) {
+        const fallbackMyProfileQuery = await supabase
+          .from('profiles')
+          .select('corridor_prefs, interests, department, onboarding_completed, looking_for')
+          .eq('id', user.id)
+          .maybeSingle()
+        myProfile = fallbackMyProfileQuery.data
+      }
 
-    if (!isPoolComplete(myData.pool_onboarding, 'B', myData.onboarding_completed, myData.looking_for)) {
+      const myData = (myProfile as MyProfileData | null) || {}
+      setMine(myData)
+
+      if (!isPoolComplete(myData.pool_onboarding, 'B', myData.onboarding_completed, myData.looking_for)) {
+        router.replace(onboardingEntryForPool('B', true))
+        return
+      }
+
+      const skips = readSkips()
+
+      const [{ data: likes }, { data: blocks }] = await Promise.all([
+        supabase.from('likes').select('to_user').eq('from_user', user.id),
+        supabase.from('blocks').select('blocked_id').eq('blocker_id', user.id),
+      ])
+
+      const seen = [
+        ...(likes?.map((item: { to_user: string }) => item.to_user) || []),
+        ...(blocks?.map((item: { blocked_id: string }) => item.blocked_id) || []),
+        ...Array.from(skips),
+        user.id,
+      ]
+
+      let query = supabase
+        .from('profiles')
+        .select('*')
+        .eq('is_visible', true)
+        .eq('onboarding_completed', true)
+        .not('name', 'is', null)
+        .not('id', 'eq', user.id)
+
+      const withoutSelf = seen.filter((id) => id !== user.id)
+      if (withoutSelf.length > 0) {
+        query = query.not('id', 'in', `(${withoutSelf.join(',')})`)
+      }
+
+      const { data } = await query
+      const fetched = (data as Profile[]) || []
+      const candidateProfiles = fetched.length > 0 ? fetched : DUMMY_POOL_B_PROFILES
+
+      const { data: reliabilityRows } = await supabase
+        .from('study_reliability')
+        .select('user_id, score')
+        .in('user_id', candidateProfiles.map((profile) => profile.id))
+
+      const reliabilityById = new Map<string, number>(
+        ((reliabilityRows || []) as Array<{ user_id: string; score: unknown }>).map((row) => [
+          row.user_id,
+          Number(row.score) || 0,
+        ]),
+      )
+
+      const merged = candidateProfiles.map((profile) => ({
+        ...profile,
+        reliability_score: reliabilityById.get(profile.id) ?? null,
+      }))
+
+      merged.sort((a, b) => {
+        const aAlign = corridorAlignmentScore(myData.corridor_prefs, a.corridor_prefs, a.reliability_score)
+        const bAlign = corridorAlignmentScore(myData.corridor_prefs, b.corridor_prefs, b.reliability_score)
+        if (aAlign !== bAlign) return bAlign - aAlign
+
+        const aOverlap = overlapCount(myData.interests, a.interests)
+        const bOverlap = overlapCount(myData.interests, b.interests)
+        if (aOverlap !== bOverlap) return bOverlap - aOverlap
+        return 0
+      })
+
+      setProfiles(merged)
+    } catch {
+      setProfiles(DUMMY_POOL_B_PROFILES)
+      showToast('Fallback feed loaded', 'rose')
+    } finally {
       setLoading(false)
-      router.replace(onboardingEntryForPool('B', true))
-      return
     }
-
-    const skips = readSkips()
-
-    const [{ data: likes }, { data: blocks }] = await Promise.all([
-      supabase.from('likes').select('to_user').eq('from_user', user.id),
-      supabase.from('blocks').select('blocked_id').eq('blocker_id', user.id),
-    ])
-
-    const seen = [
-      ...(likes?.map((item: { to_user: string }) => item.to_user) || []),
-      ...(blocks?.map((item: { blocked_id: string }) => item.blocked_id) || []),
-      ...Array.from(skips),
-      user.id,
-    ]
-
-    let query = supabase
-      .from('profiles')
-      .select('*')
-      .eq('is_visible', true)
-      .eq('onboarding_completed', true)
-      .not('name', 'is', null)
-      .not('id', 'eq', user.id)
-
-    const withoutSelf = seen.filter((id) => id !== user.id)
-    if (withoutSelf.length > 0) {
-      query = query.not('id', 'in', `(${withoutSelf.join(',')})`)
-    }
-
-    const { data } = await query
-    const fetched = (data as Profile[]) || []
-    const candidateProfiles = fetched.length > 0 ? fetched : DUMMY_POOL_B_PROFILES
-
-    const { data: reliabilityRows } = await supabase
-      .from('study_reliability')
-      .select('user_id, score')
-      .in('user_id', candidateProfiles.map((profile) => profile.id))
-
-    const reliabilityById = new Map<string, number>(
-      ((reliabilityRows || []) as Array<{ user_id: string; score: unknown }>).map((row) => [
-        row.user_id,
-        Number(row.score) || 0,
-      ]),
-    )
-
-    const merged = candidateProfiles.map((profile) => ({
-      ...profile,
-      reliability_score: reliabilityById.get(profile.id) ?? null,
-    }))
-
-    merged.sort((a, b) => {
-      const aAlign = corridorAlignmentScore(myData.corridor_prefs, a.corridor_prefs, a.reliability_score)
-      const bAlign = corridorAlignmentScore(myData.corridor_prefs, b.corridor_prefs, b.reliability_score)
-      if (aAlign !== bAlign) return bAlign - aAlign
-
-      const aOverlap = overlapCount(myData.interests, a.interests)
-      const bOverlap = overlapCount(myData.interests, b.interests)
-      if (aOverlap !== bOverlap) return bOverlap - aOverlap
-      return 0
-    })
-
-    setProfiles(merged)
-    setLoading(false)
   }
 
   function showToast(msg: string, tone: ToastTone = '') {

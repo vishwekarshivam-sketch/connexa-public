@@ -389,7 +389,9 @@ export default function LoginPage() {
       return
     }
 
-    if (otp.length !== 6) {
+    const normalizedOtp = otp.trim()
+
+    if (normalizedOtp.length !== 6) {
       setError('Please enter the 6-digit code.')
       triggerShake()
       return
@@ -402,18 +404,28 @@ export default function LoginPage() {
     try {
       const emailPrefix = normalizePrefix(otpEmail)
       const email = `${emailPrefix}@iitb.ac.in`
-      const verifyType = otpLane === 'signup' ? 'signup' : 'email'
-
       const { data, error: verifyError } = await supabase.auth.verifyOtp({
         email,
-        token: otp,
-        type: verifyType,
+        token: normalizedOtp,
+        // signInWithOtp(email) issues an email OTP token; verify with type=email.
+        type: 'email',
       })
 
       if (verifyError) {
         const lower = verifyError.message.toLowerCase()
-        const clearlyExpired = lower.includes('expired') && !lower.includes('invalid') && !lower.includes('incorrect') && !lower.includes('wrong')
-        setError(clearlyExpired ? 'OTP expired. Please request a new one.' : 'Wrong OTP entered.')
+        const isExpired = lower.includes('expired') || lower.includes('token has expired')
+        const isInvalid = lower.includes('invalid') || lower.includes('incorrect') || lower.includes('wrong')
+        const isRateLimited = lower.includes('rate limit') || lower.includes('security purposes')
+
+        if (isExpired) {
+          setError('OTP expired. Please request a new one.')
+        } else if (isRateLimited) {
+          setError('Too many attempts. Please wait a minute and try again.')
+        } else if (isInvalid) {
+          setError('Wrong OTP entered.')
+        } else {
+          setError(verifyError.message)
+        }
         triggerShake()
         return
       }

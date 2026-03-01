@@ -48,6 +48,7 @@ export default function BottomNav() {
   const router = useRouter()
   const supabase = createClient()
   const [pool, setPool] = useState<Pool>('A')
+  const [poolReady, setPoolReady] = useState(false)
   const [switching, setSwitching] = useState(false)
   const [profilePoolOnboarding, setProfilePoolOnboarding] = useState<unknown>(null)
   const [profileLookingFor, setProfileLookingFor] = useState<string | null>(null)
@@ -58,6 +59,7 @@ export default function BottomNav() {
     const saved = window.localStorage.getItem(POOL_KEY)
     const initialPool: Pool = saved === 'A' || saved === 'B' ? saved : 'A'
     setPool(initialPool)
+    setPoolReady(true)
     document.body.classList.toggle('pool-b', initialPool === 'B')
   }, [])
 
@@ -100,24 +102,27 @@ export default function BottomNav() {
       setProfilePoolOnboarding(row?.pool_onboarding ?? null)
       setProfileLookingFor(row?.looking_for ?? null)
       setProfileOnboardingCompleted(typeof row?.onboarding_completed === 'boolean' ? row.onboarding_completed : null)
-      const localPool = window.localStorage.getItem(POOL_KEY)
-      const resolvedFromProfile = resolvePoolForWrite({
-        primary_pool: row?.primary_pool ?? null,
-        looking_for: row?.looking_for ?? null,
-        local_pool: localPool,
-      })
-      const resolvedPool: Pool = localPool === 'A' || localPool === 'B' ? localPool : resolvedFromProfile
-      setPool(resolvedPool)
-      window.localStorage.setItem(POOL_KEY, resolvedPool)
-      document.body.classList.toggle('pool-b', resolvedPool === 'B')
-      window.dispatchEvent(new CustomEvent('connexa:pool-change', { detail: resolvedPool }))
 
-      const onDiscoverA = path === '/discover' || path.startsWith('/discover/')
-      const onDiscoverB = path === '/discover-b' || path.startsWith('/discover-b/')
-      if (onDiscoverA && resolvedPool === 'B') {
-        router.replace('/discover-b')
-      } else if (onDiscoverB && resolvedPool === 'A') {
-        router.replace('/discover')
+      // localStorage is the source of truth for intentional pool switches.
+      // Only fall back to profile-based resolution when localStorage has no valid value.
+      const localPool = window.localStorage.getItem(POOL_KEY)
+      if (localPool === 'A' || localPool === 'B') {
+        // localStorage already set — do not override it with DB data.
+        // Just ensure React state and body class are in sync.
+        setPool(localPool)
+        document.body.classList.toggle('pool-b', localPool === 'B')
+        window.dispatchEvent(new CustomEvent('connexa:pool-change', { detail: localPool }))
+      } else {
+        // No valid localStorage — resolve from profile DB as initial seed.
+        const resolvedPool = resolvePoolForWrite({
+          primary_pool: row?.primary_pool ?? null,
+          looking_for: row?.looking_for ?? null,
+          local_pool: localPool,
+        })
+        setPool(resolvedPool)
+        window.localStorage.setItem(POOL_KEY, resolvedPool)
+        document.body.classList.toggle('pool-b', resolvedPool === 'B')
+        window.dispatchEvent(new CustomEvent('connexa:pool-change', { detail: resolvedPool }))
       }
     }
 
@@ -126,7 +131,7 @@ export default function BottomNav() {
       mounted = false
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path, router])
+  }, [])
 
   useEffect(() => {
     function onPoolChange(event: Event) {
@@ -139,6 +144,22 @@ export default function BottomNav() {
     window.addEventListener('connexa:pool-change', onPoolChange as EventListener)
     return () => window.removeEventListener('connexa:pool-change', onPoolChange as EventListener)
   }, [])
+
+  useEffect(() => {
+    // Guard: only redirect once the pool has been read from localStorage.
+    // Without this, the stale initial value ('A') fires a redirect before
+    // the first useEffect's setPool(localStorage) re-render takes effect.
+    if (!poolReady) return
+    const onDiscoverA = path === '/discover' || path.startsWith('/discover/')
+    const onDiscoverB = path === '/discover-b' || path.startsWith('/discover-b/')
+    if (pool === 'A' && onDiscoverB) {
+      router.replace('/discover')
+      return
+    }
+    if (pool === 'B' && onDiscoverA) {
+      router.replace('/discover-b')
+    }
+  }, [path, pool, router, poolReady])
 
   function applyPool(next: Pool) {
     setPool(next)
@@ -234,12 +255,12 @@ export default function BottomNav() {
         <div className="pool-welcome-overlay" role="dialog" aria-modal="true" aria-label="Pool onboarding welcome">
           <div className="pool-welcome-card">
             <p className="pool-welcome-eyebrow">{poolName(welcomePool)}</p>
-            <h3 className="pool-welcome-title">Welcome to {poolName(welcomePool)}.</h3>
+            <h3 className="pool-welcome-title">You&apos;ve entered {poolName(welcomePool)}.</h3>
             <p className="pool-welcome-desc">{poolDescription(welcomePool)}</p>
-            <p className="pool-welcome-copy">Your profile isn&apos;t created here yet. Click below to complete onboarding in this pool.</p>
+            <p className="pool-welcome-copy">Do you want to build your profile here, or are you just exploring?</p>
             <div className="pool-welcome-actions">
               <button type="button" className="pool-welcome-later" onClick={() => setWelcomePool(null)}>
-                Later
+                Just exploring
               </button>
               <button
                 type="button"
@@ -250,7 +271,7 @@ export default function BottomNav() {
                   router.push(onboardingEntryForPool(targetPool, true))
                 }}
               >
-                Complete Onboarding
+                Set up my profile →
               </button>
             </div>
           </div>

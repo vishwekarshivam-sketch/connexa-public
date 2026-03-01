@@ -10,7 +10,7 @@
 | `refresh_token_reuse_interval` | 10s | Good. Allows minor clock skew without security gap. |
 | `enable_anonymous_sign_ins` | `false` | Good. No anonymous sessions to worry about. |
 | `enable_manual_linking` | `false` | Good. No account linking attack surface. |
-| `otp_expiry` | 3600s | Acceptable. OTPs valid for 1 hour. Consider reducing to 600s (10 min). |
+| `otp_expiry` | 180s | Short-lived OTP window for faster invalidation. |
 
 ---
 
@@ -59,13 +59,13 @@ Supabase uses an HMAC-SHA256 JWT signing secret (managed internally). This key s
 
 ## OTP Hardening (Recommended)
 
-Current `otp_expiry = 3600` (1 hour) is the Supabase default. For a university app where users are expected to log in interactively, 10 minutes is safer.
+Current `otp_expiry = 180` (3 minutes) to reduce replay window while keeping interactive login practical.
 
 **To change** (requires supabase project config update, not a migration):
 1. Update `supabase/config.toml`:
    ```toml
    [auth.email]
-   otp_expiry = 600   # 10 minutes
+   otp_expiry = 180   # 3 minutes
    ```
 2. Apply: `supabase db push --linked` (or via Supabase dashboard → Auth Settings → OTP Expiry).
 3. Test: request an OTP, wait 11 minutes, verify it is rejected.
@@ -95,6 +95,6 @@ No code changes needed — the Supabase client handles this automatically.
 [ ] If rotated: production smoke passed post-rotation
 [ ] If rotated: auth_failed log spike subsided within 30 min
 [ ] Legacy keys checked — none found (or removed if found)
-[ ] OTP expiry decision made: keep 3600s / reduce to 600s (see Task 16)
+[x] OTP expiry decision made: set to 180s (see Task 16)
 [ ] Task 14 complete
 ```

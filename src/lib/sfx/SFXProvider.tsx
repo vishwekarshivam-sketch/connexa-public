@@ -131,11 +131,16 @@ export function SFXProvider({ children }: { children: React.ReactNode }) {
   } | null>(null)
   const ambientActive = useRef(false)
 
-  const [muted, setMuted] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false
-    return localStorage.getItem('cx-sfx-muted') === 'true'
-  })
+  const [muted, setMuted] = useState(false)
   const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    try {
+      setMuted(window.localStorage.getItem('cx-sfx-muted') === 'true')
+    } catch {
+      setMuted(false)
+    }
+  }, [])
 
   const ensureCtx = useCallback((): AudioContext | null => {
     if (ctxRef.current) {
@@ -395,7 +400,9 @@ export function SFXProvider({ children }: { children: React.ReactNode }) {
   const toggleMute = useCallback(() => {
     setMuted(prev => {
       const next = !prev
-      localStorage.setItem('cx-sfx-muted', String(next))
+      try {
+        window.localStorage.setItem('cx-sfx-muted', String(next))
+      } catch {}
       return next
     })
   }, [])

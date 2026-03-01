@@ -85,12 +85,24 @@ fi
 mkdir -p "$ARTIFACT_DIR"
 
 # ─── Collect local migration versions ────────────────────────────────────────
-mapfile -t LOCAL_VERSIONS < <(
-  find supabase/migrations -maxdepth 1 -name "*.sql" \
-    | xargs -I{} basename {} \
-    | grep -oE '^[0-9]{14}' \
-    | sort
-)
+LOCAL_VERSIONS=()
+if command -v mapfile >/dev/null 2>&1; then
+  mapfile -t LOCAL_VERSIONS < <(
+    find supabase/migrations -maxdepth 1 -name "*.sql" \
+      | xargs -I{} basename {} \
+      | grep -oE '^[0-9]{14}' \
+      | sort
+  )
+else
+  while IFS= read -r line; do
+    [ -n "$line" ] && LOCAL_VERSIONS+=("$line")
+  done < <(
+    find supabase/migrations -maxdepth 1 -name "*.sql" \
+      | xargs -I{} basename {} \
+      | grep -oE '^[0-9]{14}' \
+      | sort
+  )
+fi
 
 LOCAL_COUNT=${#LOCAL_VERSIONS[@]}
 echo ""
@@ -123,12 +135,24 @@ RAW_OUTPUT="$(SUPABASE_ACCESS_TOKEN="$SUPABASE_ACCESS_TOKEN" \
 # A migration is applied remotely if its version appears with a non-empty
 # Remote column. We collect all 14-digit timestamps that appear alongside
 # a date (YYYY-MM-DD) on the same line — these are applied remotely.
-mapfile -t REMOTE_APPLIED < <(
-  printf '%s' "$RAW_OUTPUT" \
-    | grep -oE '[0-9]{14}.*[0-9]{4}-[0-9]{2}-[0-9]{2}' \
-    | grep -oE '^[0-9]{14}' \
-    | sort -u
-)
+REMOTE_APPLIED=()
+if command -v mapfile >/dev/null 2>&1; then
+  mapfile -t REMOTE_APPLIED < <(
+    printf '%s' "$RAW_OUTPUT" \
+      | grep -oE '[0-9]{14}.*[0-9]{4}-[0-9]{2}-[0-9]{2}' \
+      | grep -oE '^[0-9]{14}' \
+      | sort -u
+  )
+else
+  while IFS= read -r line; do
+    [ -n "$line" ] && REMOTE_APPLIED+=("$line")
+  done < <(
+    printf '%s' "$RAW_OUTPUT" \
+      | grep -oE '[0-9]{14}.*[0-9]{4}-[0-9]{2}-[0-9]{2}' \
+      | grep -oE '^[0-9]{14}' \
+      | sort -u
+  )
+fi
 
 echo ""
 echo "Remote applied migrations: ${#REMOTE_APPLIED[@]}"

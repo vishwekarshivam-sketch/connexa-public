@@ -63,13 +63,13 @@ Approved by: Shivam Vishwekar  Date: 2026-03-01
 
 ## Decision 3 — OTP Expiry
 
-**Chosen: 600 seconds (10 minutes)**
+**Chosen: 180 seconds (3 minutes)**
 
-`supabase/config.toml` updated: `otp_expiry = 600`.
+`supabase/config.toml` updated: `otp_expiry = 180`.
 Apply with: `supabase db push --linked` (or push via Vercel Supabase integration).
 
 ```
-OTP expiry setting:  [x] Change to 600s (10 min)
+OTP expiry setting:  [x] Change to 180s (3 min)
 
 Approved by: Shivam Vishwekar  Date: 2026-03-01
 ```

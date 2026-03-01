@@ -39,10 +39,16 @@ case "$TARGET" in
   staging)
     PROJECT_REF="${STAGING_PROJECT_REF:-}"
     DB_PASSWORD="${STAGING_DB_PASSWORD:-}"
+    DB_HOST="${STAGING_DB_HOST:-}"
+    DB_PORT="${STAGING_DB_PORT:-}"
+    DB_USER="${STAGING_DB_USER:-}"
     ;;
   production)
     PROJECT_REF="${PROD_PROJECT_REF:-}"
     DB_PASSWORD="${PROD_DB_PASSWORD:-}"
+    DB_HOST="${PROD_DB_HOST:-}"
+    DB_PORT="${PROD_DB_PORT:-}"
+    DB_USER="${PROD_DB_USER:-}"
     ;;
   *)
     echo "[error] Unknown target: '$TARGET'. Use 'staging' or 'production'."
@@ -110,17 +116,29 @@ mkdir -p "$ARTIFACT_DIR"
 #   port: 5432
 #   user: postgres
 #   dbname: postgres
-DB_HOST="db.${PROJECT_REF}.supabase.co"
-DB_URL="postgresql://postgres:${DB_PASSWORD}@${DB_HOST}:5432/postgres"
+if [ -z "$DB_HOST" ]; then
+  DB_HOST="db.${PROJECT_REF}.supabase.co"
+fi
+if [ -z "$DB_PORT" ]; then
+  DB_PORT="5432"
+fi
+if [ -z "$DB_USER" ]; then
+  DB_USER="postgres"
+  case "$DB_HOST" in
+    *pooler.supabase.com)
+      DB_USER="postgres.${PROJECT_REF}"
+      ;;
+  esac
+fi
 
 echo ""
-echo "Running schema compatibility checks against $DB_HOST..."
+echo "Running schema compatibility checks against ${DB_HOST}:${DB_PORT} as ${DB_USER}..."
 
 # ─── Execute SQL and capture results ─────────────────────────────────────────
 QUERY_RESULT="$(PGPASSWORD="$DB_PASSWORD" psql \
   --host="$DB_HOST" \
-  --port=5432 \
-  --username=postgres \
+  --port="$DB_PORT" \
+  --username="$DB_USER" \
   --dbname=postgres \
   --no-psqlrc \
   --tuples-only \
