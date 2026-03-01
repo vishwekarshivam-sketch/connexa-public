@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Rollback runbook: artifacts/pool-b-release-signoff-2026-03-01.md
+
 # Usage:
 #   ./scripts/poolb-release/01-preflight.sh            # smoke scope (default)
 #   ./scripts/poolb-release/01-preflight.sh smoke

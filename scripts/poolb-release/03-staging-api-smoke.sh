@@ -83,6 +83,36 @@ if [ "$RESPONSE_STATUS" != "200" ]; then
   failed=1
 fi
 
+# [7/7] Optional: weekend drop job health check (requires service_role access to Supabase REST)
+# Set STAGING_SUPABASE_URL (project REST URL, e.g. https://<ref>.supabase.co)
+# and STAGING_SUPABASE_SERVICE_KEY (service_role key) to enable this check.
+if [ -n "${STAGING_SUPABASE_URL:-}" ] && [ -n "${STAGING_SUPABASE_SERVICE_KEY:-}" ]; then
+  echo "[7/7] weekend drop job health check" | tee -a "$OUT_FILE"
+  job_tmp="$(mktemp)"
+  job_status="$(curl -sS -o "$job_tmp" -w "%{http_code}" \
+    -H "apikey: ${STAGING_SUPABASE_SERVICE_KEY}" \
+    -H "Authorization: Bearer ${STAGING_SUPABASE_SERVICE_KEY}" \
+    -H "Content-Type: application/json" \
+    -X POST \
+    "${STAGING_SUPABASE_URL}/rest/v1/rpc/check_weekend_drop_jobs" || true)"
+  job_body="$(cat "$job_tmp")"
+  rm -f "$job_tmp"
+  echo "[7/7] http ${job_status}" | tee -a "$OUT_FILE"
+  echo "$job_body" | tee -a "$OUT_FILE"
+  echo "" | tee -a "$OUT_FILE"
+  if [ "$job_status" != "200" ]; then
+    echo "[fail] [7/7] RPC check_weekend_drop_jobs returned http ${job_status}" | tee -a "$OUT_FILE"
+    failed=1
+  elif printf '%s' "$job_body" | grep -q '"exists":false'; then
+    echo "[fail] [7/7] one or more weekend drop jobs are missing from cron.job" | tee -a "$OUT_FILE"
+    failed=1
+  else
+    echo "[ok] [7/7] both weekend drop jobs present" | tee -a "$OUT_FILE"
+  fi
+else
+  echo "[skip] [7/7] weekend drop job check skipped (STAGING_SUPABASE_URL or STAGING_SUPABASE_SERVICE_KEY not set)" | tee -a "$OUT_FILE"
+fi
+
 echo "API smoke complete. Log: $OUT_FILE"
 
 if [ "$failed" -ne 0 ]; then

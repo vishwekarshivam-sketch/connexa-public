@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 
+// Email format validation — three layers must stay in sync:
+//   1. API (here): FRESHER_EMAIL_REGEX guards this route before any RPC call.
+//   2. DB trigger: enforce_iitb_email() on auth.users INSERT/UPDATE.
+//      Pattern: ^25b[0-9]{4}@iitb\.ac\.in$  (migration 20260220170500)
+//   3. RPCs (auth_user_exists, auth_user_status): do NOT re-validate format —
+//      they are called only after this route has already validated the email.
 const FRESHER_EMAIL_REGEX = /^25b[0-9]{4}@iitb\.ac\.in$/
 
 type AccountStatus = {
@@ -110,7 +116,7 @@ export async function POST(request: Request) {
     const normalizedEmail = String(body?.email ?? '').trim().toLowerCase()
 
     if (!FRESHER_EMAIL_REGEX.test(normalizedEmail)) {
-      return NextResponse.json({ error: 'Invalid email format.' }, { status: 400 })
+      return NextResponse.json({ code: 'INVALID_EMAIL', message: 'Invalid email format.' }, { status: 400 })
     }
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -118,7 +124,7 @@ export async function POST(request: Request) {
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
     if (!supabaseUrl || (!anonKey && !serviceRoleKey)) {
-      return NextResponse.json({ exists: null, emailConfirmed: null, otpAlreadySent: false }, { status: 200 })
+      return NextResponse.json({ code: 'SERVICE_UNAVAILABLE', message: 'Account lookup unavailable.' }, { status: 503 })
     }
 
     if (serviceRoleKey) {
@@ -145,9 +151,9 @@ export async function POST(request: Request) {
       }
     }
 
-    return NextResponse.json({ exists: null, emailConfirmed: null, otpAlreadySent: false }, { status: 200 })
+    return NextResponse.json({ code: 'LOOKUP_FAILED', message: 'Could not determine account status.' }, { status: 503 })
   } catch (err) {
     console.error('Unhandled error in user-exists API:', err)
-    return NextResponse.json({ exists: null, emailConfirmed: null, otpAlreadySent: false }, { status: 200 })
+    return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Unexpected server error.' }, { status: 500 })
   }
 }
