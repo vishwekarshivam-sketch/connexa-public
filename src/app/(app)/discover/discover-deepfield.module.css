@@ -117,8 +117,84 @@
 :global(.discover-deep .toast.rose){border-color:rgba(200,120,120,.4);color:var(--accent-d);} 
 :global(.discover-deep .toast.lavender){border-color:rgba(168,159,212,.4);color:var(--accent-b);} 
 
+:global(.discover-deep .discoverEmptyCard){
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(92vw, 440px);
+  z-index: 320;
+  border-radius: var(--r5);
+  border: 1px solid var(--glass-bd);
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(1.35);
+  -webkit-backdrop-filter: blur(20px) saturate(1.35);
+  padding: 20px 18px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0,0,0,.28);
+}
+
+:global(.discover-deep .discoverEmptyEyebrow){
+  margin: 0;
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--star-mid);
+}
+
+:global(.discover-deep .discoverEmptyTitle){
+  margin: 8px 0 0;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(28px, 6vw, 36px);
+  font-weight: 300;
+  line-height: 1.02;
+  font-style: italic;
+  color: var(--t1);
+}
+
+:global(.discover-deep .discoverEmptyBody){
+  margin: 8px 0 0;
+  color: var(--t3);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+:global(.discover-deep .discoverEmptyCta){
+  margin-top: 14px;
+  border-radius: var(--r6);
+  padding: 8px 12px;
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.06);
+  color: var(--t2);
+  cursor: pointer;
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.7);}}
 @keyframes fadeIn{to{opacity:1;}}
 @keyframes hintIn{0%{opacity:0;}30%{opacity:1;}80%{opacity:1;}100%{opacity:0;}}
 @keyframes rippleOut{0%{transform:scale(0);opacity:.9;}100%{transform:scale(8);opacity:0;}}
 @keyframes fadeHint{from{opacity:0;transform:translateY(4px);}50%{opacity:1;transform:translateY(0);}to{opacity:0;transform:translateY(-2px);}}
+
+@media (max-width: 390px){
+  :global(.discover-deep .topHud){padding:46px 12px 0;}
+  :global(.discover-deep .hudSignal){padding:7px 10px;}
+  :global(.discover-deep .fieldStats){left:12px;top:96px;}
+  :global(.discover-deep .profileTopHud){padding:46px 12px 0;}
+  :global(.discover-deep .profileActions){padding:10px 12px 30px;gap:8px;}
+  :global(.discover-deep .discoverEmptyCard){width:min(94vw,420px);padding:18px 14px;}
+  :global(.discover-deep .toast){bottom:96px;max-width:calc(100vw - 24px);padding:10px 14px;}
+}
+
+@media (max-width: 360px){
+  :global(.discover-deep .hudSignalTxt){font-size:8px;letter-spacing:.14em;}
+  :global(.discover-deep .infoName){font-size:28px;}
+  :global(.discover-deep .profileActions){flex-wrap:wrap;}
+  :global(.discover-deep .actPulse){min-width:0;font-size:11px;letter-spacing:.1em;}
+  :global(.discover-deep .actPass),
+  :global(.discover-deep .actSuper){flex-basis:48px;height:48px;}
+}

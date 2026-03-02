@@ -55,13 +55,29 @@
   border-radius: var(--r3);
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.03);
+}
+
+.itemUnread {
+  border-color: rgba(232, 201, 106, 0.26);
+  background: rgba(232, 201, 106, 0.06);
+}
+
+.itemButton {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
   padding: 9px 10px;
 }
 
-.itemLink {
-  display: block;
-  text-decoration: none;
-  color: inherit;
+.itemTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
 }
 
 .itemTitle {
@@ -72,13 +88,30 @@
   color: rgba(244, 240, 232, 0.93);
 }
 
+.itemBody {
+  margin: 4px 0 0;
+  font-family: 'Manrope', sans-serif;
+  font-size: 11px;
+  line-height: 1.45;
+  color: rgba(244, 240, 232, 0.72);
+}
+
 .itemMeta {
-  margin: 2px 0 0;
+  margin: 6px 0 0;
   font-family: 'DM Mono', monospace;
   font-size: 8px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgba(244, 240, 232, 0.56);
+}
+
+.unreadDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(232, 201, 106, 0.9);
+  box-shadow: 0 0 0 4px rgba(232, 201, 106, 0.12);
+  flex-shrink: 0;
 }
 
 .empty {
@@ -108,4 +141,33 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 6px 10px;
+}
+
+.statusCopy {
+  margin: 0;
+  padding: 10px 4px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 12px;
+  color: rgba(244, 240, 232, 0.72);
+}
+
+.errorCard {
+  border-radius: var(--r3);
+  border: 1px solid rgba(200, 120, 120, 0.26);
+  background: rgba(200, 120, 120, 0.08);
+  padding: 8px 10px;
+}
+
+.retryButton {
+  margin-top: 8px;
+  border: 1px solid rgba(232, 201, 106, 0.32);
+  border-radius: 999px;
+  background: rgba(232, 201, 106, 0.12);
+  color: rgba(232, 201, 106, 0.92);
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  cursor: pointer;
 }

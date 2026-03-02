@@ -82,6 +82,7 @@ const SIGNAL_TYPES = ['message', 'doubt', 'resource'] as const
 
 const PRESENCE_STATES: StudyPresenceState[] = ['focusing', 'break', 'available']
 const CHECKPOINT_STATES: StudyCheckpointState[] = ['on_track', 'stuck', 'break']
+const CHAT_DETAIL_LOADING_COPY = 'Opening the channel…'
 
 function signalPillLabel(type: (typeof SIGNAL_TYPES)[number]) {
   if (type === 'message') return 'message'
@@ -231,6 +232,7 @@ export default function ChatPage() {
   const [selectedCloseReason, setSelectedCloseReason] = useState<(typeof CLOSE_REASONS)[number]>(CLOSE_REASONS[0])
   const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [whisperEnabled, setWhisperEnabled] = useState(false)
   const [selectedMood, setSelectedMood] = useState<MoodOrb>('warm')
@@ -354,40 +356,42 @@ export default function ChatPage() {
 
   useEffect(() => {
     async function load() {
-      const { data: authData } = await supabase.auth.getUser()
-      const user = authData.user
-      if (!user) {
-        router.push('/login')
-        return
-      }
+      try {
+        setLoadError(null)
+        const { data: authData } = await supabase.auth.getUser()
+        const user = authData.user
+        if (!user) {
+          router.push('/login')
+          return
+        }
 
-      setCurrentUser(user.id)
+        setCurrentUser(user.id)
 
-      const { data: match } = await supabase
-        .from('matches')
-        .select('user1, user2, pool, status, closed_reason')
-        .eq('id', matchId)
-        .maybeSingle()
+        const { data: match } = await supabase
+          .from('matches')
+          .select('user1, user2, pool, status, closed_reason')
+          .eq('id', matchId)
+          .maybeSingle()
 
-      if (!match) {
-        router.push('/chat')
-        return
-      }
+        if (!match) {
+          router.replace('/chat?notice=missing-match')
+          return
+        }
 
-      const threadPool = (match.pool || 'B') as MatchPool
-      const localPool = window.localStorage.getItem('connexa_active_pool')
-      const resolvedPool: MatchPool = localPool === 'A' || localPool === 'B' ? localPool : 'A'
-      if (threadPool !== resolvedPool) {
-        router.replace('/chat')
-        return
-      }
+        const threadPool = (match.pool || 'B') as MatchPool
+        const localPool = window.localStorage.getItem('connexa_active_pool')
+        const resolvedPool: MatchPool = localPool === 'A' || localPool === 'B' ? localPool : 'A'
+        if (threadPool !== resolvedPool) {
+          router.replace('/chat?notice=missing-match')
+          return
+        }
 
-      const otherId = match.user1 === user.id ? match.user2 : match.user1
-      setMatchPool(threadPool)
-      setMatchStatus((match.status || 'active') as MatchStatus)
-      setClosedReason(match.closed_reason || '')
+        const otherId = match.user1 === user.id ? match.user2 : match.user1
+        setMatchPool(threadPool)
+        setMatchStatus((match.status || 'active') as MatchStatus)
+        setClosedReason(match.closed_reason || '')
 
-      const [{ data: profiles }, { data: existingMessages }] = await Promise.all([
+        const [{ data: profiles }, { data: existingMessages }] = await Promise.all([
         supabase
           .from('profiles')
           .select('id, name, photos, department, year, hostel, interests')
@@ -399,27 +403,41 @@ export default function ChatPage() {
           .order('created_at', { ascending: true }),
       ])
 
-      const profileRows = (profiles || []) as Partial<ChatParticipantProfile>[]
-      setMyProfile(normalizeProfile(profileRows.find((row) => row.id === user.id), user.id))
-      setOtherProfile(normalizeProfile(profileRows.find((row) => row.id === otherId), otherId))
-      setMessages((prev) => mergeServerWithLocal(((existingMessages || []) as MessageRow[]).map(normalizeMessage), prev))
+        const profileRows = (profiles || []) as Partial<ChatParticipantProfile>[]
+        setMyProfile(normalizeProfile(profileRows.find((row) => row.id === user.id), user.id))
+        setOtherProfile(normalizeProfile(profileRows.find((row) => row.id === otherId), otherId))
+        setMessages((prev) => mergeServerWithLocal(((existingMessages || []) as MessageRow[]).map(normalizeMessage), prev))
 
-      if (threadPool === 'B') {
-        const { count } = await supabase
-          .from('study_pool_sessions')
-          .select('id', { count: 'exact', head: true })
-          .eq('match_id', matchId)
-          .in('status', ['active', 'closed'])
-        setSessionsCount(count || 0)
-      } else {
-        setSessionsCount(0)
+        if (threadPool === 'B') {
+          const { count } = await supabase
+            .from('study_pool_sessions')
+            .select('id', { count: 'exact', head: true })
+            .eq('match_id', matchId)
+            .in('status', ['active', 'closed'])
+          setSessionsCount(count || 0)
+        } else {
+          setSessionsCount(0)
+        }
+
+        setLoading(false)
+      } catch (error) {
+        setLoadError(error instanceof Error ? error.message : 'Could not load this chat right now.')
+        setLoading(false)
       }
-
-      setLoading(false)
     }
 
     void load()
   }, [matchId, router, supabase])
+
+  useEffect(() => {
+    if (!currentUser || !matchId) return
+
+    void fetch('/api/notifications/chat-open', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ matchId }),
+    }).catch(() => null)
+  }, [currentUser, matchId])
 
   useEffect(() => {
     const channel = supabase
@@ -1031,7 +1049,23 @@ export default function ChatPage() {
   if (loading) {
     return (
       <div className={styles.loaderShell}>
-        <p className={styles.loaderText}>Aligning conversation channels…</p>
+        <p className={styles.loaderText}>{CHAT_DETAIL_LOADING_COPY}</p>
+      </div>
+    )
+  }
+
+  if (loadError) {
+    return (
+      <div className={styles.shell}>
+        <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 20 }}>
+          <div style={{ maxWidth: 420, width: '100%', textAlign: 'center' }}>
+            <p style={{ margin: 0, fontWeight: 700 }}>Could not load this thread</p>
+            <p style={{ margin: '8px 0 16px', opacity: 0.85, fontSize: 13 }}>{loadError}</p>
+            <button onClick={() => router.replace('/chat?notice=load-failed')} className={styles.backBtn}>
+              <BackIcon size={14} /> Back to chats
+            </button>
+          </div>
+        </div>
       </div>
     )
   }

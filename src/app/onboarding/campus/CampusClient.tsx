@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { BackIcon, OpenArrowIcon } from '@/components/icons'
@@ -68,12 +68,20 @@ export default function CampusClient() {
 
   const [userId, setUserId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [activePool, setActivePool] = useState<Pool>('A')
 
   const [year, setYear] = useState('')
   const [programme, setProgramme] = useState('')
   const [department, setDepartment] = useState('')
   const [hostel, setHostel] = useState('')
+  const [touched, setTouched] = useState<{ year: boolean; department: boolean; hostel: boolean }>({
+    year: false,
+    department: false,
+    hostel: false,
+  })
+  const [submitted, setSubmitted] = useState(false)
 
   const [toast, setToast] = useState('')
   const [toastType, setToastType] = useState<'gold' | 'err'>('gold')
@@ -104,11 +112,11 @@ export default function CampusClient() {
     window.setTimeout(() => setToast(''), 2400)
   }
 
-  useEffect(() => {
-    let mounted = true
-    async function load() {
+  const loadCampus = useCallback(async () => {
+    setLoading(true)
+    setLoadError(null)
+    try {
       const { data: auth } = await supabase.auth.getUser()
-      if (!mounted) return
       const user = auth.user
       if (!user) {
         router.replace('/login')
@@ -144,16 +152,20 @@ export default function CampusClient() {
         local_pool: typeof window !== 'undefined' ? window.localStorage.getItem('connexa_active_pool') : null,
       })
       setActivePool(resolvedPool)
-    }
-
-    void load()
-    return () => {
-      mounted = false
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : 'Could not load campus details.')
+    } finally {
+      setLoading(false)
     }
   }, [onboardingContext.pool, router, supabase])
 
+  useEffect(() => {
+    void loadCampus()
+  }, [loadCampus])
+
   async function handleContinue() {
     if (!userId || saving) return
+    setSubmitted(true)
     if (!isReady) {
       showToast('Select year, department, and hostel to continue.', 'err')
       return
@@ -224,6 +236,36 @@ export default function CampusClient() {
     }
   }
 
+  const yearError = !year ? 'Pick your year of study.' : ''
+  const departmentError = !department ? 'Select a department.' : ''
+  const hostelError = !hostel ? 'Choose your hostel from the map.' : ''
+
+  if (loading) {
+    return (
+      <div className={`onb-campus onb-campus--pool-${activePool} ${styles.scope}`}>
+        <div style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', color: 'rgba(244, 240, 232, 0.9)' }}>
+          Loading your campus profile...
+        </div>
+      </div>
+    )
+  }
+
+  if (loadError) {
+    return (
+      <div className={`onb-campus onb-campus--pool-${activePool} ${styles.scope}`}>
+        <div style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', padding: 24 }}>
+          <div style={{ maxWidth: 420, width: '100%', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 20, padding: 20, background: 'rgba(17, 10, 20, 0.65)' }}>
+            <p style={{ margin: 0, color: '#ffe6e6', fontWeight: 700 }}>Could not load campus details</p>
+            <p style={{ margin: '8px 0 16px', color: '#ffd2d2', fontSize: 13 }}>{loadError}</p>
+            <button type="button" className="cta-btn ready" onClick={() => void loadCampus()}>
+              Retry
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className={`onb-campus onb-campus--pool-${activePool} ${styles.scope}`}>
       <canvas id="starCanvas" />
@@ -270,12 +312,18 @@ export default function CampusClient() {
                   key={option}
                   type="button"
                   className={`pill ${year === option ? 'sel' : ''}`}
-                  onClick={() => setYear(option)}
+                  onClick={() => {
+                    setYear(option)
+                    setTouched((prev) => ({ ...prev, year: true }))
+                  }}
                 >
                   {option}
                 </button>
               ))}
             </div>
+            {(submitted || touched.year) && yearError ? (
+              <p style={{ color: '#ffbdbd', fontSize: 12, marginTop: 8 }}>{yearError}</p>
+            ) : null}
           </section>
 
           <section className="sec-wrap a2">
@@ -302,12 +350,18 @@ export default function CampusClient() {
                   key={option}
                   type="button"
                   className={`pill ${department === option ? 'sel' : ''}`}
-                  onClick={() => setDepartment(option)}
+                  onClick={() => {
+                    setDepartment(option)
+                    setTouched((prev) => ({ ...prev, department: true }))
+                  }}
                 >
                   {option}
                 </button>
               ))}
             </div>
+            {(submitted || touched.department) && departmentError ? (
+              <p style={{ color: '#ffbdbd', fontSize: 12, marginTop: 8 }}>{departmentError}</p>
+            ) : null}
           </section>
 
           <section className="sec-wrap a3">
@@ -352,7 +406,10 @@ export default function CampusClient() {
                       <g
                         key={point.key}
                         className={`hd ${selected ? 'selected' : ''}`}
-                        onClick={() => setHostel(point.name)}
+                        onClick={() => {
+                          setHostel(point.name)
+                          setTouched((prev) => ({ ...prev, hostel: true }))
+                        }}
                         tabIndex={0}
                         role="button"
                         aria-label={`Select ${point.name}`}
@@ -360,6 +417,7 @@ export default function CampusClient() {
                           if (event.key === 'Enter' || event.key === ' ') {
                             event.preventDefault()
                             setHostel(point.name)
+                            setTouched((prev) => ({ ...prev, hostel: true }))
                           }
                         }}
                       >
@@ -397,6 +455,9 @@ export default function CampusClient() {
                 <div className="walk-desc">Typical walk to central academic area</div>
               </div>
             </div>
+            {(submitted || touched.hostel) && hostelError ? (
+              <p style={{ color: '#ffbdbd', fontSize: 12, marginTop: 8 }}>{hostelError}</p>
+            ) : null}
           </section>
 
           <div className="cta-wrap">
@@ -409,6 +470,11 @@ export default function CampusClient() {
                 </span>
               </span>
             </button>
+            {!submitted && !isReady ? (
+              <p style={{ marginTop: 10, marginBottom: 0, color: 'rgba(244,240,232,0.72)', fontSize: 12 }}>
+                Select year, department, and hostel to continue.
+              </p>
+            ) : null}
           </div>
 
           <div className="spacer" />

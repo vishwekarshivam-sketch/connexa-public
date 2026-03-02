@@ -391,6 +391,55 @@ export const PreferenceFilterIcon = ({ size = 18, active = false, className }: I
   </svg>
 )
 
+// ── G4 · MENU FIELD (drawer trigger — guided aperture with command rails) ──
+export const MenuFieldIcon = ({ size = 18, active = false, className }: I) => (
+  <svg {...d(size)} className={className}>
+    <circle
+      cx="12"
+      cy="12"
+      r="8.5"
+      stroke={active ? 'rgba(232,201,106,0.32)' : 'rgba(244,240,232,0.18)'}
+      strokeWidth="0.7"
+    />
+    <path
+      d="M6 8.5 H18"
+      stroke={active ? 'rgba(232,201,106,0.82)' : 'rgba(244,240,232,0.62)'}
+      strokeWidth="1.25"
+      strokeLinecap="round"
+    />
+    <path
+      d="M8 12 H16"
+      stroke={active ? 'rgba(232,201,106,0.58)' : 'rgba(244,240,232,0.4)'}
+      strokeWidth="1.1"
+      strokeLinecap="round"
+    />
+    <path
+      d="M9.5 15.5 H14.5"
+      stroke={active ? 'rgba(232,201,106,0.36)' : 'rgba(244,240,232,0.24)'}
+      strokeWidth="0.95"
+      strokeLinecap="round"
+    />
+    <circle
+      cx="8"
+      cy="8.5"
+      r="1.25"
+      fill={active ? 'var(--star-gold)' : 'rgba(244,240,232,0.78)'}
+    />
+    <circle
+      cx="15.5"
+      cy="12"
+      r="1.05"
+      fill={active ? 'rgba(232,201,106,0.68)' : 'rgba(244,240,232,0.42)'}
+    />
+    <circle
+      cx="12"
+      cy="15.5"
+      r="0.95"
+      fill={active ? 'rgba(232,201,106,0.44)' : 'rgba(244,240,232,0.28)'}
+    />
+  </svg>
+)
+
 // ── N3 · SAFETY POLICY (shield doc — trust layer) ───────────────────────────
 export const SafetyPolicyIcon = ({ size = 18, active = false, className }: I) => (
   <svg {...d(size)} className={className}>

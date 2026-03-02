@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import AppTopDiscoverCta from '@/components/AppTopDiscoverCta'
 import { OpenArrowIcon } from '@/components/icons'
 import { PoolBAccentChip, PoolBPillButton } from '@/components/poolb'
+import { getMatchStatusMeta, getPoolMeta } from '@/lib/app-status'
 import styles from './matches.module.css'
 
 type ProfileLite = {
@@ -50,6 +51,9 @@ type Pool = 'A' | 'B'
 const POOL_KEY = 'connexa_active_pool'
 const DAY_MS = 24 * 60 * 60 * 1000
 const PAGE_SIZE = 20
+const MATCHES_LOADING_COPY = 'Gathering your connections…'
+const MATCHES_EMPTY_HEADLINE = 'The field is still watching.'
+const MATCHES_EMPTY_BODY = 'Your signals are out there. The next drop is Friday — sit tight.'
 
 function uniqueSorted(values: string[]) {
   return Array.from(new Set(values.map((v) => v.trim()).filter(Boolean))).sort((a, b) =>
@@ -148,6 +152,7 @@ export default function MatchesPage() {
 
   const [matches, setMatches] = useState<MatchRow[]>([])
   const [loading, setLoading] = useState(true)
+  const [viewError, setViewError] = useState<string | null>(null)
   const [activeSubject, setActiveSubject] = useState('All')
   const [showSuggestion, setShowSuggestion] = useState(false)
   const [newMatchIds, setNewMatchIds] = useState<Set<string>>(new Set())
@@ -163,8 +168,10 @@ export default function MatchesPage() {
     year: string | null
   } | null>(null)
 
-  useEffect(() => {
-    async function load() {
+  const loadMatches = useCallback(async () => {
+    setLoading(true)
+    setViewError(null)
+    try {
       const { data: auth } = await supabase.auth.getUser()
       const user = auth.user
       if (!user) {
@@ -221,10 +228,15 @@ export default function MatchesPage() {
 
       setMatches(enriched)
       setLoading(false)
+    } catch (error) {
+      setViewError(error instanceof Error ? error.message : 'Could not load matches.')
+      setLoading(false)
     }
-
-    void load()
   }, [supabase])
+
+  useEffect(() => {
+    void loadMatches()
+  }, [loadMatches])
 
   useEffect(() => {
     const saved = window.localStorage.getItem(POOL_KEY)
@@ -408,7 +420,7 @@ export default function MatchesPage() {
           <div className={styles.headCard}>
             <h1 className={styles.headTitle}>Your intersections</h1>
             <p className={styles.headMeta}>
-              {loading ? 'Loading…' : `${filteredMatches.length} connection${filteredMatches.length !== 1 ? 's' : ''} · ${activePool === 'B' ? 'CORRIDOR' : 'ORBIT'}`}
+              {loading ? MATCHES_LOADING_COPY : `${filteredMatches.length} connection${filteredMatches.length !== 1 ? 's' : ''} · ${activePool === 'B' ? 'CORRIDOR' : 'ORBIT'}`}
             </p>
           </div>
 
@@ -441,6 +453,14 @@ export default function MatchesPage() {
               />
             ))}
           </div>
+        ) : viewError ? (
+          <div className={styles.emptyCard}>
+            <p className={styles.emptyTitle}>Could not load matches</p>
+            <p className={styles.emptyCopy}>{viewError}</p>
+            <button type="button" className={styles.emptyLink} onClick={() => void loadMatches()}>
+              Retry
+            </button>
+          </div>
         ) : rows.length === 0 ? (
           <div className={styles.emptyCard}>
             <div className={styles.constellationMark} aria-hidden="true">
@@ -450,12 +470,8 @@ export default function MatchesPage() {
               <span className={styles.lineA} />
               <span className={styles.lineB} />
             </div>
-            <p className={styles.emptyTitle}>The constellation is forming.</p>
-            <p className={styles.emptyCopy}>
-              {activePool === 'B'
-                ? 'Your first study node appears when a mutual match is made.'
-                : 'Your first orbit appears when a mutual match is made.'}
-            </p>
+            <p className={styles.emptyTitle}>{MATCHES_EMPTY_HEADLINE}</p>
+            <p className={styles.emptyCopy}>{MATCHES_EMPTY_BODY}</p>
             <Link className={styles.emptyLink} href={activePool === 'B' ? '/discover-b' : '/discover'}>
               {activePool === 'B' ? 'Go to Frequency' : 'Go to Discover'} <OpenArrowIcon size={12} />
             </Link>
@@ -465,12 +481,14 @@ export default function MatchesPage() {
             <main className={styles.list}>
               {visibleRows.map(({ row, subjectMatch }, index) => {
                 const isClosedPoolA = row.pool === 'A' && row.status === 'closed'
+                const poolMeta = getPoolMeta(row.pool)
+                const statusMeta = getMatchStatusMeta(row.status, row.closed_reason)
                 const primaryPhoto =
                   typeof row.profile?.photos?.[0] === 'string' ? row.profile.photos[0] : ''
                 const initial = (row.profile?.name || '?').trim().slice(0, 1).toUpperCase()
                 const rowOpacity = subjectMatch ? row.recencyOpacity : 0.2
-                const actionLabel = isClosedPoolA ? 'View →' : 'Open →'
-                const poolTone = row.pool === 'B' ? 'sage' : isClosedPoolA ? 'neutral' : 'rose'
+                const actionLabel = statusMeta.isInteractive ? 'Open →' : 'View →'
+                const poolTone = statusMeta.isInteractive ? poolMeta.accentTone : 'neutral'
                 const isNew = newMatchIds.has(row.id)
                 const hasIntersection = intersectionMatchIds.has(row.id)
 
@@ -530,14 +548,12 @@ export default function MatchesPage() {
                             </span>
                           )}
                           <PoolBAccentChip tone={poolTone}>
-                            {isClosedPoolA ? 'Closed' : row.pool === 'B' ? 'Pool B' : 'Pool A'}
+                            {statusMeta.isInteractive ? poolMeta.shortLabel : statusMeta.label}
                           </PoolBAccentChip>
                         </span>
 
                         <span className={styles.preview}>
-                          {isClosedPoolA
-                            ? `Closed${row.closed_reason ? ` · ${row.closed_reason}` : ''}`
-                            : row.lastMessage?.content || 'No signals yet'}
+                          {statusMeta.isInteractive ? (row.lastMessage?.content || 'No signals yet') : statusMeta.subtitle}
                         </span>
                       </span>
                     </Link>

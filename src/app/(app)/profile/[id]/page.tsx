@@ -15,6 +15,9 @@ type ProfileRecord = {
   interests: string[] | null
   bio: string | null
 }
+const PROFILE_NOT_FOUND_HEADLINE = 'This signal has gone quiet.'
+const PROFILE_NOT_FOUND_BODY = 'This profile may have been removed or set to private.'
+const PROFILE_NOT_FOUND_CTA = '← Back to Matches'
 
 export default function PublicProfilePage() {
   const params = useParams()
@@ -51,10 +54,11 @@ export default function PublicProfilePage() {
   if (!profile) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center text-center px-6">
-        <p className="font-display-premium text-4xl leading-none mb-2" style={{ color: '#2d1414' }}>Profile not found</p>
+        <p className="font-display-premium text-4xl leading-none mb-2" style={{ color: '#2d1414' }}>{PROFILE_NOT_FOUND_HEADLINE}</p>
+        <p className="text-sm mb-6" style={{ color: '#6f4d4d' }}>{PROFILE_NOT_FOUND_BODY}</p>
         <Link href="/matches" className="px-5 py-2 rounded-xl no-underline text-sm font-semibold"
           style={{ background: 'linear-gradient(136deg, #6f1919, #b35f44)', color: '#fff4ea' }}>
-          Back to matches
+          {PROFILE_NOT_FOUND_CTA}
         </Link>
       </div>
     )

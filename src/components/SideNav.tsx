@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { CloseIcon, MySignalIcon, PreferenceFilterIcon, SafetyPolicyIcon, TeaNavIcon } from '@/components/icons/nav-icons'
+import { CloseIcon, MenuFieldIcon, MySignalIcon, PreferenceFilterIcon, SafetyPolicyIcon, TeaNavIcon } from '@/components/icons/nav-icons'
 import NotificationDropdown from '@/components/notifications/NotificationDropdown'
 import { createClient } from '@/lib/supabase/client'
 import { isPoolComplete, onboardingEntryForPool, poolName, type Pool } from '@/lib/pool-onboarding'
@@ -14,6 +14,7 @@ export default function SideNav() {
   const supabase = createClient()
   const [open, setOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
+  const [unreadCount, setUnreadCount] = useState(0)
   const [incompletePool, setIncompletePool] = useState<Pool | null>(null)
   const notifRef = useRef<HTMLDivElement | null>(null)
   const notifPanelId = 'connexa-notification-panel'
@@ -50,6 +51,32 @@ export default function SideNav() {
   }, [])
 
   useEffect(() => {
+    let mounted = true
+
+    async function loadUnreadCount() {
+      try {
+        const res = await fetch('/api/notifications?limit=1&state=unread', { cache: 'no-store' })
+        const body = await res.json().catch(() => null) as { unreadCount?: number } | null
+        if (!mounted || !res.ok) return
+        setUnreadCount(typeof body?.unreadCount === 'number' ? body.unreadCount : 0)
+      } catch {}
+    }
+
+    void loadUnreadCount()
+    const interval = window.setInterval(() => { void loadUnreadCount() }, 30000)
+    return () => {
+      mounted = false
+      window.clearInterval(interval)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (open) {
+      setNotifOpen(false)
+    }
+  }, [open])
+
+  useEffect(() => {
     function onPointerDown(event: MouseEvent) {
       if (!notifOpen) return
       if (!notifRef.current?.contains(event.target as Node)) {
@@ -73,7 +100,7 @@ export default function SideNav() {
 
   return (
     <>
-      <div ref={notifRef} className="side-notif-wrap">
+      <div ref={notifRef} className={`side-notif-wrap ${open ? 'is-hidden' : ''}`}>
         <button
           type="button"
           className={`side-notif-toggle ${notifOpen ? 'is-active' : ''}`}
@@ -86,13 +113,18 @@ export default function SideNav() {
             <path className="side-notif-icon-path" d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             <path className="side-notif-icon-path" d="M13.73 21a2 2 0 0 1-3.46 0" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <span className="side-notif-badge" aria-hidden="true" />
+          {unreadCount > 0 ? <span className="side-notif-badge" aria-hidden="true">{Math.min(unreadCount, 9)}</span> : null}
         </button>
-        {notifOpen ? <NotificationDropdown id={notifPanelId} /> : null}
+        {notifOpen ? <NotificationDropdown id={notifPanelId} onUnreadCountChange={setUnreadCount} /> : null}
       </div>
 
-      <button type="button" className="side-menu-toggle" onClick={() => setOpen(true)} aria-label="Open side menu">
-        <PreferenceFilterIcon size={14} />
+      <button
+        type="button"
+        className={`side-menu-toggle ${open ? 'is-active' : ''}`}
+        onClick={() => setOpen(true)}
+        aria-label="Open side menu"
+      >
+        <MenuFieldIcon size={20} active={open} />
       </button>
 
       <div className={`side-menu-overlay ${open ? 'open' : ''}`} onClick={() => setOpen(false)} aria-hidden={!open}>

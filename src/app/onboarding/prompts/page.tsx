@@ -133,6 +133,9 @@ export default function OnboardingPromptsStep4() {
   const [profileInitials, setProfileInitials] = useState('?')
   const [profilePhoto, setProfilePhoto] = useState<string | null>(null)
   const [finalizing, setFinalizing] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [submitAttempted, setSubmitAttempted] = useState(false)
 
   const starCanvasRef = useRef<HTMLCanvasElement>(null)
   const finaleCanvasRef = useRef<HTMLCanvasElement>(null)
@@ -161,55 +164,65 @@ export default function OnboardingPromptsStep4() {
   useEffect(() => {
     let mounted = true
     async function load() {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!mounted) return
-      if (!user) {
-        router.replace('/login')
-        return
-      }
-      setUserId(user.id)
+      try {
+        setLoading(true)
+        setLoadError(null)
+        const { data: { user } } = await supabase.auth.getUser()
+        if (!mounted) return
+        if (!user) {
+          router.replace('/login')
+          return
+        }
+        setUserId(user.id)
 
-      const { data } = await supabase
-        .from('profiles')
-        .select('name, photos, prompt_responses')
-        .eq('id', user.id)
-        .maybeSingle()
+        const { data } = await supabase
+          .from('profiles')
+          .select('name, photos, prompt_responses')
+          .eq('id', user.id)
+          .maybeSingle()
 
-      if (!mounted || !data) return
-      if (typeof data.name === 'string') setName(data.name)
-      if (Array.isArray(data.photos)) {
-        const firstPhoto = data.photos.find((p: unknown) => typeof p === 'string' && p.trim().length > 0)
-        if (typeof firstPhoto === 'string') setProfilePhoto(firstPhoto)
-      }
+        if (!mounted || !data) return
+        if (typeof data.name === 'string') setName(data.name)
+        if (Array.isArray(data.photos)) {
+          const firstPhoto = data.photos.find((p: unknown) => typeof p === 'string' && p.trim().length > 0)
+          if (typeof firstPhoto === 'string') setProfilePhoto(firstPhoto)
+        }
 
-      const loaded: AnswerEntry[] = []
-      const seen = new Set<number>()
-      if (Array.isArray(data.prompt_responses)) {
-        for (const item of data.prompt_responses) {
-          const obj = item as Record<string, unknown>
-          let qNum = Number(obj.q_num)
-          let found = Number.isFinite(qNum) ? findQuestionByNum(qNum) : null
-          if (!found && typeof obj.question === 'string') {
-            for (const pool of POOLS) {
-              const q = pool.questions.find((qq) => qq.text === obj.question)
-              if (q) {
-                qNum = q.n
-                found = { pool, question: q }
-                break
+        const loaded: AnswerEntry[] = []
+        const seen = new Set<number>()
+        if (Array.isArray(data.prompt_responses)) {
+          for (const item of data.prompt_responses) {
+            const obj = item as Record<string, unknown>
+            let qNum = Number(obj.q_num)
+            let found = Number.isFinite(qNum) ? findQuestionByNum(qNum) : null
+            if (!found && typeof obj.question === 'string') {
+              for (const pool of POOLS) {
+                const q = pool.questions.find((qq) => qq.text === obj.question)
+                if (q) {
+                  qNum = q.n
+                  found = { pool, question: q }
+                  break
+                }
               }
             }
+            if (!found || seen.has(found.question.n)) continue
+            const ans = String(obj.answer || '').trim()
+            if (!ans) continue
+            seen.add(found.question.n)
+            loaded.push({ qNum: found.question.n, text: ans.slice(0, MAX_LEN), poolId: found.pool.id, poolCol: found.pool.col, qText: found.question.text })
+            if (loaded.length >= MAX_ANS) break
           }
-          if (!found || seen.has(found.question.n)) continue
-          const ans = String(obj.answer || '').trim()
-          if (!ans) continue
-          seen.add(found.question.n)
-          loaded.push({ qNum: found.question.n, text: ans.slice(0, MAX_LEN), poolId: found.pool.id, poolCol: found.pool.col, qText: found.question.text })
-          if (loaded.length >= MAX_ANS) break
         }
+        setAnswers(loaded)
+      } catch (error) {
+        if (mounted) {
+          setLoadError(error instanceof Error ? error.message : 'Could not load saved prompts.')
+        }
+      } finally {
+        if (mounted) setLoading(false)
       }
-      setAnswers(loaded)
     }
-    load()
+    void load()
     return () => {
       mounted = false
       timersRef.current.forEach((t) => window.clearTimeout(t))
@@ -640,6 +653,7 @@ export default function OnboardingPromptsStep4() {
   }
 
   function handleContinue() {
+    setSubmitAttempted(true)
     if (!ctaReady) {
       showToast(`${MIN_ANS - answers.length} more answer${MIN_ANS - answers.length !== 1 ? 's' : ''} needed`, 'err')
       return
@@ -719,6 +733,29 @@ export default function OnboardingPromptsStep4() {
     router.push(discoverRouteForPool(primaryPool))
   }
 
+  if (loading) {
+    return (
+      <div className={`onb-prompts ${styles.scope}`}>
+        <div style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', color: 'rgba(244, 240, 232, 0.9)' }}>
+          Loading your saved prompts...
+        </div>
+      </div>
+    )
+  }
+
+  if (loadError) {
+    return (
+      <div className={`onb-prompts ${styles.scope}`}>
+        <div style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', padding: 24 }}>
+          <div style={{ maxWidth: 420, width: '100%', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 20, padding: 20, background: 'rgba(17, 10, 20, 0.65)' }}>
+            <p style={{ margin: 0, color: '#ffe6e6', fontWeight: 700 }}>Could not load prompts</p>
+            <p style={{ margin: '8px 0 0', color: '#ffd2d2', fontSize: 13 }}>{loadError}</p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className={`onb-prompts ${styles.scope}`}>
       <canvas id="starCanvas" ref={starCanvasRef} />
@@ -785,6 +822,11 @@ export default function OnboardingPromptsStep4() {
               <span className={`tray-count ${answers.length >= MIN_ANS ? 'lit' : ''}`}>{answers.length === 0 ? '0 of 5 · need 3 minimum' : answers.length < MIN_ANS ? `${answers.length} of 5 · ${MIN_ANS - answers.length} more needed` : answers.length < MAX_ANS ? `${answers.length} of 5 · ${MAX_ANS - answers.length} optional left` : '5 of 5 · orbit fully mapped'}</span>
               <span className={`tray-clear ${answers.length > 0 ? 'show' : ''}`} onClick={clearAll}>Clear all</span>
             </div>
+            {answers.length === 0 ? (
+              <p style={{ margin: '10px 2px 0', fontSize: 12, color: 'rgba(244,240,232,0.75)' }}>
+                Start with any prompt to build your signal card.
+              </p>
+            ) : null}
           </div>
         </div>
 
@@ -872,6 +914,11 @@ export default function OnboardingPromptsStep4() {
           <span>Continue <span className="arr"><OpenArrowIcon size={12} active tone={ctaReady ? 'dark' : 'light'} /></span></span>
         </button>
         <div className={`cta-sub show`} style={ctaReady ? { color: 'var(--star-mid)' } : undefined}>{ctaSub}</div>
+        {submitAttempted && !ctaReady ? (
+          <p style={{ marginTop: 8, marginBottom: 0, fontSize: 12, color: '#ffd2d2' }}>
+            Answer at least 3 prompts before continuing.
+          </p>
+        ) : null}
       </div>
 
       <div id="finaleOverlay" className={`${finaleActive ? 'active' : ''} ${finaleDimmed ? 'dimmed' : ''}`}>

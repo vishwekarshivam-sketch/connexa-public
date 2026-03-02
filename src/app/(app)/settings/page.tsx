@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import AppTopBack from '@/components/AppTopBack'
 import { createClient } from '@/lib/supabase/client'
+import { clearStoredBrowserPushToken, ensureBrowserPushToken, getStoredBrowserPushToken, supportsBrowserPush } from '@/lib/notifications/browser-push'
+import type { NotificationPreferencesDto } from '@/lib/notifications/types'
 import {
   AiConsentOffIcon,
   AiConsentOnIcon,
@@ -55,6 +57,31 @@ type IdentityData = {
 type Toast = {
   kind: 'success' | 'error' | 'info'
   message: string
+}
+
+const DEFAULT_NOTIFICATION_PREFS: NotificationPreferencesDto = {
+  inAppEnabled: true,
+  pushEnabled: false,
+  pushMatchDrop: true,
+  pushNewMatch: true,
+  pushMessages: true,
+  emailMatchDrop: true,
+  emailDigest: false,
+  quietHoursEnabled: true,
+  quietHoursStartMinute: 1380,
+  quietHoursEndMinute: 480,
+  timezone: 'Asia/Kolkata',
+}
+
+function minuteToTimeValue(total: number) {
+  const hours = String(Math.floor(total / 60) % 24).padStart(2, '0')
+  const minutes = String(total % 60).padStart(2, '0')
+  return `${hours}:${minutes}`
+}
+
+function timeValueToMinute(value: string) {
+  const [hours, minutes] = value.split(':').map((part) => Number(part || 0))
+  return (hours * 60) + minutes
 }
 
 const LOCAL_STORAGE_KEY = 'connexa_settings_ui_v1'
@@ -189,6 +216,8 @@ export default function SettingsPage() {
   const [isDiscoverable, setIsDiscoverable] = useState(true)
   const [discoverableSaving, setDiscoverableSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [notificationPrefs, setNotificationPrefs] = useState<NotificationPreferencesDto>(DEFAULT_NOTIFICATION_PREFS)
+  const [notificationSaving, setNotificationSaving] = useState(false)
 
   const disclosureRef = useRef<HTMLDivElement | null>(null)
 
@@ -243,6 +272,17 @@ export default function SettingsPage() {
         fieldActivity: profile?.field_activity_type || 'Not set',
         prompts: `${promptCount} prompt response${promptCount === 1 ? '' : 's'}`,
       })
+
+      try {
+        const prefsRes = await fetch('/api/notifications/preferences', { cache: 'no-store' })
+        if (prefsRes.ok) {
+          const prefs = await prefsRes.json() as NotificationPreferencesDto
+          setNotificationPrefs({
+            ...DEFAULT_NOTIFICATION_PREFS,
+            ...prefs,
+          })
+        }
+      } catch {}
 
       setLoading(false)
     }
@@ -395,6 +435,97 @@ export default function SettingsPage() {
       setToast({ kind: 'error', message: 'Network error. Please try again.' })
       setDeleting(false)
     }
+  }
+
+  async function persistNotificationPrefs(next: NotificationPreferencesDto, successMessage = 'Notification settings updated.') {
+    if (notificationSaving) return
+    setNotificationPrefs(next)
+    setNotificationSaving(true)
+
+    try {
+      const res = await fetch('/api/notifications/preferences', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(next),
+      })
+
+      if (!res.ok) {
+        throw new Error('Could not save notification settings.')
+      }
+
+      setToast({ kind: 'success', message: successMessage })
+    } catch (error) {
+      setToast({ kind: 'error', message: error instanceof Error ? error.message : 'Could not save notification settings.' })
+      const rollbackRes = await fetch('/api/notifications/preferences', { cache: 'no-store' })
+      if (rollbackRes.ok) {
+        const rollback = await rollbackRes.json() as NotificationPreferencesDto
+        setNotificationPrefs({ ...DEFAULT_NOTIFICATION_PREFS, ...rollback })
+      }
+    } finally {
+      setNotificationSaving(false)
+    }
+  }
+
+  async function togglePushNotifications() {
+    const nextEnabled = !notificationPrefs.pushEnabled
+
+    if (nextEnabled) {
+      if (!supportsBrowserPush()) {
+        setToast({ kind: 'info', message: 'Browser push is not supported on this device.' })
+        return
+      }
+
+      const userId = (await supabase.auth.getUser()).data.user?.id
+      if (!userId) return
+
+      try {
+        const token = await ensureBrowserPushToken(userId)
+        const res = await fetch('/api/notifications/devices', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ platform: 'web', provider: 'adapter', pushToken: token }),
+        })
+
+        if (!res.ok) {
+          throw new Error('Push registration failed.')
+        }
+      } catch (error) {
+        setToast({ kind: 'error', message: error instanceof Error ? error.message : 'Push registration failed.' })
+        return
+      }
+    } else {
+      const token = getStoredBrowserPushToken()
+      if (token) {
+        await fetch('/api/notifications/devices', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pushToken: token }),
+        }).catch(() => null)
+        clearStoredBrowserPushToken()
+      }
+    }
+
+    await persistNotificationPrefs(
+      {
+        ...notificationPrefs,
+        pushEnabled: nextEnabled,
+      },
+      nextEnabled ? 'Push is ready for notification delivery.' : 'Push notifications turned off.',
+    )
+  }
+
+  async function updateNotificationField<K extends keyof NotificationPreferencesDto>(
+    key: K,
+    value: NotificationPreferencesDto[K],
+    successMessage = 'Notification settings updated.',
+  ) {
+    await persistNotificationPrefs(
+      {
+        ...notificationPrefs,
+        [key]: value,
+      },
+      successMessage,
+    )
   }
 
   if (loading) {
@@ -569,6 +700,88 @@ export default function SettingsPage() {
             synced={!hostelSaving}
             toneVariant="sage"
           />
+        </section>
+
+        <section className={styles.sectionCard}>
+          <div className={styles.sectionHead}>
+            <h2>Notifications</h2>
+            <p>Control what reaches you, and when Connexa should stay quiet.</p>
+          </div>
+
+          <ToggleRow
+            title="In-app notifications"
+            description="Keep the bell feed active inside Connexa."
+            checked={notificationPrefs.inAppEnabled}
+            onChange={() => void updateNotificationField('inAppEnabled', !notificationPrefs.inAppEnabled)}
+            icon={<TemporaryRetentionIcon size={16} />}
+            synced={!notificationSaving}
+          />
+          <ToggleRow
+            title="Push notifications"
+            description={notificationPrefs.pushEnabled ? 'Permission granted. Device is ready for push delivery.' : 'Ask this browser for permission and register your device.'}
+            checked={notificationPrefs.pushEnabled}
+            onChange={() => void togglePushNotifications()}
+            icon={<SupportBeaconIcon size={16} />}
+            synced={!notificationSaving}
+          />
+          <ToggleRow
+            title="Match alerts"
+            description="Weekend drops and instant Pool B matches."
+            checked={notificationPrefs.pushMatchDrop && notificationPrefs.pushNewMatch}
+            onChange={() => void persistNotificationPrefs({
+              ...notificationPrefs,
+              pushMatchDrop: !(notificationPrefs.pushMatchDrop && notificationPrefs.pushNewMatch),
+              pushNewMatch: !(notificationPrefs.pushMatchDrop && notificationPrefs.pushNewMatch),
+            })}
+            icon={<AiModeIcon size={16} />}
+            synced={!notificationSaving}
+          />
+          <ToggleRow
+            title="Message push batches"
+            description="Send one push after a 5-minute message batch unless you open the thread first."
+            checked={notificationPrefs.pushMessages}
+            onChange={() => void updateNotificationField('pushMessages', !notificationPrefs.pushMessages)}
+            icon={<ManualModeIcon size={16} />}
+            synced={!notificationSaving}
+          />
+          <ToggleRow
+            title="Email for Match Drop"
+            description="Send a mailbox fallback when a Pool A match lands."
+            checked={notificationPrefs.emailMatchDrop}
+            onChange={() => void updateNotificationField('emailMatchDrop', !notificationPrefs.emailMatchDrop)}
+            icon={<TermsLedgerIcon size={16} />}
+            synced={!notificationSaving}
+          />
+          <ToggleRow
+            title="Quiet hours"
+            description="Default quiet window is 11:00 PM to 8:00 AM IST."
+            checked={notificationPrefs.quietHoursEnabled}
+            onChange={() => void updateNotificationField('quietHoursEnabled', !notificationPrefs.quietHoursEnabled)}
+            icon={<MuteActionIcon size={16} />}
+            synced={!notificationSaving}
+          />
+
+          <div className={styles.timeGrid}>
+            <label className={styles.timeField}>
+              <span>Quiet starts</span>
+              <input
+                type="time"
+                value={minuteToTimeValue(notificationPrefs.quietHoursStartMinute)}
+                onChange={(event) => void updateNotificationField('quietHoursStartMinute', timeValueToMinute(event.target.value))}
+              />
+            </label>
+            <label className={styles.timeField}>
+              <span>Quiet ends</span>
+              <input
+                type="time"
+                value={minuteToTimeValue(notificationPrefs.quietHoursEndMinute)}
+                onChange={(event) => void updateNotificationField('quietHoursEndMinute', timeValueToMinute(event.target.value))}
+              />
+            </label>
+          </div>
+          <p className={styles.localOnlyHint}>
+            Push is provider-agnostic in this release. Browser permission and device registration are live; downstream provider delivery stays on the adapter boundary.
+          </p>
         </section>
 
         <section className={styles.sectionCard}>

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { BackIcon, PulseIcon, HotScoreIcon, AvatarOrbIcon, CloseIcon } from '@/components/icons'
 import styles from './discover-deepfield.module.css'
@@ -226,6 +226,19 @@ const DUMMY_DISCOVER_PROFILES: Profile[] = [
   },
 ]
 
+const DISCOVER_LOADING_COPY = 'Scanning the campus for signals…'
+const DISCOVER_DEFAULT_EYEBROW = 'Discover Status'
+const DISCOVER_DEFAULT_TITLE = 'The field is quiet right now.'
+const DISCOVER_DEFAULT_BODY = 'Fresh signals appear as new people join. Check back after the next drop.'
+const DISCOVER_FILTERED_TITLE = 'No signals match that filter.'
+const DISCOVER_FILTERED_BODY = 'Try a wider net — or wait for new people to join.'
+const DISCOVER_FILTERED_CTA = 'Clear filters →'
+const DISCOVER_FROZEN_EYEBROW = 'Weekend Freeze'
+const DISCOVER_FROZEN_TITLE = 'The drop is coming.'
+const DISCOVER_FROZEN_BODY = 'No spotlights right now — but your likes from this week are already in the queue. Friday night, the field responds.'
+const DISCOVER_LIKE_FAIL_A = "That signal didn't reach the field. Tap again to resend."
+const DISCOVER_LIKE_FAIL_B = "Couldn't connect to the study pool. Try once more."
+
 function seededValue(seed: string, min: number, max: number): number {
   let h = 2166136261
   for (let i = 0; i < seed.length; i += 1) {
@@ -300,6 +313,7 @@ function interestOverlap(a: string[] | null | undefined, b: string[] | null | un
 
 export default function DiscoverPage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const supabase = createClient()
 
   const [userId, setUserId] = useState('')
@@ -333,6 +347,17 @@ export default function DiscoverPage() {
   const constRafRef = useRef<number | null>(null)
 
   const feedProfiles = dropState.is_frozen ? spotlightProfiles : profiles
+  const hasActiveFilters = useMemo(() => {
+    const keys = ['search', 'department', 'dept', 'programme', 'hostel']
+    return keys.some((key) => {
+      const value = searchParams.get(key)
+      return Boolean(value && value.trim().length > 0)
+    })
+  }, [searchParams])
+  const isFrozenNoSpotlights = !loading && dropState.is_frozen && spotlightProfiles.length === 0
+  const isFilteredQueueExhausted = !loading && !dropState.is_frozen && feedProfiles.length === 0 && hasActiveFilters
+  const isDefaultQueueExhausted = !loading && !dropState.is_frozen && feedProfiles.length === 0 && !hasActiveFilters
+  const showDiscoverEmpty = isFrozenNoSpotlights || isFilteredQueueExhausted || isDefaultQueueExhausted
 
   const galaxies = useMemo<GalaxyProfile[]>(() => {
     if (feedProfiles.length === 0) return []
@@ -813,7 +838,7 @@ export default function DiscoverPage() {
     setDropState(nextState)
 
     if (nextState.is_frozen) {
-      setNotice('Swiping/Exploring freezed till Wednesday')
+      setNotice('')
       const { data: suggestions } = await supabase
         .from('compatibility_suggestions')
         .select('suggested_user_id, score, weekend_key')
@@ -879,7 +904,11 @@ export default function DiscoverPage() {
     const { data } = await query
     const fetchedProfiles = (data as Profile[]) || []
 
-    const candidateProfiles = fetchedProfiles.length > 0 ? fetchedProfiles : DUMMY_DISCOVER_PROFILES
+    const candidateProfiles = fetchedProfiles.length > 0
+      ? fetchedProfiles
+      : process.env.NODE_ENV === 'development'
+      ? DUMMY_DISCOVER_PROFILES
+      : []
 
     const { data: reliabilityRows } = await supabase
       .from('study_reliability')
@@ -961,7 +990,7 @@ export default function DiscoverPage() {
     if (!userId) return false
     const { error } = await supabase.from('likes').insert({ from_user: userId, to_user: profile.id, pool })
     if (error) {
-      showToast('Could not save your signal', 'rose')
+      showToast(pool === 'A' ? DISCOVER_LIKE_FAIL_A : DISCOVER_LIKE_FAIL_B, 'rose')
       return false
     }
 
@@ -1024,6 +1053,10 @@ export default function DiscoverPage() {
     closeProfile()
   }
 
+  function clearDiscoverFilters() {
+    router.replace('/discover')
+  }
+
   const currentSignalClass = currentProfile ? deriveSignalClass(currentProfile.prompt_responses) : 'Nova-class Signal'
   const currentConstellationName = currentProfile ? deriveConstellationName(currentProfile) : 'The Midnight Architect'
 
@@ -1067,6 +1100,33 @@ export default function DiscoverPage() {
       <div className="zoomHint">
         <div className="zoomHintTxt">tap any galaxy to explore</div>
       </div>
+
+      {showDiscoverEmpty ? (
+        <div className="discoverEmptyCard" role="status" aria-live="polite">
+          <p className="discoverEmptyEyebrow">
+            {isFrozenNoSpotlights ? DISCOVER_FROZEN_EYEBROW : DISCOVER_DEFAULT_EYEBROW}
+          </p>
+          <p className="discoverEmptyTitle">
+            {isFrozenNoSpotlights
+              ? DISCOVER_FROZEN_TITLE
+              : isFilteredQueueExhausted
+              ? DISCOVER_FILTERED_TITLE
+              : DISCOVER_DEFAULT_TITLE}
+          </p>
+          <p className="discoverEmptyBody">
+            {isFrozenNoSpotlights
+              ? DISCOVER_FROZEN_BODY
+              : isFilteredQueueExhausted
+              ? DISCOVER_FILTERED_BODY
+              : DISCOVER_DEFAULT_BODY}
+          </p>
+          {isFilteredQueueExhausted ? (
+            <button type="button" className="discoverEmptyCta" onClick={clearDiscoverFilters}>
+              {DISCOVER_FILTERED_CTA}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
 
       {notice ? <div className={`toast show ${dropState.is_frozen ? 'rose' : ''}`}>{notice}</div> : null}
 
@@ -1166,7 +1226,7 @@ export default function DiscoverPage() {
 
       <div className={`toast ${toast.type} ${toast.msg ? 'show' : ''}`}>{toast.msg}</div>
 
-      {loading && <div className="toast show">loading field...</div>}
+      {loading && <div className="toast show">{DISCOVER_LOADING_COPY}</div>}
     </div>
   )
 }

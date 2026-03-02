@@ -2,11 +2,13 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import type { RealtimePostgresInsertPayload } from '@supabase/supabase-js'
 import AppTopDiscoverCta from '@/components/AppTopDiscoverCta'
 import { OpenArrowIcon } from '@/components/icons'
 import { PoolBAccentChip, PoolBGlassPanel, PoolBSectionHeader } from '@/components/poolb'
+import { getMatchStatusMeta, getPoolMeta } from '@/lib/app-status'
 import styles from './chat-inbox.module.css'
 
 type ChatThread = {
@@ -25,6 +27,10 @@ type ChatThread = {
 type Pool = 'A' | 'B'
 
 const POOL_KEY = 'connexa_active_pool'
+const CHAT_EMPTY_EYEBROW = 'Your Chats'
+const CHAT_EMPTY_HEADLINE = 'First words are waiting.'
+const CHAT_EMPTY_WITH_MATCHES = 'You have matches — go say something. The first message is the hardest one.'
+const CHAT_EMPTY_NO_MATCHES = "Your first match hasn't landed yet. Friday night, the field responds."
 
 function formatTime(iso: string): string {
   const d = new Date(iso)
@@ -37,12 +43,19 @@ function formatTime(iso: string): string {
 }
 
 export default function ChatInboxPage() {
+  const searchParams = useSearchParams()
   const supabase = createClient()
   const [threads, setThreads] = useState<ChatThread[]>([])
+  const [matchesCount, setMatchesCount] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [viewError, setViewError] = useState<string | null>(null)
   const [activePool, setActivePool] = useState<Pool>('A')
+  const [inboxNotice, setInboxNotice] = useState('')
 
   const loadThreads = async () => {
+    setLoading(true)
+    setViewError(null)
+    try {
     const { data: authData } = await supabase.auth.getUser()
     const user = authData.user
     if (!user) {
@@ -58,10 +71,12 @@ export default function ChatInboxPage() {
       .or(`user1.eq.${user.id},user2.eq.${user.id}`)
 
     if (!matches || matches.length === 0) {
+      setMatchesCount(0)
       setThreads([])
       setLoading(false)
       return
     }
+    setMatchesCount(matches.length)
 
     const built = await Promise.all(matches.map(async (match: {
       id: string
@@ -131,6 +146,10 @@ export default function ChatInboxPage() {
     built.sort((a, b) => new Date(b.lastAt).getTime() - new Date(a.lastAt).getTime())
     setThreads(built)
     setLoading(false)
+    } catch (error) {
+      setViewError(error instanceof Error ? error.message : 'Could not load chat threads.')
+      setLoading(false)
+    }
   }
 
   useEffect(() => {
@@ -165,6 +184,19 @@ export default function ChatInboxPage() {
     return () => window.removeEventListener('connexa:pool-change', onPoolChange as EventListener)
   }, [])
 
+  useEffect(() => {
+    const reason = searchParams.get('notice')
+    if (reason === 'missing-match') {
+      setInboxNotice('That chat thread is unavailable now. You can continue from your active chats below.')
+      return
+    }
+    if (reason === 'load-failed') {
+      setInboxNotice('We could not open that chat right now. Please retry from your inbox.')
+      return
+    }
+    setInboxNotice('')
+  }, [searchParams])
+
   const filteredThreads = useMemo(
     () => threads.filter((thread) => thread.pool === activePool),
     [activePool, threads],
@@ -177,9 +209,7 @@ export default function ChatInboxPage() {
 
   const chatEyebrow = activePool === 'B' ? 'CLUSTER · CHAT' : 'SIGNAL · CHAT'
   const headerTitle = activePool === 'B' ? 'Cluster threads' : 'Signal threads'
-  const emptyBody = activePool === 'B'
-    ? 'Your matches appear here once someone sends the first signal.'
-    : 'Your orbits appear here once someone sends the first signal.'
+  const emptyBody = matchesCount === 0 ? CHAT_EMPTY_NO_MATCHES : CHAT_EMPTY_WITH_MATCHES
 
   return (
     <div className={styles.page}>
@@ -193,20 +223,36 @@ export default function ChatInboxPage() {
       </header>
 
       <main className={styles.main}>
+        {inboxNotice ? (
+          <PoolBGlassPanel className={styles.emptyBox}>
+            <p className={styles.emptyCopy}>{inboxNotice}</p>
+          </PoolBGlassPanel>
+        ) : null}
         {loading ? (
           <PoolBGlassPanel className={styles.emptyBox}>
             <p className={styles.emptyCopy}>Syncing conversations…</p>
           </PoolBGlassPanel>
+        ) : viewError ? (
+          <PoolBGlassPanel className={styles.emptyBox}>
+            <h2 className={styles.emptyTitle}>Could not load chats</h2>
+            <p className={styles.emptyCopy}>{viewError}</p>
+            <button type="button" className={styles.cta} onClick={() => void loadThreads()}>
+              Retry
+            </button>
+          </PoolBGlassPanel>
         ) : filteredThreads.length === 0 ? (
           <PoolBGlassPanel className={styles.emptyBox}>
-            <h2 className={styles.emptyTitle}>No threads yet</h2>
+            <p className={styles.emptyEyebrow}>{CHAT_EMPTY_EYEBROW}</p>
+            <h2 className={styles.emptyTitle}>{CHAT_EMPTY_HEADLINE}</h2>
             <p className={styles.emptyCopy}>{emptyBody}</p>
-            <Link href="/matches" className={styles.cta}>Go to Matches</Link>
+            <Link href="/matches" className={styles.cta}>Go to Matches →</Link>
           </PoolBGlassPanel>
         ) : (
           <div className={styles.list}>
             {filteredThreads.map((thread, index) => {
               const isUnread = thread.unreadCount > 0 && thread.status !== 'closed'
+              const poolMeta = getPoolMeta(thread.pool)
+              const statusMeta = getMatchStatusMeta(thread.status)
               return (
                 <Link
                   key={thread.matchId}
@@ -229,13 +275,13 @@ export default function ChatInboxPage() {
                     </div>
 
                     <div className={styles.badgeRow}>
-                      <PoolBAccentChip tone={thread.pool === 'B' ? 'sage' : 'rose'}>
-                        {thread.pool === 'B' ? 'Pool B' : 'Pool A'}
+                      <PoolBAccentChip tone={poolMeta.accentTone}>
+                        {poolMeta.shortLabel}
                       </PoolBAccentChip>
                       {thread.pool === 'B' && thread.studyStatus === 'active' && (
                         <PoolBAccentChip tone="aqua">Study Live</PoolBAccentChip>
                       )}
-                      {thread.status === 'closed' && <PoolBAccentChip tone="neutral">Closed</PoolBAccentChip>}
+                      {thread.status === 'closed' && <PoolBAccentChip tone="neutral">{statusMeta.label}</PoolBAccentChip>}
                     </div>
 
                     <p className={styles.preview}>{thread.preview}</p>

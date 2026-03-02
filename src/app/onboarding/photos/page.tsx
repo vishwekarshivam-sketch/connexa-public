@@ -84,6 +84,9 @@ export default function OnboardingPhotos() {
   const [toastType, setToastType] = useState('')
   const [feedback, setFeedback] = useState('')
   const [showFeedback, setShowFeedback] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [loadNonce, setLoadNonce] = useState(0)
   const [placeholder, setPlaceholder] = useState('')
   const [nameFocused, setNameFocused] = useState(false)
   const [justLit, setJustLit] = useState<number | null>(null)
@@ -114,11 +117,21 @@ export default function OnboardingPhotos() {
   const zodiac = zodiacKey ? SIGNS[zodiacKey] : null
   const compatZodiac = zodiac ? SIGNS[zodiac.compat.sign] : null
   const isReady = Boolean(dob && name.trim().length >= 2 && filledCount >= 2)
+  const onboardingContext = useMemo(
+    () =>
+      parseOnboardingQueryContext({
+        ctx: searchParams?.get('ctx'),
+        pool: searchParams?.get('pool') || activePool,
+      }),
+    [activePool, searchParams],
+  )
 
   useEffect(() => {
     let mounted = true
     async function load() {
       try {
+        setLoading(true)
+        setLoadError(null)
         const { data: { user } } = await supabase.auth.getUser()
         if (!mounted) return
         if (!user) {
@@ -157,15 +170,21 @@ export default function OnboardingPhotos() {
           local_pool: typeof window !== 'undefined' ? window.localStorage.getItem('connexa_active_pool') : null,
         })
         setActivePool(resolvedPool)
-      } catch {
-        if (mounted) showToast('Could not load your profile.', 'err')
+      } catch (error) {
+        if (mounted) {
+          const message = error instanceof Error ? error.message : 'Could not load your profile.'
+          setLoadError(message)
+          showToast(message, 'err')
+        }
+      } finally {
+        if (mounted) setLoading(false)
       }
     }
 
-    load()
+    void load()
     return () => { mounted = false }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [loadNonce])
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -746,6 +765,32 @@ export default function OnboardingPhotos() {
 
   const isPoolB = activePool === 'B'
   const stepLabel = isPoolB ? 'Step 1 of 5 — Study Identity' : 'Step 1 of 5 — Identity'
+
+  if (loading) {
+    return (
+      <div className={`onb-identity onb-identity--pool-${activePool} ${styles.scope}`}>
+        <div style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', color: 'rgba(244, 240, 232, 0.9)' }}>
+          Loading your identity setup...
+        </div>
+      </div>
+    )
+  }
+
+  if (loadError) {
+    return (
+      <div className={`onb-identity onb-identity--pool-${activePool} ${styles.scope}`}>
+        <div style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', padding: 24 }}>
+          <div style={{ maxWidth: 420, width: '100%', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 20, padding: 20, background: 'rgba(17, 10, 20, 0.65)' }}>
+            <p style={{ margin: 0, color: '#ffe6e6', fontWeight: 700 }}>Could not load your identity setup</p>
+            <p style={{ margin: '8px 0 16px', color: '#ffd2d2', fontSize: 13 }}>{loadError}</p>
+            <button type="button" className="cta-btn ready" onClick={() => setLoadNonce((v) => v + 1)}>
+              Retry
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className={`onb-identity onb-identity--pool-${activePool} ${styles.scope}`}>

@@ -56,6 +56,15 @@
   color: var(--t1);
 }
 
+.emptyEyebrow {
+  margin: 0 0 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--star-mid);
+}
+
 .emptyCopy {
   margin: 8px 0 0;
   font-size: 12px;
@@ -191,7 +200,7 @@
   font-family: 'DM Mono', monospace;
   font-size: 8px;
   letter-spacing: 0.09em;
-  color: var(--t4);
+  color: rgba(244, 240, 232, 0.48);
 }
 
 .badgeRow {
@@ -243,5 +252,55 @@
 @media (prefers-reduced-motion: reduce) {
   .row {
     animation: none !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .page {
+    padding-inline: 10px;
+  }
+
+  .header {
+    top: 62px;
+  }
+
+  .emptyBox {
+    min-height: 42dvh;
+    padding: 20px 14px;
+  }
+
+  .row {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    padding-right: 8px;
+  }
+
+  .rowTop {
+    align-items: flex-start;
+  }
+
+  .preview {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .openPill {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 6px;
+    padding: 6px 8px;
+    font-size: 7px;
+  }
+}
+
+@media (max-width: 360px) {
+  .row {
+    gap: 8px;
+  }
+
+  .time {
+    font-size: 7px;
   }
 }
