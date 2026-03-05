@@ -1,18 +1,21 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import type { RealtimePostgresInsertPayload } from '@supabase/supabase-js'
 import AppTopDiscoverCta from '@/components/AppTopDiscoverCta'
+import { MotionPage } from '@/components/animation/MotionPage'
 import { OpenArrowIcon } from '@/components/icons'
 import { PoolBAccentChip, PoolBGlassPanel, PoolBSectionHeader } from '@/components/poolb'
 import { getMatchStatusMeta, getPoolMeta } from '@/lib/app-status'
+import { useSFX } from '@/lib/sfx/useSFX'
 import styles from './chat-inbox.module.css'
 
 type ChatThread = {
   matchId: string
+  otherUserId: string
   name: string
   photo: string
   preview: string
@@ -22,15 +25,18 @@ type ChatThread = {
   studyStatus?: 'proposed' | 'active' | 'closed' | 'declined' | 'expired' | null
   studyTopic?: string | null
   unreadCount: number
+  hasAnchor: boolean
+  hasLight: boolean
+  isQuiet: boolean
 }
 
 type Pool = 'A' | 'B'
 
 const POOL_KEY = 'connexa_active_pool'
-const CHAT_EMPTY_EYEBROW = 'Your Chats'
-const CHAT_EMPTY_HEADLINE = 'First words are waiting.'
-const CHAT_EMPTY_WITH_MATCHES = 'You have matches — go say something. The first message is the hardest one.'
-const CHAT_EMPTY_NO_MATCHES = "Your first match hasn't landed yet. Friday night, the field responds."
+const CHAT_EMPTY_EYEBROW = 'Your Transmissions'
+const CHAT_EMPTY_HEADLINE = 'Your first transmission is waiting.'
+const CHAT_EMPTY_WITH_MATCHES = 'You have open orbits. Send the first transmission to start the thread.'
+const CHAT_EMPTY_NO_MATCHES = "Your first orbit hasn't landed yet. Friday night, the field responds."
 
 function formatTime(iso: string): string {
   const d = new Date(iso)
@@ -45,12 +51,14 @@ function formatTime(iso: string): string {
 export default function ChatInboxPage() {
   const searchParams = useSearchParams()
   const supabase = createClient()
+  const sfx = useSFX()
   const [threads, setThreads] = useState<ChatThread[]>([])
   const [matchesCount, setMatchesCount] = useState(0)
   const [loading, setLoading] = useState(true)
   const [viewError, setViewError] = useState<string | null>(null)
   const [activePool, setActivePool] = useState<Pool>('A')
   const [inboxNotice, setInboxNotice] = useState('')
+  const lastUnreadCountRef = useRef(0)
 
   const loadThreads = async () => {
     setLoading(true)
@@ -88,7 +96,7 @@ export default function ChatInboxPage() {
     }) => {
       const otherId = match.user1 === user.id ? match.user2 : match.user1
 
-      const [{ data: profile }, { data: lastMessage }, { data: latestSession }, { count: unreadCount }] = await Promise.all([
+      const [{ data: profile }, { data: lastMessage }, { data: latestSession }, { count: unreadCount }, { count: anchorCount }, { count: lightCount }] = await Promise.all([
         supabase
           .from('profiles')
           .select('name, photos')
@@ -96,7 +104,7 @@ export default function ChatInboxPage() {
           .maybeSingle(),
         supabase
           .from('messages')
-          .select('content, created_at')
+          .select('content, created_at, signal_type')
           .eq('match_id', match.id)
           .order('created_at', { ascending: false })
           .limit(1)
@@ -116,30 +124,51 @@ export default function ChatInboxPage() {
           .eq('match_id', match.id)
           .neq('sender_id', user.id)
           .is('seen_at', null),
+        supabase
+          .from('message_anchors')
+          .select('id', { count: 'exact', head: true })
+          .eq('match_id', match.id),
+        supabase
+          .from('profile_light_signals')
+          .select('id', { count: 'exact', head: true })
+          .eq('from_user_id', user.id)
+          .eq('to_user_id', otherId)
+          .is('dismissed_at', null)
+          .gt('expires_at', new Date().toISOString()),
       ])
+
+      const latestMsg = (lastMessage || null) as { content?: string; created_at?: string; signal_type?: string } | null
+      const lastAt = latestMsg?.created_at || latestSession?.created_at || match.created_at
+      const isQuiet = (Date.now() - new Date(lastAt).getTime()) >= 48 * 60 * 60 * 1000
 
       return {
         matchId: match.id,
+        otherUserId: otherId,
         name: profile?.name || 'Someone',
         photo: typeof profile?.photos?.[0] === 'string' ? profile.photos[0] : '',
         preview: match.status === 'closed'
-          ? 'Conversation closed'
+          ? 'Transmission closed'
           : match.pool === 'B' && latestSession?.status === 'active'
             ? `Study live · ${latestSession.topic || 'Topic not set'}`
             : match.pool === 'B' && latestSession?.status === 'proposed'
               ? `Session proposal · ${latestSession.topic || 'Topic not set'}`
               : (
-                lastMessage?.content
+                latestMsg?.signal_type === 'voice'
+                ? 'Voice note'
+                : latestMsg?.content
                 || (match.pool === 'B'
                   ? 'The corridor opens. Start with a signal.'
                   : 'Your orbit is open. Start with a signal.')
               ),
-        lastAt: lastMessage?.created_at || latestSession?.created_at || match.created_at,
+        lastAt,
         pool: match.pool,
         status: match.status,
         studyStatus: latestSession?.status || null,
         studyTopic: latestSession?.topic || null,
         unreadCount: unreadCount || 0,
+        hasAnchor: (anchorCount || 0) > 0,
+        hasLight: (lightCount || 0) > 0 && !latestMsg,
+        isQuiet,
       } as ChatThread
     }))
 
@@ -147,7 +176,7 @@ export default function ChatInboxPage() {
     setThreads(built)
     setLoading(false)
     } catch (error) {
-      setViewError(error instanceof Error ? error.message : 'Could not load chat threads.')
+      setViewError(error instanceof Error ? error.message : 'Could not load transmission threads.')
       setLoading(false)
     }
   }
@@ -185,17 +214,33 @@ export default function ChatInboxPage() {
   }, [])
 
   useEffect(() => {
+    sfx.chatInboxOpen()
+  }, [sfx])
+
+  useEffect(() => {
     const reason = searchParams.get('notice')
     if (reason === 'missing-match') {
-      setInboxNotice('That chat thread is unavailable now. You can continue from your active chats below.')
+      setInboxNotice('That transmission thread is unavailable now. Continue from your active threads below.')
       return
     }
     if (reason === 'load-failed') {
-      setInboxNotice('We could not open that chat right now. Please retry from your inbox.')
+      setInboxNotice('We could not open that transmission right now. Retry from your inbox.')
+      return
+    }
+    if (reason === 'new-match') {
+      setInboxNotice('New orbit formed. Your fresh thread is waiting below.')
       return
     }
     setInboxNotice('')
   }, [searchParams])
+
+  useEffect(() => {
+    const unread = threads.reduce((sum, thread) => sum + (thread.status !== 'closed' ? thread.unreadCount : 0), 0)
+    if (unread > lastUnreadCountRef.current) {
+      sfx.chatUnreadPulse()
+    }
+    lastUnreadCountRef.current = unread
+  }, [sfx, threads])
 
   const filteredThreads = useMemo(
     () => threads.filter((thread) => thread.pool === activePool),
@@ -203,17 +248,17 @@ export default function ChatInboxPage() {
   )
 
   const title = useMemo(() => {
-    if (loading) return 'Aligning your signal ledger…'
-    return `${filteredThreads.length} active threads`
+    if (loading) return 'Aligning your transmission ledger…'
+    return `${filteredThreads.length} active transmissions`
   }, [filteredThreads.length, loading])
 
-  const chatEyebrow = activePool === 'B' ? 'CLUSTER · CHAT' : 'SIGNAL · CHAT'
-  const headerTitle = activePool === 'B' ? 'Cluster threads' : 'Signal threads'
+  const chatEyebrow = activePool === 'B' ? 'CLUSTER · TRANSMISSIONS' : 'SIGNAL · TRANSMISSIONS'
+  const headerTitle = activePool === 'B' ? 'Cluster transmissions' : 'Signal transmissions'
   const emptyBody = matchesCount === 0 ? CHAT_EMPTY_NO_MATCHES : CHAT_EMPTY_WITH_MATCHES
 
   return (
-    <div className={styles.page}>
-      <AppTopDiscoverCta />
+    <MotionPage className={styles.page} variant="fade-up">
+      <AppTopDiscoverCta onClick={() => sfx.chatThreadClose()} />
 
       <header className={styles.header}>
         <PoolBGlassPanel size="md" className={styles.headerPanel}>
@@ -230,13 +275,13 @@ export default function ChatInboxPage() {
         ) : null}
         {loading ? (
           <PoolBGlassPanel className={styles.emptyBox}>
-            <p className={styles.emptyCopy}>Syncing conversations…</p>
+            <p className={styles.emptyCopy}>Syncing transmissions…</p>
           </PoolBGlassPanel>
         ) : viewError ? (
           <PoolBGlassPanel className={styles.emptyBox}>
-            <h2 className={styles.emptyTitle}>Could not load chats</h2>
+            <h2 className={styles.emptyTitle}>Could not load transmissions</h2>
             <p className={styles.emptyCopy}>{viewError}</p>
-            <button type="button" className={styles.cta} onClick={() => void loadThreads()}>
+            <button type="button" className={styles.cta} onClick={() => { sfx.chatAction(); void loadThreads() }}>
               Retry
             </button>
           </PoolBGlassPanel>
@@ -245,7 +290,7 @@ export default function ChatInboxPage() {
             <p className={styles.emptyEyebrow}>{CHAT_EMPTY_EYEBROW}</p>
             <h2 className={styles.emptyTitle}>{CHAT_EMPTY_HEADLINE}</h2>
             <p className={styles.emptyCopy}>{emptyBody}</p>
-            <Link href="/matches" className={styles.cta}>Go to Matches →</Link>
+            <Link href="/matches" className={styles.cta} onClick={() => sfx.chatThreadOpen()}>Go to Orbits →</Link>
           </PoolBGlassPanel>
         ) : (
           <div className={styles.list}>
@@ -256,9 +301,10 @@ export default function ChatInboxPage() {
               return (
                 <Link
                   key={thread.matchId}
-                  href={`/chat/${thread.matchId}`}
+                  href={`/chat/${thread.matchId}?from=inbox`}
                   className={`${styles.row} ${isUnread ? styles.rowUnread : ''}`}
-                  style={{ animationDelay: `${index * 30}ms` }}
+                  style={{ ['--row-delay' as string]: `${index * 30}ms` }}
+                  onClick={() => sfx.chatThreadOpen()}
                 >
                   <span className={`${styles.rowRail} ${thread.pool === 'B' ? styles.railB : styles.railA}`} />
                   <div className={styles.avatar}>
@@ -278,6 +324,9 @@ export default function ChatInboxPage() {
                       <PoolBAccentChip tone={poolMeta.accentTone}>
                         {poolMeta.shortLabel}
                       </PoolBAccentChip>
+                      {thread.hasAnchor && <PoolBAccentChip tone="gold">Anchored</PoolBAccentChip>}
+                      {thread.isQuiet && thread.status !== 'closed' && <PoolBAccentChip tone="neutral">Quiet</PoolBAccentChip>}
+                      {thread.hasLight && <PoolBAccentChip tone="aqua">Light</PoolBAccentChip>}
                       {thread.pool === 'B' && thread.studyStatus === 'active' && (
                         <PoolBAccentChip tone="aqua">Study Live</PoolBAccentChip>
                       )}
@@ -294,6 +343,6 @@ export default function ChatInboxPage() {
           </div>
         )}
       </main>
-    </div>
+    </MotionPage>
   )
 }

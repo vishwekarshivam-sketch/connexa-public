@@ -29,6 +29,7 @@ type AnswerEntry = {
 
 type StarParticle = { x: number; y: number; r: number; al: number; ts: number; td: 1 | -1; dr: number; col: string }
 type ShooterParticle = { x: number; y: number; vx: number; vy: number; life: number; dec: number }
+const MAX_PER_POOL = 2
 
 function findQuestion(questionNum: number) {
   for (const pool of CORRIDOR_PROMPT_POOLS) {
@@ -101,7 +102,7 @@ export default function CorridorPromptsClient() {
 
         setAnswers(nextAnswers)
       } catch {
-        if (mounted) setLoadError('Unable to load your prompt state.')
+        if (mounted) setLoadError('Unable to load your signal prompts.')
       } finally {
         if (mounted) setLoading(false)
       }
@@ -194,6 +195,22 @@ export default function CorridorPromptsClient() {
   }
 
   function openQuestionEditor(questionNum: number) {
+    const meta = findQuestion(questionNum)
+    if (!meta) return
+
+    if (!answers[questionNum] && Object.keys(answers).length >= 5) {
+      showToast('5 answers maximum')
+      return
+    }
+
+    if (!answers[questionNum]) {
+      const poolCount = Object.values(answers).filter((entry) => entry.pool_id === meta.pool.id).length
+      if (poolCount >= MAX_PER_POOL) {
+        showToast('Max 2 from this section')
+        return
+      }
+    }
+
     if (activeEditorQ === questionNum) {
       setActiveEditorQ(null)
       setEditorText('')
@@ -231,13 +248,31 @@ export default function CorridorPromptsClient() {
   function saveQuestionAnswer(questionNum: number) {
     const next = withSavedAnswer(answers, questionNum, editorText)
     if (next === answers || !next[questionNum]) {
+      const meta = findQuestion(questionNum)
+      const poolCount = meta ? Object.values(answers).filter((entry) => entry.pool_id === meta.pool.id && entry.q_num !== questionNum).length : 0
+      if (meta && !answers[questionNum] && poolCount >= MAX_PER_POOL) {
+        showToast('Max 2 from this section')
+        return
+      }
       showToast('Write at least 8 characters')
       return
     }
     setAnswers(next)
     setActiveEditorQ(null)
     setEditorText('')
-    showToast('Answer saved ✓')
+    showToast('Pulse saved')
+  }
+
+  function deleteQuestionAnswer(questionNum: number) {
+    if (!answers[questionNum]) return
+    setAnswers((prev) => {
+      const next = { ...prev }
+      delete next[questionNum]
+      return next
+    })
+    setActiveEditorQ(null)
+    setEditorText('')
+    showToast('Answer removed')
   }
 
   function switchPool(nextIndex: number) {
@@ -318,7 +353,7 @@ export default function CorridorPromptsClient() {
 
     if (error) {
       setSaving(false)
-      showToast('Could not save details')
+      showToast('Could not save prompt signals')
       return
     }
 
@@ -364,7 +399,7 @@ export default function CorridorPromptsClient() {
           </div>
 
           <div className="scroll-content">
-            {loading ? <section className={styles.card}><p className={styles.poolTheme}>Loading prompts…</p></section> : null}
+            {loading ? <section className={styles.card}><p className={styles.poolTheme}>Loading signal prompts…</p></section> : null}
             {loadError ? <section className={styles.card}><p className={styles.poolTheme}>{loadError}</p></section> : null}
 
             {!loading && !isPoolConfigMissing ? (
@@ -402,15 +437,18 @@ export default function CorridorPromptsClient() {
                           <div className={styles.qGrid}>
                             {pool.questions.map((q) => {
                               const isOpen = activeEditorQ === q.n
+                              const answered = answers[q.n]
+                              const poolAnswerCount = pool.questions.filter((item) => Boolean(answers[item.n])).length
+                              const isPoolMaxed = poolAnswerCount >= MAX_PER_POOL && !answered
                               return (
                                 <div key={q.n} className={styles.questionItem}>
                                   <button
                                     type="button"
-                                    className={`${styles.questionBtn} ${isOpen ? styles.questionBtnActive : ''}`}
+                                    className={`${styles.questionBtn} ${isOpen ? styles.questionBtnActive : ''} ${answered ? styles.questionBtnAnswered : ''} ${isPoolMaxed ? styles.questionBtnDimmed : ''}`}
                                     onClick={() => openQuestionEditor(q.n)}
                                   >
-                                    Q{q.n} · {q.text}
-                                    {answers[q.n] ? ' ✓' : ''}
+                                    <span className={styles.questionLabel}>Q{q.n} · {q.text}</span>
+                                    {answered ? <span className={styles.questionMeta}>tap to edit</span> : null}
                                   </button>
                                   {isOpen ? (
                                     <div className={styles.questionEditor}>
@@ -426,6 +464,7 @@ export default function CorridorPromptsClient() {
                                       </div>
                                       <div className={styles.row}>
                                         <button type="button" className={styles.ctaGhost} onClick={() => saveQuestionAnswer(q.n)}>Save answer</button>
+                                        {answered ? <button type="button" className={styles.ctaGhostDelete} onClick={() => deleteQuestionAnswer(q.n)}>Delete answer</button> : null}
                                         <button type="button" className={styles.ctaGhost} onClick={() => { setActiveEditorQ(null); setEditorText('') }}>Cancel change</button>
                                       </div>
                                     </div>
@@ -448,7 +487,7 @@ export default function CorridorPromptsClient() {
       <div className="cta-wrap">
         <button className={`cta-btn ${readyCount >= 3 ? 'ready' : ''}`} onClick={() => void continueNext()} disabled={loading || saving}>
           <div className="cta-bevel" />
-          <span>{saving ? 'Saving…' : 'Continue to Subjects'} <OpenArrowIcon size={12} active tone={readyCount >= 3 ? 'dark' : 'light'} /></span>
+          <span>{saving ? 'Saving…' : 'Continue to Topic Belts'} <OpenArrowIcon size={12} active tone={readyCount >= 3 ? 'dark' : 'light'} /></span>
         </button>
         <div className="prog-lbl show">{readyCount < 3 ? `Answer ${3 - readyCount} more questions` : 'Frequency locked'}</div>
       </div>

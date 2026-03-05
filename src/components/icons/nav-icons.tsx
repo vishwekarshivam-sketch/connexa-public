@@ -394,47 +394,40 @@ export const PreferenceFilterIcon = ({ size = 18, active = false, className }: I
 // ── G4 · MENU FIELD (drawer trigger — guided aperture with command rails) ──
 export const MenuFieldIcon = ({ size = 18, active = false, className }: I) => (
   <svg {...d(size)} className={className}>
-    <circle
-      cx="12"
-      cy="12"
-      r="8.5"
-      stroke={active ? 'rgba(232,201,106,0.32)' : 'rgba(244,240,232,0.18)'}
-      strokeWidth="0.7"
-    />
     <path
-      d="M6 8.5 H18"
+      d="M4.5 8 H19.5"
       stroke={active ? 'rgba(232,201,106,0.82)' : 'rgba(244,240,232,0.62)'}
-      strokeWidth="1.25"
+      strokeWidth="1.5"
       strokeLinecap="round"
     />
     <path
-      d="M8 12 H16"
+      d="M6 12 H18"
       stroke={active ? 'rgba(232,201,106,0.58)' : 'rgba(244,240,232,0.4)'}
-      strokeWidth="1.1"
+      strokeWidth="1.5"
       strokeLinecap="round"
     />
     <path
-      d="M9.5 15.5 H14.5"
+      d="M7.5 16 H16.5"
       stroke={active ? 'rgba(232,201,106,0.36)' : 'rgba(244,240,232,0.24)'}
-      strokeWidth="0.95"
+      strokeWidth="1.5"
       strokeLinecap="round"
     />
     <circle
-      cx="8"
-      cy="8.5"
+      cx="6.6"
+      cy="8"
       r="1.25"
       fill={active ? 'var(--star-gold)' : 'rgba(244,240,232,0.78)'}
     />
     <circle
-      cx="15.5"
+      cx="17.2"
       cy="12"
-      r="1.05"
+      r="1.15"
       fill={active ? 'rgba(232,201,106,0.68)' : 'rgba(244,240,232,0.42)'}
     />
     <circle
-      cx="12"
-      cy="15.5"
-      r="0.95"
+      cx="13.6"
+      cy="16"
+      r="1.05"
       fill={active ? 'rgba(232,201,106,0.44)' : 'rgba(244,240,232,0.28)'}
     />
   </svg>
@@ -469,11 +462,11 @@ export const SoundOnIcon = ({ size = 16, className }: I) => (
     {/* Anchor — sound origin */}
     <circle cx="6" cy="12" r="1.4" fill="rgba(244,240,232,0.65)"/>
     <path d="M8 8.5 C10.5 8.5 12.5 10 12.5 12 C12.5 14 10.5 15.5 8 15.5"
-      stroke="rgba(244,240,232,0.40)" strokeWidth="1.2" strokeLinecap="round"/>
+      stroke="rgba(244,240,232,0.40)" strokeWidth="1.5" strokeLinecap="round"/>
     <path d="M9.5 6 C13.5 6 16.5 8.5 16.5 12 C16.5 15.5 13.5 18 9.5 18"
-      stroke="rgba(244,240,232,0.25)" strokeWidth="1.0" strokeLinecap="round"/>
+      stroke="rgba(244,240,232,0.25)" strokeWidth="1.2" strokeLinecap="round"/>
     <path d="M11 3.5 C16.5 3.5 20.5 7.2 20.5 12 C20.5 16.8 16.5 20.5 11 20.5"
-      stroke="rgba(244,240,232,0.12)" strokeWidth="0.8" strokeLinecap="round"/>
+      stroke="rgba(244,240,232,0.12)" strokeWidth="1.0" strokeLinecap="round"/>
   </svg>
 )
 
@@ -482,9 +475,9 @@ export const SoundOffIcon = ({ size = 16, className }: I) => (
   <svg {...d(size)} className={className}>
     {/* Anchor — dimmed, not transmitting */}
     <circle cx="6" cy="12" r="1.4" fill="rgba(244,240,232,0.30)"/>
-    <line x1="8" y1="12" x2="17" y2="12" stroke="rgba(244,240,232,0.25)" strokeWidth="1.1" strokeLinecap="round"/>
-    <line x1="15.5" y1="9.5" x2="19" y2="14.5" stroke="rgba(244,240,232,0.42)" strokeWidth="1.3" strokeLinecap="round"/>
-    <line x1="19" y1="9.5" x2="15.5" y2="14.5" stroke="rgba(244,240,232,0.42)" strokeWidth="1.3" strokeLinecap="round"/>
+    <line x1="8" y1="12" x2="17" y2="12" stroke="rgba(244,240,232,0.25)" strokeWidth="1.3" strokeLinecap="round"/>
+    <line x1="15.5" y1="9.5" x2="19" y2="14.5" stroke="rgba(244,240,232,0.42)" strokeWidth="1.5" strokeLinecap="round"/>
+    <line x1="19" y1="9.5" x2="15.5" y2="14.5" stroke="rgba(244,240,232,0.42)" strokeWidth="1.5" strokeLinecap="round"/>
     {/* Terminal — Close grammar reused */}
     {([[15.5,9.5],[19,9.5],[15.5,14.5],[19,14.5]] as const).map(([x,y], i) => (
       <circle key={i} cx={x} cy={y} r="1.0" fill="rgba(244,240,232,0.30)"/>

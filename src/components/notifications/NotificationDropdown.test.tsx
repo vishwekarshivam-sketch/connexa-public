@@ -30,13 +30,13 @@ describe('notification dropdown', () => {
             {
               id: 'notif-1',
               kind: 'match_drop',
-              title: 'Weekend match',
-              body: 'Your Pool A drop is ready.',
+              title: 'Weekend orbit is open',
+              body: 'A fresh Pool A orbit is ready.',
               ctaHref: '/matches',
               state: 'unread',
               createdAt: new Date().toISOString(),
               sentAt: null,
-              metaLabel: 'Pool A · Match Drop',
+              metaLabel: 'Pool A · Orbit Window',
             },
           ],
           unreadCount: 1,
@@ -53,8 +53,8 @@ describe('notification dropdown', () => {
     const onUnreadCountChange = vi.fn()
     renderWithAppProviders(<NotificationDropdown id="notif-panel" onUnreadCountChange={onUnreadCountChange} />)
 
-    expect(await screen.findByText('Weekend match')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /Weekend match/i }))
+    expect(await screen.findByText('Weekend orbit is open')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Weekend orbit is open/i }))
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenLastCalledWith('/api/notifications', expect.objectContaining({
@@ -72,6 +72,6 @@ describe('notification dropdown', () => {
     })
 
     renderWithAppProviders(<NotificationDropdown id="notif-panel" />)
-    expect(await screen.findByText(/No new notifications right now/i)).toBeInTheDocument()
+    expect(await screen.findByText(/No fresh pulses right now/i)).toBeInTheDocument()
   })
 })

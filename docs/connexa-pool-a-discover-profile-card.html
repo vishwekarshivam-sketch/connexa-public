@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexa · Pool A · Discover Profile Card</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --void:         #09080c;
+  --base:         #0d0c11;
+  --lift:         #121118;
+  --raised:       #171622;
+  --float:        #1d1c2a;
+  --star-gold:    #e8c96a;
+  --star-mid:     #c9a84c;
+  --star-dim:     #8a7040;
+  --filament:     #e09030;
+  --t1:           #f4f0e8;
+  --t2:           #c8c0b0;
+  --t3:           #7a7268;
+  --t4:           #4a4540;
+  --glass-bg:     rgba(255,255,255,0.055);
+  --glass-bg-h:   rgba(255,255,255,0.085);
+  --glass-border: rgba(255,255,255,0.10);
+  --glass-shine:  rgba(255,255,255,0.07);
+  --glass-shadow: 0 8px 32px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.3);
+  --accent-a:     #e8c96a;
+  --accent-b:     #a89fd4;
+  --accent-c:     #7ab8c8;
+  --accent-d:     #c87878;
+  --accent-e:     #8ab87a;
+  --ease-out:     cubic-bezier(0.16,1,0.3,1);
+  --ease-spring:  cubic-bezier(0.34,1.4,0.64,1);
+  --ease-glass:   cubic-bezier(0.25,0.46,0.45,0.94);
+  --dur-fast:     220ms;
+  --dur-mid:      380ms;
+  --dur-slow:     600ms;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #05040a;
+  color: var(--t1);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 5%, rgba(168,159,212,0.06) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 60% at 85% 20%, rgba(232,201,106,0.05) 0%, transparent 55%),
+    radial-gradient(ellipse 80% 40% at 50% 100%, rgba(192,104,32,0.07) 0%, transparent 50%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, var(--base) 0%, var(--void) 100%);
+}
+
+body::after {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.5; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E");
+}
+
+.page-shell {
+  position: relative; z-index: 1;
+  padding: 48px 24px 72px;
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.bp-head {
+  margin-bottom: 36px;
+  text-align: center;
+}
+
+.bp-eye {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--star-mid);
+  margin-bottom: 14px;
+}
+
+.bp-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(34px, 5vw, 56px);
+  font-weight: 300;
+  line-height: 0.96;
+  color: var(--t1);
+}
+
+.bp-title em { color: var(--star-gold); font-style: italic; }
+
+.bp-sub {
+  margin: 16px auto 0;
+  max-width: 560px;
+  color: var(--t2);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.stage {
+  display: flex;
+  justify-content: center;
+}
+
+.phone-frame {
+  width: 375px;
+  height: 812px;
+  border-radius: 50px;
+  position: relative;
+  background: var(--void);
+  overflow: hidden;
+  border: 1.5px solid rgba(255,255,255,0.12);
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,0.8),
+    0 32px 80px rgba(0,0,0,0.7),
+    0 8px 24px rgba(0,0,0,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+.phone-notch {
+  position: absolute;
+  top: 0; left: 50%; transform: translateX(-50%);
+  width: 126px; height: 34px;
+  background: #05040a;
+  border-radius: 0 0 24px 24px;
+  z-index: 100;
+}
+
+.status-bar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 44px;
+  z-index: 90;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 24px 8px;
+}
+
+.status-time {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--t1);
+}
+
+.status-icons {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--void);
+}
+
+.screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(168,159,212,0.05) 0%, transparent 10%, transparent 90%, rgba(168,159,212,0.05) 100%),
+    radial-gradient(circle at 50% 20%, rgba(232,201,106,0.05) 0%, transparent 28%);
+}
+
+.top-bar {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 62px 18px 0;
+}
+
+.glass-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: rgba(7,8,16,0.76);
+  border: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 8px 26px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.05);
+  backdrop-filter: blur(16px);
+}
+
+.glass-pill-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--t2);
+}
+
+.glass-pill-signal {
+  color: var(--t1);
+}
+
+.signal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(168,159,212,0.92);
+  box-shadow: 0 0 8px rgba(168,159,212,0.55);
+}
+
+.icon-back {
+  width: 16px; height: 16px;
+  stroke: var(--star-mid);
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hero-zone {
+  position: relative;
+  flex: 0 0 408px;
+  overflow: hidden;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 8;
+  text-align: center;
+  padding-top: 22px;
+}
+
+.hero-copy-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--star-gold);
+}
+
+.entry-halo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle 180px at 50% 44%, rgba(122,184,200,0.12) 0%, rgba(122,184,200,0.04) 40%, transparent 72%);
+}
+
+.orbit-rings {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 3;
+  --orbit-cx: 50%;
+  --orbit-cy: 250px;
+}
+
+.orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.orbit-ring.one { width: 262px; height: 262px; border-color: rgba(232,201,106,0.08); }
+.orbit-ring.two { width: 372px; height: 372px; border-color: rgba(168,159,212,0.08); }
+.orbit-ring.three { width: 510px; height: 510px; border-color: rgba(122,184,200,0.06); }
+
+.side-arcs {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  transform: translateX(-50%);
+  width: 650px;
+  height: 320px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.side-arcs::before,
+.side-arcs::after {
+  content: '';
+  position: absolute;
+  top: 56px;
+  width: 228px;
+  height: 228px;
+  border-radius: 50%;
+  border: 1px solid rgba(200,120,120,0.18);
+}
+
+.side-arcs::before { left: -54px; }
+.side-arcs::after { right: -54px; }
+
+.hero-card {
+  position: absolute;
+  left: 50%;
+  top: 62px;
+  transform: translateX(-50%);
+  width: 208px;
+  height: 548px;
+  border-radius: 34px 34px 8px 8px;
+  overflow: hidden;
+  border: 1px solid rgba(168,159,212,0.4);
+  box-shadow:
+    0 0 0 1px rgba(168,159,212,0.1),
+    0 28px 60px rgba(0,0,0,0.48);
+  z-index: 6;
+}
+
+.hero-card::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 112px;
+  height: 20px;
+  border-radius: 18px 18px 0 0;
+  border: 1px solid rgba(232,201,106,0.22);
+  border-bottom: none;
+  background: rgba(232,201,106,0.06);
+  z-index: 3;
+}
+
+.hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-gradient {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(9,8,12,1) 0%, rgba(9,8,12,0.94) 22%, rgba(9,8,12,0.44) 48%, transparent 74%),
+    linear-gradient(180deg, rgba(9,8,12,0.06), rgba(9,8,12,0.02));
+}
+
+.hero-identity {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 18px 34px;
+  z-index: 4;
+}
+
+.hero-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 50px;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 0.94;
+  letter-spacing: -0.025em;
+  color: var(--t1);
+  margin-bottom: 14px;
+}
+
+.hero-meta {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(244,240,232,0.9);
+  line-height: 1.56;
+}
+
+.orbit-chip {
+  position: absolute;
+  left: var(--orbit-cx, 50%);
+  top: var(--orbit-cy, 250px);
+  min-width: 126px;
+  min-height: 74px;
+  padding: 14px 16px 12px;
+  background: linear-gradient(180deg, rgba(32,33,48,0.86), rgba(21,22,35,0.92));
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 30px;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(16px);
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+}
+
+.orbit-chip small {
+  font-family: 'DM Mono', monospace;
+  font-size: 7.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.26);
+  margin-bottom: 6px;
+}
+
+.orbit-chip span {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 27px;
+  font-weight: 300;
+  line-height: 0.96;
+  color: var(--t2);
+}
+
+.chip-prompt {
+  --orbit-cx: calc(50% - 112px);
+  --orbit-cy: 240px;
+}
+
+.chip-interests {
+  --orbit-cx: calc(50% - 90px);
+  --orbit-cy: 322px;
+  min-height: 64px;
+}
+
+.chip-mind {
+  --orbit-cx: calc(50% + 112px);
+  --orbit-cy: 224px;
+  min-height: 68px;
+  min-width: 130px;
+}
+
+.chip-campus {
+  --orbit-cx: calc(50% + 106px);
+  --orbit-cy: 304px;
+  min-width: 136px;
+}
+
+.chip-rhythm {
+  --orbit-cx: 50%;
+  --orbit-cy: 368px;
+  min-width: 128px;
+  min-height: 64px;
+}
+
+.body-shell {
+  position: relative;
+  flex: 1;
+  margin-top: -8px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(122,184,200,0.04) 0%, transparent 38%),
+    linear-gradient(180deg, rgba(5,5,10,0.96), rgba(4,4,9,1));
+  overflow: hidden;
+}
+
+.body-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% -12%, transparent 0 116px, rgba(168,159,212,0.10) 117px, transparent 119px),
+    radial-gradient(circle at 50% -12%, transparent 0 186px, rgba(168,159,212,0.08) 187px, transparent 189px),
+    radial-gradient(circle at 50% -12%, transparent 0 256px, rgba(168,159,212,0.06) 257px, transparent 259px);
+}
+
+.identity-strip {
+  position: relative;
+  z-index: 5;
+  padding: 14px 20px 0;
+}
+
+.constellation-name {
+  font-family: 'DM Mono', monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--t4);
+  margin-bottom: 7px;
+}
+
+.identity-strip-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 46px;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 0.96;
+  color: var(--t1);
+  margin-bottom: 10px;
+}
+
+.identity-strip-meta {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--t3);
+}
+
+.facet-nav {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  gap: 0;
+  padding: 18px 20px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.facet-nav::-webkit-scrollbar { display: none; }
+
+.facet-btn {
+  padding: 13px 24px 14px 0;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  position: relative;
+}
+
+.facet-btn-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--t4);
+}
+
+.facet-btn.active .facet-btn-label { color: var(--star-gold); }
+
+.facet-btn-indicator {
+  position: absolute;
+  bottom: 0; left: 20px;
+  height: 2px;
+  width: 0;
+  border-radius: 100px;
+  background: var(--star-gold);
+  transition: width var(--dur-mid) var(--ease-out);
+}
+
+.facet-btn.active .facet-btn-indicator { width: 38px; }
+
+.facet-area {
+  position: relative;
+  z-index: 5;
+  height: calc(100% - 108px);
+  overflow-y: auto;
+  padding: 16px 0 112px;
+  scrollbar-width: none;
+}
+
+.facet-area::-webkit-scrollbar { display: none; }
+
+.facet-panel {
+  display: none;
+  padding: 0 20px;
+}
+
+.facet-panel.active { display: block; }
+
+.tx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(168,159,212,0.16);
+  background: rgba(168,159,212,0.06);
+  margin-bottom: 18px;
+}
+
+.tx-pill.aqua {
+  border-color: rgba(122,184,200,0.16);
+  background: rgba(122,184,200,0.06);
+}
+
+.tx-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-b);
+}
+
+.tx-pill.aqua .tx-pill-dot { background: var(--accent-c); }
+
+.tx-pill-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-b);
+}
+
+.tx-pill.aqua .tx-pill-text { color: var(--accent-c); }
+
+.tx-question {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--t3);
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+
+.tx-answer {
+  font-size: 16px;
+  font-weight: 300;
+  color: var(--t1);
+  line-height: 1.8;
+  margin-bottom: 26px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 300;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  color: var(--t2);
+}
+
+.chip.colA { background: rgba(232,201,106,0.08); border-color: rgba(232,201,106,0.18); color: var(--star-gold); }
+.chip.colB { background: rgba(168,159,212,0.08); border-color: rgba(168,159,212,0.18); color: var(--accent-b); }
+.chip.colC { background: rgba(122,184,200,0.08); border-color: rgba(122,184,200,0.18); color: var(--accent-c); }
+.chip.colD { background: rgba(200,120,120,0.08); border-color: rgba(200,120,120,0.18); color: var(--accent-d); }
+.chip.colE { background: rgba(138,184,122,0.08); border-color: rgba(138,184,122,0.18); color: var(--accent-e); }
+
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--t4);
+  margin-bottom: 12px;
+}
+
+.campus-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.campus-cell {
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 14px;
+}
+
+.campus-cell-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--t4);
+  margin-bottom: 5px;
+}
+
+.campus-cell-value {
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--t1);
+  line-height: 1.45;
+}
+
+.rhythm-card,
+.prompt-card {
+  padding: 18px 18px 20px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px;
+}
+
+.prompt-card {
+  background: rgba(232,201,106,0.04);
+  border-color: rgba(232,201,106,0.12);
+}
+
+.rhythm-type {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 23px;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--t1);
+  margin-bottom: 3px;
+}
+
+.rhythm-sub,
+.prompt-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--star-mid);
+}
+
+.prompt-label {
+  color: var(--star-dim);
+  margin-bottom: 10px;
+}
+
+.prompt-q {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--t3);
+  line-height: 1.42;
+  margin-bottom: 12px;
+}
+
+.prompt-a,
+.body-copy {
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--t2);
+  line-height: 1.8;
+}
+
+.actions {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 14px 20px 22px;
+  background: linear-gradient(to top, rgba(9,8,12,1) 0%, rgba(9,8,12,0.95) 72%, transparent 100%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 20;
+}
+
+.act-pass,
+.act-super {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.act-pass {
+  background: rgba(200,120,120,0.08);
+  border: 1px solid rgba(200,120,120,0.2);
+}
+
+.act-super {
+  background: rgba(232,201,106,0.06);
+  border: 1px solid rgba(232,201,106,0.18);
+}
+
+.act-pulse {
+  flex: 1;
+  height: 68px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #f0d880 0%, #e8b840 40%, #d49020 100%);
+  border: none;
+  box-shadow: 0 0 0 1px rgba(232,185,80,0.3), 0 4px 20px rgba(200,140,30,0.28), inset 0 1px 0 rgba(255,240,160,0.4);
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.act-pulse::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 50%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.18) 0%, transparent 100%);
+}
+
+.act-pulse-text {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #1a1510;
+}
+
+.icon-close {
+  width: 18px; height: 18px;
+  stroke: var(--accent-d);
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.icon-pulse {
+  width: 18px; height: 18px;
+  stroke: #1a1510;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-star {
+  width: 20px; height: 20px;
+  fill: none;
+  stroke: var(--star-gold);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 520px) {
+  .page-shell { padding: 32px 8px 52px; }
+  .phone-frame { transform: scale(0.95); transform-origin: top center; }
+}
+</style>
+</head>
+<body>
+
+<div class="page-shell">
+  <div class="bp-head">
+    <div class="bp-eye">Connexa · Pool A · Discover Profile</div>
+    <h1 class="bp-title">Three-part Discover Screen.<br><em>Top, hero, body.</em></h1>
+    <p class="bp-sub">This version follows the exact composition you pinned down: utility pills at the top, a gravitational hero card with orbit chips in the middle, and the lower identity-plus-facets area beneath it.</p>
+  </div>
+
+  <div class="stage">
+    <div class="phone-frame" id="discoverFrame">
+      <div class="phone-notch"></div>
+
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons">
+          <span class="status-icon">
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="var(--t1)"><rect x="0" y="4" width="3" height="7" rx="1"/><rect x="4" y="2" width="3" height="9" rx="1"/><rect x="8" y="0" width="3" height="11" rx="1"/><rect x="12" y="0" width="3" height="11" rx="1" opacity=".3"/></svg>
+          </span>
+          <span class="status-icon">
+            <svg width="14" height="11" viewBox="0 0 20 16" fill="none" stroke="var(--t1)" stroke-width="1.5"><path d="M1 5.5C4.5 2 8.5 0 10 0s5.5 2 9 5.5"/><path d="M4 9c1.5-1.5 3.5-2.5 6-2.5s4.5 1 6 2.5"/><circle cx="10" cy="13" r="2" fill="var(--t1)"/></svg>
+          </span>
+          <span class="status-icon">
+            <svg width="22" height="11" viewBox="0 0 22 11" fill="none"><rect x="0.5" y="0.5" width="19" height="10" rx="2.5" stroke="var(--t1)" stroke-opacity=".35"/><rect x="2" y="2" width="14" height="7" rx="1.5" fill="var(--t1)"/><path d="M21 4v3a1.5 1.5 0 000-3z" fill="var(--t1)" opacity=".4"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="screen">
+        <div class="top-bar">
+          <div class="glass-pill">
+            <svg class="icon-back" viewBox="0 0 14 14"><path d="M9 2L4 7l5 5"/></svg>
+            <span class="glass-pill-label">Field</span>
+          </div>
+
+          <div class="glass-pill">
+            <span class="signal-dot"></span>
+            <span class="glass-pill-label glass-pill-signal">Orion-Class Signal</span>
+          </div>
+        </div>
+
+        <div class="hero-zone">
+          <div class="entry-halo"></div>
+
+          <div class="hero-copy">
+            <div class="hero-copy-text">You were pulled into her orbit</div>
+          </div>
+
+          <div class="side-arcs"></div>
+
+          <div class="orbit-rings" aria-hidden="true">
+            <div class="orbit-ring one"></div>
+            <div class="orbit-ring two"></div>
+            <div class="orbit-ring three"></div>
+          </div>
+
+          <div class="orbit-chip chip-prompt">
+            <small>06</small>
+            <span>Prompt</span>
+          </div>
+
+          <div class="orbit-chip chip-interests">
+            <small>05</small>
+            <span>Interests</span>
+          </div>
+
+          <div class="orbit-chip chip-mind">
+            <small>02</small>
+            <span>Mind</span>
+          </div>
+
+          <div class="orbit-chip chip-campus">
+            <small>03</small>
+            <span>Campus</span>
+          </div>
+
+          <div class="orbit-chip chip-rhythm">
+            <small>04</small>
+            <span>Rhythm</span>
+          </div>
+
+          <div class="hero-card">
+            <img class="hero-image" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=900&q=80" alt="Janki">
+            <div class="hero-gradient"></div>
+            <div class="hero-identity">
+              <div class="hero-name">Janki, 19</div>
+              <div class="hero-meta">
+                Hostel 10 <span style="color:rgba(244,240,232,0.34)">·</span> Electrical<br>
+                Engineering <span style="color:rgba(244,240,232,0.34)">·</span> Late-<br>
+                Night Debater
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="body-shell">
+          <div class="identity-strip">
+            <div class="constellation-name">The Midnight Architect</div>
+            <div class="identity-strip-name">Janki</div>
+            <div class="identity-strip-meta">Y2 <span style="color:var(--t4)">•</span> CSE <span style="color:var(--t4)">•</span> H8 <span style="color:var(--t4)">•</span> BTech</div>
+          </div>
+
+          <div class="facet-nav" role="tablist" aria-label="Profile facets">
+            <button class="facet-btn active" data-facet="signal" role="tab" aria-selected="true">
+              <span class="facet-btn-label">Signal</span>
+              <span class="facet-btn-indicator"></span>
+            </button>
+            <button class="facet-btn" data-facet="mind" role="tab" aria-selected="false">
+              <span class="facet-btn-label">Mind</span>
+              <span class="facet-btn-indicator"></span>
+            </button>
+            <button class="facet-btn" data-facet="campus" role="tab" aria-selected="false">
+              <span class="facet-btn-label">Campus</span>
+              <span class="facet-btn-indicator"></span>
+            </button>
+            <button class="facet-btn" data-facet="rhythm" role="tab" aria-selected="false">
+              <span class="facet-btn-label">Rhythm</span>
+              <span class="facet-btn-indicator"></span>
+            </button>
+            <button class="facet-btn" data-facet="nebula" role="tab" aria-selected="false">
+              <span class="facet-btn-label">Nebula</span>
+              <span class="facet-btn-indicator"></span>
+            </button>
+          </div>
+
+          <div class="facet-area">
+            <div class="facet-panel active" id="facet-signal" role="tabpanel">
+              <div class="tx-pill">
+                <span class="tx-pill-dot"></span>
+                <span class="tx-pill-text">Pool A · Transmission</span>
+              </div>
+              <div class="tx-question">A project you are proud of?</div>
+              <div class="tx-answer">"Built a tiny peer notes sync tool for my wing."</div>
+
+              <div class="tx-pill aqua" style="margin-top:6px;">
+                <span class="tx-pill-dot"></span>
+                <span class="tx-pill-text">Pool D · Transmission</span>
+              </div>
+              <div class="tx-question">Favorite IITB hour?</div>
+              <div class="tx-answer">"Post-midnight around SAC when everything gets quiet."</div>
+            </div>
+
+            <div class="facet-panel" id="facet-mind" role="tabpanel">
+              <div class="section-label">Interests · Signal Threads</div>
+              <div class="chips">
+                <span class="chip colA">systems</span>
+                <span class="chip colB">ui</span>
+                <span class="chip colC">ai</span>
+                <span class="chip">research</span>
+                <span class="chip colE">building things</span>
+              </div>
+              <div class="section-label">What keeps her going</div>
+              <div class="body-copy">One small win every night and chai with friends.</div>
+            </div>
+
+            <div class="facet-panel" id="facet-campus" role="tabpanel">
+              <div class="campus-row">
+                <div class="campus-cell">
+                  <div class="campus-cell-label">Hostel</div>
+                  <div class="campus-cell-value">Hostel 8</div>
+                </div>
+                <div class="campus-cell">
+                  <div class="campus-cell-label">Year</div>
+                  <div class="campus-cell-value">Y2 · BTech</div>
+                </div>
+              </div>
+              <div class="campus-row">
+                <div class="campus-cell" style="grid-column:1/-1;">
+                  <div class="campus-cell-label">Department · Constellation</div>
+                  <div class="campus-cell-value">Computer Science &amp; Engineering</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="facet-panel" id="facet-rhythm" role="tabpanel">
+              <div class="rhythm-card">
+                <div class="rhythm-type">Institute</div>
+                <div class="rhythm-sub">Tech Team · Active member</div>
+              </div>
+              <div class="body-copy" style="margin-top:14px;">Her campus orbit sits in the technical nebula. Builder energy, deep in the institute’s infrastructure layer.</div>
+            </div>
+
+            <div class="facet-panel" id="facet-nebula" role="tabpanel">
+              <div class="section-label">Nebula Archetype</div>
+              <div class="chips">
+                <span class="chip colC">Web and Coding Club</span>
+                <span class="chip colB">Design Cell</span>
+              </div>
+              <div class="prompt-card">
+                <div class="prompt-label">Transmission · Pool B</div>
+                <div class="prompt-q">What keeps you going on hard weeks?</div>
+                <div class="prompt-a">One small win every night and chai with friends.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="act-pass" aria-label="Pass">
+              <svg class="icon-close" viewBox="0 0 14 14"><line x1="2" y1="2" x2="12" y2="12"/><line x1="12" y1="2" x2="2" y2="12"/></svg>
+            </button>
+            <button class="act-pulse" aria-label="Pulse">
+              <span class="act-pulse-text">Pulse</span>
+              <svg class="icon-pulse" viewBox="0 0 24 24"><polyline points="2,12 6,12 8,5 12,19 16,9 18,12 22,12"/></svg>
+            </button>
+            <button class="act-super" aria-label="Super signal">
+              <svg class="icon-star" viewBox="0 0 24 24">
+                <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll('.facet-btn'));
+  const panels = Array.from(document.querySelectorAll('.facet-panel'));
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const target = button.getAttribute('data-facet');
+      buttons.forEach((item) => {
+        const active = item === button;
+        item.classList.toggle('active', active);
+        item.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      panels.forEach((panel) => {
+        panel.classList.toggle('active', panel.id === `facet-${target}`);
+      });
+    });
+  });
+</script>
+
+</body>
+</html>

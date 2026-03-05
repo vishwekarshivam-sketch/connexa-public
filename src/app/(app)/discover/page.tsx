@@ -1,12 +1,15 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { BackIcon, PulseIcon, HotScoreIcon, AvatarOrbIcon, CloseIcon } from '@/components/icons'
+import { BackIcon, PulseIcon, HotScoreIcon, AvatarOrbIcon, CloseIcon, SearchIcon } from '@/components/icons'
+import { MotionPage } from '@/components/animation/MotionPage'
+import DiscoverSearchSheet from '@/components/discover/DiscoverSearchSheet'
 import styles from './discover-deepfield.module.css'
 import { corridorAlignmentScore } from '@/lib/study'
-import { isPoolComplete, isPoolSchemaMissingError, onboardingEntryForPool } from '@/lib/pool-onboarding'
+import { isEligibleForCrossPoolDiscover, isPoolComplete, isPoolSchemaMissingError, onboardingEntryForPool } from '@/lib/pool-onboarding'
+import { useSFX } from '@/lib/sfx/useSFX'
 
 type MatchPool = 'A' | 'B'
 
@@ -29,6 +32,9 @@ type PromptResponse = {
 type Profile = {
   id: string
   name: string | null
+  onboarding_completed?: boolean | null
+  looking_for?: string | null
+  pool_onboarding?: unknown
   year?: string | null
   department?: string | null
   programme?: string | null
@@ -80,6 +86,15 @@ type AmbientStar = {
   tw: number
   tws: number
 }
+
+type ProfileLaunchState = {
+  x: number
+  y: number
+  size: number
+  color: string
+}
+
+type ProfileOpenSource = 'discover' | 'search'
 
 const FIELD_SIZE = 3200
 const POOL_COLS: Record<string, string> = {
@@ -227,15 +242,15 @@ const DUMMY_DISCOVER_PROFILES: Profile[] = [
 ]
 
 const DISCOVER_LOADING_COPY = 'Scanning the campus for signals…'
-const DISCOVER_DEFAULT_EYEBROW = 'Discover Status'
+const DISCOVER_DEFAULT_EYEBROW = 'Field Status'
 const DISCOVER_DEFAULT_TITLE = 'The field is quiet right now.'
 const DISCOVER_DEFAULT_BODY = 'Fresh signals appear as new people join. Check back after the next drop.'
-const DISCOVER_FILTERED_TITLE = 'No signals match that filter.'
-const DISCOVER_FILTERED_BODY = 'Try a wider net — or wait for new people to join.'
+const DISCOVER_FILTERED_TITLE = 'No signals align with that filter.'
+const DISCOVER_FILTERED_BODY = 'Try a wider filter set, or wait for fresh signals to enter the field.'
 const DISCOVER_FILTERED_CTA = 'Clear filters →'
 const DISCOVER_FROZEN_EYEBROW = 'Weekend Freeze'
 const DISCOVER_FROZEN_TITLE = 'The drop is coming.'
-const DISCOVER_FROZEN_BODY = 'No spotlights right now — but your likes from this week are already in the queue. Friday night, the field responds.'
+const DISCOVER_FROZEN_BODY = 'No spotlights right now. Your pulses from this week are queued, and the field responds Friday night.'
 const DISCOVER_LIKE_FAIL_A = "That signal didn't reach the field. Tap again to resend."
 const DISCOVER_LIKE_FAIL_B = "Couldn't connect to the study pool. Try once more."
 
@@ -315,6 +330,7 @@ export default function DiscoverPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const supabase = createClient()
+  const sfx = useSFX()
 
   const [userId, setUserId] = useState('')
   const [loading, setLoading] = useState(true)
@@ -330,18 +346,50 @@ export default function DiscoverPage() {
   const [profileOpen, setProfileOpen] = useState(false)
   const [currentProfileIndex, setCurrentProfileIndex] = useState<number | null>(null)
   const [profileTab, setProfileTab] = useState<'transmissions' | 'photos' | 'info'>('transmissions')
+  const [profileOpenSource, setProfileOpenSource] = useState<ProfileOpenSource>('discover')
+  const [profileSearchMatchLabel, setProfileSearchMatchLabel] = useState('')
 
   const [matchOpen, setMatchOpen] = useState(false)
   const [matchProfile, setMatchProfile] = useState<Profile | null>(null)
   const [myInitial, setMyInitial] = useState('S')
   const [activeCount, setActiveCount] = useState('—')
+  const [profileLaunch, setProfileLaunch] = useState<ProfileLaunchState | null>(null)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
 
   const fieldCanvasRef = useRef<HTMLCanvasElement>(null)
   const constCanvasRef = useRef<HTMLCanvasElement>(null)
 
   const panRef = useRef({ x: 0, y: 0 })
+  const zoomRef = useRef(1)
+  const pinchMomentumRef = useRef({
+    active: false,
+    startZoom: 1,
+    targetZoom: 1,
+    startPanX: 0,
+    startPanY: 0,
+    targetPanX: 0,
+    targetPanY: 0,
+    startTs: 0,
+    duration: 240,
+  })
   const dragRef = useRef({ active: false, moved: false, startX: 0, startY: 0, panX: 0, panY: 0 })
   const touchRef = useRef({ startX: 0, startY: 0, panX: 0, panY: 0, moved: false, active: false })
+  const pinchRef = useRef({
+    active: false,
+    startDistance: 0,
+    startZoom: 1,
+    anchorWorldX: 0,
+    anchorWorldY: 0,
+    moved: false,
+    lastTs: 0,
+    lastScale: 1,
+    lastPanX: 0,
+    lastPanY: 0,
+    zoomVelocity: 0,
+    panVelocityX: 0,
+    panVelocityY: 0,
+  })
   const activeGalaxyRef = useRef<number | null>(null)
   const rafRef = useRef<number | null>(null)
   const constRafRef = useRef<number | null>(null)
@@ -358,6 +406,9 @@ export default function DiscoverPage() {
   const isFilteredQueueExhausted = !loading && !dropState.is_frozen && feedProfiles.length === 0 && hasActiveFilters
   const isDefaultQueueExhausted = !loading && !dropState.is_frozen && feedProfiles.length === 0 && !hasActiveFilters
   const showDiscoverEmpty = isFrozenNoSpotlights || isFilteredQueueExhausted || isDefaultQueueExhausted
+  const isEligibleForPoolA = (profile: Profile): boolean => (
+    Boolean(profile.is_dummy) || isEligibleForCrossPoolDiscover(profile.pool_onboarding, profile.onboarding_completed, profile.looking_for)
+  )
 
   const galaxies = useMemo<GalaxyProfile[]>(() => {
     if (feedProfiles.length === 0) return []
@@ -399,6 +450,36 @@ export default function DiscoverPage() {
   ), [])
 
   const currentProfile = currentProfileIndex !== null ? feedProfiles[currentProfileIndex] ?? null : null
+  const deferredSearch = useDeferredValue(searchQuery).trim().toLowerCase()
+
+  const searchResults = useMemo(() => {
+    const rows = feedProfiles.map((profile) => ({
+      profile,
+      signalClass: deriveSignalClass(profile.prompt_responses),
+      meta: [profile.department, profile.year, profile.hostel].filter(Boolean).join(' · ') || 'IIT Bombay',
+      hint: profile.field_activity_type
+        ? `${profile.field_activity_type}${profile.field_activity_sub ? ` · ${profile.field_activity_sub}` : ''}`
+        : (profile.interests || []).slice(0, 2).join(' · ') || 'Signal in the field',
+      blob: [
+        profile.name,
+        profile.year,
+        profile.department,
+        profile.programme,
+        profile.hostel,
+        profile.field_activity_type,
+        profile.field_activity_sub,
+        ...(profile.clubs || []),
+        ...(profile.interests || []),
+        ...((profile.prompt_responses || []).flatMap((prompt) => [prompt.question, prompt.answer, prompt.category, prompt.pool_name])),
+      ]
+        .filter((value): value is string => typeof value === 'string' && value.trim().length > 0)
+        .join(' ')
+        .toLowerCase(),
+    }))
+
+    if (!deferredSearch) return rows.slice(0, 7)
+    return rows.filter((row) => row.blob.includes(deferredSearch))
+  }, [feedProfiles, deferredSearch])
 
   useEffect(() => {
     const saved = window.localStorage.getItem('connexa_active_pool')
@@ -463,6 +544,19 @@ export default function DiscoverPage() {
     let H = 0
     let cx = 0
     let cy = 0
+    const MIN_ZOOM = 0.72
+    const MAX_ZOOM = 1.85
+    const easeOutCubic = (t: number) => 1 - ((1 - t) ** 3)
+    const clampZoom = (value: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value))
+    const screenToWorld = (sx: number, sy: number, scale = zoomRef.current) => ({
+      x: panRef.current.x + (sx - cx) / scale,
+      y: panRef.current.y + (sy - cy) / scale,
+    })
+    const touchDistance = (a: Touch, b: Touch) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
+    const touchMidpoint = (a: Touch, b: Touch) => ({
+      x: (a.clientX + b.clientX) / 2,
+      y: (a.clientY + b.clientY) / 2,
+    })
 
     const resize = () => {
       W = canvas.width = window.innerWidth
@@ -472,14 +566,13 @@ export default function DiscoverPage() {
     }
 
     const hitTestGalaxy = (sx: number, sy: number): number => {
-      const tx = cx - panRef.current.x
-      const ty = cy - panRef.current.y
+      const scale = zoomRef.current
       for (let i = 0; i < galaxies.length; i += 1) {
         const g = galaxies[i]
-        const gsx = tx + g.vx
-        const gsy = ty + g.vy
+        const gsx = cx + (g.vx - panRef.current.x) * scale
+        const gsy = cy + (g.vy - panRef.current.y) * scale
         const dist = Math.sqrt((sx - gsx) ** 2 + (sy - gsy) ** 2)
-        if (dist < g.baseRadius * 2.2 + 16) return i
+        if (dist < g.baseRadius * 2.2 * scale + 16) return i
       }
       return -1
     }
@@ -505,12 +598,13 @@ export default function DiscoverPage() {
       const rgb = hexToRgb(g.col)
       const hover = activeGalaxyRef.current === g.index
       const pulseMul = 0.75 + Math.sin(g.pulse) * 0.25
+      const scale = zoomRef.current
 
       ctx.save()
       ctx.translate(sx, sy)
       ctx.rotate(g.rotation)
 
-      const hr = g.baseRadius * 2.8 * (hover ? 1.3 : 1)
+      const hr = g.baseRadius * 2.8 * scale * (hover ? 1.3 : 1)
       const hg = ctx.createRadialGradient(0, 0, 0, 0, 0, hr)
       hg.addColorStop(0, `rgba(${rgb},${0.38 * pulseMul * (hover ? 1.4 : 1)})`)
       hg.addColorStop(0.5, `rgba(${rgb},${0.14 * pulseMul})`)
@@ -520,12 +614,15 @@ export default function DiscoverPage() {
       g.particles.forEach((p) => {
         p.twinkle += p.twinkleSpeed
         const al = p.opacity * (0.60 + Math.sin(p.twinkle) * 0.40) * (hover ? 1.25 : 1)
-        ctx.beginPath(); ctx.arc(p.lx, p.ly, p.size * (hover ? 1.2 : 1), 0, Math.PI * 2)
+        const px = p.lx * scale
+        const py = p.ly * scale
+        const pr = p.size * scale * (hover ? 1.2 : 1)
+        ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2)
         ctx.fillStyle = p.core ? `rgba(255,248,220,${al})` : `rgba(${rgb},${al})`
         ctx.fill()
         if (p.core && p.size > 1.5) {
           ctx.beginPath()
-          ctx.arc(p.lx, p.ly, p.size * 2.5, 0, Math.PI * 2)
+          ctx.arc(px, py, p.size * 2.5 * scale, 0, Math.PI * 2)
           ctx.fillStyle = `rgba(${rgb},${al * 0.35})`
           ctx.fill()
         }
@@ -534,15 +631,15 @@ export default function DiscoverPage() {
       ctx.restore()
 
       const nm = g.profile.name || 'Unnamed'
-      ctx.font = `400 ${hover ? 13 : 11}px 'DM Sans',sans-serif`
+      ctx.font = `400 ${Math.max(10, (hover ? 13 : 11) * Math.min(scale, 1.15))}px 'DM Sans',sans-serif`
       ctx.fillStyle = `rgba(${rgb},${hover ? 0.95 : 0.72})`
       ctx.textAlign = 'center'
-      ctx.fillText(nm, sx, sy + g.baseRadius + 14)
+      ctx.fillText(nm, sx, sy + g.baseRadius * scale + 14)
 
       if (hover) {
         ctx.font = "300 8px 'DM Mono',monospace"
         ctx.fillStyle = `rgba(${rgb},0.72)`
-        ctx.fillText(deriveSignalClass(g.profile.prompt_responses), sx, sy + g.baseRadius + 26)
+        ctx.fillText(deriveSignalClass(g.profile.prompt_responses), sx, sy + g.baseRadius * scale + 26)
       }
     }
 
@@ -550,25 +647,36 @@ export default function DiscoverPage() {
       rafRef.current = requestAnimationFrame(loop)
       ctx.clearRect(0, 0, W, H)
 
-      const tx = cx - panRef.current.x
-      const ty = cy - panRef.current.y
+      if (pinchMomentumRef.current.active) {
+        const motion = pinchMomentumRef.current
+        const progress = Math.min(1, (ts - motion.startTs) / motion.duration)
+        const eased = easeOutCubic(progress)
+        zoomRef.current = motion.startZoom + (motion.targetZoom - motion.startZoom) * eased
+        panRef.current.x = motion.startPanX + (motion.targetPanX - motion.startPanX) * eased
+        panRef.current.y = motion.startPanY + (motion.targetPanY - motion.startPanY) * eased
+        if (progress >= 1) {
+          motion.active = false
+        }
+      }
+
+      const scale = zoomRef.current
 
       ambientStars.forEach((s) => {
         s.tw += s.tws
         const al = s.op * (0.6 + Math.sin(s.tw) * 0.4)
-        const sx = tx + s.x
-        const sy = ty + s.y
+        const sx = cx + (s.x - panRef.current.x) * scale
+        const sy = cy + (s.y - panRef.current.y) * scale
         if (sx < -10 || sx > W + 10 || sy < -10 || sy > H + 10) return
-        ctx.beginPath(); ctx.arc(sx, sy, s.r, 0, Math.PI * 2)
+        ctx.beginPath(); ctx.arc(sx, sy, Math.max(0.2, s.r * scale), 0, Math.PI * 2)
         ctx.fillStyle = `${s.col}${al})`
         ctx.fill()
       })
 
       ctx.save(); ctx.globalAlpha = 0.045; ctx.strokeStyle = 'rgba(232,201,106,1)'; ctx.lineWidth = 0.5
       for (let g = -2; g <= 2; g += 1) {
-        const gx = tx + g * FIELD_SIZE / 4
+        const gx = cx + (g * FIELD_SIZE / 4 - panRef.current.x) * scale
         ctx.beginPath(); ctx.moveTo(gx, -10); ctx.lineTo(gx, H + 10); ctx.stroke()
-        const gy = ty + g * FIELD_SIZE / 4
+        const gy = cy + (g * FIELD_SIZE / 4 - panRef.current.y) * scale
         ctx.beginPath(); ctx.moveTo(-10, gy); ctx.lineTo(W + 10, gy); ctx.stroke()
       }
       ctx.restore()
@@ -576,7 +684,7 @@ export default function DiscoverPage() {
       drawOrigin(ts)
 
       ;[0.12, 0.22, 0.35].forEach((r, i) => {
-        const rPx = r * FIELD_SIZE * 0.4
+        const rPx = r * FIELD_SIZE * 0.4 * scale
         ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, Math.PI * 2)
         ctx.strokeStyle = `rgba(232,201,106,${0.06 - i * 0.012})`
         ctx.lineWidth = 0.6
@@ -588,8 +696,8 @@ export default function DiscoverPage() {
       galaxies.forEach((g) => {
         g.rotation += g.rotSpeed
         g.pulse += g.pulseSpeed
-        const sx = tx + g.vx
-        const sy = ty + g.vy
+        const sx = cx + (g.vx - panRef.current.x) * scale
+        const sy = cy + (g.vy - panRef.current.y) * scale
         if (sx < -120 || sx > W + 120 || sy < -120 || sy > H + 120) return
         drawGalaxy(g, sx, sy)
       })
@@ -609,8 +717,8 @@ export default function DiscoverPage() {
       const dx = e.clientX - dragRef.current.startX
       const dy = e.clientY - dragRef.current.startY
       if (Math.abs(dx) + Math.abs(dy) > 4) dragRef.current.moved = true
-      panRef.current.x = dragRef.current.panX - dx
-      panRef.current.y = dragRef.current.panY - dy
+      panRef.current.x = dragRef.current.panX - dx / zoomRef.current
+      panRef.current.y = dragRef.current.panY - dy / zoomRef.current
     }
 
     const onMouseUp = (e: MouseEvent) => {
@@ -624,21 +732,124 @@ export default function DiscoverPage() {
     }
 
     const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length >= 2) {
+        const [a, b] = [e.touches[0], e.touches[1]]
+        const midpoint = touchMidpoint(a, b)
+        const anchor = screenToWorld(midpoint.x, midpoint.y)
+        pinchMomentumRef.current.active = false
+        pinchRef.current = {
+          active: true,
+          startDistance: touchDistance(a, b),
+          startZoom: zoomRef.current,
+          anchorWorldX: anchor.x,
+          anchorWorldY: anchor.y,
+          moved: false,
+          lastTs: e.timeStamp,
+          lastScale: zoomRef.current,
+          lastPanX: panRef.current.x,
+          lastPanY: panRef.current.y,
+          zoomVelocity: 0,
+          panVelocityX: 0,
+          panVelocityY: 0,
+        }
+        touchRef.current.active = false
+        return
+      }
       const t = e.touches[0]
       touchRef.current = { startX: t.clientX, startY: t.clientY, panX: panRef.current.x, panY: panRef.current.y, moved: false, active: true }
     }
 
     const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length >= 2 && pinchRef.current.active) {
+        const [a, b] = [e.touches[0], e.touches[1]]
+        const distance = touchDistance(a, b)
+        const midpoint = touchMidpoint(a, b)
+        const scale = clampZoom(pinchRef.current.startZoom * (distance / Math.max(pinchRef.current.startDistance, 1)))
+        const nextPanX = pinchRef.current.anchorWorldX - (midpoint.x - cx) / scale
+        const nextPanY = pinchRef.current.anchorWorldY - (midpoint.y - cy) / scale
+        const dt = Math.max(16, e.timeStamp - pinchRef.current.lastTs)
+        if (Math.abs(scale - pinchRef.current.startZoom) > 0.015) pinchRef.current.moved = true
+        zoomRef.current = scale
+        panRef.current.x = nextPanX
+        panRef.current.y = nextPanY
+        pinchRef.current.zoomVelocity = (scale - pinchRef.current.lastScale) / dt
+        pinchRef.current.panVelocityX = (nextPanX - pinchRef.current.lastPanX) / dt
+        pinchRef.current.panVelocityY = (nextPanY - pinchRef.current.lastPanY) / dt
+        pinchRef.current.lastScale = scale
+        pinchRef.current.lastPanX = nextPanX
+        pinchRef.current.lastPanY = nextPanY
+        pinchRef.current.lastTs = e.timeStamp
+        return
+      }
       if (!touchRef.current.active) return
       const t = e.touches[0]
       const dx = t.clientX - touchRef.current.startX
       const dy = t.clientY - touchRef.current.startY
       if (Math.abs(dx) + Math.abs(dy) > 4) touchRef.current.moved = true
-      panRef.current.x = touchRef.current.panX - dx
-      panRef.current.y = touchRef.current.panY - dy
+      panRef.current.x = touchRef.current.panX - dx / zoomRef.current
+      panRef.current.y = touchRef.current.panY - dy / zoomRef.current
     }
 
     const onTouchEnd = (e: TouchEvent) => {
+      if (pinchRef.current.active) {
+        if (e.touches.length >= 2) {
+          const [a, b] = [e.touches[0], e.touches[1]]
+          const midpoint = touchMidpoint(a, b)
+          const anchor = screenToWorld(midpoint.x, midpoint.y)
+          pinchRef.current = {
+            active: true,
+            startDistance: touchDistance(a, b),
+            startZoom: zoomRef.current,
+            anchorWorldX: anchor.x,
+            anchorWorldY: anchor.y,
+            moved: pinchRef.current.moved,
+            lastTs: e.timeStamp,
+            lastScale: zoomRef.current,
+            lastPanX: panRef.current.x,
+            lastPanY: panRef.current.y,
+            zoomVelocity: pinchRef.current.zoomVelocity,
+            panVelocityX: pinchRef.current.panVelocityX,
+            panVelocityY: pinchRef.current.panVelocityY,
+          }
+          return
+        }
+        const pinchMoved = pinchRef.current.moved
+        const momentumZoom = clampZoom(zoomRef.current + pinchRef.current.zoomVelocity * 110)
+        const momentumPanX = panRef.current.x + pinchRef.current.panVelocityX * 110
+        const momentumPanY = panRef.current.y + pinchRef.current.panVelocityY * 110
+        pinchRef.current.active = false
+        if (e.touches.length === 1) {
+          const t = e.touches[0]
+          touchRef.current = {
+            startX: t.clientX,
+            startY: t.clientY,
+            panX: panRef.current.x,
+            panY: panRef.current.y,
+            moved: pinchMoved,
+            active: true,
+          }
+        } else if (
+          pinchMoved &&
+          (
+            Math.abs(momentumZoom - zoomRef.current) > 0.01 ||
+            Math.abs(momentumPanX - panRef.current.x) > 1.5 ||
+            Math.abs(momentumPanY - panRef.current.y) > 1.5
+          )
+        ) {
+          pinchMomentumRef.current = {
+            active: true,
+            startZoom: zoomRef.current,
+            targetZoom: momentumZoom,
+            startPanX: panRef.current.x,
+            startPanY: panRef.current.y,
+            targetPanX: momentumPanX,
+            targetPanY: momentumPanY,
+            startTs: performance.now(),
+            duration: 240,
+          }
+        }
+        return
+      }
       if (!touchRef.current.active) return
       const moved = touchRef.current.moved
       touchRef.current.active = false
@@ -862,7 +1073,11 @@ export default function DiscoverPage() {
         .select('*')
         .in('id', orderedIds)
 
-      const profileById = new Map((candidateProfiles || []).map((p: Profile) => [p.id, p]))
+      const profileById = new Map(
+        ((candidateProfiles || []) as Profile[])
+          .filter(isEligibleForPoolA)
+          .map((p: Profile) => [p.id, p]),
+      )
       const merged: Profile[] = orderedIds
         .map((id: string) => {
           const profile = profileById.get(id)
@@ -878,14 +1093,16 @@ export default function DiscoverPage() {
     }
 
     setSpotlightProfiles([])
-    const [{ data: likes }, { data: blocks }] = await Promise.all([
-      supabase.from('likes').select('to_user').eq('from_user', user.id),
+    const [{ data: likes }, { data: blocks }, { data: skips }] = await Promise.all([
+      supabase.from('likes').select('to_user').eq('from_user', user.id).eq('pool', 'A'),
       supabase.from('blocks').select('blocked_id').eq('blocker_id', user.id),
+      supabase.from('discover_skips').select('skipped_user_id').eq('user_id', user.id).eq('pool', 'A'),
     ])
 
     const seen = [
       ...(likes?.map((l: { to_user: string }) => l.to_user) || []),
       ...(blocks?.map((b: { blocked_id: string }) => b.blocked_id) || []),
+      ...(skips?.map((s: { skipped_user_id: string }) => s.skipped_user_id) || []),
       user.id,
     ]
 
@@ -894,7 +1111,6 @@ export default function DiscoverPage() {
       .select('*')
       .eq('is_visible', true)
       .eq('is_discoverable', true)
-      .eq('onboarding_completed', true)
       .not('name', 'is', null)
       .not('id', 'eq', user.id)
 
@@ -904,8 +1120,9 @@ export default function DiscoverPage() {
     const { data } = await query
     const fetchedProfiles = (data as Profile[]) || []
 
-    const candidateProfiles = fetchedProfiles.length > 0
-      ? fetchedProfiles
+    const eligibleProfiles = fetchedProfiles.filter(isEligibleForPoolA)
+    const candidateProfiles = eligibleProfiles.length > 0
+      ? eligibleProfiles
       : process.env.NODE_ENV === 'development'
       ? DUMMY_DISCOVER_PROFILES
       : []
@@ -962,15 +1179,52 @@ export default function DiscoverPage() {
     window.setTimeout(() => el.remove(), 1300)
   }
 
-  function openProfile(idx: number) {
+  function openProfile(
+    idx: number,
+    options?: {
+      source?: ProfileOpenSource
+      matchLabel?: string
+    },
+  ) {
+    const galaxy = galaxies[idx]
+    if (galaxy) {
+      setProfileLaunch({
+        x: window.innerWidth / 2 - panRef.current.x + galaxy.vx,
+        y: window.innerHeight / 2 - panRef.current.y + galaxy.vy,
+        size: Math.max(64, galaxy.baseRadius * 4.2),
+        color: galaxy.col,
+      })
+    }
+    sfx.discoverProfileOpen()
+    const source = options?.source ?? 'discover'
+    setProfileOpenSource(source)
+    setProfileSearchMatchLabel(source === 'search' ? (options?.matchLabel || '') : '')
     setCurrentProfileIndex(idx)
     setProfileTab('transmissions')
     setProfileOpen(true)
   }
 
+  function openProfileById(
+    profileId: string,
+    options?: {
+      source?: ProfileOpenSource
+      matchLabel?: string
+    },
+  ) {
+    const idx = feedProfiles.findIndex((profile) => profile.id === profileId)
+    if (idx < 0) return
+    openProfile(idx, options)
+  }
+
   function closeProfile() {
+    sfx.discoverProfileClose()
     setProfileOpen(false)
-    setCurrentProfileIndex(null)
+    setProfileOpenSource('discover')
+    setProfileSearchMatchLabel('')
+    window.setTimeout(() => {
+      setCurrentProfileIndex(null)
+      setProfileLaunch(null)
+    }, 420)
   }
 
   function removeFromFeed(profileId: string) {
@@ -983,7 +1237,7 @@ export default function DiscoverPage() {
 
   async function sendLike(profile: Profile, pool: MatchPool): Promise<boolean> {
     if (profile.is_dummy) {
-      if (pool === 'A') showToast('Saved to Weekend Match Drop', 'lavender')
+      if (pool === 'A') showToast('Saved to the weekend orbit queue', 'lavender')
       else showToast('Pulse sent', 'gold')
       return false
     }
@@ -995,7 +1249,7 @@ export default function DiscoverPage() {
     }
 
     if (pool === 'A') {
-      showToast('Saved to Weekend Match Drop', 'lavender')
+      showToast('Saved to the weekend orbit queue', 'lavender')
       return false
     }
 
@@ -1013,7 +1267,13 @@ export default function DiscoverPage() {
 
   async function handlePass() {
     if (!currentProfile) return
-    showToast(`Passed on ${currentProfile.name || 'profile'}`)
+    sfx.discoverSkip()
+    if (!currentProfile.is_dummy && userId) {
+      await supabase
+        .from('discover_skips')
+        .upsert({ user_id: userId, skipped_user_id: currentProfile.id, pool: 'A' }, { onConflict: 'user_id,skipped_user_id,pool' })
+    }
+    showToast(`Walked past ${currentProfile.name || 'this signal'}`)
     removeFromFeed(currentProfile.id)
     closeProfile()
   }
@@ -1021,6 +1281,7 @@ export default function DiscoverPage() {
   async function handlePulse() {
     if (!currentProfile) return
     if (dropState.is_frozen) {
+      sfx.discoverWarning()
       showToast('Field is frozen for this cycle', 'rose')
       return
     }
@@ -1033,8 +1294,13 @@ export default function DiscoverPage() {
 
     const matched = await sendLike(currentProfile, activePool)
     if (matched) {
+      sfx.discoverMatchReveal()
       setMatchProfile(currentProfile)
       setMatchOpen(true)
+    } else if (activePool === 'A') {
+      sfx.discoverPoolSwitch()
+    } else {
+      sfx.discoverSelect(900)
     }
 
     removeFromFeed(currentProfile.id)
@@ -1044,9 +1310,11 @@ export default function DiscoverPage() {
   async function handleSuper() {
     if (!currentProfile) return
     if (dropState.is_frozen) {
+      sfx.discoverWarning()
       showToast('Weekend drop is processing now', 'rose')
       return
     }
+    sfx.discoverPoolSwitch()
     spawnRipple(window.innerWidth / 2, window.innerHeight / 2)
     await sendLike(currentProfile, 'A')
     removeFromFeed(currentProfile.id)
@@ -1054,6 +1322,7 @@ export default function DiscoverPage() {
   }
 
   function clearDiscoverFilters() {
+    sfx.discoverFilterChange()
     router.replace('/discover')
   }
 
@@ -1081,18 +1350,77 @@ export default function DiscoverPage() {
   if (!poolReady) return null
 
   return (
-    <div className={`discover-deep ${styles.scope}`}>
+    <MotionPage as="div" className={`discover-deep ${styles.scope}`} variant="fade-up">
       <canvas ref={fieldCanvasRef} className="fieldCanvas" />
 
-      <div className="topHud">
-        <span className="hudLogo">connexa</span>
-        <div className="hudSignal">
-          <div className="hudDot" />
-          <span className="hudSignalTxt">{dropState.is_frozen ? 'field frozen' : '24 signals nearby'}</span>
+      <div
+        className="topHud"
+        style={{
+          padding: 'calc(54px + env(safe-area-inset-top)) 20px 0',
+        }}
+      >
+        <span
+          className="hudLogo"
+          style={{
+            marginTop: 0,
+          }}
+        >
+          connexa
+        </span>
+        <div
+          className="hudActions"
+          style={{
+            position: 'fixed',
+            top: 'calc(58px + env(safe-area-inset-top))',
+            right: 16,
+            gap: 10,
+            alignItems: 'center',
+          }}
+        >
+          <div
+            className="hudSignal"
+            style={{
+              height: 32,
+              padding: '0 14px',
+              marginTop: 0,
+              boxSizing: 'border-box',
+            }}
+          >
+            <div className="hudDot" />
+            <span className="hudSignalTxt">{dropState.is_frozen ? 'field frozen' : '24 signals nearby'}</span>
+          </div>
+          <button
+            type="button"
+            className="hudSearchBtn"
+            aria-label="Search the field"
+            aria-expanded={searchOpen}
+            onClick={() => {
+              sfx.discoverSearchOpen()
+              setSearchOpen(true)
+            }}
+            style={{
+              width: 32,
+              height: 32,
+              marginTop: 0,
+              borderRadius: 999,
+              border: '1px solid rgba(255, 255, 255, 0.12)',
+              background: 'rgba(255, 255, 255, 0.055)',
+              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.35)',
+              WebkitBackdropFilter: 'blur(20px) saturate(1.4)',
+              backdropFilter: 'blur(20px) saturate(1.4)',
+            }}
+          >
+            <SearchIcon size={16} active={searchOpen} />
+          </button>
         </div>
       </div>
 
-      <div className="fieldStats">
+      <div
+        className="fieldStats"
+        style={{
+          top: 'calc(84px + env(safe-area-inset-top))',
+        }}
+      >
         <div className="fstat">field<span>deep · IIT Bombay</span></div>
         <div className="fstat">active<span>{activeCount}</span></div>
       </div>
@@ -1130,12 +1458,25 @@ export default function DiscoverPage() {
 
       {notice ? <div className={`toast show ${dropState.is_frozen ? 'rose' : ''}`}>{notice}</div> : null}
 
+      {profileLaunch ? (
+        <div
+          className="profileLaunchHalo"
+          style={{
+            ['--launch-x' as string]: `${profileLaunch.x}px`,
+            ['--launch-y' as string]: `${profileLaunch.y}px`,
+            ['--launch-size' as string]: `${profileLaunch.size}px`,
+            ['--launch-rgb' as string]: hexToRgb(profileLaunch.color),
+          }}
+          aria-hidden="true"
+        />
+      ) : null}
+
       <div className={`profileScreen ${profileOpen ? 'open' : ''}`}>
         <div className="profileTop">
           <canvas ref={constCanvasRef} className="constellationCanvas" />
           <div className="profileTopHud">
             <button className="profBack" onClick={closeProfile}><BackIcon size={12} /> Field</button>
-            <span className="profSignalClass">{currentSignalClass}</span>
+            <span className="profSignalClass">{profileOpenSource === 'search' ? 'Search Lock' : currentSignalClass}</span>
           </div>
           <div className="constOverlay">
             <div className="constClassLbl">signal constellation</div>
@@ -1146,10 +1487,18 @@ export default function DiscoverPage() {
         <div className="profileDivider"><div className="dividerHandle" /></div>
 
         <div className="profileBottom">
+          {profileOpenSource === 'search' ? (
+            <div style={{ margin: '10px 20px 0', border: '1px solid rgba(122,184,200,0.26)', background: 'rgba(122,184,200,0.09)', borderRadius: 14, padding: '9px 12px' }}>
+              <div style={{ color: '#7ab8c8', fontFamily: "'DM Mono', monospace", fontSize: '8px', letterSpacing: '0.2em', textTransform: 'uppercase' }}>Signal Lock</div>
+              <div style={{ color: 'var(--t2)', marginTop: 4, fontSize: '12px', lineHeight: 1.45 }}>
+                {profileSearchMatchLabel || 'Opened from field search results.'}
+              </div>
+            </div>
+          ) : null}
           <div className="profTabs">
-            <div className={`profTab ${profileTab === 'transmissions' ? 'active' : ''}`} onClick={() => setProfileTab('transmissions')}>Transmissions</div>
-            <div className={`profTab ${profileTab === 'photos' ? 'active' : ''}`} onClick={() => setProfileTab('photos')}>Photos</div>
-            <div className={`profTab ${profileTab === 'info' ? 'active' : ''}`} onClick={() => setProfileTab('info')}>Signal Info</div>
+            <div className={`profTab ${profileTab === 'transmissions' ? 'active' : ''}`} onClick={() => { sfx.discoverSelect(760); setProfileTab('transmissions') }}>Transmissions</div>
+            <div className={`profTab ${profileTab === 'photos' ? 'active' : ''}`} onClick={() => { sfx.discoverSelect(820); setProfileTab('photos') }}>Photos</div>
+            <div className={`profTab ${profileTab === 'info' ? 'active' : ''}`} onClick={() => { sfx.discoverSelect(880); setProfileTab('info') }}>Signal Info</div>
           </div>
 
           <div className="profTabContent">
@@ -1166,13 +1515,13 @@ export default function DiscoverPage() {
             <div className={`tabPane ${profileTab === 'photos' ? 'active' : ''}`}>
               <div className="photoGrid">
                 <div className="photoSlot">
-                  {photoSlots[0] ? <img src={photoSlots[0]} alt="Main profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <div className="photoPlaceholder">{currentProfile?.name?.[0] || <AvatarOrbIcon size={20} />}</div>}
+                  {photoSlots[0] ? <img src={photoSlots[0]} alt="Primary signal photo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <div className="photoPlaceholder">{currentProfile?.name?.[0] || <AvatarOrbIcon size={20} />}</div>}
                 </div>
                 <div className="photoSlot">
-                  {photoSlots[1] ? <img src={photoSlots[1]} alt="Profile 2" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <div className="photoPlaceholder" style={{ fontSize: 28, opacity: 0.4 }}><AvatarOrbIcon size={18} /></div>}
+                  {photoSlots[1] ? <img src={photoSlots[1]} alt="Signal photo 2" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <div className="photoPlaceholder" style={{ fontSize: 28, opacity: 0.4 }}><AvatarOrbIcon size={18} /></div>}
                 </div>
                 <div className="photoSlot">
-                  {photoSlots[2] ? <img src={photoSlots[2]} alt="Profile 3" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <div className="photoPlaceholder" style={{ fontSize: 28, opacity: 0.4 }}><AvatarOrbIcon size={18} /></div>}
+                  {photoSlots[2] ? <img src={photoSlots[2]} alt="Signal photo 3" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <div className="photoPlaceholder" style={{ fontSize: 28, opacity: 0.4 }}><AvatarOrbIcon size={18} /></div>}
                 </div>
               </div>
             </div>
@@ -1211,6 +1560,55 @@ export default function DiscoverPage() {
         </div>
       </div>
 
+      <DiscoverSearchSheet
+        open={searchOpen}
+        accent="gold"
+        eyebrow="Field Search"
+        title="Find a signal"
+        placeholder="Search by name, hostel, department, interest..."
+        query={searchQuery}
+        status={
+          deferredSearch
+            ? `${searchResults.length} ${searchResults.length === 1 ? 'signal' : 'signals'} matched`
+            : `${feedProfiles.length} signals ready to search`
+        }
+        emptyTitle="No signals answered that search."
+        emptyBody="Try a broader cue like a hostel, department, or one shared interest."
+        onQueryChange={setSearchQuery}
+        onClose={() => {
+          sfx.discoverSearchClose()
+          setSearchOpen(false)
+          setSearchQuery('')
+        }}
+      >
+        {searchResults.map((result) => (
+          <button
+            key={result.profile.id}
+            type="button"
+            className="discoverSearchResult"
+            onClick={() => {
+              sfx.discoverSearchClose()
+              setSearchOpen(false)
+              setSearchQuery('')
+              openProfileById(
+                result.profile.id,
+                {
+                  source: 'search',
+                  matchLabel: deferredSearch ? `Matched on "${searchQuery.trim()}"` : result.hint,
+                },
+              )
+            }}
+          >
+            <div className="discoverSearchResultHead">
+              <span className="discoverSearchResultName">{result.profile.name || 'Unknown'}</span>
+              <span className="discoverSearchResultClass">{result.signalClass}</span>
+            </div>
+            <div className="discoverSearchResultMeta">{result.meta}</div>
+            <div className="discoverSearchResultHint">{result.hint}</div>
+          </button>
+        ))}
+      </DiscoverSearchSheet>
+
       <div className={`matchOverlay ${matchOpen ? 'show' : ''}`}>
         <div className="matchEyebrow">orbital resonance detected</div>
         <div className="matchTitle">You're in orbit.</div>
@@ -1220,13 +1618,13 @@ export default function DiscoverPage() {
           <div className="matchLine" />
           <div className="matchAv">{(matchProfile?.name || 'A')[0]}</div>
         </div>
-        <button className="matchCta" onClick={() => { setMatchOpen(false); closeProfile(); showToast('Opening conversation…', 'gold'); router.push('/chat') }}>Send First Transmission</button>
-        <div className="matchDismiss" onClick={() => setMatchOpen(false)}>Return to field</div>
+        <button className="matchCta" onClick={() => { sfx.discoverNavigate(); setMatchOpen(false); closeProfile(); showToast('Opening transmission…', 'gold'); router.push('/chat') }}>Send First Transmission</button>
+        <div className="matchDismiss" onClick={() => { sfx.discoverSkip(); setMatchOpen(false) }}>Return to field</div>
       </div>
 
       <div className={`toast ${toast.type} ${toast.msg ? 'show' : ''}`}>{toast.msg}</div>
 
       {loading && <div className="toast show">{DISCOVER_LOADING_COPY}</div>}
-    </div>
+    </MotionPage>
   )
 }

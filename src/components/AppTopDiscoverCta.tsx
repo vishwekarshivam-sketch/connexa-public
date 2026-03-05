@@ -7,9 +7,10 @@ import { DiscoverIcon } from '@/components/icons/nav-icons'
 type AppTopDiscoverCtaProps = {
   className?: string
   label?: string
+  onClick?: () => void
 }
 
-export default function AppTopDiscoverCta({ className = '', label = 'Back to Discover' }: AppTopDiscoverCtaProps) {
+export default function AppTopDiscoverCta({ className = '', label = 'Back to Discover', onClick }: AppTopDiscoverCtaProps) {
   const [target, setTarget] = useState('/discover')
 
   useEffect(() => {
@@ -27,7 +28,7 @@ export default function AppTopDiscoverCta({ className = '', label = 'Back to Dis
 
   return (
     <div className={`app-top-back-wrap ${className}`.trim()}>
-      <Link href={target} className="app-top-back-cta">
+      <Link href={target} className="app-top-back-cta" onClick={onClick}>
         <DiscoverIcon size={13} active />
         {label}
       </Link>

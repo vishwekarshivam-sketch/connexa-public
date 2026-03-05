@@ -5,7 +5,11 @@ export function NightModeProvider() {
   useEffect(() => {
     const check = () => {
       const h = new Date().getHours()
-      document.documentElement.classList.toggle('night-mode', h >= 23 || h < 1)
+      const isDay = h >= 6 && h < 20
+      document.documentElement.classList.toggle('day-mode', isDay)
+      document.documentElement.classList.toggle('night-mode', !isDay)
+      document.body.classList.toggle('day-mode', isDay)
+      document.body.classList.toggle('night-mode', !isDay)
     }
     check()
     const t = setInterval(check, 60_000)

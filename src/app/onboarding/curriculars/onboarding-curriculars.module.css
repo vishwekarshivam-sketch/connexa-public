@@ -314,6 +314,34 @@
 :global(.onb-curriculars .toast.ember) {border-color:rgba(224,144,48,.4);color:var(--filament);}
 
 :global(.onb-curriculars .spacer) {height:130px;}
+
+:global(.onb-curriculars .motion-enter-1),
+:global(.onb-curriculars .motion-enter-2),
+:global(.onb-curriculars .motion-enter-3),
+:global(.onb-curriculars .motion-enter-4),
+:global(.onb-curriculars .motion-enter-5) {
+  opacity: 0;
+  transform: translateY(16px);
+  animation: fadeUp 400ms var(--ease-out) both;
+  will-change: transform, opacity;
+}
+:global(.onb-curriculars .motion-enter-1) { animation-delay: 0ms; }
+:global(.onb-curriculars .motion-enter-2) { animation-delay: 80ms; }
+:global(.onb-curriculars .motion-enter-3) { animation-delay: 160ms; }
+:global(.onb-curriculars .motion-enter-4) { animation-delay: 240ms; }
+:global(.onb-curriculars .motion-enter-5) { animation-delay: 320ms; }
+
+:global(.onb-curriculars.reduced-motion #starCanvas) { display: none; }
+:global(.onb-curriculars.reduced-motion .motion-enter-1),
+:global(.onb-curriculars.reduced-motion .motion-enter-2),
+:global(.onb-curriculars.reduced-motion .motion-enter-3),
+:global(.onb-curriculars.reduced-motion .motion-enter-4),
+:global(.onb-curriculars.reduced-motion .motion-enter-5) {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
 @keyframes fadeUp {to{opacity:1;transform:translateY(0);}}
 @keyframes slotPop {0%{transform:scale(0.7);opacity:0;}60%{transform:scale(1.15);}100%{transform:scale(1);opacity:1;}}
 

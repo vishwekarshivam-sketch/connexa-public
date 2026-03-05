@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Connexa Pool B Discover Profile</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap");
+
+      :root {
+        --void: #09080c;
+        --base: #0d0c11;
+        --lift: #121118;
+        --raised: #171622;
+        --panel: rgba(18, 17, 24, 0.86);
+        --panel-soft: rgba(255, 255, 255, 0.04);
+        --line: rgba(255, 255, 255, 0.09);
+        --line-strong: rgba(255, 255, 255, 0.16);
+        --t1: #f4f0e8;
+        --t2: #c8c0b0;
+        --t3: #7a7268;
+        --t4: #4a4540;
+        --sage: #8ab87a;
+        --sage-soft: rgba(138, 184, 122, 0.14);
+        --aqua: #7ab8c8;
+        --gold: #e8c96a;
+        --rose: #c87878;
+        --shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+        --glass: blur(18px) saturate(1.05);
+        --r-xl: 30px;
+        --r-lg: 22px;
+        --r-md: 16px;
+        --r-pill: 999px;
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(ellipse 60% 40% at 18% 0%, rgba(138, 184, 122, 0.08) 0%, transparent 60%),
+          radial-gradient(ellipse 50% 30% at 84% 14%, rgba(122, 184, 200, 0.06) 0%, transparent 55%),
+          radial-gradient(ellipse 85% 38% at 50% 100%, rgba(192, 104, 32, 0.08) 0%, transparent 58%),
+          var(--void);
+        color: var(--t1);
+        font-family: "DM Sans", sans-serif;
+      }
+
+      .phone {
+        width: min(100%, 430px);
+        min-height: 100vh;
+        margin: 0 auto;
+        position: relative;
+        overflow: hidden;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 24%),
+          linear-gradient(180deg, rgba(9, 8, 12, 0) 0%, rgba(9, 8, 12, 0.38) 48%, rgba(9, 8, 12, 0.92) 100%);
+      }
+
+      .phone::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.42;
+        background-image:
+          radial-gradient(circle at 10% 8%, rgba(244, 240, 232, 0.7) 0 1px, transparent 1.8px),
+          radial-gradient(circle at 26% 14%, rgba(244, 240, 232, 0.35) 0 1px, transparent 1.8px),
+          radial-gradient(circle at 67% 10%, rgba(244, 240, 232, 0.55) 0 1.2px, transparent 1.9px),
+          radial-gradient(circle at 82% 18%, rgba(244, 240, 232, 0.25) 0 0.9px, transparent 1.7px),
+          radial-gradient(circle at 15% 42%, rgba(244, 240, 232, 0.26) 0 1px, transparent 1.8px),
+          radial-gradient(circle at 71% 36%, rgba(244, 240, 232, 0.28) 0 1px, transparent 1.8px),
+          radial-gradient(circle at 88% 63%, rgba(244, 240, 232, 0.42) 0 1.1px, transparent 1.8px),
+          radial-gradient(circle at 21% 76%, rgba(244, 240, 232, 0.22) 0 0.9px, transparent 1.6px),
+          radial-gradient(circle at 62% 84%, rgba(244, 240, 232, 0.35) 0 1px, transparent 1.8px);
+      }
+
+      .shell {
+        position: relative;
+        z-index: 1;
+        padding: 22px 18px 128px;
+      }
+
+      .topbar,
+      .hero-meta,
+      .fit-strip,
+      .actionbar {
+        display: flex;
+        align-items: center;
+      }
+
+      .topbar {
+        justify-content: space-between;
+        margin-bottom: 18px;
+      }
+
+      .pill,
+      .icon-pill,
+      .chip,
+      .tab {
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: var(--glass);
+        -webkit-backdrop-filter: var(--glass);
+      }
+
+      .icon-pill,
+      .pill {
+        border-radius: var(--r-pill);
+        min-height: 40px;
+      }
+
+      .icon-pill {
+        width: 40px;
+        display: inline-grid;
+        place-items: center;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 0 14px;
+        color: var(--t2);
+        font: 400 9px/1 "DM Mono", monospace;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .pill strong {
+        color: var(--sage);
+        font-weight: 400;
+      }
+
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--sage);
+        box-shadow: 0 0 14px rgba(138, 184, 122, 0.7);
+      }
+
+      .hero {
+        position: relative;
+        margin-bottom: 18px;
+        padding: 18px;
+        border-radius: calc(var(--r-xl) + 8px);
+        background:
+          radial-gradient(circle at 50% 14%, rgba(138, 184, 122, 0.16) 0%, transparent 26%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        overflow: hidden;
+      }
+
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 18px;
+        border-radius: 32px 32px 28px 28px;
+        border: 1px solid rgba(138, 184, 122, 0.08);
+        pointer-events: none;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 18px;
+        bottom: 18px;
+        width: 1px;
+        background: linear-gradient(180deg, rgba(138, 184, 122, 0.18), transparent 18%, transparent 82%, rgba(138, 184, 122, 0.1));
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+
+      .eyebrow {
+        margin: 0 0 12px;
+        color: rgba(138, 184, 122, 0.86);
+        font: 400 8px/1 "DM Mono", monospace;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+      }
+
+      .doorstep {
+        display: grid;
+        grid-template-columns: 1fr 108px;
+        gap: 16px;
+        align-items: end;
+      }
+
+      .hero-copy h1 {
+        margin: 0;
+        font: 300 52px/0.9 "Cormorant Garamond", serif;
+        letter-spacing: -0.02em;
+      }
+
+      .doorplate {
+        margin-top: 10px;
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        color: var(--t3);
+        font: 400 8px/1.6 "DM Mono", monospace;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .doorplate span {
+        color: var(--t2);
+      }
+
+      .hero-blurb {
+        margin: 16px 0 0;
+        max-width: 210px;
+        color: var(--t2);
+        font-size: 13px;
+        line-height: 1.65;
+      }
+
+      .hero-portrait {
+        position: relative;
+        width: 108px;
+        height: 148px;
+        justify-self: end;
+        border-radius: 26px 26px 20px 20px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: var(--shadow);
+      }
+
+      .hero-portrait img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .ajar {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(90deg, rgba(9, 8, 12, 0.16) 0 42%, rgba(244, 240, 232, 0.03) 42.5% 44%, rgba(138, 184, 122, 0.16) 46%, transparent 65%);
+      }
+
+      .hero-meta {
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      .presence {
+        color: var(--t2);
+        font: 400 8px/1 "DM Mono", monospace;
+        letter-spacing: 0.17em;
+        text-transform: uppercase;
+      }
+
+      .presence strong {
+        color: var(--sage);
+        font-weight: 400;
+      }
+
+      .hall-tag {
+        padding: 8px 12px;
+        border-radius: var(--r-pill);
+        border: 1px solid rgba(122, 184, 200, 0.18);
+        background: rgba(122, 184, 200, 0.08);
+        color: var(--aqua);
+        font: 400 8px/1 "DM Mono", monospace;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .fit-strip {
+        gap: 10px;
+        margin: 18px 0 16px;
+      }
+
+      .fit-card {
+        flex: 1;
+        padding: 12px 12px 13px;
+        border-radius: 18px;
+        background: var(--panel-soft);
+        border: 1px solid var(--line);
+      }
+
+      .fit-card span {
+        display: block;
+        color: var(--t4);
+        font: 400 7px/1 "DM Mono", monospace;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .fit-card strong {
+        display: block;
+        margin-top: 7px;
+        color: var(--t1);
+        font: 300 24px/0.95 "Cormorant Garamond", serif;
+      }
+
+      .fit-card em {
+        display: block;
+        margin-top: 6px;
+        color: var(--t3);
+        font-style: normal;
+        font-size: 11px;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 18px;
+        padding: 0 4px 14px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .tab {
+        border: 0;
+        background: none;
+        padding: 0 0 12px;
+        color: var(--t4);
+        font: 400 9px/1 "DM Mono", monospace;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .tab.active {
+        color: var(--sage);
+        box-shadow: inset 0 -2px 0 var(--sage);
+      }
+
+      .section {
+        margin-bottom: 16px;
+        padding: 16px;
+        border-radius: 22px;
+        background: var(--panel);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.24);
+      }
+
+      .section-label {
+        margin: 0 0 8px;
+        color: rgba(138, 184, 122, 0.9);
+        font: 400 8px/1 "DM Mono", monospace;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+
+      .section h2 {
+        margin: 0;
+        font: 300 31px/0.96 "Cormorant Garamond", serif;
+      }
+
+      .section p {
+        margin: 10px 0 0;
+        color: var(--t2);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      .notice-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      .notice {
+        padding: 13px 12px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+      }
+
+      .notice small {
+        display: block;
+        color: var(--t4);
+        font: 400 7px/1 "DM Mono", monospace;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .notice strong {
+        display: block;
+        margin-top: 10px;
+        color: var(--t1);
+        font: 300 24px/1 "Cormorant Garamond", serif;
+      }
+
+      .notice span {
+        display: block;
+        margin-top: 7px;
+        color: var(--t3);
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .chip {
+        padding: 8px 12px;
+        border-radius: var(--r-pill);
+        color: var(--t2);
+        font-size: 11px;
+      }
+
+      .chip.match {
+        color: var(--sage);
+        border-color: rgba(138, 184, 122, 0.24);
+        background: rgba(138, 184, 122, 0.09);
+      }
+
+      .prompt-stack {
+        display: grid;
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      .prompt {
+        position: relative;
+        padding: 14px 14px 15px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .prompt::before {
+        content: "";
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: rgba(138, 184, 122, 0.85);
+        box-shadow: 0 0 14px rgba(138, 184, 122, 0.45);
+      }
+
+      .prompt small {
+        display: block;
+        margin-left: 18px;
+        color: rgba(138, 184, 122, 0.9);
+        font: 400 7px/1 "DM Mono", monospace;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .prompt h3 {
+        margin: 12px 0 0;
+        color: var(--t3);
+        font: 400 12px/1.5 "DM Sans", sans-serif;
+      }
+
+      .prompt p {
+        margin: 8px 0 0;
+        color: var(--t1);
+        font: 300 26px/1.15 "Cormorant Garamond", serif;
+      }
+
+      .actionbar {
+        position: fixed;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%);
+        width: min(calc(100% - 24px), 406px);
+        gap: 10px;
+        padding: 12px;
+        border-radius: 32px;
+        background: rgba(17, 15, 23, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
+        z-index: 6;
+      }
+
+      .action {
+        height: 50px;
+        border-radius: 999px;
+        border: 1px solid var(--line-strong);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--t2);
+        font: 400 9px/1 "DM Mono", monospace;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .action.pass,
+      .action.save {
+        width: 50px;
+        flex: 0 0 50px;
+      }
+
+      .action.knock {
+        flex: 1;
+        border-color: rgba(138, 184, 122, 0.34);
+        background: linear-gradient(145deg, rgba(138, 184, 122, 0.24), rgba(122, 184, 200, 0.1));
+        color: var(--sage);
+      }
+
+      @media (max-width: 380px) {
+        .doorstep {
+          grid-template-columns: 1fr 94px;
+        }
+
+        .hero-copy h1 {
+          font-size: 44px;
+        }
+
+        .notice-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="phone">
+      <div class="shell">
+        <div class="topbar">
+          <div class="pill">← Corridor</div>
+          <div class="pill"><span class="dot"></span><strong>Door Open</strong> · 07m ago</div>
+        </div>
+
+        <section class="hero">
+          <p class="eyebrow">Hallway Encounter</p>
+          <div class="doorstep">
+            <div class="hero-copy">
+              <h1>Kavya</h1>
+              <div class="doorplate">
+                <span>Y1</span>
+                <span>Hostel 10</span>
+                <span>CSE</span>
+                <span>BTech</span>
+              </div>
+              <p class="hero-blurb">
+                Usually found building revision loops, cleaning up whiteboards, and staying ten minutes longer to close the doubt properly.
+              </p>
+            </div>
+            <div class="hero-portrait">
+              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=900&q=80" alt="Kavya portrait" />
+              <div class="ajar"></div>
+            </div>
+          </div>
+          <div class="hero-meta">
+            <div class="presence">Corridor signal <strong>steady tonight</strong></div>
+            <div class="hall-tag">good for doubt-clearing</div>
+          </div>
+        </section>
+
+        <div class="fit-strip">
+          <div class="fit-card">
+            <span>Subjects Fit</span>
+            <strong>82%</strong>
+            <em>algorithms · systems</em>
+          </div>
+          <div class="fit-card">
+            <span>Session Rhythm</span>
+            <strong>Late Eve</strong>
+            <em>45-min sprints, recap after</em>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active">Doorstep</button>
+          <button class="tab">Noticeboard</button>
+          <button class="tab">Signals</button>
+        </div>
+
+        <section class="section">
+          <p class="section-label">Before You Knock</p>
+          <h2>Someone you can approach for serious work without the room going cold.</h2>
+          <p>
+            Pool B should answer one question fast: if you knock, what kind of study energy will open the door? Kavya reads structured, responsive, and quietly intense.
+          </p>
+
+          <div class="notice-grid">
+            <article class="notice">
+              <small>Best For</small>
+              <strong>Quiz Prep</strong>
+              <span>Fast revision rounds and cleaning up concepts before deadlines.</span>
+            </article>
+            <article class="notice">
+              <small>Study Pace</small>
+              <strong>Strict-Soft</strong>
+              <span>Focused during the sprint, patient in the recap.</span>
+            </article>
+            <article class="notice">
+              <small>Works Best</small>
+              <strong>After 9pm</strong>
+              <span>More present once corridor noise drops.</span>
+            </article>
+            <article class="notice">
+              <small>Opening Cue</small>
+              <strong>Ask Narrow</strong>
+              <span>Lead with one exact topic, not “can we study sometime?”</span>
+            </article>
+          </div>
+
+          <div class="chips">
+            <span class="chip match">algorithms</span>
+            <span class="chip match">systems</span>
+            <span class="chip">maths</span>
+            <span class="chip">mock quizzes</span>
+            <span class="chip">whiteboard</span>
+          </div>
+        </section>
+
+        <section class="section">
+          <p class="section-label">Pinned Noticeboard</p>
+          <h2>Likely conversation starters</h2>
+          <div class="prompt-stack">
+            <article class="prompt">
+              <small>Pool B Transmission</small>
+              <h3>Best way to revise before quiz?</h3>
+              <p>“Rapid whiteboard rounds with someone strict on timing.”</p>
+            </article>
+            <article class="prompt">
+              <small>Study Window</small>
+              <h3>When she is easiest to approach</h3>
+              <p>“Right after dinner if there’s already a concrete topic on the table.”</p>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <div class="actionbar">
+        <button class="action pass">×</button>
+        <button class="action knock">Knock Softly</button>
+        <button class="action save">☆</button>
+      </div>
+    </main>
+  </body>
+</html>

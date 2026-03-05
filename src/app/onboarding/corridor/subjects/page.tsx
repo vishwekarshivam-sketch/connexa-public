@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import styles from '../corridor-onboarding.module.css'
 import { BackIcon, OpenArrowIcon } from '@/components/icons'
+import { useReducedMotion } from '@/lib/animation/useReducedMotion'
 import { SUBJECT_BELTS } from '@/lib/corridor-onboarding'
 import {
   isPoolSchemaMissingError,
@@ -33,6 +34,7 @@ export default function CorridorSubjectsPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const supabase = createClient()
+  const reduced = useReducedMotion()
 
   const [loading, setLoading] = useState(true)
   const [userId, setUserId] = useState<string | null>(null)
@@ -147,7 +149,7 @@ export default function CorridorSubjectsPage() {
 
   if (loading) {
     return (
-      <div className={`onb-corridor-subjects ${styles.scope}`}>
+      <div className={`onb-corridor-subjects ${styles.scope} ${reduced ? 'reduced-motion' : ''}`}>
         <div className="bg" />
         <div className="grain" />
         <div id="app">
@@ -163,13 +165,13 @@ export default function CorridorSubjectsPage() {
   }
 
   return (
-    <div className={`onb-corridor-subjects ${styles.scope}`}>
+    <div className={`onb-corridor-subjects ${styles.scope} ${reduced ? 'reduced-motion' : ''}`}>
       <div className="bg" />
       <div className="grain" />
 
       <div id="app">
         <div className="phone">
-          <div className="topbar">
+          <div className="topbar motion-enter-1">
             <button
               className="back-btn"
               onClick={() => router.push(withOnboardingContext('/onboarding/corridor/prompts', onboardingContext))}
@@ -179,7 +181,7 @@ export default function CorridorSubjectsPage() {
             <span className="logo">connexa</span>
           </div>
 
-          <div className="stepbar">
+          <div className="stepbar motion-enter-1">
             <span className="step-lbl">Step 5 of 6 · Subjects</span>
             <div className="step-dots">
               <div className="sdot done" /><div className="sdot done" /><div className="sdot done" /><div className="sdot done" /><div className="sdot active" />
@@ -187,11 +189,11 @@ export default function CorridorSubjectsPage() {
           </div>
 
           <div className="headline-block">
-            <h1>Choose your<br /><em>topic belts.</em></h1>
-            <p>Pick up to 5 subjects. These shape who appears in your Corridor matches.</p>
+            <h1 className="motion-enter-2">Choose your<br /><em>topic belts.</em></h1>
+            <p className="motion-enter-3">Pick up to 5 subjects. These shape which study signals appear in your Corridor.</p>
           </div>
 
-          <div className="scroll-content">
+          <div className="scroll-content motion-enter-4">
             {SUBJECT_BELTS.map((belt) => (
               <section key={belt.id} className={`${styles.card} ${styles.subjectCard}`}>
                 <div className={styles.subjectHeader}>
@@ -231,7 +233,7 @@ export default function CorridorSubjectsPage() {
             </section>
           </div>
 
-          <div className="cta-wrap">
+          <div className="cta-wrap motion-enter-5">
             <button
               className={`cta-btn ${selected.length > 0 ? 'ready' : ''}`}
               onClick={() => void continueNext()}

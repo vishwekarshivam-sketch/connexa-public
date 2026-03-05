@@ -5,10 +5,11 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import styles from '../corridor-onboarding.module.css'
 import { BackIcon, OpenArrowIcon } from '@/components/icons'
+import { useReducedMotion } from '@/lib/animation/useReducedMotion'
 import { CADENCE_MODES, CADENCE_SPOTS, CADENCE_WINDOWS } from '@/lib/corridor-onboarding'
 import type { CollabMode } from '@/lib/study'
 import {
-  discoverRouteForPool,
+  discoverSceneRouteForPool,
   isPoolSchemaMissingError,
   markPoolOnboardingStep,
   omitPoolSchemaFields,
@@ -43,6 +44,7 @@ export default function CorridorCadencePage() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const supabase = createClient()
+  const reduced = useReducedMotion()
 
   const [loading, setLoading] = useState(true)
   const [userId, setUserId] = useState<string | null>(null)
@@ -161,12 +163,12 @@ export default function CorridorCadencePage() {
       return
     }
 
-    router.push(discoverRouteForPool(primaryPool))
+    router.push(discoverSceneRouteForPool(primaryPool))
   }
 
   if (loading) {
     return (
-      <div className={`onb-corridor-cadence ${styles.scope}`}>
+      <div className={`onb-corridor-cadence ${styles.scope} ${reduced ? 'reduced-motion' : ''}`}>
         <div className="bg" />
         <div className="grain" />
         <div id="app">
@@ -182,13 +184,13 @@ export default function CorridorCadencePage() {
   }
 
   return (
-    <div className={`onb-corridor-cadence ${styles.scope}`}>
+    <div className={`onb-corridor-cadence ${styles.scope} ${reduced ? 'reduced-motion' : ''}`}>
       <div className="bg" />
       <div className="grain" />
 
       <div id="app">
         <div className="phone">
-          <div className="topbar">
+          <div className="topbar motion-enter-1">
             <button
               className="back-btn"
               onClick={() => router.push(withOnboardingContext('/onboarding/corridor/subjects', onboardingContext))}
@@ -198,7 +200,7 @@ export default function CorridorCadencePage() {
             <span className="logo">connexa</span>
           </div>
 
-          <div className="stepbar">
+          <div className="stepbar motion-enter-1">
             <span className="step-lbl">Step 6 of 6 · Cadence</span>
             <div className="step-dots">
               <div className="sdot done" /><div className="sdot done" /><div className="sdot done" /><div className="sdot done" /><div className="sdot done" /><div className="sdot active" />
@@ -206,11 +208,11 @@ export default function CorridorCadencePage() {
           </div>
 
           <div className="headline-block">
-            <h1>Set your final<br /><em>cadence.</em></h1>
-            <p>Define your collaboration rhythm before entering the Corridor.</p>
+            <h1 className="motion-enter-2">Set your final<br /><em>cadence.</em></h1>
+            <p className="motion-enter-3">Define your collaboration rhythm before entering the field.</p>
           </div>
 
-          <div className="scroll-content">
+          <div className="scroll-content motion-enter-4">
             <section className={`${styles.card} ${styles.subjectCard}`}>
               <h2 className={styles.poolTitle}>Collaboration Mode</h2>
               <div className={styles.subjectChipGrid}>
@@ -265,13 +267,13 @@ export default function CorridorCadencePage() {
                 className={styles.cadenceNoteInput}
                 value={note}
                 onChange={(event) => setNote(event.target.value.slice(0, 100))}
-                placeholder="One thing you need from a study partner..."
+                placeholder="One thing you need from a study orbit..."
               />
               <p className={styles.helper}>{note.length}/100</p>
             </section>
           </div>
 
-          <div className="cta-wrap">
+          <div className="cta-wrap motion-enter-5">
             <button
               className={`cta-btn ${mode && windows.length > 0 && spots.length > 0 ? 'ready' : ''}`}
               disabled={saving || !mode || windows.length < 1 || spots.length < 1}

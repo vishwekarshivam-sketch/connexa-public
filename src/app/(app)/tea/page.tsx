@@ -13,6 +13,7 @@ import {
   type WheelEvent as ReactWheelEvent,
 } from 'react'
 import clsx from 'clsx'
+import { createClient } from '@/lib/supabase/client'
 import {
   AiModeIcon,
   AnonymousPostIcon,
@@ -25,6 +26,7 @@ import {
   StudyAutoCloseIcon,
 } from '@/components/icons'
 import AppTopBack from '@/components/AppTopBack'
+import { useSFX } from '@/lib/sfx'
 import styles from './tea-feed.module.css'
 
 type FeedTab = 'hot' | 'confessions' | 'tea' | 'quiet'
@@ -35,7 +37,7 @@ type ReactionTone = 'gold' | 'aqua' | 'rose' | 'lavender' | 'sage'
 type ResonanceMap = Record<ReactionTone, number>
 
 type FeedPost = {
-  id: number
+  id: string
   type: PostType
   location: string
   timeLabel: string
@@ -47,6 +49,11 @@ type FeedPost = {
   eclipsed: boolean
   resonance: ResonanceMap
   isFresh: boolean
+}
+
+type TeaToast = {
+  kind: 'success' | 'error' | 'info'
+  message: string
 }
 
 const RESONANCE_ORDER: ReactionTone[] = ['gold', 'aqua', 'rose', 'lavender', 'sage']
@@ -71,64 +78,15 @@ const LOCATION_OPTIONS = [
   'Nowhere in particular',
 ]
 
-const INITIAL_POSTS: FeedPost[] = [
-  {
-    id: 1,
-    type: 'confession',
-    location: 'Lakeside',
-    timeLabel: '2H AGO',
-    text: 'I keep booking the study room in RM just hoping you walk past the glass. You did today. You wore the green sweater.',
-    starCount: 143,
-    eclipseCount: 0,
-    knowCount: 5,
-    starred: false,
-    eclipsed: false,
-    resonance: { gold: 42, aqua: 18, rose: 25, lavender: 10, sage: 5 },
-    isFresh: false,
-  },
-  {
-    id: 2,
-    type: 'gossip',
-    location: 'Main Gate',
-    timeLabel: '5H AGO',
-    text: "Someone from a club I will not name was doing the director-office walk down Main Street. We all know you are just dodging your prof.",
-    starCount: 192,
-    eclipseCount: 356,
-    knowCount: 203,
-    starred: false,
-    eclipsed: false,
-    resonance: { gold: 0, aqua: 50, rose: 0, lavender: 30, sage: 20 },
-    isFresh: false,
-  },
-  {
-    id: 3,
-    type: 'confession',
-    location: 'Library - 3am',
-    timeLabel: '8H AGO',
-    text: "I pretended to understand Fourier transforms for two years. I finally looked it up last week. It is beautiful. I owe Fourier an apology.",
-    starCount: 441,
-    eclipseCount: 49,
-    knowCount: 12,
-    starred: false,
-    eclipsed: false,
-    resonance: { gold: 55, aqua: 0, rose: 0, lavender: 28, sage: 17 },
-    isFresh: false,
-  },
-  {
-    id: 4,
-    type: 'gossip',
-    location: 'LT2',
-    timeLabel: '2D AGO',
-    text: 'Someone put the placement brochure on the Chaos Theory lecture slides. Nobody noticed for 20 minutes. Peak IITB.',
-    starCount: 66,
-    eclipseCount: 6,
-    knowCount: 4,
-    starred: false,
-    eclipsed: false,
-    resonance: { gold: 0, aqua: 40, rose: 0, lavender: 0, sage: 60 },
-    isFresh: false,
-  },
-]
+function formatTimeLabel(iso: string): string {
+  const date = new Date(iso)
+  const diffMs = Date.now() - date.getTime()
+  const diffHours = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60)))
+  if (diffHours < 1) return 'JUST NOW'
+  if (diffHours < 24) return `${diffHours}H AGO`
+  const diffDays = Math.floor(diffHours / 24)
+  return `${diffDays}D AGO`
+}
 
 function normalizeResonance(resonance: ResonanceMap): ResonanceMap {
   const total = RESONANCE_ORDER.reduce((sum, tone) => sum + resonance[tone], 0)
@@ -165,8 +123,10 @@ function getActivity(post: FeedPost): number {
 }
 
 export default function TeaFeedPage() {
+  const supabase = useMemo(() => createClient(), [])
+  const sfx = useSFX()
   const [activeTab, setActiveTab] = useState<FeedTab>('hot')
-  const [posts, setPosts] = useState<FeedPost[]>(INITIAL_POSTS)
+  const [posts, setPosts] = useState<FeedPost[]>([])
   const [nightlyMode, setNightlyMode] = useState(false)
   const [shootingStar, setShootingStar] = useState(false)
   const [constellationReplayKey, setConstellationReplayKey] = useState(0)
@@ -179,15 +139,14 @@ export default function TeaFeedPage() {
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null)
   const [locationOpen, setLocationOpen] = useState(false)
 
-  const [starPulse, setStarPulse] = useState<Record<number, boolean>>({})
-  const [eclipsePulse, setEclipsePulse] = useState<Record<number, boolean>>({})
-  const [knowPulse, setKnowPulse] = useState<Record<number, boolean>>({})
+  const [starPulse, setStarPulse] = useState<Record<string, boolean>>({})
+  const [eclipsePulse, setEclipsePulse] = useState<Record<string, boolean>>({})
+  const [knowPulse, setKnowPulse] = useState<Record<string, boolean>>({})
   const [reactionPulse, setReactionPulse] = useState<Record<string, boolean>>({})
   const [segmentPulse, setSegmentPulse] = useState<Record<string, boolean>>({})
-  const [enteringPostId, setEnteringPostId] = useState<number | null>(null)
+  const [enteringPostId, setEnteringPostId] = useState<string | null>(null)
   const [pressureWaveOn, setPressureWaveOn] = useState(false)
-
-  const nextIdRef = useRef(5)
+  const [toast, setToast] = useState<TeaToast | null>(null)
   const composeTextRef = useRef<HTMLTextAreaElement>(null)
   const locationWrapRef = useRef<HTMLDivElement>(null)
   const composeTouchYRef = useRef<number | null>(null)
@@ -197,6 +156,141 @@ export default function TeaFeedPage() {
     const timeoutId = window.setTimeout(fn, delayMs)
     timeoutIdsRef.current.push(timeoutId)
   }, [])
+
+  useEffect(() => {
+    if (!toast) return
+    const id = window.setTimeout(() => setToast(null), 2200)
+    return () => window.clearTimeout(id)
+  }, [toast])
+
+  useEffect(() => {
+    async function loadTeaFeed() {
+      const { data: auth } = await supabase.auth.getUser()
+      const userId = auth.user?.id
+
+      const { data: teaPosts, error: postsError } = await supabase
+        .from('tea_posts')
+        .select('id, content, is_anonymous, hot_score, created_at')
+        .eq('status', 'active')
+        .order('created_at', { ascending: false })
+        .limit(120)
+
+      if (postsError || !teaPosts) {
+        setToast({ kind: 'error', message: 'Could not load Tea feed.' })
+        return
+      }
+
+      const typedPosts = teaPosts as {
+        id: string
+        content: string
+        is_anonymous: boolean
+        hot_score: number | null
+        created_at: string
+      }[]
+      const postIds = typedPosts.map((post) => post.id)
+
+      let votedSet = new Set<string>()
+      let eclipsedSet = new Set<string>()
+      let knownSet = new Set<string>()
+      let resonanceByUser = new Map<string, ReactionTone>()
+
+      if (userId) {
+        const [{ data: votes }, { data: eclipses }, { data: knows }, { data: resonanceVotes }] = await Promise.all([
+          supabase
+            .from('tea_votes')
+            .select('post_id')
+            .eq('user_id', userId),
+          supabase
+            .from('tea_eclipses')
+            .select('post_id')
+            .eq('user_id', userId),
+          supabase
+            .from('tea_knows')
+            .select('post_id')
+            .eq('user_id', userId),
+          supabase
+            .from('tea_resonance_votes')
+            .select('post_id, tone')
+            .eq('user_id', userId),
+        ])
+        const voteRows = (votes || []) as { post_id: string }[]
+        const eclipseRows = (eclipses || []) as { post_id: string }[]
+        const knowRows = (knows || []) as { post_id: string }[]
+        const resonanceRows = (resonanceVotes || []) as { post_id: string; tone: ReactionTone }[]
+
+        votedSet = new Set(voteRows.map((vote) => vote.post_id))
+        eclipsedSet = new Set(eclipseRows.map((eclipse) => eclipse.post_id))
+        knownSet = new Set(knowRows.map((know) => know.post_id))
+        resonanceByUser = new Map(resonanceRows.map((row) => [row.post_id, row.tone]))
+      }
+
+      const [{ data: allEclipses }, { data: allKnows }, { data: allResonanceVotes }] = await Promise.all([
+        supabase
+          .from('tea_eclipses')
+          .select('post_id')
+          .in('post_id', postIds),
+        supabase
+          .from('tea_knows')
+          .select('post_id')
+          .in('post_id', postIds),
+        supabase
+          .from('tea_resonance_votes')
+          .select('post_id, tone')
+          .in('post_id', postIds),
+      ])
+
+      const eclipseCountByPost = new Map<string, number>()
+      const knowCountByPost = new Map<string, number>()
+      const resonanceCountByPost = new Map<string, Record<ReactionTone, number>>()
+
+      for (const row of (allEclipses || []) as { post_id: string }[]) {
+        eclipseCountByPost.set(row.post_id, (eclipseCountByPost.get(row.post_id) || 0) + 1)
+      }
+
+      for (const row of (allKnows || []) as { post_id: string }[]) {
+        knowCountByPost.set(row.post_id, (knowCountByPost.get(row.post_id) || 0) + 1)
+      }
+
+      for (const row of (allResonanceVotes || []) as { post_id: string; tone: ReactionTone }[]) {
+        const bucket = resonanceCountByPost.get(row.post_id) || { gold: 0, aqua: 0, rose: 0, lavender: 0, sage: 0 }
+        bucket[row.tone] += 1
+        resonanceCountByPost.set(row.post_id, bucket)
+      }
+
+      const mappedPosts: FeedPost[] = typedPosts.map((post) => ({
+        id: post.id,
+        type: post.is_anonymous ? 'confession' : 'gossip',
+        location: 'Campus signal',
+        timeLabel: formatTimeLabel(post.created_at),
+        text: post.content,
+        starCount: post.hot_score ?? 0,
+        eclipseCount: eclipseCountByPost.get(post.id) || 0,
+        knowCount: knowCountByPost.get(post.id) || 0,
+        starred: votedSet.has(post.id),
+        eclipsed: eclipsedSet.has(post.id),
+        resonance: normalizeResonance(resonanceCountByPost.get(post.id) || { gold: 0, aqua: 0, rose: 0, lavender: 0, sage: 0 }),
+        isFresh: false,
+      }))
+
+      // Keep a slight pulse hint on previous reaction tone while preserving normalized bars.
+      for (const mapped of mappedPosts) {
+        const tone = resonanceByUser.get(mapped.id)
+        if (tone) {
+          mapped.resonance = normalizeResonance({
+            ...mapped.resonance,
+            [tone]: Math.max(mapped.resonance[tone], 1),
+          })
+        }
+        if (knownSet.has(mapped.id)) {
+          mapped.knowCount = Math.max(1, mapped.knowCount)
+        }
+      }
+
+      setPosts(mappedPosts)
+    }
+
+    void loadTeaFeed()
+  }, [supabase])
 
   useEffect(() => {
     return () => {
@@ -275,7 +369,7 @@ export default function TeaFeedPage() {
   }
 
   const pulseById = useCallback(
-    (setter: Dispatch<SetStateAction<Record<number, boolean>>>, id: number, duration = 360) => {
+    (setter: Dispatch<SetStateAction<Record<string, boolean>>>, id: string, duration = 360) => {
       setter((prev) => ({ ...prev, [id]: true }))
       schedule(() => setter((prev) => ({ ...prev, [id]: false })), duration)
     },
@@ -290,73 +384,144 @@ export default function TeaFeedPage() {
     [schedule],
   )
 
-  const updatePost = useCallback((id: number, updater: (post: FeedPost) => FeedPost) => {
+  const updatePost = useCallback((id: string, updater: (post: FeedPost) => FeedPost) => {
     setPosts((prev) => prev.map((post) => (post.id === id ? updater(post) : post)))
   }, [])
 
-  const onStarPost = (postId: number) => {
-    updatePost(postId, (post) => {
-      const starred = !post.starred
-      const starCount = Math.max(0, post.starCount + (starred ? 1 : -1))
-      const eclipseCount = starred && post.eclipsed ? Math.max(0, post.eclipseCount - 1) : post.eclipseCount
+  const onStarPost = (postId: string) => {
+    const post = posts.find((item) => item.id === postId)
+    if (!post || post.starred) return
 
-      return {
-        ...post,
-        starred,
-        starCount,
-        eclipseCount,
-        isFresh: false,
+    void (async () => {
+      try {
+        const response = await fetch('/api/tea/vote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ post_id: postId, vote: 1 }),
+        })
+
+        if (!response.ok) {
+          sfx.teaWarning()
+          setToast({ kind: 'error', message: 'Could not save your star.' })
+          return
+        }
+        const body = await response.json() as { hot_score?: number }
+
+        updatePost(postId, (entry) => ({
+          ...entry,
+          starred: true,
+          starCount: typeof body.hot_score === 'number' ? body.hot_score : entry.starCount + 1,
+          isFresh: false,
+        }))
+
+        pulseById(setStarPulse, postId, 320)
+        sfx.teaReaction()
+      } catch {
+        sfx.teaWarning()
+        setToast({ kind: 'error', message: 'Network error while starring post.' })
       }
-    })
-
-    pulseById(setStarPulse, postId, 320)
+    })()
   }
 
-  const onEclipsePost = (postId: number) => {
-    updatePost(postId, (post) => {
-      const eclipsed = !post.eclipsed
-      const eclipseCount = Math.max(0, post.eclipseCount + (eclipsed ? 1 : -1))
+  const onEclipsePost = (postId: string) => {
+    void (async () => {
+      try {
+        const response = await fetch('/api/tea/interact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ post_id: postId, action: 'eclipse' }),
+        })
 
-      return {
-        ...post,
-        eclipsed,
-        eclipseCount,
-        isFresh: false,
+        if (!response.ok) {
+          sfx.teaWarning()
+          setToast({ kind: 'error', message: 'Could not update eclipse state.' })
+          return
+        }
+        const body = await response.json() as { eclipse_count?: number; eclipsed?: boolean }
+
+        updatePost(postId, (post) => ({
+          ...post,
+          eclipsed: body.eclipsed ?? post.eclipsed,
+          eclipseCount: typeof body.eclipse_count === 'number' ? body.eclipse_count : post.eclipseCount,
+          isFresh: false,
+        }))
+
+        pulseById(setEclipsePulse, postId, 320)
+        sfx.teaWarning()
+      } catch {
+        sfx.teaWarning()
+        setToast({ kind: 'error', message: 'Network error while updating eclipse.' })
       }
-    })
-
-    pulseById(setEclipsePulse, postId, 320)
+    })()
   }
 
-  const onKnowPost = (postId: number) => {
-    updatePost(postId, (post) => ({
-      ...post,
-      knowCount: post.knowCount + 1,
-      isFresh: false,
-    }))
+  const onKnowPost = (postId: string) => {
+    void (async () => {
+      try {
+        const response = await fetch('/api/tea/interact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ post_id: postId, action: 'know' }),
+        })
 
-    pulseById(setKnowPulse, postId, 720)
+        if (!response.ok) {
+          sfx.teaWarning()
+          setToast({ kind: 'error', message: 'Could not save know claim.' })
+          return
+        }
+        const body = await response.json() as { know_count?: number; known?: boolean }
+
+        updatePost(postId, (post) => ({
+          ...post,
+          knowCount: typeof body.know_count === 'number' ? body.know_count : post.knowCount + 1,
+          isFresh: false,
+        }))
+
+        if (body.known) {
+          pulseById(setKnowPulse, postId, 720)
+          sfx.teaReaction()
+        }
+      } catch {
+        sfx.teaWarning()
+        setToast({ kind: 'error', message: 'Network error while saving know claim.' })
+      }
+    })()
   }
 
-  const onReaction = (postId: number, tone: ReactionTone) => {
-    updatePost(postId, (post) => {
-      const nextResonance = normalizeResonance({
-        ...post.resonance,
-        [tone]: post.resonance[tone] + 15,
-      })
+  const onReaction = (postId: string, tone: ReactionTone) => {
+    void (async () => {
+      try {
+        const response = await fetch('/api/tea/interact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ post_id: postId, action: 'react', tone }),
+        })
 
-      return {
-        ...post,
-        resonance: nextResonance,
-        isFresh: false,
+        if (!response.ok) {
+          sfx.teaWarning()
+          setToast({ kind: 'error', message: 'Could not save reaction.' })
+          return
+        }
+        const body = await response.json() as { resonance?: ResonanceMap }
+
+        updatePost(postId, (post) => ({
+          ...post,
+          resonance: body.resonance ?? post.resonance,
+          isFresh: false,
+        }))
+
+        pulseByKey(setReactionPulse, `${postId}:${tone}`, 260)
+        pulseByKey(setSegmentPulse, `${postId}:${tone}`, 420)
+        sfx.teaReaction()
+      } catch {
+        sfx.teaWarning()
+        setToast({ kind: 'error', message: 'Network error while saving reaction.' })
       }
-    })
-
-    pulseByKey(setReactionPulse, `${postId}:${tone}`, 260)
-    pulseByKey(setSegmentPulse, `${postId}:${tone}`, 420)
+    })()
   }
 
   const triggerNightlyEvent = () => {
+    sfx.teaMilestone()
     setNightlyMode(true)
     setShootingStar(false)
 
@@ -368,6 +533,7 @@ export default function TeaFeedPage() {
   }
 
   const openCompose = (mode: ComposeMode) => {
+    sfx.teaComposeOpen()
     setComposeMode(mode)
     setComposeText('')
     setAnonGhost(true)
@@ -377,6 +543,7 @@ export default function TeaFeedPage() {
   }
 
   const closeCompose = () => {
+    sfx.teaComposeClose()
     setComposeOpen(false)
     setLocationOpen(false)
   }
@@ -384,41 +551,71 @@ export default function TeaFeedPage() {
   const submitPost = () => {
     const text = composeText.trim()
     if (!text) return
+    const isAnonymous = composeMode === 'confession' ? true : anonGhost
 
-    const id = nextIdRef.current
-    nextIdRef.current += 1
+    void (async () => {
+      try {
+        const response = await fetch('/api/tea/post', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            content: text,
+            is_anonymous: isAnonymous,
+          }),
+        })
 
-    setPressureWaveOn(true)
+        if (!response.ok) {
+          sfx.teaWarning()
+          setToast({ kind: 'error', message: 'Could not publish your post.' })
+          return
+        }
+        const created = await response.json() as {
+          id: string
+          content: string
+          is_anonymous: boolean
+        }
 
-    const newPost: FeedPost = {
-      id,
-      type: composeMode,
-      location: selectedLocation ?? 'Nowhere in particular',
-      timeLabel: 'JUST NOW',
-      text,
-      starCount: 0,
-      eclipseCount: 0,
-      knowCount: 0,
-      starred: false,
-      eclipsed: false,
-      resonance: { gold: 0, aqua: 0, rose: 0, lavender: 0, sage: 0 },
-      isFresh: true,
-    }
+        setPressureWaveOn(true)
 
-    setPosts((prev) => [newPost, ...prev])
-    setEnteringPostId(id)
-    setActiveTab('hot')
-    closeCompose()
+        const newPost: FeedPost = {
+          id: created.id,
+          type: created.is_anonymous ? 'confession' : 'gossip',
+          location: selectedLocation ?? 'Campus signal',
+          timeLabel: 'JUST NOW',
+          text: created.content,
+          starCount: 0,
+          eclipseCount: 0,
+          knowCount: 0,
+          starred: false,
+          eclipsed: false,
+          resonance: { gold: 0, aqua: 0, rose: 0, lavender: 0, sage: 0 },
+          isFresh: true,
+        }
 
-    schedule(() => setPressureWaveOn(false), 220)
-    schedule(() => setEnteringPostId((prev) => (prev === id ? null : prev)), 420)
+        setPosts((prev) => [newPost, ...prev])
+        setEnteringPostId(created.id)
+        setActiveTab('hot')
+        closeCompose()
+        sfx.teaPublish()
+        setToast({ kind: 'success', message: 'Posted to Tea.' })
+
+        schedule(() => setPressureWaveOn(false), 220)
+        schedule(() => setEnteringPostId((prev) => (prev === created.id ? null : prev)), 420)
+      } catch {
+        sfx.teaWarning()
+        setToast({ kind: 'error', message: 'Network error while publishing post.' })
+      }
+    })()
   }
 
   const tabButton = (tab: FeedTab, label: string) => (
     <button
       type="button"
       className={clsx(styles.feedTab, activeTab === tab && styles.feedTabActive)}
-      onClick={() => setActiveTab(tab)}
+      onClick={() => {
+        sfx.teaTabSelect(tab === 'hot' ? 740 : tab === 'confessions' ? 780 : tab === 'tea' ? 820 : 680)
+        setActiveTab(tab)
+      }}
     >
       {label}
     </button>
@@ -428,9 +625,14 @@ export default function TeaFeedPage() {
     <main className={styles.page}>
       <div className={clsx(styles.bgAtmosphere, nightlyMode && styles.bgAtmosphereNightly)} />
       <div className={clsx(styles.shootingStar, shootingStar && styles.shootingStarFire)} />
+      {toast ? (
+        <div className={clsx(styles.toast, toast.kind === 'success' ? styles.toastSuccess : toast.kind === 'error' ? styles.toastError : styles.toastInfo)}>
+          {toast.message}
+        </div>
+      ) : null}
 
       <div className={styles.appShell}>
-        <AppTopBack className={styles.teaBackCta} />
+        <AppTopBack className={styles.teaBackCta} onClick={() => sfx.legalNavigate()} />
         <header className={styles.teaHeader}>
           <div className={styles.teaHeaderInner}>
             <div className={styles.teaWordmark}>
@@ -438,7 +640,7 @@ export default function TeaFeedPage() {
               <span>- iitb</span>
             </div>
             <div className={styles.headerActions}>
-              <button type="button" className={styles.iconBtn} aria-label="Search feed">
+              <button type="button" className={styles.iconBtn} aria-label="Search feed" onClick={() => sfx.teaTabSelect(760)}>
                 <SearchIcon size={16} />
               </button>
               <button
@@ -515,7 +717,7 @@ export default function TeaFeedPage() {
                   <div className={styles.postHeader}>
                     <span className={clsx(styles.badge, post.type === 'confession' ? styles.badgeConfession : styles.badgeGossip)}>
                       {post.type === 'confession' ? <AnonymousPostIcon size={12} /> : <CommentThreadIcon size={12} />}
-                      {post.type === 'confession' ? 'CONFESSION' : 'TEA'}
+                      {post.type === 'confession' ? 'Confession' : 'Tea'}
                     </span>
                     <span className={styles.postLocation}>
                       <HostelNodeIcon size={11} />
@@ -562,7 +764,7 @@ export default function TeaFeedPage() {
                       <span key={`know-${post.id}-${post.knowCount}`} className={clsx(styles.counterVal, styles.counterTick)}>
                         {post.knowCount.toLocaleString()}
                       </span>
-                      CLAIM TO KNOW
+                      Claim to know
                     </button>
                   </div>
 
@@ -615,7 +817,7 @@ export default function TeaFeedPage() {
                   <div className={styles.postHeader}>
                     <span className={clsx(styles.badge, post.type === 'confession' ? styles.badgeConfession : styles.badgeGossip)}>
                       {post.type === 'confession' ? <AnonymousPostIcon size={12} /> : <CommentThreadIcon size={12} />}
-                      {post.type === 'confession' ? 'CONFESSION' : 'TEA'}
+                      {post.type === 'confession' ? 'Confession' : 'Tea'}
                     </span>
                     <span className={styles.postLocation}>
                       <HostelNodeIcon size={11} />
@@ -662,7 +864,7 @@ export default function TeaFeedPage() {
                       <span key={`know-${post.id}-${post.knowCount}`} className={clsx(styles.counterVal, styles.counterTick)}>
                         {post.knowCount.toLocaleString()}
                       </span>
-                      CLAIM TO KNOW
+                      Claim to know
                     </button>
                   </div>
 
@@ -717,7 +919,7 @@ export default function TeaFeedPage() {
                   <div className={styles.postHeader}>
                     <span className={clsx(styles.badge, post.type === 'confession' ? styles.badgeConfession : styles.badgeGossip)}>
                       {post.type === 'confession' ? <AnonymousPostIcon size={12} /> : <CommentThreadIcon size={12} />}
-                      {post.type === 'confession' ? 'CONFESSION' : 'TEA'}
+                      {post.type === 'confession' ? 'Confession' : 'Tea'}
                     </span>
                     <span className={styles.postLocation}>
                       <HostelNodeIcon size={11} />
@@ -764,7 +966,7 @@ export default function TeaFeedPage() {
                       <span key={`know-${post.id}-${post.knowCount}`} className={clsx(styles.counterVal, styles.counterTick)}>
                         {post.knowCount.toLocaleString()}
                       </span>
-                      CLAIM TO KNOW
+                      Claim to know
                     </button>
                   </div>
 
@@ -828,7 +1030,7 @@ export default function TeaFeedPage() {
             <button
               type="button"
               className={clsx(styles.sheetModeTab, composeMode === 'gossip' && styles.sheetModeTabActive, composeMode === 'gossip' && styles.sheetModeTabGossip)}
-              onClick={() => setComposeMode('gossip')}
+              onClick={() => { sfx.teaTabSelect(820); setComposeMode('gossip') }}
             >
               <span className={styles.tabIcon}><CommentThreadIcon size={10} /></span>
               GOSSIP
@@ -836,7 +1038,7 @@ export default function TeaFeedPage() {
             <button
               type="button"
               className={clsx(styles.sheetModeTab, composeMode === 'confession' && styles.sheetModeTabActive, composeMode === 'confession' && styles.sheetModeTabConfession)}
-              onClick={() => setComposeMode('confession')}
+              onClick={() => { sfx.teaTabSelect(760); setComposeMode('confession') }}
             >
               <span className={styles.tabIcon}><AnonymousPostIcon size={10} /></span>
               CONFESSION
@@ -863,7 +1065,7 @@ export default function TeaFeedPage() {
             <button
               type="button"
               className={clsx(styles.anonToggle, anonGhost && styles.anonToggleOn)}
-              onClick={() => setAnonGhost((prev) => !prev)}
+            onClick={() => { sfx.teaTabSelect(700); setAnonGhost((prev) => !prev) }}
             >
               <span className={styles.toggleTrack}><span className={styles.toggleThumb} /></span>
               Broadcast as ghost
@@ -872,7 +1074,7 @@ export default function TeaFeedPage() {
 
           <div className={styles.composeFooter}>
             <div className={styles.locationSelector} ref={locationWrapRef}>
-              <button type="button" className={styles.locationTrigger} onClick={() => setLocationOpen((prev) => !prev)}>
+              <button type="button" className={styles.locationTrigger} onClick={() => { locationOpen ? sfx.teaComposeClose() : sfx.teaComposeOpen(); setLocationOpen((prev) => !prev) }}>
                 <HostelNodeIcon size={12} />
                 <span>{selectedLocation ?? 'Select Location'}</span>
               </button>
@@ -884,6 +1086,7 @@ export default function TeaFeedPage() {
                     key={location}
                     className={styles.locationOption}
                     onClick={() => {
+                      sfx.teaTabSelect(780)
                       setSelectedLocation(location)
                       setLocationOpen(false)
                     }}

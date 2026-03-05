@@ -1,13 +1,20 @@
 .scope {
+  --settings-accent-rgb: 232, 201, 106;
+  --settings-secondary-rgb: 168, 159, 212;
   min-height: 100vh;
   background:
-    radial-gradient(ellipse 85% 52% at 11% 0%, rgba(232, 201, 106, 0.12) 0%, transparent 52%),
-    radial-gradient(ellipse 58% 48% at 88% 6%, rgba(168, 159, 212, 0.12) 0%, transparent 48%),
+    radial-gradient(ellipse 85% 52% at 11% 0%, rgba(var(--settings-accent-rgb), 0.12) 0%, transparent 52%),
+    radial-gradient(ellipse 58% 48% at 88% 6%, rgba(var(--settings-secondary-rgb), 0.12) 0%, transparent 48%),
     radial-gradient(ellipse 56% 48% at 50% 100%, rgba(200, 120, 120, 0.1) 0%, transparent 62%),
     var(--void);
   color: var(--t1);
   padding: 72px 16px calc(130px + env(safe-area-inset-bottom));
   position: relative;
+}
+
+:global(body.pool-b) .scope {
+  --settings-accent-rgb: 138, 184, 122;
+  --settings-secondary-rgb: 122, 184, 200;
 }
 
 .leftBackCta {
@@ -59,7 +66,7 @@
   font-size: 8.5px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: rgba(232, 201, 106, 0.74);
+  color: rgba(var(--settings-accent-rgb), 0.74);
 }
 
 .heroTitle {
@@ -108,15 +115,20 @@
 }
 
 .toggleRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  display: grid;
+  gap: 10px;
   padding: 11px 12px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--r3);
   background: rgba(255, 255, 255, 0.035);
   margin-bottom: 8px;
+}
+
+.toggleRowHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .toggleMeta {
@@ -125,8 +137,16 @@
 
 .toggleTitleWrap {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
+}
+
+.toggleTitleFlow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
 }
 
 .iconWrap {
@@ -145,18 +165,25 @@
   font-size: 13px;
   font-weight: 500;
   color: rgba(244, 240, 232, 0.92);
+  display: inline;
 }
 
 .unsyncedTag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: var(--r6);
   border: 1px solid rgba(var(--pool-glow-rgb), 0.28);
-  background: rgba(var(--pool-glow-rgb), 0.11);
+  background: rgba(var(--pool-glow-rgb), 0.16);
   color: var(--star-mid);
-  padding: 2px 7px;
+  padding: 2px 5px;
   font-family: 'DM Mono', monospace;
-  font-size: 8px;
-  letter-spacing: 0.14em;
+  font-size: 7.5px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 1;
+  flex-shrink: 0;
 }
 
 .toggleDescription {
@@ -166,6 +193,12 @@
   font-size: 12px;
   line-height: 1.5;
   color: rgba(244, 240, 232, 0.74);
+}
+
+.toggleFooter {
+  padding-left: 24px;
+  display: grid;
+  gap: 8px;
 }
 
 .timeGrid {
@@ -183,15 +216,47 @@
   color: rgba(244, 240, 232, 0.74);
 }
 
-.timeField input {
+.timeTrigger {
   width: 100%;
-  border-radius: 12px;
+  min-height: 42px;
+  border-radius: var(--r2);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(244, 240, 232, 0.92);
+  background:
+    linear-gradient(135deg, rgba(var(--settings-accent-rgb), 0.08), rgba(var(--settings-secondary-rgb), 0.07)),
+    rgba(255, 255, 255, 0.045);
+  color: rgba(244, 240, 232, 0.94);
   font-family: 'DM Mono', monospace;
-  font-size: 11px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.timeTriggerMain {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.timeIcon {
+  color: rgba(var(--settings-secondary-rgb), 0.86);
+  filter: drop-shadow(0 0 8px rgba(var(--settings-secondary-rgb), 0.16));
+  flex-shrink: 0;
+}
+
+.timeValue {
+  color: rgba(244, 240, 232, 0.94);
+}
+
+.timeChevron {
+  color: rgba(var(--settings-accent-rgb), 0.78);
+  flex-shrink: 0;
 }
 
 .toggle {
@@ -209,17 +274,23 @@
               border-color var(--dur-micro) var(--ease-glass);
 }
 
+.toggle:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
 .toggle:focus-visible,
 .modeCard:focus-visible,
 .disclosureToggle:focus-visible,
 .enableAiBtn:focus-visible,
+.timeTrigger:focus-visible,
 .saveBtn:focus-visible,
 .signOutBtn:focus-visible,
 .deleteBtn:focus-visible,
 .modalNeutral:focus-visible,
 .modalDanger:focus-visible,
 .actionRow:focus-visible {
-  outline: 2px solid rgba(232, 201, 106, 0.66);
+  outline: 2px solid rgba(var(--settings-accent-rgb), 0.66);
   outline-offset: 2px;
 }
 
@@ -234,8 +305,8 @@
 }
 
 .toggleOn {
-  background: linear-gradient(140deg, rgba(232, 201, 106, 0.26), rgba(168, 159, 212, 0.26));
-  border-color: rgba(232, 201, 106, 0.38);
+  background: linear-gradient(140deg, rgba(var(--settings-accent-rgb), 0.26), rgba(var(--settings-secondary-rgb), 0.26));
+  border-color: rgba(var(--settings-accent-rgb), 0.38);
 }
 
 .toggleOn .toggleKnob {
@@ -323,8 +394,8 @@
 .enableAiBtn {
   margin-top: 10px;
   width: 100%;
-  border: 1px solid rgba(232, 201, 106, 0.32);
-  background: linear-gradient(145deg, rgba(232, 201, 106, 0.2), rgba(168, 159, 212, 0.2));
+  border: 1px solid rgba(var(--settings-accent-rgb), 0.32);
+  background: linear-gradient(145deg, rgba(var(--settings-accent-rgb), 0.2), rgba(var(--settings-secondary-rgb), 0.2));
   border-radius: 12px;
   color: rgba(244, 240, 232, 0.92);
   padding: 9px 12px;
@@ -352,30 +423,34 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.035);
   color: rgba(244, 240, 232, 0.84);
-  min-height: 94px;
-  padding: 12px;
+  min-height: 74px;
+  padding: 10px 12px;
   text-align: left;
   display: grid;
-  gap: 6px;
+  gap: 4px;
   cursor: pointer;
   transition: all 220ms var(--ease-glass);
 }
 
 .modeCard span {
   font-family: 'Cormorant Garamond', serif;
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
 }
 
 .modeCard small {
   font-family: 'DM Sans', sans-serif;
-  font-size: 12px;
+  font-size: 11px;
   color: rgba(244, 240, 232, 0.64);
 }
 
 .modeCardActive {
-  border-color: rgba(232, 201, 106, 0.34);
-  background: linear-gradient(145deg, rgba(232, 201, 106, 0.16), rgba(168, 159, 212, 0.14));
+  border-color: rgba(var(--settings-accent-rgb), 0.34);
+  background: linear-gradient(145deg, rgba(var(--settings-accent-rgb), 0.16), rgba(var(--settings-secondary-rgb), 0.14));
+}
+
+.modeCardLocked {
+  opacity: 0.62;
 }
 
 .localOnlyHint {
@@ -384,7 +459,71 @@
   font-size: 8.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(232, 201, 106, 0.7);
+  color: rgba(var(--settings-accent-rgb), 0.7);
+}
+
+.mutedList {
+  margin-top: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.mutedTitle {
+  margin: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: 'DM Mono', monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(244, 240, 232, 0.64);
+}
+
+.mutedRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mutedRow:last-child {
+  border-bottom: none;
+}
+
+.mutedMeta p {
+  margin: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12.5px;
+  color: rgba(244, 240, 232, 0.9);
+}
+
+.mutedMeta span {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: rgba(244, 240, 232, 0.56);
+}
+
+.unmuteBtn {
+  border-radius: 999px;
+  border: 1px solid rgba(var(--settings-accent-rgb), 0.36);
+  background: rgba(var(--settings-accent-rgb), 0.12);
+  color: rgba(244, 240, 232, 0.9);
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.unmuteBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .actionList {
@@ -425,6 +564,24 @@
   min-width: 0;
 }
 
+.actionLeftCentered {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.actionCopyCentered {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.actionLeftCentered .iconWrap {
+  justify-self: start;
+}
+
 .actionLabel {
   margin: 0;
   font-family: 'DM Sans', sans-serif;
@@ -446,7 +603,7 @@
   font-size: 8.5px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: rgba(232, 201, 106, 0.78);
+  color: rgba(var(--settings-accent-rgb), 0.78);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -519,7 +676,7 @@
 
 .footprintAccent strong,
 .footprintAccent span {
-  color: rgba(232, 201, 106, 0.85);
+  color: rgba(var(--settings-accent-rgb), 0.85);
 }
 
 .accountActions {
@@ -565,7 +722,7 @@
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(88px + env(safe-area-inset-bottom));
+  bottom: calc(102px + env(safe-area-inset-bottom));
   width: min(940px, calc(100vw - 22px));
   z-index: 115;
   padding: 10px 12px;
@@ -573,6 +730,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  background: rgba(18, 17, 25, 0.88);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(24px) saturate(1.32);
+  -webkit-backdrop-filter: blur(24px) saturate(1.32);
 }
 
 .saveTitle {
@@ -581,21 +745,25 @@
   font-size: 9px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: rgba(232, 201, 106, 0.82);
+  color: rgba(var(--settings-accent-rgb), 0.82);
 }
 
 .saveSub {
   margin: 2px 0 0;
   font-family: 'DM Sans', sans-serif;
   font-size: 12px;
-  color: rgba(244, 240, 232, 0.67);
+  color: rgba(244, 240, 232, 0.86);
 }
 
 .saveBtn {
   border-radius: var(--r2);
-  border: 1px solid rgba(232, 201, 106, 0.34);
-  background: linear-gradient(145deg, rgba(232, 201, 106, 0.22), rgba(168, 159, 212, 0.18));
-  color: rgba(244, 240, 232, 0.94);
+  border: 1px solid rgba(var(--settings-accent-rgb), 0.62);
+  background: linear-gradient(145deg, rgba(var(--settings-accent-rgb), 0.48), rgba(var(--settings-secondary-rgb), 0.28));
+  box-shadow:
+    0 0 0 1px rgba(var(--settings-accent-rgb), 0.12),
+    0 10px 24px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 248, 232, 0.14);
+  color: rgba(255, 252, 242, 1);
   font-family: 'DM Mono', monospace;
   font-size: 9px;
   letter-spacing: 0.14em;
@@ -610,19 +778,36 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 150;
-  padding: 9px 12px;
+  padding: 10px 14px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 42px;
+  width: auto;
+  max-width: min(296px, calc(100vw - 24px));
+  justify-content: center;
+  text-align: center;
   font-family: 'DM Mono', monospace;
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: rgba(244, 240, 232, 0.9);
+  color: rgba(255, 252, 242, 0.98);
+  background: rgba(18, 17, 25, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--r2);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(24px) saturate(1.32);
+  -webkit-backdrop-filter: blur(24px) saturate(1.32);
 }
 
 .toastSuccess {
-  border-color: rgba(var(--sage-rgb), 0.42);
+  border-color: rgba(var(--settings-accent-rgb), 0.56);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.34),
+    0 0 0 1px rgba(var(--settings-accent-rgb), 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .toastError {
@@ -700,6 +885,172 @@
   border: 1px solid rgba(var(--rose-rgb), 0.4);
   background: rgba(var(--rose-rgb), 0.16);
   color: rgba(255, 220, 220, 0.97);
+}
+
+.timePickerCard {
+  width: min(460px, 100%);
+  padding: 12px 14px 14px;
+  align-self: flex-start;
+  margin-top: 8px;
+  background:
+    radial-gradient(ellipse 70% 60% at 14% 0%, rgba(var(--settings-accent-rgb), 0.12), transparent 56%),
+    radial-gradient(ellipse 60% 54% at 88% 4%, rgba(var(--settings-secondary-rgb), 0.12), transparent 52%),
+    rgba(17, 16, 25, 0.96);
+}
+
+.timePickerEyebrow {
+  margin: 10px 0 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: clamp(30px, 5.8vw, 36px);
+  line-height: 0.98;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(244, 240, 232, 0.9);
+}
+
+.timePickerHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.timePickerPreviewWrap {
+  min-width: 104px;
+  border-radius: 16px;
+  border: 1px solid rgba(var(--settings-accent-rgb), 0.22);
+  background: rgba(255, 255, 255, 0.045);
+  padding: 8px 12px;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.timePickerPreviewIcon {
+  color: rgba(var(--settings-secondary-rgb), 0.9);
+}
+
+.timePickerPreview {
+  font-family: 'DM Mono', monospace;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  color: rgba(244, 240, 232, 0.96);
+}
+
+.timePickerColumns {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.timePickerColumn {
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.035);
+  padding: 10px;
+  display: grid;
+  gap: 6px;
+}
+
+.timeInput {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(244, 240, 232, 0.96);
+  font-family: 'DM Mono', monospace;
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 0 12px;
+}
+
+.meridiemToggle {
+  margin-top: 10px;
+  display: inline-flex;
+  gap: 8px;
+  align-self: center;
+}
+
+.meridiemButton {
+  min-width: 72px;
+  min-height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(244, 240, 232, 0.76);
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.meridiemButtonActive {
+  border-color: rgba(var(--settings-accent-rgb), 0.44);
+  background: linear-gradient(145deg, rgba(var(--settings-accent-rgb), 0.2), rgba(var(--settings-secondary-rgb), 0.14));
+  color: rgba(255, 251, 242, 0.98);
+}
+
+.timePickerLabel {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(244, 240, 232, 0.54);
+}
+
+.timeOptionList {
+  max-height: 220px;
+  overflow: auto;
+  display: grid;
+  gap: 6px;
+  padding-right: 4px;
+}
+
+.timeOption {
+  min-height: 36px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(244, 240, 232, 0.78);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 180ms var(--ease-glass), background 180ms var(--ease-glass), color 180ms var(--ease-glass);
+}
+
+.timeOptionActive {
+  border-color: rgba(var(--settings-accent-rgb), 0.4);
+  background: linear-gradient(145deg, rgba(var(--settings-accent-rgb), 0.22), rgba(var(--settings-secondary-rgb), 0.18));
+  color: rgba(255, 250, 238, 0.98);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.timePickerActions {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.timePickerApply {
+  flex: 1;
+  min-height: 40px;
+  border-radius: var(--r2);
+  border: 1px solid rgba(var(--settings-accent-rgb), 0.5);
+  background: linear-gradient(145deg, rgba(var(--settings-accent-rgb), 0.34), rgba(var(--settings-secondary-rgb), 0.24));
+  color: rgba(255, 251, 242, 0.98);
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
 }
 
 /* ── Identity Surface Card ── */
@@ -800,9 +1151,9 @@
   gap: 5px;
   text-decoration: none;
   border-radius: var(--r6);
-  border: 1px solid var(--gold-glass-border);
-  background: var(--gold-glass-bg);
-  color: var(--star-mid);
+  border: 1px solid rgba(var(--settings-accent-rgb), 0.34);
+  background: rgba(var(--settings-accent-rgb), 0.14);
+  color: rgba(var(--settings-accent-rgb), 0.9);
   font-family: 'DM Mono', monospace;
   font-size: 8px;
   letter-spacing: 0.13em;
@@ -852,6 +1203,7 @@
   .saveRail {
     width: calc(100vw - 16px);
     padding: 9px 10px;
+    bottom: calc(110px + env(safe-area-inset-bottom));
   }
 
   .saveSub {

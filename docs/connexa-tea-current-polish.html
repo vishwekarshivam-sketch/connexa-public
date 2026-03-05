@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connexa Tea Current Layout Polish</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --void: #09080c;
+      --base: #0d0c11;
+      --lift: #121118;
+      --raised: #171622;
+      --float: #1d1c2a;
+      --star-gold: #e8c96a;
+      --star-mid: #c9a84c;
+      --star-dim: #8a7040;
+      --filament: #e09030;
+      --ember: #c06820;
+      --rose: #c87878;
+      --aqua: #7ab8c8;
+      --lavender: #a89fd4;
+      --sage: #8ab87a;
+      --t1: #f4f0e8;
+      --t2: #c8c0b0;
+      --t3: #8d8478;
+      --t4: #59524a;
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-bg-strong: rgba(255, 255, 255, 0.08);
+      --glass-bd: rgba(255, 255, 255, 0.1);
+      --glass-line: rgba(255, 255, 255, 0.06);
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.36);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+      --ease-glass: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--t2);
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 0%, rgba(168, 159, 212, 0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 50% at 80% 15%, rgba(232, 201, 106, 0.04) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 30% at 50% 100%, rgba(192, 104, 32, 0.05) 0%, transparent 50%),
+        radial-gradient(ellipse 100% 100% at 50% 50%, var(--base) 0%, var(--void) 100%);
+      overflow-x: hidden;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.36;
+      background-image:
+        radial-gradient(rgba(244, 240, 232, 0.34) 0.8px, transparent 0.8px),
+        radial-gradient(rgba(168, 159, 212, 0.18) 0.7px, transparent 0.7px);
+      background-size: 118px 118px, 170px 170px;
+      background-position: 0 0, 38px 52px;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 470px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 18px 14px 64px;
+    }
+
+    .top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .back-pill,
+    .icon-circle,
+    .compose-btn,
+    .card,
+    .pill-group,
+    .claim-pill {
+      backdrop-filter: blur(20px) saturate(1.3);
+      -webkit-backdrop-filter: blur(20px) saturate(1.3);
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-bd);
+      background: var(--glass-bg);
+      color: var(--t1);
+      text-decoration: none;
+      box-shadow: var(--shadow);
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .icon-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.045);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+    }
+
+    .brand {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      margin: 8px 0 18px;
+    }
+
+    .brand-word {
+      margin: 0;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 34px;
+      line-height: 0.95;
+      color: var(--star-gold);
+    }
+
+    .brand-tag {
+      padding-bottom: 5px;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--t4);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 26px;
+      padding: 0 2px 12px;
+      border-bottom: 1px solid var(--glass-line);
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+
+    .tab {
+      position: relative;
+      white-space: nowrap;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--t4);
+    }
+
+    .tab.active {
+      color: var(--star-gold);
+    }
+
+    .tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -13px;
+      height: 1px;
+      background: var(--star-gold);
+    }
+
+    .compose-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .compose-btn {
+      min-height: 52px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      box-shadow: var(--shadow);
+    }
+
+    .compose-btn.confess {
+      background: rgba(224, 144, 48, 0.11);
+      border-color: rgba(224, 144, 48, 0.22);
+      color: var(--filament);
+    }
+
+    .compose-btn.spill {
+      background: rgba(122, 184, 200, 0.08);
+      border-color: rgba(122, 184, 200, 0.18);
+      color: var(--aqua);
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      border: 1px solid var(--glass-bd);
+      background: linear-gradient(180deg, rgba(15, 14, 22, 0.86) 0%, rgba(10, 9, 16, 0.9) 100%);
+      box-shadow: var(--shadow);
+    }
+
+    .editorial {
+      padding: 26px 22px 24px;
+      margin-bottom: 20px;
+      border-color: rgba(168, 159, 212, 0.2);
+      background:
+        radial-gradient(circle at 18% 22%, rgba(168, 159, 212, 0.14), transparent 34%),
+        radial-gradient(circle at 82% 76%, rgba(122, 184, 200, 0.08), transparent 32%),
+        linear-gradient(135deg, rgba(18, 17, 30, 0.96) 0%, rgba(11, 10, 19, 0.96) 100%);
+    }
+
+    .editorial-label,
+    .section-label,
+    .meta,
+    .post-time {
+      font-family: 'DM Mono', monospace;
+      text-transform: uppercase;
+    }
+
+    .editorial-label {
+      margin-bottom: 14px;
+      font-size: 9px;
+      letter-spacing: 0.28em;
+      color: var(--lavender);
+    }
+
+    .editorial-title {
+      margin: 0 0 10px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30px;
+      font-weight: 300;
+      line-height: 0.98;
+      color: var(--t1);
+    }
+
+    .editorial-title em {
+      color: var(--lavender);
+      font-style: italic;
+      font-weight: 300;
+    }
+
+    .editorial-sub {
+      margin: 0 0 20px;
+      color: var(--t3);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 16px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 12px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .timeline-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      margin-top: 6px;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .timeline-dot.gold { color: var(--star-gold); background: var(--star-gold); }
+    .timeline-dot.aqua { color: var(--aqua); background: var(--aqua); }
+    .timeline-dot.rose { color: var(--rose); background: var(--rose); }
+
+    .timeline-copy {
+      margin: 0;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      line-height: 1.45;
+      font-style: italic;
+      color: var(--t2);
+    }
+
+    .section-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 4px 14px;
+    }
+
+    .section-label {
+      font-size: 8px;
+      letter-spacing: 0.28em;
+      color: var(--t4);
+      white-space: nowrap;
+    }
+
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--glass-line);
+    }
+
+    .post {
+      padding: 18px 18px 16px;
+      margin-bottom: 14px;
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 0 12px 0 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .pill-group.confession {
+      background: rgba(224, 144, 48, 0.09);
+      border-color: rgba(224, 144, 48, 0.2);
+      color: var(--filament);
+    }
+
+    .pill-group.tea {
+      background: rgba(122, 184, 200, 0.08);
+      border-color: rgba(122, 184, 200, 0.16);
+      color: var(--aqua);
+    }
+
+    .meta,
+    .post-time {
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      color: var(--t4);
+    }
+
+    .post-time {
+      margin-left: auto;
+    }
+
+    .post-body {
+      margin: 0 0 18px;
+      color: var(--t1);
+      font-size: 17px;
+      line-height: 1.65;
+      font-weight: 400;
+    }
+
+    .post-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .action-pill,
+    .claim-pill {
+      min-height: 44px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-bd);
+      background: var(--glass-bg);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--t3);
+    }
+
+    .action-split {
+      width: 1px;
+      height: 24px;
+      background: var(--glass-line);
+    }
+
+    .claim-pill {
+      margin-left: auto;
+    }
+
+    .reactions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .reaction-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+    }
+
+    .reaction-dot.gold { background: var(--star-gold); }
+    .reaction-dot.aqua { background: var(--aqua); }
+    .reaction-dot.rose { background: var(--rose); }
+    .reaction-dot.lavender { background: var(--lavender); }
+    .reaction-dot.sage { background: var(--sage); }
+
+    svg { display: block; }
+
+    @media (max-width: 540px) {
+      .compose-row {
+        grid-template-columns: 1fr;
+      }
+
+      .top {
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="top">
+      <a class="back-pill" href="#">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M19 12C19 8.5 16.5 5.5 12.5 5.5C9.5 5.5 7 7 6 9" stroke="rgba(244,240,232,0.75)" stroke-width="1.3" stroke-linecap="round"/>
+          <polyline points="3.5,7.5 6,9 8.5,7" stroke="rgba(244,240,232,0.88)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="6" cy="9" r="1.1" fill="rgba(244,240,232,0.72)"/>
+        </svg>
+        Return to the field
+      </a>
+
+      <div class="controls">
+        <div class="icon-circle">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="rgba(244,240,232,0.82)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="rgba(244,240,232,0.82)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="icon-circle">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="4" y="6" width="16" height="12" rx="4" stroke="rgba(244,240,232,.36)"/>
+            <circle cx="9" cy="12" r="1.2" fill="rgba(244,240,232,.28)"/>
+            <circle cx="15" cy="12" r="1.2" fill="rgba(244,240,232,.28)"/>
+          </svg>
+        </div>
+        <div class="icon-circle">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="6" cy="12" r="1.3" fill="rgba(244,240,232,0.60)"/>
+            <path d="M8 8.5C10.5 8.5 12.5 10 12.5 12C12.5 14 10.5 15.5 8 15.5" stroke="rgba(244,240,232,0.38)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            <path d="M9.5 6C13.5 6 16.5 8.5 16.5 12C16.5 15.5 13.5 18 9.5 18" stroke="rgba(244,240,232,0.22)" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="brand">
+      <h1 class="brand-word">tea</h1>
+      <div class="brand-tag">iitb</div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active">Hot</div>
+      <div class="tab">Confessions</div>
+      <div class="tab">Tea</div>
+      <div class="tab">Quiet</div>
+    </div>
+
+    <div class="compose-row">
+      <div class="compose-btn confess">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="4" y="6" width="16" height="12" rx="4" stroke="rgba(244,240,232,.36)"/>
+          <circle cx="9" cy="12" r="1.2" fill="rgba(244,240,232,.28)"/>
+          <circle cx="15" cy="12" r="1.2" fill="rgba(244,240,232,.28)"/>
+        </svg>
+        Confess
+      </div>
+      <div class="compose-btn spill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 7h12v7H9l-4 3z" stroke="rgba(122,184,200,.45)"/>
+          <circle cx="9" cy="14" r="1.1" fill="#7ab8c8"/>
+        </svg>
+        Spill tea
+      </div>
+    </div>
+
+    <section class="card editorial">
+      <div class="editorial-label">Editorial AI</div>
+      <h2 class="editorial-title">The Constellation <em>Tonight</em></h2>
+      <p class="editorial-sub">The three coordinates that defined IIT Bombay today.</p>
+      <div class="timeline">
+        <div class="timeline-item">
+          <span class="timeline-dot gold"></span>
+          <p class="timeline-copy">“The H13 washing machine saga continues…”</p>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-dot aqua"></span>
+          <p class="timeline-copy">“To the girl reading Kafka at Lakeside…”</p>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-dot rose"></span>
+          <p class="timeline-copy">“MA 106 midsems humbled me.”</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-row">
+      <div class="section-label">Active signals</div>
+      <div class="section-line"></div>
+    </div>
+
+    <article class="card post">
+      <div class="post-header">
+        <div class="pill-group confession">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="4" y="6" width="16" height="12" rx="4" stroke="rgba(244,240,232,.36)"/>
+            <circle cx="9" cy="12" r="1.2" fill="rgba(244,240,232,.28)"/>
+            <circle cx="15" cy="12" r="1.2" fill="rgba(244,240,232,.28)"/>
+          </svg>
+          Confession
+        </div>
+        <div class="meta">Lakeside</div>
+        <div class="post-time">2h ago</div>
+      </div>
+
+      <p class="post-body">
+        I keep booking the study room in RM just hoping you walk past the glass. You did today. You wore the green sweater.
+      </p>
+
+      <div class="post-actions">
+        <div class="action-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <polyline points="4,16 8,10 12,8 16,11 20,15" stroke="rgba(232,201,106,.55)"/>
+            <circle cx="12" cy="8" r="1.2" fill="#e8c96a"/>
+          </svg>
+          143
+          <span class="action-split"></span>
+          <span style="opacity:.55;">⊘</span>
+        </div>
+
+        <div class="claim-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 14h14" stroke="rgba(244,240,232,.4)"/>
+            <line x1="8" y1="12" x2="8" y2="16" stroke="rgba(244,240,232,.35)"/>
+            <line x1="16" y1="12" x2="16" y2="16" stroke="rgba(244,240,232,.35)"/>
+            <circle cx="12" cy="14" r="1" fill="rgba(232,201,106,.7)"/>
+          </svg>
+          5 claim to know
+        </div>
+      </div>
+
+      <div class="reactions">
+        <span class="reaction-dot gold"></span>
+        <span class="reaction-dot aqua"></span>
+        <span class="reaction-dot rose"></span>
+        <span class="reaction-dot lavender"></span>
+        <span class="reaction-dot sage"></span>
+      </div>
+    </article>
+
+    <article class="card post">
+      <div class="post-header">
+        <div class="pill-group tea">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 7h12v7H9l-4 3z" stroke="rgba(122,184,200,.45)"/>
+            <circle cx="9" cy="14" r="1.1" fill="#7ab8c8"/>
+          </svg>
+          Tea
+        </div>
+        <div class="meta">Main Gate</div>
+        <div class="post-time">5h ago</div>
+      </div>
+
+      <p class="post-body">
+        Someone from a club I will not name was doing the director-office walk down Main Street. We all know you are just dodging your prof.
+      </p>
+
+      <div class="post-actions">
+        <div class="action-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <polyline points="4,16 8,10 12,8 16,11 20,15" stroke="rgba(232,201,106,.55)"/>
+            <circle cx="12" cy="8" r="1.2" fill="#e8c96a"/>
+          </svg>
+          192
+          <span class="action-split"></span>
+          356 eclipse
+        </div>
+
+        <div class="claim-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 14h14" stroke="rgba(244,240,232,.4)"/>
+            <line x1="8" y1="12" x2="8" y2="16" stroke="rgba(244,240,232,.35)"/>
+            <line x1="16" y1="12" x2="16" y2="16" stroke="rgba(244,240,232,.35)"/>
+            <circle cx="12" cy="14" r="1" fill="rgba(232,201,106,.7)"/>
+          </svg>
+          203 claim to know
+        </div>
+      </div>
+
+      <div class="reactions">
+        <span class="reaction-dot aqua"></span>
+        <span class="reaction-dot lavender"></span>
+        <span class="reaction-dot sage"></span>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

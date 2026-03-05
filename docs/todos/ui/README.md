@@ -1,0 +1,52 @@
+# UI TODO Split (Blueprint-Locked)
+
+This folder splits the master TODO into per-UI files and strictly follows:
+- docs/connexa-motion-standard-blueprint.html
+- Standard reveal order: 0ms -> 80ms -> 160ms -> 240ms -> 320ms
+- Subtle motion only, no loud choreography.
+- Code-level implementation map: [CODE-TARGETS.md](./CODE-TARGETS.md)
+
+## Routes
+- [chat-inbox.todo.md](./routes/chat-inbox.todo.md)
+- [chat-thread.todo.md](./routes/chat-thread.todo.md)
+- [contact.todo.md](./routes/contact.todo.md)
+- [corridor-cadence.todo.md](./routes/corridor-cadence.todo.md)
+- [corridor-frequency.todo.md](./routes/corridor-frequency.todo.md)
+- [corridor-prompts.todo.md](./routes/corridor-prompts.todo.md)
+- [corridor-subjects.todo.md](./routes/corridor-subjects.todo.md)
+- [discover-pool-a.todo.md](./routes/discover-pool-a.todo.md)
+- [discover-pool-b.todo.md](./routes/discover-pool-b.todo.md)
+- [faq.todo.md](./routes/faq.todo.md)
+- [lens.todo.md](./routes/lens.todo.md)
+- [login.todo.md](./routes/login.todo.md)
+- [matches.todo.md](./routes/matches.todo.md)
+- [my-profile.todo.md](./routes/my-profile.todo.md)
+- [onboarding-campus.todo.md](./routes/onboarding-campus.todo.md)
+- [onboarding-curriculars.todo.md](./routes/onboarding-curriculars.todo.md)
+- [onboarding-details.todo.md](./routes/onboarding-details.todo.md)
+- [onboarding-photos.todo.md](./routes/onboarding-photos.todo.md)
+- [onboarding-pool.todo.md](./routes/onboarding-pool.todo.md)
+- [onboarding-prompts.todo.md](./routes/onboarding-prompts.todo.md)
+- [pool-b-room.todo.md](./routes/pool-b-room.todo.md)
+- [privacy.todo.md](./routes/privacy.todo.md)
+- [profile-public.todo.md](./routes/profile-public.todo.md)
+- [pulse.todo.md](./routes/pulse.todo.md)
+- [root-redirect.todo.md](./routes/root-redirect.todo.md)
+- [settings.todo.md](./routes/settings.todo.md)
+- [tea-blueprint.todo.md](./routes/tea-blueprint.todo.md)
+- [tea-feed.todo.md](./routes/tea-feed.todo.md)
+- [terms.todo.md](./routes/terms.todo.md)
+- [welcome.todo.md](./routes/welcome.todo.md)
+
+## Shared UI
+- [bottom-nav.todo.md](./shared/bottom-nav.todo.md)
+- [discover-search-sheet.todo.md](./shared/discover-search-sheet.todo.md)
+- [hostel-map.todo.md](./shared/hostel-map.todo.md)
+- [icons.todo.md](./shared/icons.todo.md)
+- [layout-globals.todo.md](./shared/layout-globals.todo.md)
+- [motion-page.todo.md](./shared/motion-page.todo.md)
+- [night-mode-provider.todo.md](./shared/night-mode-provider.todo.md)
+- [notifications-dropdown.todo.md](./shared/notifications-dropdown.todo.md)
+- [poolb-primitives.todo.md](./shared/poolb-primitives.todo.md)
+- [side-nav.todo.md](./shared/side-nav.todo.md)
+- [top-controls.todo.md](./shared/top-controls.todo.md)

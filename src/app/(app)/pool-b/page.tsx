@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import AppTopDiscoverCta from '@/components/AppTopDiscoverCta'
+import { useSFX } from '@/lib/sfx'
 import {
   POOL_B_ROLES,
   streakBadgeLabel,
@@ -149,6 +150,7 @@ function ritualCopy(mode: RitualMode) {
 
 export default function PoolBRoomPage() {
   const supabase = createClient()
+  const sfx = useSFX()
 
   const [userId, setUserId] = useState('')
   const [loading, setLoading] = useState(true)
@@ -396,6 +398,7 @@ export default function PoolBRoomPage() {
 
   async function createPool() {
     if (poolName.trim().length < 3) {
+      sfx.poolRoomWarning()
       setNotice('Pool name must be at least 3 characters.')
       return
     }
@@ -409,6 +412,7 @@ export default function PoolBRoomPage() {
 
     const data = (await res.json()) as { pool?: PoolBundle; error?: string }
     if (!res.ok) {
+      sfx.poolRoomWarning()
       setNotice(data.error || 'Could not create pool.')
       setCreateBusy(false)
       return
@@ -417,6 +421,7 @@ export default function PoolBRoomPage() {
     setPoolName('')
     setShowCreateCard(false)
     if (data.pool?.pool.id) setActivePoolId(data.pool.pool.id)
+    sfx.poolRoomSuccess()
     setCreateBusy(false)
     await loadPools(false)
     await refreshActivePoolView(data.pool?.pool.id)
@@ -440,11 +445,13 @@ export default function PoolBRoomPage() {
 
     const data = (await res.json()) as { error?: string }
     if (!res.ok) {
+      sfx.poolRoomWarning()
       setNotice(data.error || 'Could not save charter.')
       setCharterBusy(false)
       return
     }
 
+    sfx.poolRoomSuccess()
     setCharterBusy(false)
     await loadPools(false)
     await refreshActivePoolView(activePool.pool.id)
@@ -460,21 +467,25 @@ export default function PoolBRoomPage() {
 
     const data = (await res.json()) as { error?: string }
     if (!res.ok) {
+      sfx.poolRoomWarning()
       setNotice(data.error || 'Could not update role.')
       return
     }
 
+    sfx.poolRoomSelect(840)
     await loadPools(false)
   }
 
   async function startSession() {
     if (!activePool) return
     if (!hasCharter) {
+      sfx.poolRoomWarning()
       setNotice('Complete the charter before session actions unlock.')
       return
     }
 
     if (sessionTopic.trim().length < 3) {
+      sfx.poolRoomWarning()
       setNotice('Add a clear session topic first.')
       return
     }
@@ -494,11 +505,13 @@ export default function PoolBRoomPage() {
 
     const data = (await res.json()) as { error?: string }
     if (!res.ok) {
+      sfx.poolRoomWarning()
       setNotice(data.error || 'Could not propose session.')
       setSessionBusy(false)
       return
     }
 
+    sfx.poolRoomSuccess()
     setSessionTopic('')
     setSessionBusy(false)
     await loadPools(false)
@@ -515,11 +528,13 @@ export default function PoolBRoomPage() {
     })
     const data = (await res.json()) as { error?: string }
     if (!res.ok) {
+      sfx.poolRoomWarning()
       setNotice(data.error || 'Could not accept session.')
       setSessionBusy(false)
       return
     }
 
+    sfx.poolRoomSuccess()
     setSessionBusy(false)
     await loadPools(false)
     await refreshActivePoolView(activePool.pool.id)
@@ -535,10 +550,12 @@ export default function PoolBRoomPage() {
     })
     const data = (await res.json()) as { error?: string }
     if (!res.ok) {
+      sfx.poolRoomWarning()
       setNotice(data.error || 'Could not decline session.')
       setSessionBusy(false)
       return
     }
+    sfx.poolRoomSelect(680)
     setSessionBusy(false)
     await loadPools(false)
     await refreshActivePoolView(activePool.pool.id)
@@ -553,9 +570,11 @@ export default function PoolBRoomPage() {
     })
     const data = (await res.json()) as { error?: string }
     if (!res.ok) {
+      sfx.poolRoomWarning()
       setNotice(data.error || 'Could not join active session.')
       return
     }
+    sfx.poolRoomSuccess()
     await loadPools(false)
     await refreshActivePoolView(activePool.pool.id)
   }
@@ -569,9 +588,11 @@ export default function PoolBRoomPage() {
     })
     const data = (await res.json()) as { error?: string }
     if (!res.ok) {
+      sfx.poolRoomWarning()
       setNotice(data.error || 'Could not request extension.')
       return
     }
+    sfx.poolRoomSelect(860)
     await loadPools(false)
     await refreshActivePoolView(activePool.pool.id)
   }
@@ -585,9 +606,11 @@ export default function PoolBRoomPage() {
     })
     const data = (await res.json()) as { error?: string }
     if (!res.ok) {
+      sfx.poolRoomWarning()
       setNotice(data.error || 'Could not confirm extension.')
       return
     }
+    sfx.poolRoomSuccess()
     await loadPools(false)
     await refreshActivePoolView(activePool.pool.id)
   }
@@ -604,11 +627,13 @@ export default function PoolBRoomPage() {
 
     const data = (await res.json()) as { error?: string }
     if (!res.ok) {
+      sfx.poolRoomWarning()
       setNotice(data.error || 'Could not close session.')
       setSessionBusy(false)
       return
     }
 
+    sfx.poolRoomSuccess()
     setSessionReflection('')
     setSessionBusy(false)
     await loadPools(false)
@@ -626,10 +651,12 @@ export default function PoolBRoomPage() {
 
     const data = (await res.json()) as { error?: string }
     if (!res.ok) {
+      sfx.poolRoomWarning()
       setNotice(data.error || 'Could not update presence.')
       return
     }
 
+    sfx.poolRoomSelect(760)
     await loadPools(false)
     await refreshActivePoolView(activePool.pool.id)
   }
@@ -637,11 +664,13 @@ export default function PoolBRoomPage() {
   async function summonBoss() {
     if (!activePool) return
     if (!isAnchor) {
+      sfx.poolRoomWarning()
       setNotice('Only anchor can summon a new boss.')
       return
     }
 
     if (bossTitle.trim().length < 3) {
+      sfx.poolRoomWarning()
       setNotice('Boss title must be at least 3 characters.')
       return
     }
@@ -660,11 +689,13 @@ export default function PoolBRoomPage() {
 
     const data = (await res.json()) as { boss?: PoolBoss; error?: string }
     if (!res.ok) {
+      sfx.poolRoomWarning()
       setNotice(data.error || 'Could not summon boss.')
       setBossBusy(false)
       return
     }
 
+    sfx.poolRoomSuccess()
     setBoss(data.boss || null)
     setBossTitle('')
     setBossBusy(false)
@@ -682,11 +713,13 @@ export default function PoolBRoomPage() {
 
     const data = (await res.json()) as { boss?: PoolBoss; error?: string }
     if (!res.ok) {
+      sfx.poolRoomWarning()
       setNotice(data.error || 'Could not update boss progress.')
       setBossBusy(false)
       return
     }
 
+    sfx.poolRoomSelect(820)
     setBoss(data.boss || null)
     setBossBusy(false)
   }
@@ -694,6 +727,7 @@ export default function PoolBRoomPage() {
   async function archiveBoss() {
     if (!activePool || !boss) return
     if (!isAnchor) {
+      sfx.poolRoomWarning()
       setNotice('Only anchor can archive boss state.')
       return
     }
@@ -707,11 +741,13 @@ export default function PoolBRoomPage() {
 
     const data = (await res.json()) as { boss?: PoolBoss; error?: string }
     if (!res.ok) {
+      sfx.poolRoomWarning()
       setNotice(data.error || 'Could not archive boss.')
       setBossBusy(false)
       return
     }
 
+    sfx.poolRoomSelect(680)
     setBoss(data.boss || null)
     setBossBusy(false)
   }
@@ -719,12 +755,12 @@ export default function PoolBRoomPage() {
   if (!enabled) {
     return (
       <main className={styles.scope}>
-        <AppTopDiscoverCta />
+        <AppTopDiscoverCta onClick={() => sfx.poolRoomNavigate()} />
         <PoolBGlassPanel className={styles.card}>
           <p className={styles.eyebrow}>Pool B V2</p>
           <h1 className={styles.title}>Corridor Room is not enabled</h1>
-          <p className={styles.body}>Your account is still on legacy pair-orbit flow. Continue in chat while rollout opens.</p>
-          <Link href="/chat" className={styles.primaryBtn}>Go to Chat</Link>
+          <p className={styles.body}>Your account is still on the legacy pair-orbit flow. Continue in transmissions while rollout opens.</p>
+          <Link href="/chat" className={styles.primaryBtn} onClick={() => sfx.poolRoomNavigate()}>Open Transmissions</Link>
         </PoolBGlassPanel>
       </main>
     )
@@ -733,7 +769,7 @@ export default function PoolBRoomPage() {
   if (loading) {
     return (
       <main className={styles.scope}>
-        <AppTopDiscoverCta />
+        <AppTopDiscoverCta onClick={() => sfx.poolRoomNavigate()} />
         <PoolBGlassPanel className={styles.card}>
           <p className={styles.eyebrow}>Pool B</p>
           <h1 className={styles.title}>Loading corridor room…</h1>
@@ -744,7 +780,7 @@ export default function PoolBRoomPage() {
 
   return (
     <main className={styles.scope}>
-      <AppTopDiscoverCta />
+      <AppTopDiscoverCta onClick={() => sfx.poolRoomNavigate()} />
       <PoolBGlassPanel className={styles.card}>
         <p className={styles.eyebrow}>B · /pool-b</p>
         <h1 className={styles.title}>Corridor Room</h1>
@@ -765,6 +801,7 @@ export default function PoolBRoomPage() {
                 key={bundle.pool.id}
                 type="button"
                 onClick={() => {
+                  sfx.poolRoomSelect()
                   setActivePoolId(bundle.pool.id)
                   setMemberSheetId('')
                 }}
@@ -792,7 +829,7 @@ export default function PoolBRoomPage() {
             <button
               type="button"
               className={`${styles.corridorCard} ${styles.create}`}
-              onClick={() => setShowCreateCard((prev) => !prev)}
+              onClick={() => { sfx.poolRoomSelect(780); setShowCreateCard((prev) => !prev) }}
             >
               <span className={styles.signatureRail} />
               <div className={styles.corridorHead}>
@@ -858,7 +895,7 @@ export default function PoolBRoomPage() {
                     key={member.id}
                     type="button"
                     className={styles.memberChip}
-                    onClick={() => setMemberSheetId((prev) => (prev === member.user_id ? '' : member.user_id))}
+                    onClick={() => { sfx.poolRoomSelect(760); setMemberSheetId((prev) => (prev === member.user_id ? '' : member.user_id)) }}
                   >
                     <PoolBRoleAvatar
                       role={member.role}
@@ -913,11 +950,11 @@ export default function PoolBRoomPage() {
                 />
 
                 <div className={styles.gateActions}>
-                  <PoolBPillButton ghost disabled={charterStep === 0} onClick={() => setCharterStep((step) => Math.max(0, step - 1))}>
+                  <PoolBPillButton ghost disabled={charterStep === 0} onClick={() => { sfx.poolRoomSelect(700); setCharterStep((step) => Math.max(0, step - 1)) }}>
                     Back
                   </PoolBPillButton>
                   {charterStep < 2 ? (
-                    <PoolBPillButton onClick={() => setCharterStep((step) => Math.min(2, step + 1))}>Next</PoolBPillButton>
+                    <PoolBPillButton onClick={() => { sfx.poolRoomSelect(820); setCharterStep((step) => Math.min(2, step + 1)) }}>Next</PoolBPillButton>
                   ) : (
                     <PoolBPillButton onClick={() => void saveCharter()} disabled={charterBusy}>
                       {charterBusy ? 'Saving…' : 'Complete charter'}

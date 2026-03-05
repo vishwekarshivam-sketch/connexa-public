@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { BackIcon, OpenArrowIcon, OrbitsIcon, IntentStudyIcon, ShiftProposalIcon, TemporaryRetentionIcon, InterestsClusterIcon, TopicExchangeIcon, HotScoreIcon, ChatThemeRomanticIcon } from '@/components/icons'
 import { useSFX } from '@/lib/sfx'
+import { useReducedMotion } from '@/lib/animation/useReducedMotion'
 import {
   isPoolSchemaMissingError,
   markPoolOnboardingStep,
@@ -77,6 +78,7 @@ export default function OnboardingCurricularsPage() {
   const searchParams = useSearchParams()
   const supabase = createClient()
   const sfx = useSFX()
+  const reduced = useReducedMotion()
 
   const [userId, setUserId] = useState<string | null>(null)
   const [activeNeb, setActiveNeb] = useState<Neb['id']>('technical')
@@ -172,6 +174,7 @@ export default function OnboardingCurricularsPage() {
   }, [])
 
   useEffect(() => {
+    if (reduced) return
     const canvas = starCanvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
@@ -253,7 +256,7 @@ export default function OnboardingCurricularsPage() {
       window.removeEventListener('resize', resize)
       window.removeEventListener('mousemove', onMouse)
     }
-  }, [])
+  }, [reduced])
 
   function toggleClub(nebId: Neb['id'], name: string) {
     const key = clubKey(nebId, name)
@@ -527,7 +530,7 @@ export default function OnboardingCurricularsPage() {
 
     if (error) {
       setSaving(false)
-      showToast('Could not save clubs. Please retry.', 'err')
+      showToast('Could not save your orbit map. Try again.', 'err')
       return
     }
 
@@ -549,13 +552,13 @@ export default function OnboardingCurricularsPage() {
   const hasSomething = selectedKeys.length > 0 || fieldType
 
   return (
-    <div className={`onb-curriculars ${styles.scope}`}>
+    <div className={`onb-curriculars ${styles.scope} ${reduced ? 'reduced-motion' : ''}`}>
       <canvas id="starCanvas" ref={starCanvasRef} />
       <div className="bg" />
       <div className="grain" />
 
       <div id="app"><div className="phone">
-        <div className="topbar">
+        <div className="topbar motion-enter-1">
           <button
             className="back-btn"
             onClick={() =>
@@ -575,7 +578,7 @@ export default function OnboardingCurricularsPage() {
           <span className="logo">connexa</span>
         </div>
 
-        <div className="stepbar">
+        <div className="stepbar motion-enter-1">
           <span className="step-lbl">Step 3 of 5 — Orbits</span>
           <div className="step-dots">
             <div className="sdot done" /><div className="sdot done" /><div className="sdot active" /><div className="sdot" /><div className="sdot" />
@@ -583,11 +586,11 @@ export default function OnboardingCurricularsPage() {
         </div>
 
         <div className="headline-block">
-          <h1>Find your<br /><em>orbit.</em></h1>
-          <p>Clubs place you in the campus universe.<br />Pick up to 4, and your field activity.</p>
+          <h1 className="motion-enter-2">Find your<br /><em>orbit.</em></h1>
+          <p className="motion-enter-3">Clubs place you in the campus universe.<br />Pick up to 4, and your field activity.</p>
         </div>
 
-        <div className="tray-wrap">
+        <div className="tray-wrap motion-enter-4">
           <div className="sec-lbl">Your constellation</div>
           <div className="tray-card">
             <div className="tray-row">
@@ -615,7 +618,7 @@ export default function OnboardingCurricularsPage() {
           </div>
         </div>
 
-        <div className="field-wrap">
+        <div className="field-wrap motion-enter-4">
           <div className="sec-lbl">Field Activity — pick one (mandatory)</div>
           <div className="field-type-row">
             {(['nso', 'ncc', 'nss'] as FieldType[]).map((ft) => (
@@ -635,7 +638,7 @@ export default function OnboardingCurricularsPage() {
           </div>
         </div>
 
-        <div className="clubs-wrap">
+        <div className="clubs-wrap motion-enter-4">
           <div className="sec-lbl">Clubs — 1 minimum · 4 maximum</div>
           <input className="search-input" type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search clubs…" autoComplete="off" />
 
@@ -654,7 +657,7 @@ export default function OnboardingCurricularsPage() {
               <span className="neb-count">{nebSelectedCount > 0 ? `${nebSelectedCount} selected` : ''}</span>
             </div>
             <div className="chip-grid">
-              {visibleClubs.length === 0 && <span style={{ fontFamily: 'DM Sans, sans-serif', fontSize: 12, color: 'var(--t4)', fontStyle: 'italic' }}>No clubs match "{search}"</span>}
+              {visibleClubs.length === 0 && <span style={{ fontFamily: 'DM Sans, sans-serif', fontSize: 12, color: 'var(--t4)', fontStyle: 'italic' }}>No clubs found for "{search}"</span>}
               {visibleClubs.map((name) => {
                 const key = clubKey(activeNeb, name)
                 const isSel = selectedKeys.includes(key)
@@ -673,7 +676,7 @@ export default function OnboardingCurricularsPage() {
         <div className="spacer" />
       </div></div>
 
-      <div className="cta-wrap">
+      <div className="cta-wrap motion-enter-5">
         <button className={`cta-btn ${ready ? 'ready' : ''}`} onClick={handleContinue} disabled={saving}>
           <div className="cta-bevel" />
           <span>{saving ? 'Saving…' : 'Continue'} <span className="arr"><OpenArrowIcon size={12} active tone={ready ? 'dark' : 'light'} /></span></span>

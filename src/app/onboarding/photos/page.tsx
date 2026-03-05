@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { MotionPage } from '@/components/animation/MotionPage'
 import { BackIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, OpenArrowIcon, CalendarIcon } from '@/components/icons'
 import { useSFX } from '@/lib/sfx'
 import {
@@ -14,6 +15,7 @@ import {
   type Pool,
   withOnboardingContext,
 } from '@/lib/pool-onboarding'
+import { useReducedMotion } from '@/lib/animation/useReducedMotion'
 import styles from './onboarding-identity.module.css'
 
 type StarRole = 'anchor' | 'balance' | 'triangle' | 'orbit'
@@ -68,6 +70,7 @@ export default function OnboardingPhotos() {
   const searchParams = useSearchParams()
   const supabase = createClient()
   const sfx = useSFX()
+  const reduced = useReducedMotion()
 
   const [userId, setUserId] = useState<string | null>(null)
   const [name, setName] = useState('')
@@ -172,7 +175,7 @@ export default function OnboardingPhotos() {
         setActivePool(resolvedPool)
       } catch (error) {
         if (mounted) {
-          const message = error instanceof Error ? error.message : 'Could not load your profile.'
+          const message = error instanceof Error ? error.message : 'Could not load your signal.'
           setLoadError(message)
           showToast(message, 'err')
         }
@@ -266,6 +269,7 @@ export default function OnboardingPhotos() {
   }, [])
 
   useEffect(() => {
+    if (reduced) return
     const cv = starCanvasRef.current
     if (!cv) return
     const cx = cv.getContext('2d')
@@ -352,7 +356,7 @@ export default function OnboardingPhotos() {
       window.removeEventListener('resize', resize)
       window.removeEventListener('mousemove', handleMouse)
     }
-  }, [])
+  }, [reduced])
 
   useEffect(() => {
     const lc = lineCanvasRef.current
@@ -768,17 +772,17 @@ export default function OnboardingPhotos() {
 
   if (loading) {
     return (
-      <div className={`onb-identity onb-identity--pool-${activePool} ${styles.scope}`}>
+      <MotionPage as="div" className={`onb-identity onb-identity--pool-${activePool} ${styles.scope} ${reduced ? 'reduced-motion' : ''}`} variant="slide-up">
         <div style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', color: 'rgba(244, 240, 232, 0.9)' }}>
           Loading your identity setup...
         </div>
-      </div>
+      </MotionPage>
     )
   }
 
   if (loadError) {
     return (
-      <div className={`onb-identity onb-identity--pool-${activePool} ${styles.scope}`}>
+      <MotionPage as="div" className={`onb-identity onb-identity--pool-${activePool} ${styles.scope} ${reduced ? 'reduced-motion' : ''}`} variant="slide-up">
         <div style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', padding: 24 }}>
           <div style={{ maxWidth: 420, width: '100%', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 20, padding: 20, background: 'rgba(17, 10, 20, 0.65)' }}>
             <p style={{ margin: 0, color: '#ffe6e6', fontWeight: 700 }}>Could not load your identity setup</p>
@@ -788,19 +792,19 @@ export default function OnboardingPhotos() {
             </button>
           </div>
         </div>
-      </div>
+      </MotionPage>
     )
   }
 
   return (
-    <div className={`onb-identity onb-identity--pool-${activePool} ${styles.scope}`}>
+    <MotionPage as="div" className={`onb-identity onb-identity--pool-${activePool} ${styles.scope} ${reduced ? 'reduced-motion' : ''}`} variant="slide-up">
       <canvas id="starCanvas" ref={starCanvasRef} />
       <div className="bg" />
       <div className="grain" />
 
       <div id="app">
         <div className="phone">
-          <div className="topbar">
+          <div className="topbar motion-enter-1">
             <button
               className="back-btn"
               onClick={() => router.push(withOnboardingContext('/onboarding/details', onboardingContext))}
@@ -810,7 +814,7 @@ export default function OnboardingPhotos() {
             <span className="logo">connexa</span>
           </div>
 
-          <div className="stepbar">
+          <div className="stepbar motion-enter-1">
             <span className="step-lbl">{stepLabel}</span>
             <div className="step-dots">
               <div className="sdot active" />
@@ -824,18 +828,18 @@ export default function OnboardingPhotos() {
           <div className="headline-block">
             {isPoolB ? (
               <>
-                <h1>Let&apos;s map your<br /><em>study profile.</em></h1>
-                <p>Your photos form a focused study signal.<br />Built for calm, clear collaboration.</p>
+                <h1 className="motion-enter-2">Let&apos;s map your<br /><em>study signal.</em></h1>
+                <p className="motion-enter-3">Your photos form a focused study signal.<br />Built for calm, clear collaboration.</p>
               </>
             ) : (
               <>
-                <h1>Let&apos;s map<br /><em>who you are.</em></h1>
-                <p>Your photos don&apos;t sit in a grid.<br />They form a constellation.</p>
+                <h1 className="motion-enter-2">Let&apos;s map<br /><em>who you are.</em></h1>
+                <p className="motion-enter-3">Your photos don&apos;t sit in a grid.<br />They form a constellation.</p>
               </>
             )}
           </div>
 
-          <div className={`dob-card ${calOpen ? 'focused open' : ''}`} ref={dobCardRef}>
+          <div className={`dob-card motion-enter-4 ${calOpen ? 'focused open' : ''}`} ref={dobCardRef}>
             <div className="card-lbl" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><CalendarIcon size={14} /> Date of birth</div>
             <div className="dob-display" onClick={() => { setCalOpen((o) => !o); if (!calOpen) setCalMode('days') }}>
               <span className={`dob-value ${dob ? 'has-val' : ''}`}>{dob ? `${dob.getDate()} ${MONTHS_SHORT[dob.getMonth()]} ${dob.getFullYear()}` : 'Select your date of birth'}</span>
@@ -928,7 +932,7 @@ export default function OnboardingPhotos() {
             </div>
           </div>
 
-          <div className={`sign-reveal ${zodiac ? 'visible' : ''}`}>
+          <div className={`sign-reveal motion-enter-4 ${zodiac ? 'visible' : ''}`}>
             <div className="sign-left">
               <span className="sign-meta">Derived from your date of birth</span>
               <div className="sign-name-row">
@@ -939,7 +943,7 @@ export default function OnboardingPhotos() {
             <div className="sign-sym">{`${zodiac?.sym ?? '—'}\uFE0E`}</div>
           </div>
 
-          <div className={`name-card ${nameFocused ? 'focused' : ''}`} ref={nameCardRef} onClick={handleNameCardClick}>
+          <div className={`name-card motion-enter-4 ${nameFocused ? 'focused' : ''}`} ref={nameCardRef} onClick={handleNameCardClick}>
             <div className="card-lbl">Your name</div>
             <input
               className="name-input"
@@ -955,7 +959,7 @@ export default function OnboardingPhotos() {
             <div className="card-hint">This anchors your constellation.</div>
           </div>
 
-          <div className="const-stage">
+          <div className="const-stage motion-enter-4">
             <div className="const-header">
               <span className="const-meta">{zodiac ? `${zodiac.const} — your constellation` : 'Awaiting date of birth'}</span>
               <span className="const-counter"><b>{filledCount}</b>/5 lit</span>
@@ -1036,7 +1040,7 @@ export default function OnboardingPhotos() {
 
           <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" style={{ display: 'none' }} />
 
-          <div className="cta-wrap">
+          <div className="cta-wrap motion-enter-5">
             <button className={`cta-btn ${isReady ? 'ready' : ''}`} onClick={handleContinue} disabled={saving || uploading}>
               <div className="cta-gold-bevel" />
               <span>{saving ? 'Saving...' : uploading ? 'Uploading...' : 'Continue'} <span className="arr"><OpenArrowIcon size={12} active tone={isReady ? 'dark' : 'light'} /></span></span>
@@ -1053,7 +1057,7 @@ export default function OnboardingPhotos() {
                 <div className="match-dot" />
                 <span className="match-hdr-txt">When you connect — what overlaps</span>
               </div>
-              <div className="match-desc">Two constellations align on a match. The shared geometry tells its own story.</div>
+              <div className="match-desc">Two constellations align in orbit. The shared geometry tells its own story.</div>
               <div className="match-viz">
                 <canvas id="matchCanvas" ref={matchCanvasRef} />
                 <div className="match-sign-row">
@@ -1076,7 +1080,7 @@ export default function OnboardingPhotos() {
                   </div>
                 </div>
               </div>
-              <div className="match-caution">Display cue only. Real Connexa compatibility uses your profile signals and prompt resonance, not zodiac signs.</div>
+              <div className="match-caution">Display cue only. Real Connexa compatibility uses your signal traits and prompt resonance, not zodiac signs.</div>
               <div className="match-compat">
                 <span className="compat-lbl">Geometric affinity</span>
                 <div className="compat-track"><div className="compat-bar" style={{ width: zodiac ? `${zodiac.compat.score}%` : '0%' }} /></div>
@@ -1085,11 +1089,11 @@ export default function OnboardingPhotos() {
             </div>
           )}
 
-          <div className="skip">Complete this later</div>
+          <div className="skip motion-enter-5">Complete this later</div>
         </div>
       </div>
 
       <div className={`${toastClass} ${toastMsg ? 'show' : ''}`}>{toastMsg}</div>
-    </div>
+    </MotionPage>
   )
 }

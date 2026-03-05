@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { PoolBGlassPanel, PoolBPillButton, PoolBSectionHeader } from '@/components/poolb'
+import { useSFX } from '@/lib/sfx'
 import styles from './lens.module.css'
 
 type LensProfile = {
@@ -70,6 +71,7 @@ function ToggleRow({
 export default function LensPage() {
   const router = useRouter()
   const supabase = createClient()
+  const sfx = useSFX()
 
   const [loading, setLoading] = useState(true)
   const [profile, setProfile] = useState<LensProfile>(EMPTY_PROFILE)
@@ -142,17 +144,20 @@ export default function LensPage() {
       .eq('id', userId)
 
     if (error) {
+      sfx.lensWarning()
       setProfile((prev) => ({ ...prev, [field]: previous }))
-      setNotice('Could not save privacy preference. Restored previous value.')
+      setNotice('Could not save visibility preference. Restored previous value.')
       setSavingToggle('')
       return
     }
 
+    next ? sfx.lensToggleOn() : sfx.lensToggleOff()
     setSavingToggle('')
   }
 
   async function signOut() {
     if (signingOut) return
+    sfx.lensAction()
     setSigningOut(true)
     await supabase.auth.signOut({ scope: 'local' })
     router.replace('/')
@@ -169,9 +174,9 @@ export default function LensPage() {
     )
   }
 
-  const name = profile.name || 'Your profile'
+  const name = profile.name || 'Your signal'
   const metaLine = [profile.department, profile.year].filter(Boolean).join(' · ') || 'IIT Bombay'
-  const bio = profile.bio || 'No bio added yet.'
+  const bio = profile.bio || 'No signal note added yet.'
   const interests = (profile.interests || []).slice(0, 8)
 
   return (
@@ -185,7 +190,7 @@ export default function LensPage() {
           <div className={styles.identityHead}>
             <div className={styles.photoWrap}>
               {profile.photos?.[0] ? (
-                <img src={profile.photos[0]} alt="Profile" className={styles.photo} />
+                <img src={profile.photos[0]} alt="Signal" className={styles.photo} />
               ) : (
                 <span className={styles.photoFallback}>{name.slice(0, 1).toUpperCase()}</span>
               )}
@@ -194,7 +199,7 @@ export default function LensPage() {
             <div className={styles.identityMeta}>
               <h1 className={styles.name}>{name}</h1>
               <p className={styles.meta}>{metaLine}</p>
-              <span className={styles.lookingFor}>{profile.looking_for || 'Open to connect'}</span>
+              <span className={styles.lookingFor}>{profile.looking_for || 'Open to orbit'}</span>
             </div>
           </div>
 
@@ -209,7 +214,7 @@ export default function LensPage() {
             )}
           </div>
 
-          <Link href="/my-profile" className={styles.editCta}>Edit profile →</Link>
+          <Link href="/my-profile" className={styles.editCta} onClick={() => sfx.lensNavigate()}>Edit signal →</Link>
         </div>
       </PoolBGlassPanel>
 
@@ -218,7 +223,7 @@ export default function LensPage() {
 
         <ToggleRow
           title="Hide from department"
-          subtitle="Removes your profile from department-only surfaces in Pool B."
+          subtitle="Removes your signal from department-only surfaces in Pool B."
           checked={profile.hide_from_dept}
           disabled={Boolean(savingToggle)}
           onToggle={() => void updateVisibility('hide_from_dept')}
@@ -226,7 +231,7 @@ export default function LensPage() {
 
         <ToggleRow
           title="Hide from hostel"
-          subtitle="Removes your profile from hostel adjacency discovery in Pool B."
+          subtitle="Removes your signal from hostel adjacency discovery in Pool B."
           checked={profile.hide_from_hostel}
           disabled={Boolean(savingToggle)}
           onToggle={() => void updateVisibility('hide_from_hostel')}
@@ -240,7 +245,7 @@ export default function LensPage() {
           <PoolBPillButton onClick={() => void signOut()} disabled={signingOut}>
             {signingOut ? 'Signing out…' : 'Sign out'}
           </PoolBPillButton>
-          <Link href="/settings" className={styles.secondaryAction}>Delete account</Link>
+          <Link href="/settings" className={styles.secondaryAction} onClick={() => sfx.lensNavigate()}>Delete account</Link>
         </div>
       </PoolBGlassPanel>
     </main>

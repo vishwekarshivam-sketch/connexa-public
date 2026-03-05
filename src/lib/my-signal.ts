@@ -153,9 +153,13 @@ function seededUnit(seed: string): number {
 
 function normalizeList(input: string[] | null | undefined): string[] {
   if (!Array.isArray(input)) return []
-  return input
-    .map((item) => item?.trim())
-    .filter((item): item is string => Boolean(item))
+  return Array.from(
+    new Set(
+      input
+        .map((item) => item?.trim())
+        .filter((item): item is string => Boolean(item)),
+    ),
+  )
 }
 
 function promptCount(promptResponses: unknown): number {
@@ -348,7 +352,7 @@ export function buildSignalViewModel(
   const stellarClass = deriveStellarClass(profile, zodiac)
   const spectrum = deriveSpectrum(profile, zodiac)
   const safeName = profile.name?.trim() || 'Unnamed Signal'
-  const tags = [...normalizeList(profile.interests), ...normalizeList(profile.clubs)].slice(0, 6)
+  const tags = Array.from(new Set([...normalizeList(profile.interests), ...normalizeList(profile.clubs)])).slice(0, 6)
   const seed = `${profile.id ?? safeName}:${visualPool}:${zodiac ?? 'none'}`
 
   return {

@@ -35,6 +35,13 @@ type ProfileErrorLike = {
   message?: string
 } | null
 
+function vercelCountryCode(request: NextRequest): string | null {
+  const country = request.headers.get('x-vercel-ip-country')
+  if (!country) return null
+  const normalized = country.trim().toUpperCase()
+  return normalized || null
+}
+
 function isMissingColumnError(error: ProfileErrorLike): boolean {
   if (!error) return false
   if (error.code === '42703') return true
@@ -67,6 +74,25 @@ function normalizeOnboardingProfile(row: Record<string, unknown> | null): Onboar
 }
 
 export async function proxy(request: NextRequest) {
+  const pathname = request.nextUrl.pathname
+  const country = vercelCountryCode(request)
+
+  // Vercel adds x-vercel-ip-country for geolocated requests in production.
+  // When it is present, reject all non-India traffic before any auth/DB work.
+  if (country && country !== 'IN') {
+    if (pathname.startsWith('/api/')) {
+      return NextResponse.json(
+        { error: 'Connexa is currently restricted to India.' },
+        { status: 403 },
+      )
+    }
+
+    return new NextResponse('Connexa is currently restricted to India.', {
+      status: 403,
+      headers: { 'content-type': 'text/plain; charset=utf-8' },
+    })
+  }
+
   let supabaseResponse = NextResponse.next({ request })
 
   const supabase = createServerClient(
@@ -88,7 +114,6 @@ export async function proxy(request: NextRequest) {
   // IMPORTANT: this refreshes the session cookie automatically
   const { data: { user } } = await supabase.auth.getUser()
 
-  const pathname = request.nextUrl.pathname
   const queryContext = parseOnboardingQueryContext({
     ctx: request.nextUrl.searchParams.get('ctx'),
     pool: request.nextUrl.searchParams.get('pool'),

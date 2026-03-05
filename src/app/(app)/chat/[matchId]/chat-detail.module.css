@@ -1,6 +1,6 @@
 .shell {
   min-height: 100dvh;
-  padding: 52px 0 0;
+  padding: 0;
   color: var(--t1);
   position: relative;
 }
@@ -15,15 +15,15 @@
 
 .corridor::before {
   background:
-    radial-gradient(120% 80% at 12% 0%, rgba(224, 144, 48, 0.16), transparent 54%),
-    radial-gradient(90% 60% at 80% 10%, rgba(192, 104, 32, 0.15), transparent 58%),
+    radial-gradient(110% 72% at 12% 0%, rgba(224, 144, 48, 0.11), transparent 52%),
+    radial-gradient(82% 54% at 80% 8%, rgba(192, 104, 32, 0.1), transparent 56%),
     linear-gradient(180deg, #13110f 0%, #1a1714 45%, #1e1810 100%);
 }
 
 .constellation::before {
   background:
-    radial-gradient(120% 75% at 18% 0%, rgba(168, 159, 212, 0.18), transparent 56%),
-    radial-gradient(90% 55% at 84% 8%, rgba(122, 184, 200, 0.16), transparent 60%),
+    radial-gradient(110% 68% at 18% 0%, rgba(168, 159, 212, 0.12), transparent 54%),
+    radial-gradient(84% 52% at 84% 8%, rgba(122, 184, 200, 0.11), transparent 58%),
     linear-gradient(180deg, #080810 0%, #0a0916 50%, #06060f 100%);
 }
 
@@ -32,21 +32,104 @@
   transition: filter 2000ms var(--ease-out);
 }
 
+.nightShift .signalCard {
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.03);
+}
+
+.nightShift .typingDot,
+.nightShift .signalBar {
+  animation-duration: 1.34s;
+}
+
+.nightShift .signalMetaLine,
+.nightShift .headerCopy p,
+.nightShift .compatScore {
+  font-size: 7.5px;
+}
+
 .frame {
   position: relative;
   z-index: 1;
-  min-height: calc(100dvh - 52px);
+  min-height: 100dvh;
   display: grid;
   grid-template-rows: auto auto auto minmax(320px, 1fr) auto auto;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  overflow-x: clip;
+}
+
+.arriveFromInbox .headerZone,
+.arriveFromInbox .compatBar,
+.arriveFromInbox .ribbonZone,
+.arriveFromInbox .feedZone,
+.arriveFromInbox .composerZone {
+  animation-fill-mode: both;
+}
+
+.arriveFromInbox .headerZone {
+  animation: chat-panel-rise 520ms var(--ease-out) 40ms both;
+}
+
+.arriveFromInbox .compatBar {
+  animation: chat-panel-rise 520ms var(--ease-out) 110ms both;
+}
+
+.arriveFromInbox .ribbonZone {
+  animation: chat-panel-rise 560ms var(--ease-out) 170ms both;
+}
+
+.arriveFromInbox .feedZone {
+  animation: chat-feed-arrive 620ms var(--ease-out) 220ms both;
+}
+
+.arriveFromInbox .composerZone {
+  animation: chat-panel-rise 560ms var(--ease-out) 300ms both;
+}
+
+.arriveFromDiscoverMatch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 50% 62%, rgba(138, 184, 122, 0.2) 0%, rgba(122, 184, 200, 0.12) 22%, transparent 56%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.08) 0%, transparent 40%);
+  animation: match-thread-bloom 900ms var(--ease-out) both;
+}
+
+.arriveFromDiscoverMatch .headerZone,
+.arriveFromDiscoverMatch .compatBar,
+.arriveFromDiscoverMatch .ribbonZone,
+.arriveFromDiscoverMatch .feedZone,
+.arriveFromDiscoverMatch .composerZone {
+  animation-fill-mode: both;
+}
+
+.arriveFromDiscoverMatch .headerZone {
+  animation: chat-panel-rise 580ms var(--ease-out) 100ms both;
+}
+
+.arriveFromDiscoverMatch .compatBar {
+  animation: chat-panel-rise 580ms var(--ease-out) 180ms both;
+}
+
+.arriveFromDiscoverMatch .ribbonZone {
+  animation: chat-panel-rise 620ms var(--ease-out) 240ms both;
+}
+
+.arriveFromDiscoverMatch .feedZone {
+  animation: chat-feed-arrive 700ms var(--ease-out) 300ms both;
+}
+
+.arriveFromDiscoverMatch .composerZone {
+  animation: chat-panel-rise 620ms var(--ease-out) 380ms both;
 }
 
 .headerZone {
-  height: 56px;
+  min-height: 68px;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 14px;
+  padding: 10px 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -188,11 +271,14 @@
 
 .compatBar {
   height: 28px;
+  width: 100%;
+  max-width: 100%;
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 0 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  overflow: hidden;
 }
 
 .corridor .compatBar {
@@ -215,6 +301,7 @@
 .compatTrack {
   height: 2px;
   flex: 1;
+  min-width: 0;
   border-radius: var(--r6);
   background: rgba(255, 255, 255, 0.08);
   overflow: hidden;
@@ -259,6 +346,10 @@
   transition: max-height 300ms var(--ease-out), opacity 220ms var(--ease-out);
 }
 
+.corridor .ribbonZone {
+  max-height: 560px;
+}
+
 .ribbonCollapsed {
   max-height: 0;
   opacity: 0;
@@ -294,10 +385,67 @@
   padding: 9px 14px;
 }
 
-.policyRow {
+.ribbonAnchor {
   margin-top: 8px;
+  width: 100%;
+  text-align: left;
+  border-radius: var(--r2);
+  border: 1px solid rgba(232, 201, 106, 0.24);
+  background: rgba(232, 201, 106, 0.08);
+  color: var(--t1);
+  padding: 7px 9px;
+  font-size: 10px;
+}
+
+.entropyCard {
+  margin-top: 8px;
+  border-radius: var(--r2);
+  border: 1px solid rgba(168, 159, 212, 0.24);
+  background: rgba(168, 159, 212, 0.08);
+  padding: 8px 10px;
+}
+
+.entropyIcon {
+  display: inline-flex;
+  margin-right: 6px;
+}
+
+.entropyCopy {
+  display: grid;
+  gap: 2px;
+  font-size: 10px;
+  color: var(--t2);
+}
+
+.entropyActions {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.entropyBtn,
+.lightSignalBtn,
+.lightSignalPill,
+.anchorSelect,
+.voiceComposerBtn,
+.voiceRateBtn {
+  border-radius: var(--r6);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--t1);
+  font-family: 'DM Mono', monospace;
+  font-size: 7px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 6px 8px;
+}
+
+.lightSignalRow {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
 }
 
 .policySelect {
@@ -316,11 +464,15 @@
   border: 1px solid rgba(168, 159, 212, 0.34);
   background: rgba(168, 159, 212, 0.14);
   color: #c8c0ff;
-  padding: 0 12px;
+  padding: 10px 12px;
   font-family: 'DM Mono', monospace;
   font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+}
+
+.policyBtn:disabled {
+  opacity: 0.5;
 }
 
 .feedZone {
@@ -330,6 +482,19 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  overscroll-behavior-y: contain;
+}
+
+.feedZone::before {
+  content: '';
+  position: sticky;
+  top: 0;
+  display: block;
+  height: 18px;
+  margin: -14px -14px 4px;
+  background: linear-gradient(180deg, rgba(8, 8, 14, 0.32) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .corridorAmbient {
@@ -337,8 +502,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 140px;
-  background: linear-gradient(0deg, rgba(192, 104, 32, 0.12), transparent);
+  height: 104px;
+  background: linear-gradient(0deg, rgba(192, 104, 32, 0.08), transparent);
   pointer-events: none;
 }
 
@@ -346,6 +511,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  opacity: 0.52;
 }
 
 .star {
@@ -356,10 +522,16 @@
   animation: twinkle ease-in-out infinite;
 }
 
+.presenceStar {
+  background: rgba(232, 201, 106, 0.95);
+  box-shadow: 0 0 12px rgba(232, 201, 106, 0.78);
+}
+
 .emptyState {
   margin: auto;
   text-align: center;
   padding: 24px;
+  animation: chat-empty-in var(--dur-mid) var(--ease-out) both;
 }
 
 .emptyTitle {
@@ -381,7 +553,7 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .signalAvatar {
@@ -419,6 +591,9 @@
 
 .whisper {
   border-style: dashed;
+  opacity: var(--whisper-opacity, 1);
+  filter: blur(var(--whisper-blur, 0px));
+  transform: translateX(var(--reply-shift, 0px)) scale(var(--whisper-scale, 1));
 }
 
 .whisperTag {
@@ -499,6 +674,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  animation: typingRowIn 220ms var(--ease-out) both;
 }
 
 .typingDots {
@@ -508,6 +684,7 @@
   padding: 8px 12px;
   display: flex;
   gap: 4px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
 }
 
 .typingDot {
@@ -553,7 +730,48 @@
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+  padding: 7px 12px calc(9px + env(safe-area-inset-bottom));
+}
+
+.replyPreview,
+.voiceComposer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 7px 10px;
+  border-radius: var(--r2);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 10px;
+  color: var(--t2);
+}
+
+.replyPreview {
+  animation: replyPreviewIn 260ms var(--ease-out) both;
+}
+
+.voiceComposer {
+  animation: voiceComposerIn 260ms var(--ease-out) both;
+}
+
+.replyPreviewLink {
+  min-width: 0;
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+}
+
+.replyPreviewClose {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: var(--t2);
+  font-size: 14px;
 }
 
 .corridor .composerZone {
@@ -566,9 +784,9 @@
 
 .composerExtras {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .orbRow {
@@ -602,10 +820,10 @@
   background: transparent;
   color: var(--t3);
   font-family: 'DM Mono', monospace;
-  font-size: 7px;
-  letter-spacing: 0.2em;
+  font-size: 6.8px;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  padding: 4px 10px;
+  padding: 4px 9px;
   transition: all 220ms var(--ease-out);
 }
 
@@ -631,7 +849,7 @@
 
 .composerRow {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 8px;
 }
 
@@ -641,8 +859,8 @@
 }
 
 .actionBtn {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.06);
@@ -654,10 +872,16 @@
   flex-shrink: 0;
 }
 
+.actionBtnRecording {
+  border-color: rgba(var(--rose-rgb), 0.36);
+  background: rgba(var(--rose-rgb), 0.12);
+  box-shadow: 0 0 18px rgba(var(--rose-rgb), 0.14);
+}
+
 .inputField {
   width: 100%;
-  min-height: 36px;
-  max-height: 120px;
+  min-height: 32px;
+  max-height: 104px;
   resize: none;
   border-radius: var(--r6);
   border: 1px solid rgba(255, 255, 255, 0.11);
@@ -666,13 +890,15 @@
   font-family: 'DM Sans', sans-serif;
   font-size: 13px;
   font-weight: 300;
-  line-height: 1.45;
-  padding: 9px 14px;
+  line-height: 1.35;
+  padding: 8px 12px;
   outline: none;
 }
 
 .inputField::placeholder {
   color: var(--t4);
+  font-style: italic;
+  letter-spacing: 0.1em;
 }
 
 .corridor .inputField:focus {
@@ -689,22 +915,33 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.09);
   flex-shrink: 0;
-  color: #fdf8ef;
+  color: var(--t2);
   font-size: 16px;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.05);
   transition: transform 120ms var(--ease-spring), box-shadow 220ms var(--ease-out);
 }
 
+.sendBtnReady {
+  border-color: rgba(255, 255, 255, 0.16);
+  transform: translateY(-1px);
+}
+
+.sendBtnSending {
+  animation: sendBtnPulse 700ms var(--ease-breathe) infinite;
+}
+
 .corridor .sendBtn {
-  background: linear-gradient(135deg, var(--filament), var(--ember));
-  box-shadow: 0 0 16px rgba(224, 144, 48, 0.28);
+  box-shadow: 0 0 10px rgba(224, 144, 48, 0.08);
 }
 
 .constellation .sendBtn {
-  background: linear-gradient(135deg, #a89fd4, #7ab8c8);
-  box-shadow: 0 0 16px rgba(168, 159, 212, 0.28);
+  box-shadow: 0 0 10px rgba(168, 159, 212, 0.08);
 }
 
 .sendBtn:active {
@@ -725,6 +962,7 @@
   position: fixed;
   transform: translate(-50%, -100%);
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   padding: 7px;
   border-radius: var(--r6);
@@ -732,6 +970,7 @@
   background: rgba(13, 12, 17, 0.95);
   backdrop-filter: blur(22px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  animation: reactionPickerIn 180ms var(--ease-out) both;
 }
 
 .reactionSelect {
@@ -750,6 +989,10 @@
 
 .reactionSelect:active {
   transform: scale(0.88);
+}
+
+.anchorSelect {
+  width: 100%;
 }
 
 .studyPanel {
@@ -790,6 +1033,14 @@
   font-size: 12px;
   line-height: 1.5;
   color: var(--t1);
+}
+
+.studyInlineError {
+  margin: 8px 0 0;
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  color: #d98f8f;
 }
 
 .studyPresenceRow,
@@ -967,6 +1218,7 @@
   align-items: center;
   gap: 8px;
   margin: 5px 0;
+  animation: chapterBandIn var(--dur-mid) var(--ease-out) both;
 }
 
 .signalChapterLine {
@@ -987,15 +1239,16 @@
 .signalRow {
   display: flex;
   gap: 8px;
+  animation: signalRowIn 420ms var(--ease-out) var(--msg-delay, 0ms) both;
 }
 
 .signalMine {
   justify-content: flex-end;
+  padding-right: 14px;
 }
 
 .signalThem {
   justify-content: flex-start;
-  animation: msgIncoming var(--dur-fast) var(--ease-out) both;
 }
 
 .signalWrap {
@@ -1006,8 +1259,29 @@
   position: relative;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.06);
-  border-radius: var(--r2);
-  padding: 8px 10px;
+  border-radius: 14px;
+  padding: 7px 10px 8px;
+  transform: translateX(var(--reply-shift, 0px)) scale(var(--whisper-scale, 1));
+  transition: transform 180ms var(--ease-out), opacity 220ms var(--ease-out), filter 220ms var(--ease-out);
+  animation-duration: 460ms;
+  animation-timing-function: var(--ease-out);
+  animation-delay: var(--msg-delay, 0ms);
+  animation-fill-mode: both;
+}
+
+.signalMine .signalCard {
+  animation-name: signalMineIn;
+}
+
+.signalThem .signalCard {
+  animation-name: signalThemIn;
+}
+
+.signalCard p {
+  margin: 0;
+  line-height: 1.25;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .signalCard::after {
@@ -1022,11 +1296,26 @@
 
 .signalPending {
   opacity: 0.88;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 0 18px rgba(var(--pool-glow-rgb), 0.08);
 }
 
 .signalFailed {
   border-color: rgba(var(--rose-rgb), 0.42);
   background: rgba(var(--rose-rgb), 0.1);
+  animation-name: signalFailedIn;
+}
+
+.signalIncomingFresh {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 0 24px rgba(var(--pool-glow-rgb), 0.14);
+}
+
+.signalSentFresh {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 0 20px rgba(255, 255, 255, 0.08);
+}
+
+.signalReplyTarget {
+  border-color: rgba(232, 201, 106, 0.42);
+  box-shadow: 0 0 0 1px rgba(232, 201, 106, 0.16), 0 0 22px rgba(232, 201, 106, 0.12);
 }
 
 .signalMessageMine {
@@ -1057,14 +1346,99 @@
   color: var(--t3);
 }
 
+.replyChip {
+  margin-bottom: 4px;
+  padding: 4px 7px;
+  border-radius: var(--r6);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--t3);
+  font-family: 'DM Mono', monospace;
+  font-size: 7px;
+  letter-spacing: 0.08em;
+  animation: replyChipIn 360ms var(--ease-out) var(--msg-delay, 0ms) both;
+}
+
+.anchoredMessage {
+  box-shadow: inset 2px 0 0 rgba(232, 201, 106, 0.68);
+}
+
+.anchorGlyph {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  color: var(--star-gold);
+  font-size: 12px;
+}
+
+.signalVoice {
+  border-color: rgba(122, 184, 200, 0.24);
+  background: rgba(122, 184, 200, 0.08);
+}
+
+.signalVoicePlaying {
+  border-color: rgba(122, 184, 200, 0.42);
+  box-shadow: 0 0 0 1px rgba(122, 184, 200, 0.14), 0 0 24px rgba(122, 184, 200, 0.16);
+}
+
+.voiceCard {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.voicePlayBtn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--t1);
+}
+
+.voicePlayBtnActive {
+  border-color: rgba(122, 184, 200, 0.42);
+  background: rgba(122, 184, 200, 0.14);
+  box-shadow: 0 0 18px rgba(122, 184, 200, 0.14);
+}
+
+.voiceWave {
+  flex: 1;
+  min-width: 80px;
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  min-height: 42px;
+}
+
+.voiceWavePlaying .voiceBar {
+  opacity: 1;
+}
+
+.voiceBar {
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(122, 184, 200, 0.42));
+}
+
+.voiceBarPlaying {
+  animation: voiceBarLive 900ms ease-in-out infinite;
+}
+
+.voiceDuration {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  color: var(--t3);
+}
+
 .signalPendingTag {
   display: inline-flex;
-  margin-top: 6px;
+  margin-top: 4px;
   font-family: 'DM Mono', monospace;
   font-size: 7px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--t4);
+  animation: pendingBlink 1800ms var(--ease-breathe) infinite;
 }
 
 .signalResolved {
@@ -1090,6 +1464,11 @@
   font-family: 'DM Mono', monospace;
   font-size: 8px;
   letter-spacing: 0.08em;
+  animation: metaLineIn 240ms var(--ease-out) both;
+}
+
+.signalCard:active {
+  transform: translateX(var(--reply-shift, 0px)) scale(0.985);
 }
 
 .retryBtn {
@@ -1102,33 +1481,6 @@
   font-size: 7px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-
-.signalTypeRow {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 6px;
-}
-
-.signalTypePill {
-  border-radius: var(--r6);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--t3);
-  font-family: 'DM Mono', monospace;
-  font-size: 8px;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  padding: 4px 8px;
-  transition: color var(--dur-micro) var(--ease-glass),
-              border-color var(--dur-micro) var(--ease-glass),
-              background var(--dur-micro) var(--ease-glass);
-}
-
-.signalTypePillActive {
-  border-color: rgba(var(--aqua-rgb), 0.42);
-  background: rgba(var(--aqua-rgb), 0.12);
-  color: var(--aqua);
 }
 
 .jumpToBottomBtn {
@@ -1146,6 +1498,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   box-shadow: var(--shadow-glass-sm);
+  animation: jumpCueIn 240ms var(--ease-out) both;
 }
 
 @keyframes pulse-ring {
@@ -1209,6 +1562,185 @@
   }
 }
 
+@keyframes signalRowIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes signalMineIn {
+  from {
+    opacity: 0;
+    transform: translateX(10px) translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(var(--reply-shift, 0px)) scale(var(--whisper-scale, 1));
+  }
+}
+
+@keyframes signalThemIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px) translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(var(--reply-shift, 0px)) scale(var(--whisper-scale, 1));
+  }
+}
+
+@keyframes signalFailedIn {
+  0% {
+    opacity: 0;
+    transform: translateX(8px) scale(0.985);
+  }
+  55% {
+    opacity: 1;
+    transform: translateX(-2px) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(var(--reply-shift, 0px)) scale(var(--whisper-scale, 1));
+  }
+}
+
+@keyframes chapterBandIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes replyChipIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes metaLineIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pendingBlink {
+  0%,
+  100% {
+    opacity: 0.46;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes typingRowIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes replyPreviewIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes voiceComposerIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes voiceBarLive {
+  0%,
+  100% {
+    opacity: 0.54;
+    transform: scaleY(0.72);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1.08);
+  }
+}
+
+@keyframes reactionPickerIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -94%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -100%);
+  }
+}
+
+@keyframes sendBtnPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 10px rgba(var(--pool-glow-rgb), 0.08);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(var(--pool-glow-rgb), 0.16);
+  }
+}
+
+@keyframes jumpCueIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes chat-empty-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes signal-wave {
   0%,
   100% {
@@ -1250,14 +1782,281 @@
   to   { transform: translateX(0);    opacity: 1; }
 }
 
+@keyframes chat-panel-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes chat-feed-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes match-thread-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+    filter: blur(18px);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+    filter: blur(0);
+  }
+}
+
+.menuOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+}
+
+.overflowMenu {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 74px);
+  right: 14px;
+  width: min(320px, calc(100vw - 28px));
+  border-radius: var(--r2);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 10, 18, 0.96);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
+  padding: 8px;
+}
+
+.overflowAction {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--r6);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--t1);
+  padding: 10px 12px;
+  text-align: left;
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.closeSheet {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: var(--r2);
+  border: 1px solid rgba(168, 159, 212, 0.16);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.closeSheetTag {
+  font-family: 'DM Mono', monospace;
+  font-size: 7px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--t3);
+}
+
+.closeSheetCopy,
+.closeSheetClosed {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--t2);
+}
+
+.closeReasonInput {
+  width: 100%;
+  resize: vertical;
+  min-height: 52px;
+  border-radius: var(--r2);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--t1);
+  padding: 8px 10px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .signalChapterLine,
   .signalThem,
-  .statusRing {
+  .statusRing,
+  .signalRow,
+  .signalCard,
+  .replyChip,
+  .signalPendingTag,
+  .signalMetaLine,
+  .typingRow,
+  .jumpToBottomBtn,
+  .emptyState,
+  .replyPreview,
+  .voiceComposer,
+  .reactionPicker,
+  .voiceBarPlaying,
+  .sendBtnSending {
     animation: none !important;
   }
+}
 
-  .signalTypePill {
-    transition: none !important;
+@media (max-width: 480px) {
+  .headerZone {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .backBtn {
+    height: 26px;
+    padding: 0 8px;
+    font-size: 7px;
+    letter-spacing: 0.1em;
+  }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .headerCopy h1 {
+    font-size: 11px;
+  }
+
+  .headerCopy p {
+    font-size: 6.8px;
+    letter-spacing: 0.12em;
+  }
+
+  .headerConstellation {
+    width: 34px;
+    margin-right: 0;
+  }
+
+  .constellMidDot,
+  .constellMidDotTwo {
+    display: none;
+  }
+
+  .headerActions {
+    gap: 6px;
+  }
+
+  .headerActionBtn {
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
+  }
+
+  .compatBar {
+    gap: 8px;
+    padding: 0 10px;
+  }
+
+  .compatLabel,
+  .compatScore {
+    font-size: 6.8px;
+  }
+
+  .ribbonContent,
+  .policyWrap {
+    padding: 8px 10px;
+  }
+
+  .ribbonCopy,
+  .ribbonNotice {
+    font-size: 10px;
+    line-height: 1.45;
+  }
+
+  .studyCard {
+    padding: 9px;
+  }
+
+  .studyRowTop {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .studyStartRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 84px;
+    gap: 6px;
+    align-items: stretch;
+  }
+
+  .studyTopicInput,
+  .studyLobbyInput {
+    min-width: 0;
+  }
+
+  .studyMinutesSelect {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .studyStartRow .studyActionBtn {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .feedZone {
+    padding: 12px 10px;
+  }
+
+  .composerZone {
+    padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .composerExtras {
+    justify-content: flex-start;
+    margin-bottom: 5px;
+  }
+
+  .whisperToggle {
+    max-width: 100%;
+    font-size: 6.4px;
+    letter-spacing: 0.14em;
+    padding: 4px 8px;
+  }
+
+  .composerRow {
+    gap: 6px;
+  }
+
+  .actionBtns {
+    gap: 4px;
+  }
+
+  .actionBtn {
+    width: 26px;
+    height: 26px;
+  }
+
+  .inputField {
+    min-width: 0;
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+
+  .sendBtn {
+    width: 32px;
+    height: 32px;
   }
 }

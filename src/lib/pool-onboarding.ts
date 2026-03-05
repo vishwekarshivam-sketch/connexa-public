@@ -131,6 +131,10 @@ export function discoverRouteForPool(pool: Pool): '/discover' | '/discover-b' {
   return pool === 'A' ? '/discover' : '/discover-b'
 }
 
+export function discoverSceneRouteForPool(pool: Pool): string {
+  return `${discoverRouteForPool(pool)}?scene=ignite`
+}
+
 export function onboardingEntryForPool(pool: Pool, secondary = false): string {
   if (pool === 'A') {
     return secondary ? '/onboarding/curriculars?ctx=secondary&pool=A' : '/onboarding/curriculars'
@@ -304,6 +308,15 @@ export function markPoolOnboardingStep(
 export function isPoolComplete(stateRaw: unknown, pool: Pool, onboardingCompleted?: boolean | null, lookingFor?: string | null): boolean {
   const state = withLegacyCompletion(stateRaw, onboardingCompleted, lookingFor)
   return pool === 'A' ? state.A.complete : state.B.complete
+}
+
+export function isEligibleForCrossPoolDiscover(
+  stateRaw: unknown,
+  onboardingCompleted?: boolean | null,
+  lookingFor?: string | null,
+): boolean {
+  const state = withLegacyCompletion(stateRaw, onboardingCompleted, lookingFor)
+  return state.A.complete && state.B.complete
 }
 
 export function targetPoolForOnboardingPath(pathname: string): Pool | 'COMMON' | null {

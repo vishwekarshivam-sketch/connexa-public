@@ -5,6 +5,7 @@ import type { ComponentType } from 'react'
 import { useEffect, useState } from 'react'
 import { ClusterIcon, MySignalIcon, OrbitsIcon, PulseIcon, SignalBIcon, SignalsIcon } from '@/components/icons/nav-icons'
 import { createClient } from '@/lib/supabase/client'
+import { useSFX } from '@/lib/sfx'
 import { isPoolComplete, isPoolSchemaMissingError, onboardingEntryForPool, poolDescription, poolName, resolvePoolForWrite, type Pool } from '@/lib/pool-onboarding'
 
 const POOL_KEY = 'connexa_active_pool'
@@ -47,6 +48,7 @@ export default function BottomNav() {
   const path = usePathname()
   const router = useRouter()
   const supabase = createClient()
+  const sfx = useSFX()
   const [pool, setPool] = useState<Pool>('A')
   const [poolReady, setPoolReady] = useState(false)
   const [switching, setSwitching] = useState(false)
@@ -176,6 +178,7 @@ export default function BottomNav() {
     if (switching) return
     setSwitching(true)
     const nextPool: Pool = pool === 'A' ? 'B' : 'A'
+    sfx.bottomNavPoolSwitch(nextPool === 'B' ? 'forward' : 'backward')
     window.setTimeout(() => {
       applyPool(nextPool)
       const target = poolRootPath(nextPool)
@@ -209,7 +212,9 @@ export default function BottomNav() {
     const active = matchPrefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))
     const toneClass = tone ? `pool-b-tone-${tone}` : ''
     return (
-      <Link key={href} href={href} className={`bottom-nav-item ${toneClass} ${active ? 'is-active' : ''}`}>
+      <Link key={href} href={href} className={`bottom-nav-item ${toneClass} ${active ? 'is-active' : ''}`} onClick={() => {
+        if (!active) sfx.bottomNavNavigate()
+      }}>
         <span className="bottom-nav-icon-wrap">
           <Icon size={NAV_ICON_SIZE} active={active} className="bottom-nav-icon" />
         </span>
@@ -257,9 +262,12 @@ export default function BottomNav() {
             <p className="pool-welcome-eyebrow">{poolName(welcomePool)}</p>
             <h3 className="pool-welcome-title">You&apos;ve entered {poolName(welcomePool)}.</h3>
             <p className="pool-welcome-desc">{poolDescription(welcomePool)}</p>
-            <p className="pool-welcome-copy">Do you want to build your profile here, or are you just exploring?</p>
+            <p className="pool-welcome-copy">Do you want to build your signal here, or are you just exploring?</p>
             <div className="pool-welcome-actions">
-              <button type="button" className="pool-welcome-later" onClick={() => setWelcomePool(null)}>
+              <button type="button" className="pool-welcome-later" onClick={() => {
+                sfx.bottomNavDismiss()
+                setWelcomePool(null)
+              }}>
                 Just exploring
               </button>
               <button
@@ -267,11 +275,12 @@ export default function BottomNav() {
                 className="pool-welcome-cta"
                 onClick={() => {
                   const targetPool = welcomePool
+                  sfx.bottomNavNavigate()
                   setWelcomePool(null)
                   router.push(onboardingEntryForPool(targetPool, true))
                 }}
               >
-                Set up my profile →
+                Set up my signal →
               </button>
             </div>
           </div>

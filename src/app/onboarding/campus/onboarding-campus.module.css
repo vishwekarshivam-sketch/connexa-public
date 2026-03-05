@@ -1017,6 +1017,35 @@
   height: 110px;
 }
 
+:global(.onb-campus .motion-enter-1),
+:global(.onb-campus .motion-enter-2),
+:global(.onb-campus .motion-enter-3),
+:global(.onb-campus .motion-enter-4),
+:global(.onb-campus .motion-enter-5) {
+  opacity: 0;
+  transform: translateY(16px);
+  animation: fadeUp 400ms var(--ease-o) both;
+  will-change: transform, opacity;
+}
+
+:global(.onb-campus .motion-enter-1) { animation-delay: 0ms; }
+:global(.onb-campus .motion-enter-2) { animation-delay: 80ms; }
+:global(.onb-campus .motion-enter-3) { animation-delay: 160ms; }
+:global(.onb-campus .motion-enter-4) { animation-delay: 240ms; }
+:global(.onb-campus .motion-enter-5) { animation-delay: 320ms; }
+
+:global(.onb-campus.reduced-motion #starCanvas) { display: none; }
+:global(.onb-campus.reduced-motion #campusSvg) { animation: none; }
+:global(.onb-campus.reduced-motion .motion-enter-1),
+:global(.onb-campus.reduced-motion .motion-enter-2),
+:global(.onb-campus.reduced-motion .motion-enter-3),
+:global(.onb-campus.reduced-motion .motion-enter-4),
+:global(.onb-campus.reduced-motion .motion-enter-5) {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
 @keyframes fadeUp {
   to {
     opacity: 1;

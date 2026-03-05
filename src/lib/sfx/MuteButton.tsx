@@ -21,7 +21,7 @@ interface MuteButtonProps {
   className?: string
 }
 
-export function MuteButton({ size = 16, className = '' }: MuteButtonProps) {
+export function MuteButton({ size = 18, className = '' }: MuteButtonProps) {
   const { muted, toggleMute, play } = useSFX()
 
   const handleToggle = useCallback(() => {
@@ -43,8 +43,8 @@ export function MuteButton({ size = 16, className = '' }: MuteButtonProps) {
       aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
       title={muted ? 'Sounds off — tap to enable' : 'Sounds on — tap to mute'}
       style={{
-        width: '34px',
-        height: '34px',
+        width: '32px',
+        height: '32px',
         background: 'rgba(255, 255, 255, 0.055)',
         border: '1px solid rgba(255, 255, 255, 0.12)',
         cursor: 'pointer',

@@ -12,16 +12,18 @@ import {
   AiConsentOnIcon,
   AiModeIcon,
   BlockIcon,
+  ChevronDownIcon,
   CheckSuccessIcon,
   DeleteIcon,
   FaqIcon,
   ManualModeIcon,
   ModerationShieldIcon,
   MuteActionIcon,
-  OpenArrowIcon,
   PrivacyScopeIcon,
+  QuietHoursIcon,
   ReportIcon,
   SafetyPolicyIcon,
+  SupportActionArrowIcon,
   SupportBeaconIcon,
   TemporaryRetentionIcon,
   TermsLedgerIcon,
@@ -84,6 +86,33 @@ function timeValueToMinute(value: string) {
   return (hours * 60) + minutes
 }
 
+function minuteToParts(total: number) {
+  return {
+    hour: String(Math.floor(total / 60) % 24).padStart(2, '0'),
+    minute: String(total % 60).padStart(2, '0'),
+  }
+}
+
+function uniqueStrings(values: string[] | null | undefined): string[] {
+  if (!Array.isArray(values)) return []
+  return Array.from(
+    new Set(
+      values
+        .map((value) => value?.trim())
+        .filter((value): value is string => Boolean(value)),
+    ),
+  )
+}
+
+function formatFieldActivity(type: string | null | undefined, sub: string | null | undefined) {
+  const cleanType = typeof type === 'string' ? type.trim() : ''
+  const cleanSub = typeof sub === 'string' ? sub.trim() : ''
+  if (!cleanType) return 'Not set'
+  const upperType = cleanType.toUpperCase()
+  if (upperType === 'NSO' && cleanSub) return `NSO · ${cleanSub}`
+  return cleanSub ? `${upperType} · ${cleanSub}` : upperType
+}
+
 const LOCAL_STORAGE_KEY = 'connexa_settings_ui_v1'
 
 const DEFAULT_UI_ONLY: UiOnlySettings = {
@@ -100,37 +129,47 @@ function ToggleRow({
   checked,
   onChange,
   icon,
-  synced = true,
+  disabled = false,
+  localOnly = false,
   toneVariant,
+  footer,
 }: {
   title: string
   description: string
   checked: boolean
   onChange: () => void
   icon: React.ReactNode
-  synced?: boolean
+  disabled?: boolean
+  localOnly?: boolean
   toneVariant?: 'sage'
+  footer?: React.ReactNode
 }) {
   const onClass = toneVariant === 'sage' ? styles.toggleOnSage : styles.toggleOn
   return (
     <div className={styles.toggleRow}>
-      <div className={styles.toggleMeta}>
-        <div className={styles.toggleTitleWrap}>
-          <span className={styles.iconWrap}>{icon}</span>
-          <p className={styles.toggleTitle}>{title}</p>
-          {!synced ? <span className={styles.unsyncedTag}>local only</span> : null}
+      <div className={styles.toggleRowHead}>
+        <div className={styles.toggleMeta}>
+          <div className={styles.toggleTitleWrap}>
+            <span className={styles.iconWrap}>{icon}</span>
+            <div className={styles.toggleTitleFlow}>
+              <p className={styles.toggleTitle}>{title}</p>
+              {localOnly ? <span className={styles.unsyncedTag}>local only</span> : null}
+            </div>
+          </div>
+          <p className={styles.toggleDescription}>{description}</p>
         </div>
-        <p className={styles.toggleDescription}>{description}</p>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={checked}
+          className={`${styles.toggle} ${checked ? onClass : ''}`}
+          onClick={onChange}
+          disabled={disabled}
+        >
+          <span className={styles.toggleKnob} />
+        </button>
       </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        className={`${styles.toggle} ${checked ? onClass : ''}`}
-        onClick={onChange}
-      >
-        <span className={styles.toggleKnob} />
-      </button>
+      {footer ? <div className={styles.toggleFooter}>{footer}</div> : null}
     </div>
   )
 }
@@ -142,6 +181,7 @@ function ActionRow({
   action,
   href,
   disabled,
+  centered = false,
 }: {
   label: string
   sub: string
@@ -149,18 +189,19 @@ function ActionRow({
   action?: () => void
   href?: string
   disabled?: boolean
+  centered?: boolean
 }) {
   const content = (
     <>
-      <div className={styles.actionLeft}>
+      <div className={`${styles.actionLeft} ${centered ? styles.actionLeftCentered : ''}`}>
         <span className={styles.iconWrap}>{icon}</span>
-        <span>
+        <span className={centered ? styles.actionCopyCentered : undefined}>
           <p className={styles.actionLabel}>{label}</p>
           <p className={styles.actionSub}>{sub}</p>
         </span>
       </div>
       <span className={styles.actionRight}>
-        {disabled ? 'Soon' : 'Open'} <OpenArrowIcon size={12} active={false} />
+        {disabled ? 'Soon' : 'Open'} <SupportActionArrowIcon size={13} active={false} />
       </span>
     </>
   )
@@ -218,6 +259,10 @@ export default function SettingsPage() {
   const [deleting, setDeleting] = useState(false)
   const [notificationPrefs, setNotificationPrefs] = useState<NotificationPreferencesDto>(DEFAULT_NOTIFICATION_PREFS)
   const [notificationSaving, setNotificationSaving] = useState(false)
+  const [timePickerField, setTimePickerField] = useState<'start' | 'end' | null>(null)
+  const [timePickerHour, setTimePickerHour] = useState('11')
+  const [timePickerMinute, setTimePickerMinute] = useState('00')
+  const [timePickerMeridiem, setTimePickerMeridiem] = useState<'AM' | 'PM'>('PM')
 
   const disclosureRef = useRef<HTMLDivElement | null>(null)
 
@@ -235,7 +280,7 @@ export default function SettingsPage() {
 
       const { data: profile } = await supabase
         .from('profiles')
-        .select('clubs,field_activity_type,prompt_responses,name,photos,department,programme,bio,interests,hide_from_hostel,is_discoverable')
+        .select('clubs,field_activity_type,field_activity_sub,prompt_responses,name,photos,department,programme,bio,interests,hide_from_hostel,is_discoverable')
         .eq('id', user.id)
         .maybeSingle()
 
@@ -260,7 +305,7 @@ export default function SettingsPage() {
         department: profile?.department || '',
         programme: profile?.programme || '',
         bio: profile?.bio || '',
-        interests: Array.isArray(profile?.interests) ? profile.interests : [],
+        interests: uniqueStrings(profile?.interests),
       })
 
       setHostelVisible(!(profile?.hide_from_hostel ?? false))
@@ -269,7 +314,7 @@ export default function SettingsPage() {
       setFootprint({
         profile: profile?.name ? 'Profile complete and active' : 'Profile is partially complete',
         clubs: `${clubsCount} club${clubsCount === 1 ? '' : 's'} linked`,
-        fieldActivity: profile?.field_activity_type || 'Not set',
+        fieldActivity: formatFieldActivity(profile?.field_activity_type, profile?.field_activity_sub),
         prompts: `${promptCount} prompt response${promptCount === 1 ? '' : 's'}`,
       })
 
@@ -295,6 +340,22 @@ export default function SettingsPage() {
     const timer = window.setTimeout(() => setToast(null), 2200)
     return () => window.clearTimeout(timer)
   }, [toast])
+
+  useEffect(() => {
+    if (!timePickerField) return
+
+    const minuteValue = timePickerField === 'start'
+      ? notificationPrefs.quietHoursStartMinute
+      : notificationPrefs.quietHoursEndMinute
+    const { hour, minute } = minuteToParts(minuteValue)
+    const numericHour = Number(hour)
+    const meridiem = numericHour >= 12 ? 'PM' : 'AM'
+    const twelveHour = numericHour % 12 || 12
+
+    setTimePickerHour(String(twelveHour).padStart(2, '0'))
+    setTimePickerMinute(minute)
+    setTimePickerMeridiem(meridiem)
+  }, [notificationPrefs.quietHoursEndMinute, notificationPrefs.quietHoursStartMinute, timePickerField])
 
   const uiDirty = JSON.stringify(uiOnly) !== JSON.stringify(initialUiOnly)
   const hasUnsavedChanges = uiDirty
@@ -323,6 +384,16 @@ export default function SettingsPage() {
   }
 
   function tryEnableAiConsent() {
+    if (uiOnly.aiConsentEnabledAt) {
+      setUiOnly((prev) => ({
+        ...prev,
+        aiConsent: true,
+        matchMode: 'ai',
+        disclosureOpen: false,
+      }))
+      return
+    }
+
     if (!uiOnly.disclosureGatePassed) {
       setToast({ kind: 'info', message: 'Scroll through the disclosure to enable AI guidance.' })
       return
@@ -333,7 +404,7 @@ export default function SettingsPage() {
       aiConsent: true,
       aiConsentEnabledAt: new Date().toISOString(),
       matchMode: 'ai',
-      disclosureOpen: true,
+      disclosureOpen: false,
     }))
   }
 
@@ -350,10 +421,10 @@ export default function SettingsPage() {
     if (mode === 'ai') {
       if (!uiOnly.aiConsent) {
         setUiOnly((prev) => ({ ...prev, disclosureOpen: true }))
-        setToast({ kind: 'info', message: 'Enable AI consent to activate AI guided mode.' })
+        setToast({ kind: 'info', message: 'Turn on “Let Connexa find signals for you” first.' })
         return
       }
-      setUiOnly((prev) => ({ ...prev, matchMode: 'ai' }))
+      setUiOnly((prev) => ({ ...prev, matchMode: 'ai', aiConsent: true }))
       return
     }
 
@@ -370,7 +441,6 @@ export default function SettingsPage() {
       ...prev,
       aiConsent: false,
       matchMode: 'manual',
-      aiConsentEnabledAt: null,
     }))
     setShowAiOffConfirm(false)
   }
@@ -528,6 +598,54 @@ export default function SettingsPage() {
     )
   }
 
+  function openTimePicker(field: 'start' | 'end') {
+    setTimePickerField(field)
+  }
+
+  function closeTimePicker() {
+    setTimePickerField(null)
+  }
+
+  function applyTimePicker() {
+    if (!timePickerField) return
+
+    const normalizedHour = Math.max(1, Math.min(12, Number(timePickerHour || '12') || 12))
+    const normalizedMinute = Math.max(0, Math.min(55, Number(timePickerMinute || '0')))
+    const hour24 = timePickerMeridiem === 'PM'
+      ? (normalizedHour % 12) + 12
+      : normalizedHour % 12
+    const nextMinute = (hour24 * 60) + normalizedMinute
+    const targetField = timePickerField === 'start' ? 'quietHoursStartMinute' : 'quietHoursEndMinute'
+
+    closeTimePicker()
+    void updateNotificationField(targetField, nextMinute, 'Quiet hours updated.')
+  }
+
+  function handleTimePartInput(part: 'hour' | 'minute', rawValue: string) {
+    const digitsOnly = rawValue.replace(/\D/g, '').slice(0, 2)
+    if (part === 'hour') {
+      setTimePickerHour(digitsOnly)
+      return
+    }
+    setTimePickerMinute(digitsOnly)
+  }
+
+  function normalizeTimePart(part: 'hour' | 'minute') {
+    if (part === 'hour') {
+      const numericHour = Number(timePickerHour || '12')
+      const clampedHour = Math.max(1, Math.min(12, numericHour || 12))
+      setTimePickerHour(String(clampedHour).padStart(2, '0'))
+      return
+    }
+
+    const numericMinute = Number(timePickerMinute || '0')
+    const snappedMinute = Math.round(numericMinute / 5) * 5
+    const clampedMinute = Math.max(0, Math.min(55, snappedMinute))
+    setTimePickerMinute(String(clampedMinute).padStart(2, '0'))
+  }
+
+  const timePickerTitle = timePickerField === 'start' ? 'QUIET HOURS START' : 'QUIET HOURS END'
+
   if (loading) {
     return (
       <div className={styles.loadingWrap}>
@@ -593,7 +711,7 @@ export default function SettingsPage() {
         <section className={styles.sectionCard}>
           <div className={styles.sectionHead}>
             <h2>AI & matching</h2>
-            <p>Enable guidance only when you are comfortable with temporary pattern analysis.</p>
+            <p>Manage guidance consent and choose how Connexa orders the field for you.</p>
           </div>
 
           <ToggleRow
@@ -602,7 +720,45 @@ export default function SettingsPage() {
             checked={uiOnly.aiConsent}
             onChange={() => (uiOnly.aiConsent ? requestAiToggleOff() : setUiOnly((prev) => ({ ...prev, disclosureOpen: true })))}
             icon={uiOnly.aiConsent ? <AiConsentOnIcon size={16} /> : <AiConsentOffIcon size={16} />}
-            synced={false}
+            localOnly
+            footer={(
+              <>
+                <button
+                  type="button"
+                  className={styles.disclosureToggle}
+                  onClick={() => setUiOnly((prev) => ({ ...prev, disclosureOpen: !prev.disclosureOpen }))}
+                >
+                  <span className={styles.iconWrap}><TemporaryRetentionIcon size={14} /></span>
+                  What this means
+                </button>
+
+                {uiOnly.disclosureOpen ? (
+                  <div className={styles.disclosurePanel}>
+                    <div className={styles.disclosureScroll} ref={disclosureRef} onScroll={onDisclosureScroll}>
+                      <p>
+                        When AI guidance is on, Connexa can use temporary discover activity patterns to improve resonance ranking.
+                        This data is not treated as permanent profile memory and is used only for match quality behavior.
+                      </p>
+                      <p>
+                        You can disable this any time, and your field mode will switch back to manual. Safety and moderation rules
+                        still apply equally across both modes.
+                      </p>
+                      <p>
+                        To proceed, scroll through this note once. This disclosure is intentionally plain-language and non-technical.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className={styles.enableAiBtn}
+                      disabled={!uiOnly.disclosureGatePassed || uiOnly.aiConsent}
+                      onClick={tryEnableAiConsent}
+                    >
+                      {uiOnly.aiConsent ? 'AI guidance enabled' : 'Enable AI guidance'}
+                    </button>
+                  </div>
+                ) : null}
+              </>
+            )}
           />
 
           <div className={styles.statusRow}>
@@ -610,53 +766,17 @@ export default function SettingsPage() {
             <span className={styles.statusValue}>{aiConsentStatus}</span>
           </div>
 
-          <button
-            type="button"
-            className={styles.disclosureToggle}
-            onClick={() => setUiOnly((prev) => ({ ...prev, disclosureOpen: !prev.disclosureOpen }))}
-          >
-            <span className={styles.iconWrap}><TemporaryRetentionIcon size={14} /></span>
-            What this means
-          </button>
-
-          {uiOnly.disclosureOpen ? (
-            <div className={styles.disclosurePanel}>
-              <div className={styles.disclosureScroll} ref={disclosureRef} onScroll={onDisclosureScroll}>
-                <p>
-                  When AI guidance is on, Connexa can use temporary discover activity patterns to improve resonance ranking.
-                  This data is not treated as permanent profile memory and is used only for match quality behavior.
-                </p>
-                <p>
-                  You can disable this any time, and your field mode will switch back to manual. Safety and moderation rules
-                  still apply equally across both modes.
-                </p>
-                <p>
-                  To proceed, scroll through this note once. This disclosure is intentionally plain-language and non-technical.
-                </p>
-              </div>
-              <button
-                type="button"
-                className={styles.enableAiBtn}
-                disabled={!uiOnly.disclosureGatePassed || uiOnly.aiConsent}
-                onClick={tryEnableAiConsent}
-              >
-                {uiOnly.aiConsent ? 'AI guidance enabled' : 'Enable AI guidance'}
-              </button>
-            </div>
-          ) : null}
-        </section>
-
-        <section className={styles.sectionCard}>
-          <div className={styles.sectionHead}>
-            <h2>Match mode</h2>
-            <p>One source of truth shared with discover preferences.</p>
+          <div className={styles.statusRow}>
+            <span className={styles.statusLabel}>Current mode</span>
+            <span className={styles.statusValue}>{uiOnly.matchMode === 'ai' ? 'AI guided' : 'Manual'}</span>
           </div>
 
           <div className={styles.modeGrid}>
             <button
               type="button"
-              className={`${styles.modeCard} ${uiOnly.matchMode === 'ai' ? styles.modeCardActive : ''}`}
+              className={`${styles.modeCard} ${uiOnly.matchMode === 'ai' ? styles.modeCardActive : ''} ${!uiOnly.aiConsent ? styles.modeCardLocked : ''}`}
               onClick={() => chooseMode('ai')}
+              aria-disabled={!uiOnly.aiConsent}
             >
               <AiModeIcon size={17} />
               <span>AI guided</span>
@@ -672,7 +792,6 @@ export default function SettingsPage() {
               <small>Open field discovery</small>
             </button>
           </div>
-          <p className={styles.localOnlyHint}>Mode selection is local-only in this release.</p>
         </section>
 
         {/* Zone 2 — Privacy Tuning */}
@@ -688,7 +807,7 @@ export default function SettingsPage() {
             checked={isDiscoverable}
             onChange={() => void toggleDiscoverable()}
             icon={<SafetyPolicyIcon size={16} />}
-            synced={!discoverableSaving}
+            disabled={discoverableSaving}
             toneVariant="sage"
           />
           <ToggleRow
@@ -697,7 +816,7 @@ export default function SettingsPage() {
             checked={hostelVisible}
             onChange={() => void toggleHostelVisibility()}
             icon={<PrivacyScopeIcon size={16} />}
-            synced={!hostelSaving}
+            disabled={hostelSaving}
             toneVariant="sage"
           />
         </section>
@@ -714,7 +833,7 @@ export default function SettingsPage() {
             checked={notificationPrefs.inAppEnabled}
             onChange={() => void updateNotificationField('inAppEnabled', !notificationPrefs.inAppEnabled)}
             icon={<TemporaryRetentionIcon size={16} />}
-            synced={!notificationSaving}
+            disabled={notificationSaving}
           />
           <ToggleRow
             title="Push notifications"
@@ -722,7 +841,7 @@ export default function SettingsPage() {
             checked={notificationPrefs.pushEnabled}
             onChange={() => void togglePushNotifications()}
             icon={<SupportBeaconIcon size={16} />}
-            synced={!notificationSaving}
+            disabled={notificationSaving}
           />
           <ToggleRow
             title="Match alerts"
@@ -734,7 +853,7 @@ export default function SettingsPage() {
               pushNewMatch: !(notificationPrefs.pushMatchDrop && notificationPrefs.pushNewMatch),
             })}
             icon={<AiModeIcon size={16} />}
-            synced={!notificationSaving}
+            disabled={notificationSaving}
           />
           <ToggleRow
             title="Message push batches"
@@ -742,7 +861,7 @@ export default function SettingsPage() {
             checked={notificationPrefs.pushMessages}
             onChange={() => void updateNotificationField('pushMessages', !notificationPrefs.pushMessages)}
             icon={<ManualModeIcon size={16} />}
-            synced={!notificationSaving}
+            disabled={notificationSaving}
           />
           <ToggleRow
             title="Email for Match Drop"
@@ -750,7 +869,7 @@ export default function SettingsPage() {
             checked={notificationPrefs.emailMatchDrop}
             onChange={() => void updateNotificationField('emailMatchDrop', !notificationPrefs.emailMatchDrop)}
             icon={<TermsLedgerIcon size={16} />}
-            synced={!notificationSaving}
+            disabled={notificationSaving}
           />
           <ToggleRow
             title="Quiet hours"
@@ -758,30 +877,41 @@ export default function SettingsPage() {
             checked={notificationPrefs.quietHoursEnabled}
             onChange={() => void updateNotificationField('quietHoursEnabled', !notificationPrefs.quietHoursEnabled)}
             icon={<MuteActionIcon size={16} />}
-            synced={!notificationSaving}
+            disabled={notificationSaving}
           />
 
           <div className={styles.timeGrid}>
             <label className={styles.timeField}>
               <span>Quiet starts</span>
-              <input
-                type="time"
-                value={minuteToTimeValue(notificationPrefs.quietHoursStartMinute)}
-                onChange={(event) => void updateNotificationField('quietHoursStartMinute', timeValueToMinute(event.target.value))}
-              />
+              <button
+                type="button"
+                className={styles.timeTrigger}
+                onClick={() => openTimePicker('start')}
+                disabled={notificationSaving}
+              >
+                <span className={styles.timeTriggerMain}>
+                  <QuietHoursIcon size={16} className={styles.timeIcon} />
+                  <span className={styles.timeValue}>{minuteToTimeValue(notificationPrefs.quietHoursStartMinute)}</span>
+                </span>
+                <ChevronDownIcon size={14} className={styles.timeChevron} />
+              </button>
             </label>
             <label className={styles.timeField}>
               <span>Quiet ends</span>
-              <input
-                type="time"
-                value={minuteToTimeValue(notificationPrefs.quietHoursEndMinute)}
-                onChange={(event) => void updateNotificationField('quietHoursEndMinute', timeValueToMinute(event.target.value))}
-              />
+              <button
+                type="button"
+                className={styles.timeTrigger}
+                onClick={() => openTimePicker('end')}
+                disabled={notificationSaving}
+              >
+                <span className={styles.timeTriggerMain}>
+                  <QuietHoursIcon size={16} className={styles.timeIcon} />
+                  <span className={styles.timeValue}>{minuteToTimeValue(notificationPrefs.quietHoursEndMinute)}</span>
+                </span>
+                <ChevronDownIcon size={14} className={styles.timeChevron} />
+              </button>
             </label>
           </div>
-          <p className={styles.localOnlyHint}>
-            Push is provider-agnostic in this release. Browser permission and device registration are live; downstream provider delivery stays on the adapter boundary.
-          </p>
         </section>
 
         <section className={styles.sectionCard}>
@@ -853,6 +983,7 @@ export default function SettingsPage() {
               sub="Reach the Connexa support channel"
               icon={<SupportBeaconIcon size={16} />}
               href="/contact"
+              centered
             />
             <ActionRow
               label="Privacy policy"
@@ -929,6 +1060,81 @@ export default function SettingsPage() {
                 onClick={() => void deleteAccount()}
               >
                 {deleting ? 'Deleting...' : 'Delete account'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {timePickerField ? (
+        <div className={styles.modalWrap} onClick={closeTimePicker}>
+          <div
+            className={`${styles.modalCard} ${styles.timePickerCard}`}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className={styles.timePickerHeader}>
+              <p className={styles.timePickerEyebrow}>{timePickerTitle}</p>
+              <div className={styles.timePickerPreviewWrap}>
+                <QuietHoursIcon size={18} className={styles.timePickerPreviewIcon} />
+                <strong className={styles.timePickerPreview}>
+                  {timePickerHour}:{timePickerMinute}
+                </strong>
+              </div>
+            </div>
+
+            <div className={styles.timePickerColumns}>
+              <div className={styles.timePickerColumn}>
+                <span className={styles.timePickerLabel}>Hour</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={2}
+                  value={timePickerHour}
+                  className={styles.timeInput}
+                  onChange={(event) => handleTimePartInput('hour', event.target.value)}
+                  onBlur={() => normalizeTimePart('hour')}
+                />
+              </div>
+
+              <div className={styles.timePickerColumn}>
+                <span className={styles.timePickerLabel}>Minute</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={2}
+                  value={timePickerMinute}
+                  className={styles.timeInput}
+                  onChange={(event) => handleTimePartInput('minute', event.target.value)}
+                  onBlur={() => normalizeTimePart('minute')}
+                />
+              </div>
+            </div>
+
+            <div className={styles.meridiemToggle} role="tablist" aria-label="Choose AM or PM">
+              <button
+                type="button"
+                className={`${styles.meridiemButton} ${timePickerMeridiem === 'AM' ? styles.meridiemButtonActive : ''}`}
+                onClick={() => setTimePickerMeridiem('AM')}
+              >
+                AM
+              </button>
+              <button
+                type="button"
+                className={`${styles.meridiemButton} ${timePickerMeridiem === 'PM' ? styles.meridiemButtonActive : ''}`}
+                onClick={() => setTimePickerMeridiem('PM')}
+              >
+                PM
+              </button>
+            </div>
+
+            <div className={styles.timePickerActions}>
+              <button type="button" onClick={closeTimePicker} className={styles.modalNeutral}>
+                Cancel
+              </button>
+              <button type="button" onClick={applyTimePicker} className={styles.timePickerApply}>
+                Apply time
               </button>
             </div>
           </div>

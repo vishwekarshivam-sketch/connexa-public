@@ -5,7 +5,7 @@ Last updated: 2026-03-02
 ## Current Status
 - Pool-B release hardening and production smoke signoff completed on 2026-03-01.
 - Core onboarding + app screens exist and have loading/error/validation coverage plus direct UI tests.
-- Remaining work is primarily notifications infrastructure and delivery rules.
+- Remaining work is primarily notification provider rollout plus app-wide Connexa voice implementation.
 
 ## This Week (High Priority)
 - [x] Add integration tests for `/api/auth/user-exists` edge cases. _(6-8h)_
@@ -28,6 +28,8 @@ Last updated: 2026-03-02
 ## Source TODO Files
 - `docs/todos/backend-todo-01.md`
 - `docs/todos/backend-todo-02.md`
+- `docs/todos/connexa-voice-todo-01.md`
 - `docs/todos/frontend-todo-01.md`
 - `docs/todos/frontend-todo-02.md`
 - `docs/todos/notifications-todo-01.md`
+- `docs/todos/notifications-rollout-todo-02.md`

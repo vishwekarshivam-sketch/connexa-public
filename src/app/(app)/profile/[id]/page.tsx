@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { BackIcon } from '@/components/icons'
+import { useSFX } from '@/lib/sfx/useSFX'
 
 type ProfileRecord = {
   id: string
@@ -16,13 +17,14 @@ type ProfileRecord = {
   bio: string | null
 }
 const PROFILE_NOT_FOUND_HEADLINE = 'This signal has gone quiet.'
-const PROFILE_NOT_FOUND_BODY = 'This profile may have been removed or set to private.'
-const PROFILE_NOT_FOUND_CTA = '← Back to Matches'
+const PROFILE_NOT_FOUND_BODY = 'This signal card may have been removed or set to private.'
+const PROFILE_NOT_FOUND_CTA = '← Back to Orbits'
 
 export default function PublicProfilePage() {
   const params = useParams()
   const router = useRouter()
   const supabase = createClient()
+  const sfx = useSFX()
   const profileId = params.id as string
 
   const [profile, setProfile] = useState<ProfileRecord | null>(null)
@@ -46,7 +48,7 @@ export default function PublicProfilePage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ color: '#6f4d4d' }}>
-        Loading profile...
+        Loading signal card...
       </div>
     )
   }
@@ -57,6 +59,7 @@ export default function PublicProfilePage() {
         <p className="font-display-premium text-4xl leading-none mb-2" style={{ color: '#2d1414' }}>{PROFILE_NOT_FOUND_HEADLINE}</p>
         <p className="text-sm mb-6" style={{ color: '#6f4d4d' }}>{PROFILE_NOT_FOUND_BODY}</p>
         <Link href="/matches" className="px-5 py-2 rounded-xl no-underline text-sm font-semibold"
+          onClick={() => sfx.profileNavigate()}
           style={{ background: 'linear-gradient(136deg, #6f1919, #b35f44)', color: '#fff4ea' }}>
           {PROFILE_NOT_FOUND_CTA}
         </Link>
@@ -77,13 +80,13 @@ export default function PublicProfilePage() {
       <div className="px-4 pt-4 pb-3">
         <div className="rounded-2xl px-4 py-3 flex items-center justify-between"
           style={{ background: 'rgba(255,255,255,0.84)', border: '1px solid #ead8c8' }}>
-          <button onClick={() => router.back()}
+          <button onClick={() => { sfx.profilePanelClose(); router.back() }}
             className="text-xs font-semibold px-3 py-1.5 rounded-full"
             style={{ background: 'rgba(255,248,241,0.92)', border: '1px solid #e3c7b2', color: '#7a2b2b' }}>
             <span style={{ display: 'inline-flex', marginRight: 4, verticalAlign: 'middle' }}><BackIcon size={12} /></span>
             Back
           </button>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] m-0" style={{ color: '#7a5656' }}>Profile preview</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] m-0" style={{ color: '#7a5656' }}>Signal preview</p>
         </div>
       </div>
 
@@ -91,7 +94,7 @@ export default function PublicProfilePage() {
         <section className="rounded-3xl overflow-hidden"
           style={{ background: 'linear-gradient(155deg, rgba(255,248,241,0.9), rgba(250,231,216,0.82))', border: '1px solid #e7d1bf' }}>
           <div className="h-72" style={{ background: 'linear-gradient(135deg, #C4956A 0%, #7B3F2A 100%)' }}>
-            {heroPhoto ? <img src={heroPhoto} alt={`${profile.name || 'User'} photo`} className="w-full h-full object-cover" /> : null}
+            {heroPhoto ? <img src={heroPhoto} alt={`${profile.name || 'Signal'} photo`} className="w-full h-full object-cover" /> : null}
           </div>
           <div className="p-4">
             <h1 className="font-display-premium text-5xl leading-none m-0" style={{ color: '#2f1515' }}>{profile.name || 'Unnamed'}</h1>
@@ -99,7 +102,7 @@ export default function PublicProfilePage() {
               {profile.department || '—'} · {profile.year || '—'}
             </p>
             {profile.looking_for && (
-              <p className="text-xs mt-2 mb-0" style={{ color: '#7a2a22' }}>Looking for: {profile.looking_for}</p>
+              <p className="text-xs mt-2 mb-0" style={{ color: '#7a2a22' }}>Orbit intent: {profile.looking_for}</p>
             )}
             {profile.bio && (
               <p className="text-sm mt-3 mb-0 leading-relaxed" style={{ color: '#4e3232' }}>{profile.bio}</p>

@@ -1,0 +1,5 @@
+import { AppOpeningScene } from '@/components/landing/AppOpeningScene'
+
+export default function Home() {
+  return <AppOpeningScene />
+}

@@ -69,6 +69,14 @@ describe('onboarding prompts states', () => {
     mockSearchParams = new URLSearchParams()
     authShouldFail = false
     profileData = { name: 'Shivam', photos: [], prompt_responses: [] }
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      value: vi.fn().mockImplementation(() => ({
+        matches: false,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    })
   })
 
   afterEach(() => {

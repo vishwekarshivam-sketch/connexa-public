@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  isEligibleForCrossPoolDiscover,
   nextRouteForProfile,
   parseOnboardingQueryContext,
   resolvePoolForWrite,
@@ -123,4 +124,26 @@ test('parseOnboardingQueryContext only enables valid secondary context', () => {
   assert.deepEqual(parseOnboardingQueryContext({ ctx: 'secondary', pool: 'b' }), { isSecondary: true, pool: 'B' })
   assert.deepEqual(parseOnboardingQueryContext({ ctx: 'secondary', pool: null }), { isSecondary: true, pool: null })
   assert.deepEqual(parseOnboardingQueryContext({ ctx: 'primary', pool: 'A' }), { isSecondary: false, pool: null })
+})
+
+test('cross-pool discover visibility requires both pool tracks complete', () => {
+  const full = {
+    common: { photos: true, campus: true, complete: true },
+    A: { curriculars: true, prompts: true, complete: true },
+    B: { prompts: true, subjects: true, cadence: true, complete: true },
+  }
+  const onlyA = {
+    common: { photos: true, campus: true, complete: true },
+    A: { curriculars: true, prompts: true, complete: true },
+    B: { prompts: false, subjects: false, cadence: false, complete: false },
+  }
+  const onlyB = {
+    common: { photos: true, campus: true, complete: true },
+    A: { curriculars: false, prompts: false, complete: false },
+    B: { prompts: true, subjects: true, cadence: true, complete: true },
+  }
+
+  assert.equal(isEligibleForCrossPoolDiscover(full, false, 'dating'), true)
+  assert.equal(isEligibleForCrossPoolDiscover(onlyA, false, 'dating'), false)
+  assert.equal(isEligibleForCrossPoolDiscover(onlyB, false, 'study_partner'), false)
 })

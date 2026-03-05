@@ -33,6 +33,23 @@
   z-index: 1;
 }
 
+.enter1,
+.enter2,
+.enter3,
+.enter4,
+.enter5 {
+  opacity: 0;
+  transform: translateY(16px);
+  animation: fadeUp 380ms var(--ease-out) both;
+  will-change: transform, opacity;
+}
+
+.enter1 { animation-delay: 0ms; }
+.enter2 { animation-delay: 80ms; }
+.enter3 { animation-delay: 160ms; }
+.enter4 { animation-delay: 240ms; }
+.enter5 { animation-delay: 320ms; }
+
 .eyebrow {
   margin: 0;
   font-family: 'DM Mono', monospace;
@@ -263,6 +280,27 @@
   opacity: 0.78;
   color: rgba(26, 21, 16, 0.78);
   filter: saturate(0.72);
+}
+
+.reduced .enter1,
+.reduced .enter2,
+.reduced .enter3,
+.reduced .enter4,
+.reduced .enter5 {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (min-width: 768px) {

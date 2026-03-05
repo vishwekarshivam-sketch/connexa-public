@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexa Pool A · Discover Profile Orbit</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@300;400;500&display=swap');
+
+    :root {
+      --void: #09080c;
+      --base: #0d0c11;
+      --lift: #121118;
+      --raised: #171622;
+      --star-gold: #e8c96a;
+      --star-mid: #c9a84c;
+      --star-dim: #8a7040;
+      --filament: #e09030;
+      --lavender: #a89fd4;
+      --aqua: #7ab8c8;
+      --rose: #c87878;
+      --sage: #8ab87a;
+      --t1: #f4f0e8;
+      --t2: #c8c0b0;
+      --t3: #7a7268;
+      --t4: #4a4540;
+      --glass-bg: rgba(255, 255, 255, 0.055);
+      --glass-bg-hover: rgba(255, 255, 255, 0.085);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --glass-border-hover: rgba(255, 255, 255, 0.18);
+      --glass-shine: rgba(255, 255, 255, 0.07);
+      --shadow-glass: 0 8px 32px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.3);
+      --shadow-glass-sm: 0 4px 16px rgba(0,0,0,0.35), 0 1px 4px rgba(0,0,0,0.25);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-glass: cubic-bezier(0.4, 0, 0.2, 1);
+      --r4: 20px;
+      --r5: 26px;
+      --r6: 100px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 70% 50% at 15% 5%, rgba(168,159,212,0.08) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 60% at 85% 20%, rgba(232,201,106,0.06) 0%, transparent 55%),
+        radial-gradient(ellipse 80% 40% at 50% 100%, rgba(192,104,32,0.07) 0%, transparent 50%),
+        radial-gradient(ellipse 100% 100% at 50% 50%, var(--base) 0%, var(--void) 100%);
+      color: var(--t1);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    body { overflow-x: hidden; }
+
+    .frame {
+      position: relative;
+      min-height: 100vh;
+      padding: 24px 16px 28px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .starfield,
+    .starfield::before,
+    .starfield::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 7% 5%, rgba(244,240,232,0.72) 0 1.2px, transparent 1.7px),
+        radial-gradient(circle at 24% 8%, rgba(244,240,232,0.44) 0 0.9px, transparent 1.4px),
+        radial-gradient(circle at 42% 6%, rgba(244,240,232,0.56) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 67% 29%, rgba(168,159,212,.72) 0 1.2px, transparent 2px),
+        radial-gradient(circle at 81% 72%, rgba(122,184,200,.74) 0 1.2px, transparent 2px),
+        radial-gradient(circle at 58% 82%, rgba(244,240,232,.88) 0 1.2px, transparent 2px),
+        radial-gradient(circle at 91% 9%, rgba(244,240,232,0.64) 0 1.1px, transparent 1.6px),
+        radial-gradient(circle at 19% 33%, rgba(244,240,232,0.50) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 76% 38%, rgba(244,240,232,0.54) 0 1px, transparent 1.5px);
+      opacity: 0.64;
+      animation: floatStars 24s ease-in-out infinite alternate;
+    }
+
+    .starfield::before { opacity: 0.28; transform: scale(1.08); animation-duration: 32s; }
+    .starfield::after { opacity: 0.18; transform: scale(0.94); animation-duration: 40s; }
+
+    .entry-halo {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      width: min(90vw, 540px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%) scale(0.3);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, rgba(200,120,120,0.22) 0%, rgba(168,159,212,0.10) 30%, rgba(122,184,200,0.06) 48%, transparent 72%);
+      box-shadow:
+        0 0 0 1px rgba(200,120,120,0.28),
+        0 0 42px rgba(200,120,120,0.14),
+        0 0 96px rgba(168,159,212,0.1);
+      pointer-events: none;
+      animation: profileLaunchExpand 780ms var(--ease-out) forwards;
+    }
+
+    .shell {
+      position: relative;
+      width: min(100%, 430px);
+      min-height: 880px;
+      border-radius: 36px;
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      background: linear-gradient(180deg, rgba(13,12,17,0.94), rgba(9,8,12,0.98));
+      box-shadow: var(--shadow-glass);
+      backdrop-filter: blur(18px);
+      animation: enter 900ms var(--ease-out) both;
+    }
+
+    .shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 12%, rgba(232,201,106,0.1), transparent 24%),
+        radial-gradient(circle at 15% 35%, rgba(168,159,212,0.12), transparent 30%),
+        radial-gradient(circle at 82% 52%, rgba(122,184,200,0.09), transparent 24%);
+      pointer-events: none;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 18px 0;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: var(--r6);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--t2);
+      font-size: 8px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      backdrop-filter: blur(20px) saturate(1.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pill::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--glass-shine) 50%, transparent);
+    }
+
+    .pill .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(94,184,122,0.9);
+      box-shadow: 0 0 8px rgba(94,184,122,0.7);
+      animation: pulse 2.4s ease infinite;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+
+    .icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hero {
+      position: relative;
+      z-index: 2;
+      padding: 14px 18px 0;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 14px 0 12px;
+      font-family: 'DM Mono', monospace;
+      font-size: 8px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--star-mid);
+    }
+
+    .portrait-zone {
+      position: relative;
+      width: 100%;
+      display: grid;
+      place-items: center;
+      padding: 8px 0 20px;
+    }
+
+    .orbit {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: inset 0 0 30px rgba(255,255,255,0.015);
+    }
+
+    .orbit.one { width: 232px; height: 232px; }
+    .orbit.two { width: 296px; height: 296px; opacity: 0.68; }
+    .orbit.three { width: 360px; height: 360px; opacity: 0.38; }
+
+    .orbit-node {
+      position: absolute;
+      width: 82px;
+      padding: 10px 8px 11px;
+      border-radius: var(--r4);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-glass-sm);
+      cursor: pointer;
+      color: var(--t2);
+      text-align: center;
+      transition: transform 220ms var(--ease-spring), border-color 220ms ease, background 220ms ease, color 220ms ease;
+      backdrop-filter: blur(18px) saturate(1.35);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .orbit-node:hover,
+    .orbit-node:focus-visible {
+      transform: translateY(-2px) scale(1.02);
+      border-color: rgba(232,201,106,0.24);
+      background: var(--glass-bg-hover);
+      outline: none;
+    }
+
+    .orbit-node.active {
+      background: linear-gradient(180deg, rgba(232,201,106,0.12), rgba(255,255,255,0.03));
+      border-color: rgba(232,201,106,0.26);
+      color: var(--t1);
+    }
+
+    .orbit-node small {
+      display: block;
+      margin-bottom: 4px;
+      font-family: 'DM Mono', monospace;
+      font-size: 8px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--t4);
+    }
+
+    .orbit-node span {
+      display: block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      line-height: 1.1;
+      font-weight: 500;
+    }
+
+    .node-signal { top: 4px; left: 50%; transform: translateX(-50%); }
+    .node-mind { top: 118px; right: 8px; }
+    .node-campus { bottom: 94px; right: 18px; }
+    .node-rhythm { bottom: 14px; left: 50%; transform: translateX(-50%); }
+    .node-interests { bottom: 94px; left: 18px; }
+    .node-prompt { top: 118px; left: 8px; }
+
+    .node-signal:hover,
+    .node-signal.active,
+    .node-rhythm:hover,
+    .node-rhythm.active {
+      transform: translateX(-50%) translateY(-2px) scale(1.02);
+    }
+
+    .portrait {
+      position: relative;
+      width: 206px;
+      height: 268px;
+      border-radius: 999px 999px 34px 34px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 28px 60px rgba(0,0,0,0.42), inset 0 0 0 1px rgba(255,255,255,0.05);
+      background: linear-gradient(180deg, #473252 0%, #211928 56%, #131521 100%);
+    }
+
+    .portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(0.92) contrast(1.02);
+    }
+
+    .portrait::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 45%;
+      background: linear-gradient(180deg, transparent, rgba(5,6,13,0.8));
+    }
+
+    .identity {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      z-index: 1;
+      text-align: left;
+    }
+
+    .identity h1 {
+      margin: 0;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 42px;
+      line-height: 0.94;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--t1);
+    }
+
+    .identity p {
+      margin: 8px 0 0;
+      color: var(--t2);
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+      padding: 8px 18px 16px;
+    }
+
+    .card {
+      background: rgba(11, 13, 24, 0.76);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--r5);
+      padding: 20px 18px;
+      min-height: 254px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+
+    .card-label {
+      margin: 0 0 12px;
+      font-family: 'DM Mono', monospace;
+      font-size: 8px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--star-mid);
+    }
+
+    .card-title {
+      margin: 0 0 10px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 32px;
+      line-height: 0.98;
+      font-weight: 300;
+      font-style: italic;
+    }
+
+    .card-body {
+      margin: 0;
+      color: var(--t2);
+      font-size: 15px;
+      line-height: 1.72;
+    }
+
+    .stack,
+    .chips,
+    .rows {
+      margin-top: 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .stack-item,
+    .row,
+    .chip {
+      border-radius: var(--r4);
+      padding: 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .stack-item strong,
+    .row strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--t1);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .stack-item span,
+    .row span {
+      color: var(--t2);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .chips {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .chip em {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--t4);
+      font-style: normal;
+      font-size: 8px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .chip b {
+      color: var(--t1);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .footer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      gap: 10px;
+      padding: 0 18px 18px;
+      margin-top: 8px;
+    }
+
+    .action {
+      border: 0;
+      border-radius: var(--r6);
+      padding: 15px 18px;
+      cursor: pointer;
+      transition: transform 180ms var(--ease-spring), box-shadow 180ms ease, background 180ms ease;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--t1);
+    }
+
+    .action:hover { transform: translateY(-1px); }
+
+    .action.pass {
+      flex: 0 0 58px;
+      padding-left: 0;
+      padding-right: 0;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--t2);
+      backdrop-filter: blur(16px);
+    }
+
+    .action.primary {
+      flex: 1;
+      background: linear-gradient(145deg, rgba(200,120,120,.24) 0%, rgba(170,112,144,.30) 48%, rgba(114,78,104,.36) 100%);
+      border: 1px solid rgba(200,120,120,.34);
+      box-shadow: 0 0 0 1px rgba(200,120,120,.22), 0 4px 24px rgba(118,68,96,.28);
+      backdrop-filter: blur(18px) saturate(1.45);
+    }
+
+    .action.super {
+      flex: 0 0 58px;
+      padding-left: 0;
+      padding-right: 0;
+      background: rgba(168,159,212,.1);
+      border: 1px solid rgba(168,159,212,.25);
+      color: var(--lavender);
+      backdrop-filter: blur(16px);
+    }
+
+    .hint {
+      padding: 0 18px 22px;
+      color: var(--t4);
+      font-size: 8px;
+      text-align: center;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.6; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes floatStars {
+      from { transform: translateY(0); }
+      to { transform: translateY(-10px); }
+    }
+
+    @keyframes profileLaunchExpand {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(0.22); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(0.9); }
+    }
+
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(24px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 420px) {
+      .frame { padding: 0; }
+      .shell { min-height: 100vh; border-radius: 0; width: 100%; }
+      .orbit.one { width: 214px; height: 214px; }
+      .orbit.two { width: 278px; height: 278px; }
+      .orbit.three { width: 334px; height: 334px; }
+      .orbit-node { width: 76px; }
+      .portrait { width: 190px; height: 248px; }
+      .identity h1 { font-size: 38px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="frame">
+    <div class="starfield"></div>
+    <div class="entry-halo"></div>
+
+    <section class="shell" aria-label="Pool A discover profile prototype">
+      <div class="topbar">
+        <div class="pill"><span class="dot"></span> Discover Pull</div>
+        <div class="pill">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <ellipse cx="10" cy="12" rx="5" ry="7" stroke="rgba(200,120,120,.55)" stroke-width="1.15"/>
+              <ellipse cx="14" cy="12" rx="5" ry="7" stroke="rgba(200,120,120,.3)" stroke-width="1.05"/>
+              <circle cx="12" cy="5" r="1.1" fill="#c87878"/>
+            </svg>
+          </span>
+          Pool A
+        </div>
+      </div>
+
+      <header class="hero">
+        <p class="eyebrow">You were pulled into her orbit</p>
+        <div class="portrait-zone">
+          <div class="orbit one"></div>
+          <div class="orbit two"></div>
+          <div class="orbit three"></div>
+
+          <button class="orbit-node node-signal active" data-panel="signal">
+            <small>01</small>
+            <span>Signal</span>
+          </button>
+          <button class="orbit-node node-mind" data-panel="mind">
+            <small>02</small>
+            <span>Mind</span>
+          </button>
+          <button class="orbit-node node-campus" data-panel="campus">
+            <small>03</small>
+            <span>Campus</span>
+          </button>
+          <button class="orbit-node node-rhythm" data-panel="rhythm">
+            <small>04</small>
+            <span>Rhythm</span>
+          </button>
+          <button class="orbit-node node-interests" data-panel="interests">
+            <small>05</small>
+            <span>Interests</span>
+          </button>
+          <button class="orbit-node node-prompt" data-panel="prompt">
+            <small>06</small>
+            <span>Prompt</span>
+          </button>
+
+          <div class="portrait">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=900&q=80" alt="Profile portrait">
+            <div class="identity">
+              <h1>Janki, 19</h1>
+              <p>Hostel 10 · Electrical Engineering · late-night debater</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="content">
+        <article class="card" id="panel-signal">
+          <p class="card-label">Primary Signal</p>
+          <h2 class="card-title">Elegant, sharp, quietly dangerous.</h2>
+          <p class="card-body">
+            The discover-opened profile should feel like a gravitational reveal. You do not arrive here to inspect a record. You arrive here because the field pulled you in.
+          </p>
+          <div class="chips">
+            <div class="chip">
+              <em>Stellar Class</em>
+              <b>Lyra-class signal</b>
+            </div>
+            <div class="chip">
+              <em>Pull Strength</em>
+              <b>Quiet but magnetic</b>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" id="panel-mind" hidden>
+          <p class="card-label">Mind Orbit</p>
+          <h2 class="card-title">She likes good arguments more than loud people.</h2>
+          <p class="card-body">
+            This pane carries the intellectual signature: obsessions, precision, and what kind of conversation makes her stay longer than expected.
+          </p>
+          <div class="stack">
+            <div class="stack-item">
+              <strong>Energy source</strong>
+              <span>A sharp argument and a better counter-argument.</span>
+            </div>
+            <div class="stack-item">
+              <strong>Conversation velocity</strong>
+              <span>Starts precise, warms once the other person proves they can keep up.</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" id="panel-campus" hidden>
+          <p class="card-label">Campus Orbit</p>
+          <h2 class="card-title">Her IITB geography matters.</h2>
+          <p class="card-body">
+            Hostel, department, and circles should read like coordinates in the field, not admin metadata.
+          </p>
+          <div class="rows">
+            <div class="row">
+              <strong>Base coordinates</strong>
+              <span>Hostel 10 · Electrical Engineering · debating society and lit circles</span>
+            </div>
+            <div class="row">
+              <strong>Most likely crossing point</strong>
+              <span>The old lecture hall corridor after an event when the crowd has thinned out.</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" id="panel-rhythm" hidden>
+          <p class="card-label">Rhythm Orbit</p>
+          <h2 class="card-title">Not every signal moves at the same time.</h2>
+          <p class="card-body">
+            This pane is cadence: when she is most alive, how fast she warms, and what kind of week her field suggests.
+          </p>
+          <div class="chips">
+            <div class="chip">
+              <em>Peak Hours</em>
+              <b>11:30 PM to 1:00 AM</b>
+            </div>
+            <div class="chip">
+              <em>Field Tempo</em>
+              <b>Measured, then sudden</b>
+            </div>
+            <div class="chip">
+              <em>Weekend Mode</em>
+              <b>Walk + read + vanish</b>
+            </div>
+            <div class="chip">
+              <em>Reply Style</em>
+              <b>Low volume, high signal</b>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" id="panel-interests" hidden>
+          <p class="card-label">Interest Orbit</p>
+          <h2 class="card-title">Interests should feel clustered, not tagged.</h2>
+          <p class="card-body">
+            Instead of flat chips, the profile groups tendencies into coherent bands so the person feels assembled rather than listed.
+          </p>
+          <div class="stack">
+            <div class="stack-item">
+              <strong>Verbal systems</strong>
+              <span>writing · debate · policy · long-form reading</span>
+            </div>
+            <div class="stack-item">
+              <strong>Off-switch</strong>
+              <span>Sunset walks and disappearing into a stack of half-finished readings.</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" id="panel-prompt" hidden>
+          <p class="card-label">Prompt Fragment</p>
+          <h2 class="card-title">“The long corridor near the old lecture halls.”</h2>
+          <p class="card-body">
+            One answer at a time. A prompt here should feel like intercepting a clean transmission, not opening a stacked FAQ.
+          </p>
+          <div class="rows">
+            <div class="row">
+              <strong>Most underrated campus spot?</strong>
+              <span>The long corridor near the old lecture halls.</span>
+            </div>
+            <div class="row">
+              <strong>Weekend ritual?</strong>
+              <span>Sunset walk, then finishing pending reads.</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <footer class="footer">
+        <button class="action pass" type="button" aria-label="Pass profile">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="7" stroke="rgba(200,120,120,.65)" stroke-width="1.1"/>
+              <path d="M8 8l8 8M16 8l-8 8" stroke="rgba(200,120,120,.75)" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </button>
+        <button class="action primary" type="button">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4.2 12H11.3" stroke="rgba(244,240,232,0.92)" stroke-width="1.35" stroke-linecap="round"/>
+              <path d="M10.4 8.5 C12.5 9.4 14.2 10.8 17.8 12 C14.2 13.2 12.5 14.6 10.4 15.5" stroke="rgba(244,240,232,0.92)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M6 8.2 C8.8 8.2 10.6 9.5 11.6 12 C10.6 14.5 8.8 15.8 6 15.8" stroke="rgba(244,240,232,0.28)" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          Send Pulse
+        </button>
+        <button class="action super" type="button" aria-label="Super signal">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <polyline points="4,16 8,10 12,8 16,11 20,15" stroke="rgba(232,201,106,.55)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="8" r="1.2" fill="#e8c96a"/>
+            </svg>
+          </span>
+        </button>
+      </footer>
+
+      <div class="hint">Discover mode should feel like gravity, not search.</div>
+    </section>
+  </main>
+
+  <script>
+    const nodes = Array.from(document.querySelectorAll('.orbit-node'));
+    const cards = Array.from(document.querySelectorAll('.card'));
+
+    nodes.forEach((node) => {
+      node.addEventListener('click', () => {
+        const panel = node.getAttribute('data-panel');
+        nodes.forEach((item) => item.classList.toggle('active', item === node));
+        cards.forEach((card) => {
+          card.hidden = card.id !== `panel-${panel}`;
+        });
+      });
+    });
+  </script>
+</body>
+</html>

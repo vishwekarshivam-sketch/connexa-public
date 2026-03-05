@@ -1,31 +1,40 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState, type UIEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type PointerEvent as ReactPointerEvent, type SetStateAction, type UIEvent } from 'react'
 import clsx from 'clsx'
 import { createClient } from '@/lib/supabase/client'
-import { useParams, useRouter } from 'next/navigation'
-import { BackIcon, AvatarOrbIcon } from '@/components/icons'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import { MotionPage } from '@/components/animation/MotionPage'
+import { BackIcon, AvatarOrbIcon, OrbitAttachIcon, SendSignalIcon, VoicePulseIcon } from '@/components/icons'
 import styles from './chat-detail.module.css'
+import { useSFX } from '@/lib/sfx/useSFX'
 import {
-  MOOD_ORBS,
   NOVA_GLYPHS,
+  asVoiceSignalMeta,
+  type AnchorSummary,
+  type ChatPresenceState,
   type ChatSignalType,
   chatPoolName,
   chatPoolSubtitle,
   compatLabelForPool,
   defaultMoodForPool,
   formatLocalTime,
+  isVoiceMessage,
   moodColor,
   visualPoolForMatchPool,
+  voiceDurationLabel,
   type ChatMessageV2,
   type ChatParticipantProfile,
+  type LightSignalState,
   type MatchPool,
   type MatchStatus,
   type MoodOrb,
   type NovaGlyph,
+  type ReplyPreview,
   type VisualPool,
 } from '@/lib/chat'
 import { computeCompatibility } from '@/lib/chat/compat'
+import { buildEntropyState } from '@/lib/chat/entropy'
 import { type OptimisticStatus } from '@/lib/pool-b'
 import { TYPING_TTL_MS, buildConstellationStars, isNightShift, typingAlive, withTypingExpiry } from '@/lib/chat/presence'
 import {
@@ -50,6 +59,7 @@ type MessageRow = {
   is_whisper: boolean
   whisper_expires_at: string | null
   seen_at: string | null
+  reply_to_message_id: number | null
   message_reactions?: Array<{
     id: number
     message_id: number
@@ -63,6 +73,27 @@ type LocalMessage = ChatMessageV2 & {
   localStatus?: OptimisticStatus
 }
 
+type MessageAnchorRow = {
+  id: number
+  message_id: number
+  created_at: string
+}
+
+type ChatPresenceRow = {
+  match_id: string
+  user_id: string
+  last_seen_at: string
+  entered_at: string
+}
+
+type LightSignalRow = {
+  id: number
+  from_user_id: string
+  to_user_id: string
+  dismissed_at: string | null
+  expires_at: string
+}
+
 type StudyBundle = {
   session: StudySession | null
   checkpoints: StudyCheckpoint[]
@@ -71,23 +102,25 @@ type StudyBundle = {
 }
 
 const CLOSE_REASONS = [
-  'No response',
   'Not compatible',
   'Different expectations',
   'Personal reasons',
   'Safety concern',
+  'Other',
 ] as const
-
-const SIGNAL_TYPES = ['message', 'doubt', 'resource'] as const
 
 const PRESENCE_STATES: StudyPresenceState[] = ['focusing', 'break', 'available']
 const CHECKPOINT_STATES: StudyCheckpointState[] = ['on_track', 'stuck', 'break']
 const CHAT_DETAIL_LOADING_COPY = 'Opening the channel…'
+const CHAT_VOICE_BUCKET = 'chat-voice-notes'
 
-function signalPillLabel(type: (typeof SIGNAL_TYPES)[number]) {
-  if (type === 'message') return 'message'
-  if (type === 'doubt') return 'doubt'
-  return 'resource'
+type VoiceComposerState = {
+  status: 'idle' | 'recording' | 'preview' | 'uploading' | 'failed'
+  blob: Blob | null
+  mimeType: 'audio/webm' | 'audio/ogg' | null
+  durationMs: number
+  waveform: number[]
+  storagePath?: string | null
 }
 
 function sessionConstellationForCount(count: number) {
@@ -110,6 +143,7 @@ function normalizeMessage(row: MessageRow): ChatMessageV2 {
     is_whisper: row.is_whisper,
     whisper_expires_at: row.whisper_expires_at,
     seen_at: row.seen_at,
+    reply_to_message_id: row.reply_to_message_id,
     reactions: (row.message_reactions || []).map((reaction) => ({
       id: reaction.id,
       message_id: reaction.message_id,
@@ -133,6 +167,7 @@ function shouldDropLocalPending(local: LocalMessage, server: ChatMessageV2[]) {
     if (msg.sender_id !== local.sender_id) return false
     if (msg.content !== local.content) return false
     if (msg.signal_type !== local.signal_type) return false
+    if (msg.reply_to_message_id !== local.reply_to_message_id) return false
     return Math.abs(new Date(msg.created_at).getTime() - localTs) < 30000
   })
 }
@@ -170,6 +205,104 @@ function buildReactionMeta(reactions: ChatMessageV2['reactions'], currentUser: s
   }))
 }
 
+function anchorPreviewForMessage(message: ChatMessageV2) {
+  if (isVoiceMessage(message)) {
+    const meta = asVoiceSignalMeta(message.signal_meta)
+    return `Voice note${meta ? ` · ${voiceDurationLabel(meta.duration_ms)}` : ''}`
+  }
+  return message.content.trim().slice(0, 120)
+}
+
+function quotedMessageLabel(message: ChatMessageV2, senderName: string) {
+  if (isVoiceMessage(message)) {
+    const meta = asVoiceSignalMeta(message.signal_meta)
+    return `${senderName} · Voice note${meta ? ` ${voiceDurationLabel(meta.duration_ms)}` : ''}`
+  }
+  return `${senderName} · ${message.content.trim().slice(0, 84)}`
+}
+
+function whisperDecayStyle(expiresAt: string | null, tick: number) {
+  void tick
+  if (!expiresAt) return { opacity: 1, blurPx: 0, scale: 1, fading: false }
+  const msLeft = new Date(expiresAt).getTime() - Date.now()
+  if (msLeft <= 0) return { opacity: 0, blurPx: 4, scale: 0.92, fading: true }
+  const hoursLeft = msLeft / (60 * 60 * 1000)
+  if (hoursLeft > 18) return { opacity: 1, blurPx: 0, scale: 1, fading: false }
+  if (hoursLeft > 6) {
+    const progress = (18 - hoursLeft) / 12
+    return { opacity: 0.85 + (1 - progress) * 0.15, blurPx: 0, scale: 1, fading: false }
+  }
+  if (hoursLeft > 1) {
+    const progress = (6 - hoursLeft) / 5
+    return { opacity: 0.55 + (1 - progress) * 0.3, blurPx: 0, scale: 1, fading: true }
+  }
+  const ratio = Math.max(0, msLeft / (60 * 60 * 1000))
+  return {
+    opacity: Math.max(0.2, 0.2 + ratio * 0.35),
+    blurPx: 4 - Math.min(4, ratio * 4),
+    scale: 0.95 + Math.min(0.05, ratio * 0.05),
+    fading: true,
+  }
+}
+
+function normalizeWaveform(samples: number[], size = 48) {
+  if (samples.length === size) return samples.map((sample) => Math.max(0, Math.min(1, sample)))
+  const output: number[] = []
+  for (let i = 0; i < size; i += 1) {
+    const start = Math.floor((i / size) * samples.length)
+    const end = Math.max(start + 1, Math.floor(((i + 1) / size) * samples.length))
+    const slice = samples.slice(start, end)
+    const avg = slice.reduce((sum, value) => sum + Math.abs(value), 0) / slice.length
+    output.push(Math.max(0.04, Math.min(1, avg)))
+  }
+  return output
+}
+
+async function extractWaveform(blob: Blob) {
+  const audioCtx = new AudioContext()
+  try {
+    const arrayBuffer = await blob.arrayBuffer()
+    const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer.slice(0))
+    const channel = audioBuffer.getChannelData(0)
+    return normalizeWaveform(Array.from(channel.slice(0, Math.min(channel.length, 4800))))
+  } finally {
+    await audioCtx.close()
+  }
+}
+
+async function uploadVoiceBlob(params: {
+  supabase: ReturnType<typeof createClient>
+  matchId: string
+  blob: Blob
+  mimeType: 'audio/webm' | 'audio/ogg'
+  durationMs: number
+  waveform: number[]
+}) {
+  const res = await fetch('/api/chat/voice/upload-url', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      matchId: params.matchId,
+      mimeType: params.mimeType,
+      durationMs: params.durationMs,
+      bytes: params.blob.size,
+      waveform: params.waveform,
+    }),
+  })
+
+  const data = await res.json() as { storagePath?: string; uploadToken?: string; error?: string }
+  if (!res.ok || !data.storagePath || !data.uploadToken) {
+    throw new Error(data.error || 'Could not create upload URL')
+  }
+
+  const result = await params.supabase.storage
+    .from(CHAT_VOICE_BUCKET)
+    .uploadToSignedUrl(data.storagePath, data.uploadToken, params.blob)
+
+  if (result.error) throw new Error(result.error.message)
+  return data.storagePath
+}
+
 function formatCountdown(seconds: number): string {
   const mins = Math.floor(seconds / 60)
   const secs = Math.max(0, seconds % 60)
@@ -200,10 +333,13 @@ export default function ChatPage() {
   const params = useParams()
   const matchId = params.matchId as string
   const router = useRouter()
+  const searchParams = useSearchParams()
   const supabase = createClient()
+  const sfx = useSFX()
 
   const bottomRef = useRef<HTMLDivElement | null>(null)
   const feedRef = useRef<HTMLDivElement | null>(null)
+  const composerInputRef = useRef<HTMLTextAreaElement | null>(null)
   const longPressRef = useRef<number | null>(null)
   const activityTimerRef = useRef<number | null>(null)
   const typingPingRef = useRef(0)
@@ -214,6 +350,16 @@ export default function ChatPage() {
   const latestMessageKeyRef = useRef('')
   const studyActivityRef = useRef<number>(Date.now())
   const studyHeartbeatRef = useRef<number>(0)
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null)
+  const recordingChunksRef = useRef<Blob[]>([])
+  const recordingStartedAtRef = useRef<number>(0)
+  const voicePlaybackUrlsRef = useRef<Map<number, string>>(new Map())
+  const voicePlaybackExpiryRef = useRef<Map<number, number>>(new Map())
+  const voiceAudioRef = useRef<HTMLAudioElement | null>(null)
+  const knownServerMessageIdsRef = useRef<Set<number>>(new Set())
+  const transientTimerRef = useRef<Map<string, number>>(new Map())
+  const initialConversationCountRef = useRef<number | null>(null)
+  const firstThreadSignalPlayedRef = useRef(false)
   // Anti-spam: track last send timestamp (min 500ms between sends)
   const lastSentRef = useRef<number>(0)
   // Idempotency: keyed per optimistic message so retries reuse the same key
@@ -222,6 +368,7 @@ export default function ChatPage() {
   const fetchDebounceRef = useRef<number | null>(null)
 
   const [messages, setMessages] = useState<LocalMessage[]>([])
+  const [anchors, setAnchors] = useState<MessageAnchorRow[]>([])
   const [input, setInput] = useState('')
   const [currentUser, setCurrentUser] = useState('')
   const [otherProfile, setOtherProfile] = useState<ChatParticipantProfile | null>(null)
@@ -230,23 +377,49 @@ export default function ChatPage() {
   const [matchStatus, setMatchStatus] = useState<MatchStatus>('active')
   const [closedReason, setClosedReason] = useState('')
   const [selectedCloseReason, setSelectedCloseReason] = useState<(typeof CLOSE_REASONS)[number]>(CLOSE_REASONS[0])
+  const [customCloseReason, setCustomCloseReason] = useState('')
   const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [whisperEnabled, setWhisperEnabled] = useState(false)
   const [selectedMood, setSelectedMood] = useState<MoodOrb>('warm')
-  const [signalType, setSignalType] = useState<(typeof SIGNAL_TYPES)[number]>(() => {
-    if (typeof window === 'undefined') return 'message'
-    const saved = localStorage.getItem('cx-signal-type')
-    return (SIGNAL_TYPES as readonly string[]).includes(saved ?? '') ? (saved as (typeof SIGNAL_TYPES)[number]) : 'message'
-  })
   const [remoteTypingUntil, setRemoteTypingUntil] = useState(0)
   const [clockTick, setClockTick] = useState(0)
   const [orbitalActive, setOrbitalActive] = useState(false)
   const [ribbonCollapsed, setRibbonCollapsed] = useState(false)
   const [ignitedIds, setIgnitedIds] = useState<number[]>([])
+  const [incomingSignalIds, setIncomingSignalIds] = useState<number[]>([])
+  const [sentSignalIds, setSentSignalIds] = useState<number[]>([])
   const [reactionTarget, setReactionTarget] = useState<{ messageId: number; x: number; y: number } | null>(null)
+  const [replyTargetMessageId, setReplyTargetMessageId] = useState<number | null>(null)
+  const [dragState, setDragState] = useState<{ messageId: number | null; dx: number }>({ messageId: null, dx: 0 })
+  const [replyFocusId, setReplyFocusId] = useState<number | null>(null)
+  const [activeMessageMetaId, setActiveMessageMetaId] = useState<number | null>(null)
+  const [overflowMenuOpen, setOverflowMenuOpen] = useState(false)
+  const [closeSheetOpen, setCloseSheetOpen] = useState(false)
+  const [presenceState, setPresenceState] = useState<ChatPresenceState>({
+    peerActive: false,
+    activePeerCount: 0,
+    myLastSeenAt: null,
+    peerLastSeenAt: null,
+  })
+  const [lightState, setLightState] = useState<LightSignalState>({
+    outboundLightId: null,
+    inboundLightId: null,
+    outboundActive: false,
+    inboundActive: false,
+  })
+  const [voiceComposer, setVoiceComposer] = useState<VoiceComposerState>({
+    status: 'idle',
+    blob: null,
+    mimeType: null,
+    durationMs: 0,
+    waveform: [],
+    storagePath: null,
+  })
+  const [playingVoiceId, setPlayingVoiceId] = useState<number | null>(null)
+  const [voiceRate, setVoiceRate] = useState<Record<number, number>>({})
 
   const [studySession, setStudySession] = useState<StudySession | null>(null)
   const [studyCheckpoints, setStudyCheckpoints] = useState<StudyCheckpoint[]>([])
@@ -254,6 +427,7 @@ export default function ChatPage() {
   const [studyTopic, setStudyTopic] = useState('')
   const [studyMinutes, setStudyMinutes] = useState(50)
   const [studyBusy, setStudyBusy] = useState(false)
+  const [studyStartError, setStudyStartError] = useState('')
   const [scratchpadDraft, setScratchpadDraft] = useState('')
   const [scratchpadSaving, setScratchpadSaving] = useState(false)
   const [rematchLoading, setRematchLoading] = useState(false)
@@ -265,6 +439,34 @@ export default function ChatPage() {
 
   const visualPool = useMemo<VisualPool>(() => visualPoolForMatchPool(matchPool), [matchPool])
   const isNight = useMemo(() => isNightShift(), [clockTick])
+  const arrivedFromInbox = searchParams.get('from') === 'inbox'
+  const arrivedFromDiscoverMatch = searchParams.get('from') === 'discover-match'
+
+  const resetComposerHeight = useCallback(() => {
+    if (!composerInputRef.current) return
+    composerInputRef.current.style.height = '32px'
+  }, [])
+
+  const flashMessageIds = useCallback((
+    key: string,
+    ids: number[],
+    setter: Dispatch<SetStateAction<number[]>>,
+    duration = 880,
+  ) => {
+    if (ids.length === 0) return
+
+    setter((prev) => [...new Set([...prev, ...ids])])
+
+    const existing = transientTimerRef.current.get(key)
+    if (existing) window.clearTimeout(existing)
+
+    const timeout = window.setTimeout(() => {
+      setter((prev) => prev.filter((id) => !ids.includes(id)))
+      transientTimerRef.current.delete(key)
+    }, duration)
+
+    transientTimerRef.current.set(key, timeout)
+  }, [])
 
   const syncStudySession = useCallback(async () => {
     if (matchPool !== 'B') return
@@ -286,7 +488,7 @@ export default function ChatPage() {
 
       const data = (await res.json()) as StudyBundle & { error?: string }
       if (!res.ok) {
-        setNotice(data.error || 'Could not complete study action.')
+        setNotice(data.error || 'Could not complete this study orbit action.')
         return { ok: false, data }
       }
 
@@ -312,10 +514,62 @@ export default function ChatPage() {
     }
   }, [postStudySession, studySession?.id, studySession?.status])
 
+  const fetchAnchors = useCallback(async () => {
+    const { data } = await supabase
+      .from('message_anchors')
+      .select('id, message_id, created_at')
+      .eq('match_id', matchId)
+      .order('created_at', { ascending: false })
+
+    setAnchors(((data || []) as MessageAnchorRow[]))
+  }, [matchId, supabase])
+
+  const fetchPresence = useCallback(async () => {
+    if (!currentUser) return
+    const { data } = await supabase
+      .from('chat_live_presence')
+      .select('match_id, user_id, last_seen_at, entered_at')
+      .eq('match_id', matchId)
+      .order('last_seen_at', { ascending: false })
+
+    const rows = (data || []) as ChatPresenceRow[]
+    const mine = rows.find((row) => row.user_id === currentUser) || null
+    const peer = rows.find((row) => row.user_id !== currentUser) || null
+    const peerActive = !!peer && (Date.now() - new Date(peer.last_seen_at).getTime()) <= 35_000
+
+    setPresenceState({
+      peerActive,
+      activePeerCount: peerActive ? 1 : 0,
+      myLastSeenAt: mine?.last_seen_at || null,
+      peerLastSeenAt: peer?.last_seen_at || null,
+    })
+  }, [currentUser, matchId, supabase])
+
+  const fetchLightSignals = useCallback(async (peerId: string, myId: string) => {
+    const now = new Date().toISOString()
+    const { data } = await supabase
+      .from('profile_light_signals')
+      .select('id, from_user_id, to_user_id, dismissed_at, expires_at')
+      .or(`and(from_user_id.eq.${myId},to_user_id.eq.${peerId}),and(from_user_id.eq.${peerId},to_user_id.eq.${myId})`)
+      .is('dismissed_at', null)
+      .gt('expires_at', now)
+      .order('created_at', { ascending: false })
+
+    const rows = (data || []) as LightSignalRow[]
+    const outbound = rows.find((row) => row.from_user_id === myId && row.to_user_id === peerId) || null
+    const inbound = rows.find((row) => row.from_user_id === peerId && row.to_user_id === myId) || null
+    setLightState({
+      outboundLightId: outbound?.id || null,
+      inboundLightId: inbound?.id || null,
+      outboundActive: Boolean(outbound),
+      inboundActive: Boolean(inbound),
+    })
+  }, [supabase])
+
   const fetchMessages = useCallback(async () => {
     const { data } = await supabase
       .from('messages')
-      .select('id, match_id, sender_id, content, signal_type, signal_meta, created_at, mood, is_whisper, whisper_expires_at, seen_at, message_reactions(id, message_id, user_id, glyph, created_at)')
+      .select('id, match_id, sender_id, content, signal_type, signal_meta, created_at, mood, is_whisper, whisper_expires_at, seen_at, reply_to_message_id, message_reactions(id, message_id, user_id, glyph, created_at)')
       .eq('match_id', matchId)
       .order('created_at', { ascending: true })
 
@@ -338,6 +592,12 @@ export default function ChatPage() {
       if (activityTimerRef.current) window.clearTimeout(activityTimerRef.current)
       if (longPressRef.current) window.clearTimeout(longPressRef.current)
       if (fetchDebounceRef.current) window.clearTimeout(fetchDebounceRef.current)
+      transientTimerRef.current.forEach((timeout) => window.clearTimeout(timeout))
+      transientTimerRef.current.clear()
+      if (voiceAudioRef.current) {
+        voiceAudioRef.current.pause()
+        voiceAudioRef.current = null
+      }
     }
   }, [registerActivity])
 
@@ -391,22 +651,32 @@ export default function ChatPage() {
         setMatchStatus((match.status || 'active') as MatchStatus)
         setClosedReason(match.closed_reason || '')
 
-        const [{ data: profiles }, { data: existingMessages }] = await Promise.all([
+        const [{ data: profiles }, { data: existingMessages }, { data: existingAnchors }] = await Promise.all([
         supabase
           .from('profiles')
           .select('id, name, photos, department, year, hostel, interests')
           .in('id', [user.id, otherId]),
         supabase
           .from('messages')
-          .select('id, match_id, sender_id, content, signal_type, signal_meta, created_at, mood, is_whisper, whisper_expires_at, seen_at, message_reactions(id, message_id, user_id, glyph, created_at)')
+          .select('id, match_id, sender_id, content, signal_type, signal_meta, created_at, mood, is_whisper, whisper_expires_at, seen_at, reply_to_message_id, message_reactions(id, message_id, user_id, glyph, created_at)')
           .eq('match_id', matchId)
           .order('created_at', { ascending: true }),
+        supabase
+          .from('message_anchors')
+          .select('id, message_id, created_at')
+          .eq('match_id', matchId)
+          .order('created_at', { ascending: false }),
       ])
 
         const profileRows = (profiles || []) as Partial<ChatParticipantProfile>[]
         setMyProfile(normalizeProfile(profileRows.find((row) => row.id === user.id), user.id))
         setOtherProfile(normalizeProfile(profileRows.find((row) => row.id === otherId), otherId))
-        setMessages((prev) => mergeServerWithLocal(((existingMessages || []) as MessageRow[]).map(normalizeMessage), prev))
+        const normalizedExisting = ((existingMessages || []) as MessageRow[]).map(normalizeMessage)
+        knownServerMessageIdsRef.current = new Set(normalizedExisting.map((message) => message.id))
+        setMessages((prev) => mergeServerWithLocal(normalizedExisting, prev))
+        setAnchors((existingAnchors || []) as MessageAnchorRow[])
+        void fetchLightSignals(otherId, user.id)
+        void fetchPresence()
 
         if (threadPool === 'B') {
           const { count } = await supabase
@@ -421,13 +691,13 @@ export default function ChatPage() {
 
         setLoading(false)
       } catch (error) {
-        setLoadError(error instanceof Error ? error.message : 'Could not load this chat right now.')
+        setLoadError(error instanceof Error ? error.message : 'Could not load this transmission right now.')
         setLoading(false)
       }
     }
 
     void load()
-  }, [matchId, router, supabase])
+  }, [fetchLightSignals, fetchPresence, matchId, router, supabase])
 
   useEffect(() => {
     if (!currentUser || !matchId) return
@@ -440,6 +710,39 @@ export default function ChatPage() {
   }, [currentUser, matchId])
 
   useEffect(() => {
+    if (!currentUser || !matchId) return
+
+    let cancelled = false
+    async function heartbeat() {
+      if (document.visibilityState !== 'visible') return
+      if (Date.now() - studyActivityRef.current > 60_000) return
+      const res = await fetch('/api/chat/presence', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ matchId }),
+      }).catch(() => null)
+      if (!res || cancelled) return
+      const data = await res.json().catch(() => null) as { activePeerCount?: number } | null
+      setPresenceState((prev) => ({
+        ...prev,
+        activePeerCount: data?.activePeerCount || 0,
+        peerActive: (data?.activePeerCount || 0) > 0,
+        myLastSeenAt: new Date().toISOString(),
+      }))
+    }
+
+    void heartbeat()
+    const interval = window.setInterval(() => {
+      void heartbeat()
+    }, 15_000)
+
+    return () => {
+      cancelled = true
+      window.clearInterval(interval)
+    }
+  }, [currentUser, matchId])
+
+  useEffect(() => {
     const channel = supabase
       .channel(`chat-v2-${matchId}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `match_id=eq.${matchId}` }, () => {
@@ -447,6 +750,15 @@ export default function ChatPage() {
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' }, () => {
         debouncedFetchMessages()
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'message_anchors', filter: `match_id=eq.${matchId}` }, () => {
+        void fetchAnchors()
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_live_presence', filter: `match_id=eq.${matchId}` }, () => {
+        void fetchPresence()
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profile_light_signals' }, () => {
+        if (otherProfile?.id && currentUser) void fetchLightSignals(otherProfile.id, currentUser)
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'study_pool_sessions', filter: `match_id=eq.${matchId}` }, () => {
         void syncStudySession()
@@ -471,7 +783,7 @@ export default function ChatPage() {
       supabase.removeChannel(channel)
       channelRef.current = null
     }
-  }, [currentUser, debouncedFetchMessages, fetchMessages, matchId, matchPool, supabase, syncStudySession])
+  }, [currentUser, debouncedFetchMessages, fetchAnchors, fetchLightSignals, fetchPresence, matchId, matchPool, otherProfile?.id, supabase, syncStudySession])
 
   useEffect(() => {
     if (matchPool !== 'B') return
@@ -485,7 +797,7 @@ export default function ChatPage() {
   }, [matchPool, syncStudySession])
 
   useEffect(() => {
-    const timer = window.setInterval(() => setClockTick((tick) => tick + 1), 500)
+    const timer = window.setInterval(() => setClockTick((tick) => tick + 1), 30_000)
     return () => window.clearInterval(timer)
   }, [])
 
@@ -516,10 +828,54 @@ export default function ChatPage() {
   }, [currentUser, loading, messages])
 
   useEffect(() => {
+    sfx.chatThreadOpen()
+  }, [sfx])
+
+  useEffect(() => {
     if (!notice) return
     const timer = window.setTimeout(() => setNotice(''), 3000)
     return () => window.clearTimeout(timer)
   }, [notice])
+
+  useEffect(() => {
+    if (!currentUser || loading || messages.length === 0) return
+
+    const previous = knownServerMessageIdsRef.current
+    const next = new Set(previous)
+    const incoming: number[] = []
+    const sent: number[] = []
+
+    for (const message of messages) {
+      if (message.id <= 0 || previous.has(message.id)) continue
+      next.add(message.id)
+      if (message.sender_id === currentUser) sent.push(message.id)
+      else incoming.push(message.id)
+    }
+
+    knownServerMessageIdsRef.current = next
+
+    if (sent.length > 0) {
+      flashMessageIds(`sent:${sent.join(',')}`, sent, setSentSignalIds, 760)
+    }
+
+    if (incoming.length > 0) {
+      sfx.chatMessageReceived()
+      flashMessageIds(`incoming:${incoming.join(',')}`, incoming, setIncomingSignalIds, 1180)
+    }
+  }, [currentUser, flashMessageIds, loading, messages, sfx])
+
+  useEffect(() => {
+    if (loading) return
+    const conversationalCount = messages.filter((message) => message.signal_type !== 'system' && message.signal_type !== 'session_log').length
+    if (initialConversationCountRef.current == null) {
+      initialConversationCountRef.current = conversationalCount
+      return
+    }
+    if (initialConversationCountRef.current === 0 && conversationalCount > 0 && !firstThreadSignalPlayedRef.current) {
+      firstThreadSignalPlayedRef.current = true
+      sfx.chatFirstThreadSignal()
+    }
+  }, [loading, messages, sfx])
 
   useEffect(() => {
     if (!currentUser || messages.length === 0) return
@@ -562,12 +918,27 @@ export default function ChatPage() {
   }, [visualPool])
 
   useEffect(() => {
+    if (!replyTargetMessageId) {
+      setReplyFocusId(null)
+      return
+    }
+
+    setReplyFocusId(replyTargetMessageId)
+    const timeout = window.setTimeout(() => setReplyFocusId((current) => current === replyTargetMessageId ? null : current), 1400)
+    return () => window.clearTimeout(timeout)
+  }, [replyTargetMessageId])
+
+  useEffect(() => {
     if (!studySession) {
       setScratchpadDraft('')
       return
     }
     setScratchpadDraft(studySession.scratchpad || '')
   }, [studySession])
+
+  useEffect(() => {
+    if (studySession?.status) setStudyStartError('')
+  }, [studySession?.status])
 
   useEffect(() => {
     if (matchPool !== 'B' || studySession?.status !== 'active') return
@@ -585,6 +956,16 @@ export default function ChatPage() {
 
   const showTyping = typingAlive(remoteTypingUntil)
   const stars = useMemo(() => buildConstellationStars(matchId), [matchId])
+
+  const typingBars = useMemo(() => {
+    const seedKey = `${matchId}:${otherProfile?.id || 'peer'}`
+    const base = buildConstellationStars(seedKey, 5)
+    return base.map((star, index) => ({
+      height: 6 + Math.round(star.baseOpacity * 20) + index,
+      delay: `${(index * 0.13).toFixed(2)}s`,
+      duration: `${(1.05 + star.twinkleSec / 6).toFixed(2)}s`,
+    }))
+  }, [matchId, otherProfile?.id])
 
   const latestRemoteMood = useMemo(() => {
     for (let i = messages.length - 1; i >= 0; i -= 1) {
@@ -617,7 +998,56 @@ export default function ChatPage() {
 
   const sessionConstellation = useMemo(() => sessionConstellationForCount(sessionsCount), [sessionsCount])
 
-  const pinnedRibbon = Boolean(notice) || matchPool === 'A'
+  const pinnedRibbon = Boolean(notice)
+
+  const anchorsSummary = useMemo<AnchorSummary[]>(() => {
+    return anchors
+      .map((anchor) => {
+        const message = messages.find((item) => item.id === anchor.message_id)
+        if (!message) return null
+        return {
+          anchorId: anchor.id,
+          messageId: anchor.message_id,
+          preview: anchorPreviewForMessage(message),
+          createdAt: anchor.created_at,
+        }
+      })
+      .filter((item): item is AnchorSummary => Boolean(item))
+  }, [anchors, messages])
+
+  const replyPreview = useMemo<ReplyPreview | null>(() => {
+    if (!replyTargetMessageId) return null
+    const message = messages.find((item) => item.id === replyTargetMessageId)
+    if (!message) return null
+    const senderName = message.sender_id === currentUser ? 'You' : (otherProfile?.name || 'Them')
+    return {
+      id: message.id,
+      senderName,
+      label: quotedMessageLabel(message, senderName),
+    }
+  }, [currentUser, messages, otherProfile?.name, replyTargetMessageId])
+
+  const entropyState = useMemo(() => buildEntropyState({
+    messages,
+    anchors: anchorsSummary,
+    currentUserId: currentUser,
+    sharedInterests,
+    studyTopic: studySession?.topic || null,
+    matchStatus,
+  }), [anchorsSummary, currentUser, matchStatus, messages, sharedInterests, studySession?.topic])
+
+  const hasUserMessages = useMemo(
+    () => messages.some((message) => message.signal_type !== 'system' && message.signal_type !== 'session_log'),
+    [messages],
+  )
+
+  const constellationPresenceStars = useMemo(() => {
+    if (!presenceState.peerActive || visualPool !== 'constellation') return []
+    return [
+      { left: '18%', top: '16%', size: 6, delay: '0s' },
+      { left: '24%', top: '18%', size: 4, delay: '0.3s' },
+    ]
+  }, [presenceState.peerActive, visualPool])
 
   const remainingSeconds = useMemo(
     () => remainingSessionSeconds(studySession?.auto_close_at || null),
@@ -661,6 +1091,14 @@ export default function ChatPage() {
     })
   }, [currentUser, matchId])
 
+  function triggerConversationQualityEvaluation(targetMatchId: string) {
+    void fetch('/api/matches/quality', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ matchId: targetMatchId }),
+    })
+  }
+
   async function sendMessage() {
     const content = input.trim()
     if (!content || !currentUser || sending) return
@@ -671,7 +1109,8 @@ export default function ChatPage() {
     lastSentRef.current = now
 
     if (matchPool === 'A' && matchStatus === 'closed') {
-      setNotice('Constellation chat is closed. Wait for next weekend cycle.')
+      sfx.chatWarning()
+      setNotice('Constellation thread is closed. Wait for next weekend cycle.')
       return
     }
 
@@ -679,32 +1118,20 @@ export default function ChatPage() {
       setNotice('Partner is in Eclipse Focus. Sending as a quiet signal.')
     }
 
+    if (replyTargetMessageId && !messages.some((msg) => msg.id === replyTargetMessageId && msg.match_id === matchId)) {
+      sfx.chatWarning()
+      setNotice('Reply target is unavailable.')
+      return
+    }
+
     registerActivity()
+    sfx.chatMessageSent()
     setSending(true)
     setInput('')
+    resetComposerHeight()
 
-    const nextSignalType: ChatSignalType = signalType
-    let signalMeta: Record<string, unknown> = {}
-    if (nextSignalType === 'doubt') {
-      signalMeta = { resolved: false }
-    } else if (nextSignalType === 'resource') {
-      const urlMatch = content.match(/https?:\/\/\S+/i)
-      if (!urlMatch) {
-        setSending(false)
-        setInput(content)
-        setNotice('Resource mode requires at least one valid URL.')
-        return
-      }
-      try {
-        const parsed = new URL(urlMatch[0])
-        signalMeta = { url: parsed.toString(), domain: parsed.hostname }
-      } catch {
-        setSending(false)
-        setInput(content)
-        setNotice('Resource URL is invalid. Please check and retry.')
-        return
-      }
-    }
+    const nextSignalType: ChatSignalType = 'message'
+    const signalMeta: Record<string, unknown> = {}
 
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(8)
 
@@ -725,6 +1152,7 @@ export default function ChatPage() {
       is_whisper: whisperEnabled,
       whisper_expires_at: whisperExpiresAt,
       seen_at: null,
+      reply_to_message_id: replyTargetMessageId,
       reactions: [],
       localStatus: 'pending',
     }
@@ -742,26 +1170,35 @@ export default function ChatPage() {
         mood: selectedMood,
         is_whisper: whisperEnabled,
         whisper_expires_at: whisperExpiresAt,
+        reply_to_message_id: replyTargetMessageId,
         idempotency_key: idempotencyKey,
       })
-      .select('id, match_id, sender_id, content, signal_type, signal_meta, created_at, mood, is_whisper, whisper_expires_at, seen_at, message_reactions(id, message_id, user_id, glyph, created_at)')
+      .select('id, match_id, sender_id, content, signal_type, signal_meta, created_at, mood, is_whisper, whisper_expires_at, seen_at, reply_to_message_id, message_reactions(id, message_id, user_id, glyph, created_at)')
       .single()
 
     if (error || !inserted) {
+      sfx.chatWarning()
       setMessages((prev) => prev.map((msg) => (msg.id === tempId ? { ...msg, localStatus: 'failed' } : msg)))
-      setNotice('Message failed. Tap retry.')
+      setNotice('Transmission failed. Tap retry.')
       setSending(false)
       return
     }
 
     idempotencyKeysRef.current.delete(tempId)
     setMessages((prev) => dedupeById(prev.map((msg) => (msg.id === tempId ? normalizeMessage(inserted as MessageRow) : msg))))
+    setReplyTargetMessageId(null)
+    resetComposerHeight()
+    if (lightState.inboundLightId) {
+      void supabase.rpc('dismiss_light_signal', { p_light_id: lightState.inboundLightId })
+    }
+    triggerConversationQualityEvaluation(matchId)
     setSending(false)
   }
 
   async function retryMessage(tempMessageId: number) {
     const failedMessage = messages.find((msg) => msg.id === tempMessageId && msg.localStatus === 'failed')
     if (!failedMessage) return
+    sfx.chatAction()
 
     // Reuse the same idempotency key — if the original insert succeeded but the
     // response was lost, the DB will return a 23505 unique-violation which we
@@ -783,9 +1220,10 @@ export default function ChatPage() {
         mood: failedMessage.mood,
         is_whisper: failedMessage.is_whisper,
         whisper_expires_at: failedMessage.whisper_expires_at,
+        reply_to_message_id: failedMessage.reply_to_message_id,
         idempotency_key: retryKey,
       })
-      .select('id, match_id, sender_id, content, signal_type, signal_meta, created_at, mood, is_whisper, whisper_expires_at, seen_at, message_reactions(id, message_id, user_id, glyph, created_at)')
+      .select('id, match_id, sender_id, content, signal_type, signal_meta, created_at, mood, is_whisper, whisper_expires_at, seen_at, reply_to_message_id, message_reactions(id, message_id, user_id, glyph, created_at)')
       .single()
 
     if (error || !inserted) {
@@ -796,35 +1234,49 @@ export default function ChatPage() {
         setMessages((prev) => prev.filter((msg) => msg.id !== tempMessageId))
         return
       }
+      sfx.chatWarning()
       setMessages((prev) => prev.map((msg) => (msg.id === tempMessageId ? { ...msg, localStatus: 'failed' } : msg)))
-      setNotice('Retry failed. Check network and try again.')
+      setNotice('Retry failed. Check network and send again.')
       return
     }
 
     idempotencyKeysRef.current.delete(tempMessageId)
     setMessages((prev) => dedupeById(prev.map((msg) => (msg.id === tempMessageId ? normalizeMessage(inserted as MessageRow) : msg))))
+    triggerConversationQualityEvaluation(matchId)
   }
 
   async function closePoolAConversation() {
     if (matchPool !== 'A' || matchStatus === 'closed') return
-
-    const { data, error } = await supabase.rpc('close_pool_a_match', {
-      p_match_id: matchId,
-      p_reason: selectedCloseReason,
-    })
-
-    if (error || !data) {
-      setNotice('Could not close this chat. Please try again.')
+    const reason = selectedCloseReason === 'Other' ? customCloseReason.trim() : selectedCloseReason
+    if (!reason) {
+      sfx.chatWarning()
+      setNotice('Add a reason before closing this orbit.')
       return
     }
 
+    const { data, error } = await supabase.rpc('close_pool_a_match', {
+      p_match_id: matchId,
+      p_reason: reason,
+    })
+
+    if (error || !data) {
+      sfx.chatWarning()
+      setNotice('Could not close this orbit. Please try again.')
+      return
+    }
+
+    sfx.chatAction()
     setMatchStatus('closed')
-    setClosedReason(selectedCloseReason)
-    setNotice('Conversation closed with reason. No-ghosting policy respected.')
+    setClosedReason(reason)
+    setOverflowMenuOpen(false)
+    setCloseSheetOpen(false)
+    setCustomCloseReason('')
+    setNotice('Orbit closed with reason. No-ghosting policy respected.')
   }
 
   async function reactToMessage(messageId: number, glyph: NovaGlyph) {
     if (!currentUser) return
+    sfx.chatAction()
     setReactionTarget(null)
 
     const { error } = await supabase
@@ -841,6 +1293,7 @@ export default function ChatPage() {
       )
 
     if (error) {
+      sfx.chatWarning()
       setNotice('Could not add reaction.')
       return
     }
@@ -848,13 +1301,266 @@ export default function ChatPage() {
     await fetchMessages()
   }
 
-  async function startStudySession() {
-    const topic = studyTopic.trim()
-    if (topic.length < 3) {
-      setNotice('Add a study topic first.')
+  async function toggleAnchor(messageId: number, shouldAnchor: boolean) {
+    sfx.chatAction()
+    const { data, error } = await supabase.rpc('toggle_message_anchor', {
+      p_message_id: messageId,
+      p_should_anchor: shouldAnchor,
+    })
+
+    if (error) {
+      sfx.chatWarning()
+      setNotice(error.message.includes('Anchor limit') ? 'Anchor limit reached for this orbit thread.' : 'Could not update anchor.')
       return
     }
 
+    setReactionTarget(null)
+    await fetchAnchors()
+    const rows = Array.isArray(data) ? data : []
+    const anchored = Boolean(rows[0]?.is_anchored)
+    setNotice(anchored ? 'Signal anchored.' : 'Signal unanchored.')
+  }
+
+  async function startVoiceRecording() {
+    if (voiceComposer.status === 'recording') return
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/ogg'
+      const recorder = new MediaRecorder(stream, { mimeType })
+      recordingChunksRef.current = []
+      recordingStartedAtRef.current = Date.now()
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) recordingChunksRef.current.push(event.data)
+      }
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((track) => track.stop())
+        const blob = new Blob(recordingChunksRef.current, { type: mimeType })
+        const waveform = await extractWaveform(blob).catch(() => Array.from({ length: 48 }, () => 0.35))
+        setVoiceComposer({
+          status: 'preview',
+          blob,
+          mimeType,
+          durationMs: Date.now() - recordingStartedAtRef.current,
+          waveform,
+          storagePath: null,
+        })
+      }
+      recorder.start()
+      mediaRecorderRef.current = recorder
+      setVoiceComposer({
+        status: 'recording',
+        blob: null,
+        mimeType,
+        durationMs: 0,
+        waveform: [],
+        storagePath: null,
+      })
+    } catch {
+      setNotice('Microphone access is unavailable. Text signals still work.')
+    }
+  }
+
+  function stopVoiceRecording() {
+    const recorder = mediaRecorderRef.current
+    if (!recorder || recorder.state === 'inactive') return
+    recorder.stop()
+  }
+
+  function discardVoiceRecording() {
+    setVoiceComposer({
+      status: 'idle',
+      blob: null,
+      mimeType: null,
+      durationMs: 0,
+      waveform: [],
+      storagePath: null,
+    })
+  }
+
+  async function sendVoiceNote() {
+    if (!currentUser || !voiceComposer.blob || !voiceComposer.mimeType) return
+    if (matchPool === 'A' && matchStatus === 'closed') {
+      setNotice('This Constellation thread is closed.')
+      return
+    }
+    if (replyTargetMessageId && !messages.some((msg) => msg.id === replyTargetMessageId && msg.match_id === matchId)) {
+      setNotice('Reply target is unavailable.')
+      return
+    }
+    setVoiceComposer((prev) => ({ ...prev, status: 'uploading' }))
+
+    try {
+      const storagePath = await uploadVoiceBlob({
+        supabase,
+        matchId,
+        blob: voiceComposer.blob,
+        mimeType: voiceComposer.mimeType,
+        durationMs: voiceComposer.durationMs,
+        waveform: voiceComposer.waveform,
+      })
+
+      const tempId = -Date.now()
+      const idempotencyKey = crypto.randomUUID()
+      idempotencyKeysRef.current.set(tempId, idempotencyKey)
+      const optimistic: LocalMessage = {
+        id: tempId,
+        match_id: matchId,
+        sender_id: currentUser,
+        content: '',
+        signal_type: 'voice',
+        signal_meta: {
+          storage_path: storagePath,
+          duration_ms: voiceComposer.durationMs,
+          waveform: voiceComposer.waveform,
+          mime_type: voiceComposer.mimeType,
+          bytes: voiceComposer.blob.size,
+        },
+        created_at: new Date().toISOString(),
+        mood: selectedMood,
+        is_whisper: false,
+        whisper_expires_at: null,
+        seen_at: null,
+        reply_to_message_id: replyTargetMessageId,
+        reactions: [],
+        localStatus: 'pending',
+      }
+
+      setMessages((prev) => [...prev, optimistic])
+
+      const { data: inserted, error } = await supabase
+        .from('messages')
+        .insert({
+          match_id: matchId,
+          sender_id: currentUser,
+          content: '',
+          signal_type: 'voice',
+          signal_meta: {
+            storage_path: storagePath,
+            duration_ms: voiceComposer.durationMs,
+            waveform: voiceComposer.waveform,
+            mime_type: voiceComposer.mimeType,
+            bytes: voiceComposer.blob.size,
+          },
+          mood: selectedMood,
+          is_whisper: false,
+          whisper_expires_at: null,
+          reply_to_message_id: replyTargetMessageId,
+          idempotency_key: idempotencyKey,
+        })
+        .select('id, match_id, sender_id, content, signal_type, signal_meta, created_at, mood, is_whisper, whisper_expires_at, seen_at, reply_to_message_id, message_reactions(id, message_id, user_id, glyph, created_at)')
+        .single()
+
+      if (error || !inserted) throw new Error(error?.message || 'Voice insert failed')
+
+      idempotencyKeysRef.current.delete(tempId)
+      setMessages((prev) => dedupeById(prev.map((msg) => (msg.id === tempId ? normalizeMessage(inserted as MessageRow) : msg))))
+      discardVoiceRecording()
+      setReplyTargetMessageId(null)
+    } catch (error) {
+      setVoiceComposer((prev) => ({ ...prev, status: 'failed' }))
+      setNotice(error instanceof Error ? error.message : 'Voice transmission failed.')
+    }
+  }
+
+  async function playVoiceMessage(message: LocalMessage) {
+    const voiceMeta = asVoiceSignalMeta(message.signal_meta)
+    if (!voiceMeta) return
+
+    if (voiceAudioRef.current && playingVoiceId === message.id) {
+      voiceAudioRef.current.pause()
+      voiceAudioRef.current.currentTime = 0
+      voiceAudioRef.current = null
+      setPlayingVoiceId(null)
+      return
+    }
+
+    if (voiceAudioRef.current) {
+      voiceAudioRef.current.pause()
+      voiceAudioRef.current.currentTime = 0
+      voiceAudioRef.current = null
+    }
+
+    const now = Date.now()
+    let url = voicePlaybackUrlsRef.current.get(message.id) || ''
+    const expiry = voicePlaybackExpiryRef.current.get(message.id) || 0
+
+    if (!url || expiry <= now) {
+      const res = await fetch('/api/chat/voice/playback-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ matchId, storagePath: voiceMeta.storage_path }),
+      })
+      const data = await res.json() as { playbackUrl?: string; expiresIn?: number; error?: string }
+      if (!res.ok || !data.playbackUrl) {
+        setNotice(data.error || 'Could not load voice note.')
+        return
+      }
+      url = data.playbackUrl
+      voicePlaybackUrlsRef.current.set(message.id, url)
+      voicePlaybackExpiryRef.current.set(message.id, now + ((data.expiresIn || 60) * 1000))
+    }
+
+    const audio = new Audio(url)
+    voiceAudioRef.current = audio
+    audio.playbackRate = voiceRate[message.id] || 1
+    setPlayingVoiceId(message.id)
+    audio.onended = () => {
+      if (voiceAudioRef.current === audio) voiceAudioRef.current = null
+      setPlayingVoiceId((current) => current === message.id ? null : current)
+    }
+    audio.onerror = () => {
+      if (voiceAudioRef.current === audio) voiceAudioRef.current = null
+      setPlayingVoiceId(null)
+      setNotice('Playback failed.')
+    }
+    await audio.play().catch(() => {
+      if (voiceAudioRef.current === audio) voiceAudioRef.current = null
+      setPlayingVoiceId(null)
+      setNotice('Playback failed.')
+    })
+  }
+
+  async function leaveLight() {
+    if (!otherProfile?.id) return
+    const { data, error } = await supabase.rpc('leave_light_signal', {
+      p_to_user_id: otherProfile.id,
+      p_source_match_id: matchId,
+    })
+    if (error) {
+      setNotice('Could not leave a light.')
+      return
+    }
+    const row = Array.isArray(data) ? data[0] : data
+    setLightState((prev) => ({
+      ...prev,
+      outboundActive: true,
+      outboundLightId: Number(row?.id || prev.outboundLightId || 0) || prev.outboundLightId,
+    }))
+    setNotice('Light left.')
+  }
+
+  async function dismissInboundLight() {
+    if (!lightState.inboundLightId) return
+    const { error } = await supabase.rpc('dismiss_light_signal', {
+      p_light_id: lightState.inboundLightId,
+    })
+    if (!error) {
+      setLightState((prev) => ({
+        ...prev,
+        inboundActive: false,
+        inboundLightId: null,
+      }))
+    }
+  }
+
+  async function startStudySession() {
+    const topic = studyTopic.trim()
+    if (topic.length < 3) {
+      setStudyStartError('Add a study topic first.')
+      return
+    }
+
+    setStudyStartError('')
     setStudyBusy(true)
     await postStudySession('propose_start', { topic, minutes: studyMinutes })
     setStudyBusy(false)
@@ -905,7 +1611,7 @@ export default function ChatPage() {
 
     const data = (await res.json()) as { checkpoints?: StudyCheckpoint[]; error?: string }
     if (!res.ok) {
-      setNotice(data.error || 'Could not save checkpoint.')
+      setNotice(data.error || 'Could not log checkpoint.')
       return
     }
 
@@ -922,7 +1628,7 @@ export default function ChatPage() {
 
     const data = (await res.json()) as { presence?: StudyPresence[]; error?: string }
     if (!res.ok) {
-      setNotice(data.error || 'Could not update focus state.')
+      setNotice(data.error || 'Could not update focus signal.')
       return
     }
 
@@ -941,20 +1647,20 @@ export default function ChatPage() {
 
     const data = (await res.json()) as { rematch?: { scheduled_for?: string }; error?: string }
     if (!res.ok) {
-      setNotice(data.error || 'Could not schedule rematch.')
+      setNotice(data.error || 'Could not schedule next orbit.')
       setRematchLoading(false)
       return
     }
 
     const scheduled = data.rematch?.scheduled_for ? new Date(data.rematch.scheduled_for) : null
-    setNotice(scheduled ? `Rematch set for ${scheduled.toLocaleString()}` : 'Rematch scheduled.')
+    setNotice(scheduled ? `Next orbit set for ${scheduled.toLocaleString()}` : 'Next orbit scheduled.')
     setRematchLoading(false)
   }
 
   async function joinLobby() {
     const topic = lobbyTopic.trim() || studySession?.topic || ''
     if (!topic) {
-      setNotice('Enter a topic to join a lobby.')
+      setNotice('Enter a topic to join the corridor lobby.')
       return
     }
 
@@ -972,7 +1678,7 @@ export default function ChatPage() {
     }
 
     if (!res.ok) {
-      setNotice(data.error || 'Could not join lobby.')
+      setNotice(data.error || 'Could not join corridor lobby.')
       return
     }
 
@@ -1026,9 +1732,42 @@ export default function ChatPage() {
     if (top > prevTop + 6) setRibbonCollapsed(false)
   }
 
+  function jumpToMessage(messageId: number) {
+    setReplyFocusId(messageId)
+    setActiveMessageMetaId(messageId)
+    const node = document.querySelector(`[data-message-id="${messageId}"]`)
+    if (!node) return
+    node.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    const timeout = window.setTimeout(() => {
+      setReplyFocusId((current) => current === messageId ? null : current)
+    }, 1200)
+    transientTimerRef.current.set(`jump:${messageId}`, timeout)
+  }
+
+  function beginReplyGesture(messageId: number, event: ReactPointerEvent<HTMLDivElement>) {
+    setDragState({ messageId, dx: 0 })
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  function moveReplyGesture(messageId: number, event: ReactPointerEvent<HTMLDivElement>) {
+    if (dragState.messageId !== messageId) return
+    const dx = Math.max(0, event.movementX > 0 ? dragState.dx + event.movementX : dragState.dx + event.movementX)
+    setDragState({ messageId, dx: Math.max(0, Math.min(64, dx)) })
+  }
+
+  function endReplyGesture(messageId: number) {
+    if (dragState.messageId === messageId && dragState.dx >= 48) {
+      sfx.chatAction()
+      setReplyTargetMessageId(messageId)
+      setNotice('Reply link attached.')
+    }
+    setDragState({ messageId: null, dx: 0 })
+  }
+
   function beginLongPress(messageId: number, x: number, y: number) {
     if (longPressRef.current) window.clearTimeout(longPressRef.current)
     longPressRef.current = window.setTimeout(() => {
+      sfx.chatPanelOpen()
       setReactionTarget({ messageId, x, y })
     }, 380)
   }
@@ -1048,49 +1787,56 @@ export default function ChatPage() {
 
   if (loading) {
     return (
-      <div className={styles.loaderShell}>
+      <MotionPage className={styles.loaderShell} variant="slide-right">
         <p className={styles.loaderText}>{CHAT_DETAIL_LOADING_COPY}</p>
-      </div>
+      </MotionPage>
     )
   }
 
   if (loadError) {
     return (
-      <div className={styles.shell}>
+      <MotionPage className={styles.shell} variant="slide-right">
         <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 20 }}>
           <div style={{ maxWidth: 420, width: '100%', textAlign: 'center' }}>
-            <p style={{ margin: 0, fontWeight: 700 }}>Could not load this thread</p>
+            <p style={{ margin: 0, fontWeight: 700 }}>Could not load this transmission thread</p>
             <p style={{ margin: '8px 0 16px', opacity: 0.85, fontSize: 13 }}>{loadError}</p>
-            <button onClick={() => router.replace('/chat?notice=load-failed')} className={styles.backBtn}>
-              <BackIcon size={14} /> Back to chats
+            <button onClick={() => { sfx.chatThreadClose(); router.replace('/chat?notice=load-failed') }} className={styles.backBtn}>
+              <BackIcon size={14} /> Back to transmissions
             </button>
           </div>
         </div>
-      </div>
+      </MotionPage>
     )
   }
 
   return (
-    <div
-      className={clsx(styles.shell, visualPool === 'corridor' ? styles.corridor : styles.constellation, isNight && styles.nightShift)}
+    <MotionPage
+      className={clsx(
+        styles.shell,
+        visualPool === 'corridor' ? styles.corridor : styles.constellation,
+        isNight && styles.nightShift,
+        arrivedFromInbox && styles.arriveFromInbox,
+        arrivedFromDiscoverMatch && styles.arriveFromDiscoverMatch,
+      )}
+      variant="slide-right"
       data-pool={visualPool}
     >
       <div className={styles.frame}>
         <header className={styles.headerZone}>
-          <button onClick={() => router.push('/chat')} className={styles.backBtn}>
+          <button onClick={() => { sfx.chatThreadClose(); router.push('/chat') }} className={styles.backBtn}>
             <BackIcon size={12} /> Back
           </button>
 
           <div className={styles.avatar}>
             {otherProfile?.photos?.[0]
-              ? <img src={otherProfile.photos[0]} alt={`${otherProfile?.name || 'User'} avatar`} className={styles.avatarImage} />
+              ? <img src={otherProfile.photos[0]} alt={`${otherProfile?.name || 'Signal'} avatar`} className={styles.avatarImage} />
               : <AvatarOrbIcon size={22} />}
             <span className={styles.statusRing} />
             <span className={styles.moodPulse} style={{ background: moodColor(latestRemoteMood) }} />
           </div>
 
           <div className={styles.headerCopy}>
-            <h1>{otherProfile?.name || 'Chat'}</h1>
+            <h1>{otherProfile?.name || 'Transmission'}</h1>
             <p>{headerMeta}</p>
           </div>
 
@@ -1107,7 +1853,18 @@ export default function ChatPage() {
 
           <div className={styles.headerActions}>
             <button type="button" className={styles.headerActionBtn}>{visualPool === 'corridor' ? '☎' : '✦'}</button>
-            <button type="button" className={styles.headerActionBtn}>⋯</button>
+            <button
+              type="button"
+              className={styles.headerActionBtn}
+              aria-label="More options"
+              onClick={() => {
+                overflowMenuOpen ? sfx.chatPanelClose() : sfx.chatPanelOpen()
+                setOverflowMenuOpen((open) => !open)
+                setCloseSheetOpen(false)
+              }}
+            >
+              ⋯
+            </button>
           </div>
         </header>
 
@@ -1122,41 +1879,66 @@ export default function ChatPage() {
         <section className={clsx(styles.ribbonZone, !pinnedRibbon && ribbonCollapsed && styles.ribbonCollapsed)}>
           {notice ? (
             <p className={styles.ribbonNotice}>{notice}</p>
-          ) : matchPool === 'A' ? (
-            <div className={styles.policyWrap}>
-              {matchStatus === 'active' ? (
-                <>
-                  <span className={styles.ribbonTag}>Constellation policy</span>
-                  <p className={styles.ribbonCopy}>Strict no-ghosting policy: close with a reason before opening a new Constellation chat.</p>
-                  <div className={styles.policyRow}>
-                    <select
-                      value={selectedCloseReason}
-                      onChange={(event) => setSelectedCloseReason(event.target.value as (typeof CLOSE_REASONS)[number])}
-                      className={styles.policySelect}
-                    >
-                      {CLOSE_REASONS.map((reason) => (
-                        <option key={reason} value={reason}>{reason}</option>
-                      ))}
-                    </select>
-                    <button type="button" onClick={closePoolAConversation} className={styles.policyBtn}>Close</button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <span className={styles.ribbonTag}>Constellation closed</span>
-                  <p className={styles.ribbonCopy}>This thread is closed{closedReason ? ` · Reason: ${closedReason}` : ''}.</p>
-                </>
-              )}
-            </div>
           ) : (
             <div className={styles.ribbonContent}>
               <span className={styles.ribbonTag}>{chatPoolName(matchPool)} · {chatPoolSubtitle(matchPool)}</span>
               <p className={styles.ribbonCopy}>
-                {sharedInterests.length > 0
+                {matchPool === 'A' && matchStatus === 'closed'
+                  ? `This orbit thread is closed${closedReason ? ` · Reason: ${closedReason}` : ''}.`
+                  : presenceState.peerActive && visualPool === 'constellation'
+                  ? 'You’re both here now.'
+                  : lightState.outboundActive && !hasUserMessages
+                    ? 'You left a light on for them.'
+                    : lightState.inboundActive && !hasUserMessages
+                      ? 'They left a light.'
+                      : sharedInterests.length > 0
                   ? `Shared signals: ${sharedInterests.join(' · ')}`
                   : 'Keep the rhythm. The strip responds to reciprocity, timing, and mood alignment.'}
               </p>
+              {anchorsSummary[0] ? (
+                <button type="button" className={styles.ribbonAnchor} onClick={() => jumpToMessage(anchorsSummary[0].messageId)}>
+                  Anchor · {anchorsSummary[0].preview}{anchorsSummary.length > 1 ? ` · +${anchorsSummary.length - 1} more` : ''}
+                </button>
+              ) : null}
+              {entropyState.isQuiet && !studySession?.status ? (
+                <div className={styles.entropyCard}>
+                  <span className={styles.entropyIcon}>☽</span>
+                  <div className={styles.entropyCopy}>
+                    <strong>This orbit thread has been quiet.</strong>
+                    <span>{entropyState.quietSinceHours}h since the last incoming signal.</span>
+                  </div>
+                  <div className={styles.entropyActions}>
+                    {entropyState.starterCandidates.map((starter) => (
+                      <button
+                        key={starter}
+                        type="button"
+                        className={styles.entropyBtn}
+                        onClick={() => setInput(starter)}
+                      >
+                        {starter}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              {(lightState.inboundActive || lightState.outboundActive) && !hasUserMessages ? (
+                <div className={styles.lightSignalRow}>
+                  {!lightState.outboundActive ? (
+                    <button type="button" className={styles.lightSignalBtn} onClick={() => void leaveLight()}>
+                      Leave a light
+                    </button>
+                  ) : (
+                    <span className={styles.lightSignalPill}>Light active</span>
+                  )}
+                  {lightState.inboundActive ? (
+                    <button type="button" className={styles.lightSignalBtn} onClick={() => void dismissInboundLight()}>
+                      Dismiss
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
 
+              {matchPool === 'B' ? (
               <div className={styles.studyPanel}>
                 {studySession?.status === 'active' ? (
                   <div className={styles.studyCard}>
@@ -1232,7 +2014,7 @@ export default function ChatPage() {
                         }}
                         className={styles.studyScratchpadInput}
                         rows={3}
-                        placeholder="Constellation scratchpad (max 500 chars)"
+                        placeholder="Orbit scratchpad (max 500 chars)"
                       />
                       <div className={styles.studyScratchpadFoot}>
                         <span className={styles.studyStats}>{scratchpadDraft.length}/500</span>
@@ -1247,10 +2029,10 @@ export default function ChatPage() {
                         value={lobbyTopic}
                         onChange={(event) => setLobbyTopic(event.target.value)}
                         className={styles.studyLobbyInput}
-                        placeholder={studySession.topic || 'Topic lobby'}
+                        placeholder={studySession.topic || 'Corridor lobby topic'}
                       />
                       <button type="button" className={styles.studyActionBtn} onClick={() => void joinLobby()}>
-                        Join Lobby
+                        Join Corridor Lobby
                       </button>
                       {lobbyState?.state && lobbyState.state !== 'left' && (
                         <button type="button" className={styles.studyActionBtn} onClick={() => void leaveLobby()}>
@@ -1259,7 +2041,7 @@ export default function ChatPage() {
                       )}
                     </div>
                     {lobbyState && (
-                      <p className={styles.studyStats}>Lobby: {lobbyState.state || 'none'} · {lobbyState.active} active · {lobbyState.queued} queued</p>
+                      <p className={styles.studyStats}>Corridor lobby: {lobbyState.state || 'none'} · {lobbyState.active} active · {lobbyState.queued} queued</p>
                     )}
                   </div>
                 ) : studySession?.status === 'proposed' ? (
@@ -1313,7 +2095,10 @@ export default function ChatPage() {
                       <input
                         className={styles.studyTopicInput}
                         value={studyTopic}
-                        onChange={(event) => setStudyTopic(event.target.value.slice(0, 120))}
+                        onChange={(event) => {
+                          setStudyTopic(event.target.value.slice(0, 120))
+                          if (studyStartError) setStudyStartError('')
+                        }}
                         placeholder="Topic (e.g. Thermodynamics Problem Set 2)"
                       />
                       <select
@@ -1329,9 +2114,11 @@ export default function ChatPage() {
                         {studyBusy ? '…' : 'Ignite'}
                       </button>
                     </div>
+                    {studyStartError ? <p className={styles.studyInlineError}>{studyStartError}</p> : null}
                   </div>
                 )}
               </div>
+              ) : null}
             </div>
           )}
         </section>
@@ -1355,13 +2142,26 @@ export default function ChatPage() {
                   }}
                 />
               ))}
+              {constellationPresenceStars.map((star, index) => (
+                <span
+                  key={`presence-${index}`}
+                  className={clsx(styles.star, styles.presenceStar)}
+                  style={{
+                    left: star.left,
+                    top: star.top,
+                    width: `${star.size}px`,
+                    height: `${star.size}px`,
+                    animationDelay: star.delay,
+                  }}
+                />
+              ))}
             </div>
           )}
 
           {messages.length === 0 ? (
             <div className={styles.emptyState}>
-              <p className={styles.emptyTitle}>Say hi</p>
-              <p className={styles.emptyCopy}>Start the conversation and keep the signal alive.</p>
+              <p className={styles.emptyTitle}>Send first transmission</p>
+              <p className={styles.emptyCopy}>Open this transmission and keep the signal alive.</p>
             </div>
           ) : (
             <div className={styles.messageList}>
@@ -1388,40 +2188,118 @@ export default function ChatPage() {
                 }
 
                 return (
-                  <div key={msg.id} className={clsx(styles.signalRow, isMe ? styles.signalMine : styles.signalThem)}>
+                  <div
+                    key={msg.id}
+                    className={clsx(styles.signalRow, isMe ? styles.signalMine : styles.signalThem)}
+                    style={{ ['--msg-delay' as string]: `${Math.min(index, 10) * 28}ms` }}
+                  >
                     {!isMe && <div className={styles.signalAvatar}>{otherProfile?.name?.slice(0, 1) || '•'}</div>}
 
                     <div className={styles.signalWrap}>
+                      {msg.reply_to_message_id ? (
+                        <div className={styles.replyChip}>
+                          {(() => {
+                            const replyMessage = messages.find((item) => item.id === msg.reply_to_message_id)
+                            if (!replyMessage) return 'Replying to an earlier signal'
+                            const senderName = replyMessage.sender_id === currentUser ? 'You' : (otherProfile?.name || 'Them')
+                            return quotedMessageLabel(replyMessage, senderName)
+                          })()}
+                        </div>
+                      ) : null}
                       <div
+                        data-message-id={msg.id}
                         className={clsx(
                           styles.signalCard,
                           msg.signal_type === 'doubt' && styles.signalDoubt,
                           msg.signal_type === 'resource' && styles.signalResource,
+                          msg.signal_type === 'voice' && styles.signalVoice,
+                          msg.signal_type === 'voice' && playingVoiceId === msg.id && styles.signalVoicePlaying,
                           msg.signal_type === 'message' && isMe && styles.signalMessageMine,
                           msg.signal_type === 'message' && !isMe && styles.signalMessageThem,
                           msg.localStatus === 'pending' && styles.signalPending,
                           msg.localStatus === 'failed' && styles.signalFailed,
+                          incomingSignalIds.includes(msg.id) && styles.signalIncomingFresh,
+                          sentSignalIds.includes(msg.id) && styles.signalSentFresh,
+                          replyFocusId === msg.id && styles.signalReplyTarget,
                           msg.is_whisper && styles.whisper,
+                          anchors.some((anchor) => anchor.message_id === msg.id) && styles.anchoredMessage,
                           orbitalActive && styles.orbitalActive,
                         )}
                         style={{
                           ['--phase' as string]: `${index * 0.4}s`,
                           ['--mood-color' as string]: moodColor(msg.mood),
+                          ['--reply-shift' as string]: dragState.messageId === msg.id ? `${dragState.dx}px` : '0px',
+                          ...(() => {
+                            const whisperStyle = msg.is_whisper ? whisperDecayStyle(msg.whisper_expires_at, clockTick) : null
+                            return whisperStyle ? {
+                              ['--whisper-opacity' as string]: whisperStyle.opacity,
+                              ['--whisper-blur' as string]: `${whisperStyle.blurPx}px`,
+                              ['--whisper-scale' as string]: `${whisperStyle.scale}`,
+                            } : {}
+                          })(),
                         }}
                         onContextMenu={(event) => {
                           event.preventDefault()
                           setReactionTarget({ messageId: msg.id, x: event.clientX, y: event.clientY })
                         }}
-                        onPointerDown={(event) => beginLongPress(msg.id, event.clientX, event.clientY)}
-                        onPointerUp={clearLongPress}
+                        onPointerDown={(event) => {
+                          beginReplyGesture(msg.id, event)
+                          beginLongPress(msg.id, event.clientX, event.clientY)
+                        }}
+                        onPointerMove={(event) => moveReplyGesture(msg.id, event)}
+                        onPointerUp={() => {
+                          clearLongPress()
+                          endReplyGesture(msg.id)
+                        }}
+                        onPointerCancel={() => endReplyGesture(msg.id)}
                         onPointerLeave={clearLongPress}
+                        onClick={() => {
+                          setActiveMessageMetaId((current) => (current === msg.id ? null : msg.id))
+                          registerActivity()
+                        }}
                       >
                         <span className={styles.signalShine} />
-                        {msg.signal_type === 'doubt' ? <span className={styles.signalTypeTag}>📌 doubt</span> : null}
-                        {msg.signal_type === 'resource' ? <span className={styles.signalTypeTag}>↗ resource</span> : null}
-                        <p>{msg.content}</p>
+                        {anchors.some((anchor) => anchor.message_id === msg.id) ? <span className={styles.anchorGlyph}>⟐</span> : null}
+                        {msg.signal_type === 'voice' ? (
+                          (() => {
+                            const voiceMeta = asVoiceSignalMeta(msg.signal_meta)
+                            return (
+                              <div className={styles.voiceCard}>
+                                <button
+                                  type="button"
+                                  className={clsx(styles.voicePlayBtn, playingVoiceId === msg.id && styles.voicePlayBtnActive)}
+                                  onClick={() => void playVoiceMessage(msg)}
+                                >
+                                  {playingVoiceId === msg.id ? '■' : '▶'}
+                                </button>
+                                <div className={clsx(styles.voiceWave, playingVoiceId === msg.id && styles.voiceWavePlaying)}>
+                                  {(voiceMeta?.waveform || []).map((bucket, bucketIndex) => (
+                                    <span
+                                      key={`${msg.id}-${bucketIndex}`}
+                                      className={clsx(styles.voiceBar, playingVoiceId === msg.id && styles.voiceBarPlaying)}
+                                      style={{ height: `${Math.max(18, bucket * 42)}px` }}
+                                    />
+                                  ))}
+                                </div>
+                                <button
+                                  type="button"
+                                  className={styles.voiceRateBtn}
+                                  onClick={() => setVoiceRate((prev) => {
+                                    const next = prev[msg.id] === 2 ? 1 : prev[msg.id] === 1.5 ? 2 : 1.5
+                                    return { ...prev, [msg.id]: next }
+                                  })}
+                                >
+                                  {(voiceRate[msg.id] || 1)}x
+                                </button>
+                                <span className={styles.voiceDuration}>{voiceMeta ? voiceDurationLabel(voiceMeta.duration_ms) : '0:00'}</span>
+                              </div>
+                            )
+                          })()
+                        ) : (
+                          <p>{msg.content}</p>
+                        )}
                         {msg.localStatus === 'pending' ? <span className={styles.signalPendingTag}>Sending…</span> : null}
-                        {msg.is_whisper && <span className={styles.whisperTag}>Whisper · 24h</span>}
+                        {msg.is_whisper && <span className={styles.whisperTag}>Disappearing · 24h{whisperDecayStyle(msg.whisper_expires_at, clockTick).fading ? ' · fading' : ''}</span>}
                         {msg.signal_type === 'doubt' && msg.signal_meta?.resolved ? (
                           <span className={styles.signalResolved}>Resolved</span>
                         ) : null}
@@ -1436,19 +2314,21 @@ export default function ChatPage() {
                         )}
                       </div>
 
-                      <div className={styles.signalMetaLine}>
-                        <span>{formatLocalTime(msg.created_at)}</span>
-                        {msg.localStatus === 'failed' ? (
-                          <button type="button" className={styles.retryBtn} onClick={() => void retryMessage(msg.id)}>
-                            Retry
-                          </button>
-                        ) : null}
-                        {isMe && msg.seen_at && (
-                          <span className={clsx(styles.readReceipt, ignitedIds.includes(msg.id) && styles.readIgnite)}>
-                            {visualPool === 'corridor' ? '✦' : '✦✦'}
-                          </span>
-                        )}
-                      </div>
+                      {activeMessageMetaId === msg.id || msg.localStatus === 'failed' ? (
+                        <div className={styles.signalMetaLine}>
+                          {activeMessageMetaId === msg.id ? <span>{formatLocalTime(msg.created_at)}</span> : null}
+                          {msg.localStatus === 'failed' ? (
+                            <button type="button" className={styles.retryBtn} onClick={() => void retryMessage(msg.id)}>
+                              Retry
+                            </button>
+                          ) : null}
+                          {activeMessageMetaId === msg.id && isMe && msg.seen_at && (
+                            <span className={clsx(styles.readReceipt, ignitedIds.includes(msg.id) && styles.readIgnite)}>
+                              {visualPool === 'corridor' ? '✦' : '✦✦'}
+                            </span>
+                          )}
+                        </div>
+                      ) : null}
                     </div>
                   </div>
                 )
@@ -1476,11 +2356,13 @@ export default function ChatPage() {
                 </div>
               ) : (
                 <div className={styles.signalPulse}>
-                  <span className={styles.signalBar} />
-                  <span className={styles.signalBar} />
-                  <span className={styles.signalBar} />
-                  <span className={styles.signalBar} />
-                  <span className={styles.signalBar} />
+                  {typingBars.map((bar, index) => (
+                    <span
+                      key={`typing-${index}`}
+                      className={styles.signalBar}
+                      style={{ height: `${bar.height}px`, animationDelay: bar.delay, animationDuration: bar.duration }}
+                    />
+                  ))}
                 </div>
               )}
             </div>
@@ -1494,58 +2376,84 @@ export default function ChatPage() {
             void sendMessage()
           }}
         >
+          {replyPreview ? (
+            <div className={styles.replyPreview}>
+              <button type="button" className={styles.replyPreviewLink} onClick={() => { sfx.chatAction(); jumpToMessage(replyPreview.id) }}>
+                {replyPreview.label}
+              </button>
+              <button type="button" className={styles.replyPreviewClose} onClick={() => { sfx.chatPanelClose(); setReplyTargetMessageId(null) }}>
+                ×
+              </button>
+            </div>
+          ) : null}
+          {voiceComposer.status !== 'idle' ? (
+            <div className={styles.voiceComposer}>
+              <div className={styles.voiceWave}>
+                {(voiceComposer.waveform.length ? voiceComposer.waveform : Array.from({ length: 24 }, () => 0.4)).map((bucket, index) => (
+                  <span
+                    key={`composer-${index}`}
+                    className={clsx(styles.voiceBar, voiceComposer.status === 'recording' && styles.voiceBarPlaying)}
+                    style={{ height: `${Math.max(14, bucket * 36)}px` }}
+                  />
+                ))}
+              </div>
+              <span className={styles.voiceDuration}>{voiceDurationLabel(voiceComposer.durationMs)}</span>
+              {voiceComposer.status === 'recording' ? (
+                <button type="button" className={styles.voiceComposerBtn} onClick={stopVoiceRecording}>Stop</button>
+              ) : (
+                <>
+                  <button type="button" className={styles.voiceComposerBtn} onClick={discardVoiceRecording}>Discard</button>
+                  <button type="button" className={styles.voiceComposerBtn} onClick={() => void sendVoiceNote()}>
+                    {voiceComposer.status === 'uploading' ? 'Uploading…' : voiceComposer.status === 'failed' ? 'Retry Upload' : 'Send Voice'}
+                  </button>
+                </>
+              )}
+            </div>
+          ) : null}
           <div className={styles.composerExtras}>
-            <div className={styles.signalTypeRow}>
-              {SIGNAL_TYPES.map((type) => (
-                <button
-                  key={type}
-                  type="button"
-                  onClick={() => {
-                    setSignalType(type)
-                    localStorage.setItem('cx-signal-type', type)
-                    registerActivity()
-                  }}
-                  className={clsx(styles.signalTypePill, signalType === type && styles.signalTypePillActive)}
-                >
-                  {signalPillLabel(type)}
-                </button>
-              ))}
-            </div>
-
-            <div className={styles.orbRow}>
-              {MOOD_ORBS.map((mood) => (
-                <button
-                  key={mood}
-                  type="button"
-                  className={clsx(styles.moodOrb, selectedMood === mood && styles.moodActive)}
-                  data-mood={mood}
-                  onClick={() => {
-                    setSelectedMood(mood)
-                    registerActivity()
-                  }}
-                />
-              ))}
-            </div>
-
             <button
               type="button"
               className={clsx(styles.whisperToggle, whisperEnabled && styles.whisperActive)}
               onClick={() => {
-                setWhisperEnabled((enabled) => !enabled)
+                sfx.chatAction()
+                setWhisperEnabled((enabled) => {
+                  const next = !enabled
+                  setNotice(`Disappearing transmissions turned ${next ? 'on' : 'off'}`)
+                  return next
+                })
                 registerActivity()
               }}
             >
-              Whisper: {whisperEnabled ? 'On' : 'Off'}
+              Disappearing {whisperEnabled ? 'On' : 'Off'}
             </button>
           </div>
 
           <div className={styles.composerRow}>
             <div className={styles.actionBtns}>
-              <button type="button" className={styles.actionBtn} aria-label="Voice note">🎙</button>
-              <button type="button" className={styles.actionBtn} aria-label="Attach">📎</button>
+              <button
+                type="button"
+                className={clsx(styles.actionBtn, voiceComposer.status === 'recording' && styles.actionBtnRecording)}
+                aria-label="Voice note"
+                onClick={() => {
+                  if (voiceComposer.status === 'recording') {
+                    sfx.chatAction()
+                    stopVoiceRecording()
+                    return
+                  }
+                  if (voiceComposer.status === 'preview' || voiceComposer.status === 'failed' || voiceComposer.status === 'uploading') return
+                  sfx.chatPanelOpen()
+                  void startVoiceRecording()
+                }}
+              >
+                {voiceComposer.status === 'recording' ? '■' : <VoicePulseIcon size={17} active />}
+              </button>
+              <button type="button" className={styles.actionBtn} aria-label="Attach" onClick={() => sfx.chatAction()}>
+                <OrbitAttachIcon size={17} active />
+              </button>
             </div>
 
             <textarea
+              ref={composerInputRef}
               value={input}
               onChange={(event) => {
                 const next = event.target.value
@@ -1555,7 +2463,7 @@ export default function ChatPage() {
 
                 const node = event.target
                 node.style.height = '0px'
-                node.style.height = `${Math.min(node.scrollHeight, 120)}px`
+                node.style.height = `${Math.min(node.scrollHeight, 104)}px`
               }}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && !event.shiftKey) {
@@ -1566,16 +2474,12 @@ export default function ChatPage() {
               className={styles.inputField}
               placeholder={
                 matchPool === 'A' && matchStatus === 'closed'
-                  ? 'This Constellation chat is closed'
-                  : signalType === 'doubt'
-                    ? 'pin a doubt...'
-                    : signalType === 'resource'
-                      ? 'share a link resource...'
-                      : visualPool === 'corridor'
+                  ? 'This Constellation thread is closed'
+                  : visualPool === 'corridor'
                     ? peerPresence === 'focusing'
                       ? 'Partner is focusing. Send only if needed…'
                       : 'say something…'
-                    : 'transmit…'
+                    : 'TRANSMIT...'
               }
               rows={1}
               disabled={matchPool === 'A' && matchStatus === 'closed'}
@@ -1584,18 +2488,86 @@ export default function ChatPage() {
             <button
               type="submit"
               disabled={!input.trim() || sending || (matchPool === 'A' && matchStatus === 'closed')}
-              className={styles.sendBtn}
+              className={clsx(
+                styles.sendBtn,
+                input.trim() && styles.sendBtnReady,
+                sending && styles.sendBtnSending,
+              )}
             >
-              {sending ? '…' : '→'}
+              {sending ? '…' : isNight ? '☽' : <SendSignalIcon size={18} active />}
             </button>
           </div>
         </form>
       </div>
 
+      {overflowMenuOpen ? (
+        <div className={styles.menuOverlay} onClick={() => {
+          sfx.chatPanelClose()
+          setOverflowMenuOpen(false)
+          setCloseSheetOpen(false)
+        }}>
+          <div className={styles.overflowMenu} onClick={(event) => event.stopPropagation()}>
+            {matchPool === 'A' ? (
+              <button
+                type="button"
+                className={styles.overflowAction}
+                onClick={() => {
+                  closeSheetOpen ? sfx.chatPanelClose() : sfx.chatPanelOpen()
+                  setCloseSheetOpen((open) => !open)
+                }}
+              >
+                Close orbit
+              </button>
+            ) : null}
+            {closeSheetOpen && matchPool === 'A' ? (
+              <div className={styles.closeSheet}>
+                <span className={styles.closeSheetTag}>Close orbit</span>
+                <p className={styles.closeSheetCopy}>Close with a reason before opening a new Constellation thread.</p>
+                {matchStatus === 'closed' ? (
+                  <p className={styles.closeSheetClosed}>Already closed{closedReason ? ` · ${closedReason}` : ''}</p>
+                ) : (
+                  <>
+                    <select
+                      value={selectedCloseReason}
+                      onChange={(event) => setSelectedCloseReason(event.target.value as (typeof CLOSE_REASONS)[number])}
+                      className={styles.policySelect}
+                    >
+                      {CLOSE_REASONS.map((reason) => (
+                        <option key={reason} value={reason}>{reason}</option>
+                      ))}
+                    </select>
+                    {selectedCloseReason === 'Other' ? (
+                      <textarea
+                        value={customCloseReason}
+                        onChange={(event) => setCustomCloseReason(event.target.value)}
+                        className={styles.closeReasonInput}
+                        rows={2}
+                        placeholder="Write your reason"
+                      />
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => void closePoolAConversation()}
+                      className={styles.policyBtn}
+                      disabled={selectedCloseReason === 'Other' && !customCloseReason.trim()}
+                    >
+                      Close
+                    </button>
+                  </>
+                )}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
       {reactionTarget && (
         <div
           className={styles.reactionOverlay}
-          onClick={() => setReactionTarget(null)}
+          onClick={() => {
+            sfx.chatPanelClose()
+            setReactionTarget(null)
+          }}
           onContextMenu={(event) => {
             event.preventDefault()
             setReactionTarget(null)
@@ -1618,9 +2590,19 @@ export default function ChatPage() {
                 {glyph}
               </button>
             ))}
+            <button
+              type="button"
+              className={styles.anchorSelect}
+              onClick={() => {
+                const anchored = anchors.some((anchor) => anchor.message_id === reactionTarget.messageId)
+                void toggleAnchor(reactionTarget.messageId, !anchored)
+              }}
+            >
+              {anchors.some((anchor) => anchor.message_id === reactionTarget.messageId) ? 'Unanchor' : 'Anchor'}
+            </button>
           </div>
         </div>
       )}
-    </div>
+    </MotionPage>
   )
 }

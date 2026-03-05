@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Connexa Motion Standard Blueprint</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --void: #09080c;
+        --base: #0d0c11;
+        --lift: #121118;
+        --raised: #171622;
+        --float: #1d1c2a;
+
+        --star-gold: #e8c96a;
+        --star-mid: #c9a84c;
+        --star-dim: #8a7040;
+        --aqua: #7ab8c8;
+        --lav: #a89fd4;
+        --rose: #c87878;
+        --sage: #8ab87a;
+
+        --t1: #f4f0e8;
+        --t2: #c8c0b0;
+        --t3: #7a7268;
+        --t4: #4a4540;
+
+        --glass-bg: rgba(255, 255, 255, 0.055);
+        --glass-bg-h: rgba(255, 255, 255, 0.085);
+        --glass-bd: rgba(255, 255, 255, 0.1);
+
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+        --ease-glass: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+        --ease-breathe: cubic-bezier(0.4, 0, 0.2, 1);
+
+        --dur-micro: 80ms;
+        --dur-fast: 160ms;
+        --dur-standard: 280ms;
+        --dur-scene: 400ms;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        font-family: 'DM Sans', sans-serif;
+        color: var(--t1);
+        background:
+          radial-gradient(ellipse 60% 46% at 14% 6%, rgba(168, 159, 212, 0.09) 0%, transparent 66%),
+          radial-gradient(ellipse 54% 40% at 88% 18%, rgba(122, 184, 200, 0.08) 0%, transparent 62%),
+          radial-gradient(ellipse 84% 46% at 50% 100%, rgba(192, 104, 32, 0.09) 0%, transparent 60%),
+          linear-gradient(180deg, #06050a, var(--void));
+        overflow-x: hidden;
+      }
+
+      .ambient {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        opacity: 0.68;
+      }
+
+      .ambient::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image:
+          radial-gradient(circle at 8% 10%, rgba(244, 240, 232, 0.6) 0 1px, transparent 1.6px),
+          radial-gradient(circle at 23% 19%, rgba(244, 240, 232, 0.25) 0 0.8px, transparent 1.4px),
+          radial-gradient(circle at 52% 9%, rgba(244, 240, 232, 0.42) 0 1px, transparent 1.6px),
+          radial-gradient(circle at 78% 16%, rgba(244, 240, 232, 0.24) 0 0.8px, transparent 1.4px),
+          radial-gradient(circle at 89% 28%, rgba(244, 240, 232, 0.42) 0 1px, transparent 1.6px),
+          radial-gradient(circle at 12% 64%, rgba(244, 240, 232, 0.2) 0 0.8px, transparent 1.4px),
+          radial-gradient(circle at 37% 72%, rgba(244, 240, 232, 0.28) 0 0.9px, transparent 1.5px),
+          radial-gradient(circle at 66% 77%, rgba(244, 240, 232, 0.22) 0 0.8px, transparent 1.4px),
+          radial-gradient(circle at 90% 84%, rgba(244, 240, 232, 0.34) 0 1px, transparent 1.6px);
+      }
+
+      .ambient::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 16% 24%, rgba(232, 201, 106, 0.12), transparent 24%),
+          radial-gradient(circle at 82% 14%, rgba(122, 184, 200, 0.12), transparent 22%),
+          radial-gradient(circle at 62% 78%, rgba(168, 159, 212, 0.12), transparent 28%);
+        filter: blur(58px);
+      }
+
+      .shell {
+        width: min(1120px, calc(100vw - 48px));
+        margin: 36px auto 80px;
+      }
+
+      .hero {
+        border: 1px solid var(--glass-bd);
+        border-radius: 30px;
+        padding: 30px 28px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.03));
+        backdrop-filter: blur(20px) saturate(1.2);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+      }
+
+      .kicker {
+        margin: 0;
+        font-family: 'DM Mono', monospace;
+        font-size: 9px;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: var(--star-mid);
+      }
+
+      .title {
+        margin: 14px 0 8px;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(38px, 5vw, 64px);
+        font-style: italic;
+        font-weight: 300;
+        letter-spacing: -0.015em;
+        line-height: 0.96;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--t2);
+        max-width: 760px;
+        line-height: 1.75;
+      }
+
+      .grid {
+        margin-top: 22px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .chip {
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 999px;
+        min-height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 14px;
+        font-family: 'DM Mono', monospace;
+        font-size: 8px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--t2);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .chip strong {
+        color: var(--star-gold);
+        font-weight: 500;
+      }
+
+      .section {
+        margin-top: 18px;
+        border: 1px solid var(--glass-bd);
+        border-radius: 24px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .section h2 {
+        margin: 0 0 8px;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 30px;
+        font-weight: 300;
+        letter-spacing: -0.01em;
+      }
+
+      .section p {
+        margin: 0;
+        color: var(--t2);
+        line-height: 1.68;
+      }
+
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 14px;
+      }
+
+      .table th,
+      .table td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        vertical-align: top;
+      }
+
+      .table th {
+        font-family: 'DM Mono', monospace;
+        font-size: 8px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--t3);
+      }
+
+      .table td {
+        color: var(--t2);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .mono {
+        font-family: 'DM Mono', monospace;
+        font-size: 12px;
+      }
+
+      .panel {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: 14px;
+      }
+
+      .card {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 18px;
+        padding: 14px;
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .card h3 {
+        margin: 0;
+        font-family: 'DM Mono', monospace;
+        font-size: 8px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--star-mid);
+      }
+
+      .card p {
+        margin: 8px 0 0;
+        color: var(--t2);
+        font-size: 13px;
+        line-height: 1.65;
+      }
+
+      .code {
+        margin-top: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 14px;
+        background: rgba(5, 5, 8, 0.5);
+        padding: 12px;
+        overflow-x: auto;
+      }
+
+      pre {
+        margin: 0;
+        font-family: 'DM Mono', monospace;
+        color: #d7d0bf;
+        font-size: 11px;
+        line-height: 1.7;
+      }
+
+      .demo {
+        margin-top: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 18px;
+        padding: 16px;
+        background: radial-gradient(circle at 50% 0%, rgba(122, 184, 200, 0.08), transparent 60%), rgba(255, 255, 255, 0.03);
+      }
+
+      .demo-item {
+        opacity: 0;
+        transform: translateY(16px);
+        animation: fade-up var(--dur-scene) var(--ease-out) both;
+      }
+
+      .demo-item:nth-child(1) { animation-delay: 0ms; }
+      .demo-item:nth-child(2) { animation-delay: 80ms; }
+      .demo-item:nth-child(3) { animation-delay: 160ms; }
+      .demo-item:nth-child(4) { animation-delay: 240ms; }
+      .demo-item:nth-child(5) { animation-delay: 320ms; }
+
+      .demo-eyebrow {
+        font-family: 'DM Mono', monospace;
+        font-size: 8px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--t3);
+      }
+
+      .demo-headline {
+        margin-top: 8px;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 34px;
+        font-weight: 300;
+      }
+
+      .demo-copy {
+        margin-top: 6px;
+        color: var(--t2);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      .demo-cta {
+        margin-top: 12px;
+        display: inline-flex;
+        align-items: center;
+        min-height: 38px;
+        border-radius: 999px;
+        border: 1px solid rgba(232, 201, 106, 0.45);
+        background: linear-gradient(145deg, rgba(232, 201, 106, 0.3), rgba(212, 148, 32, 0.18));
+        color: var(--star-gold);
+        font-family: 'DM Mono', monospace;
+        font-size: 8px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        padding: 0 16px;
+        animation: glow-breathe 3s var(--ease-breathe) infinite;
+      }
+
+      .foot {
+        margin-top: 18px;
+        text-align: center;
+        color: var(--t4);
+        font-family: 'DM Mono', monospace;
+        font-size: 8px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      @keyframes fade-up {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes glow-breathe {
+        0%,
+        100% {
+          box-shadow: 0 0 18px rgba(232, 201, 106, 0.15);
+        }
+        50% {
+          box-shadow: 0 0 32px rgba(232, 201, 106, 0.28);
+        }
+      }
+
+      @media (max-width: 980px) {
+        .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .panel { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 640px) {
+        .shell {
+          width: calc(100vw - 24px);
+          margin: 16px auto 40px;
+        }
+        .hero,
+        .section { padding: 16px; }
+        .grid { grid-template-columns: 1fr; }
+        .title { font-size: 38px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true"></div>
+
+    <main class="shell">
+      <header class="hero">
+        <p class="kicker">Connexa Standard</p>
+        <h1 class="title">Motion Blueprint · Calm Sequenced Entry</h1>
+        <p class="subtitle">
+          This is the single source of truth for entry animations across Connexa. Motion must be felt, never shouted.
+          Every route and refresh follows the same reveal order so text and UI appear progressively, not all at once.
+        </p>
+
+        <div class="grid">
+          <div class="chip">Micro <strong>80ms</strong></div>
+          <div class="chip">Fast <strong>160ms</strong></div>
+          <div class="chip">Standard <strong>280ms</strong></div>
+          <div class="chip">Scene <strong>400ms</strong></div>
+        </div>
+      </header>
+
+      <section class="section">
+        <h2>Core Contract</h2>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>Standard</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">Entry sequencing</td>
+              <td>Required on every page open and hard refresh.</td>
+            </tr>
+            <tr>
+              <td class="mono">Stagger step</td>
+              <td>80ms between reveal groups. Do not exceed 6 staggered groups.</td>
+            </tr>
+            <tr>
+              <td class="mono">Text motion</td>
+              <td><span class="mono">fade-up</span> only. No bounce, no dramatic transforms.</td>
+            </tr>
+            <tr>
+              <td class="mono">Max entry duration</td>
+              <td>400ms for non-milestone page entry.</td>
+            </tr>
+            <tr>
+              <td class="mono">Ambient loops</td>
+              <td>Opacity + transform only. Subtle amplitude. Background layers only.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section">
+        <h2>Universal Reveal Order</h2>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Delay</th>
+              <th>What Appears</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">1</td>
+              <td class="mono">0ms</td>
+              <td>Top chrome: brand mark, route indicator, status chip.</td>
+            </tr>
+            <tr>
+              <td class="mono">2</td>
+              <td class="mono">80ms</td>
+              <td>Primary heading/title.</td>
+            </tr>
+            <tr>
+              <td class="mono">3</td>
+              <td class="mono">160ms</td>
+              <td>Supporting text/subtitle/context line.</td>
+            </tr>
+            <tr>
+              <td class="mono">4</td>
+              <td class="mono">240ms</td>
+              <td>Main content shell: cards/list/body container.</td>
+            </tr>
+            <tr>
+              <td class="mono">5</td>
+              <td class="mono">320ms</td>
+              <td>Primary action CTA and helper/footnote text.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section">
+        <h2>Screen-Specific Application</h2>
+        <div class="panel">
+          <article class="card">
+            <h3>Welcome / Login</h3>
+            <p>Badge -> Wordmark -> Subtitle -> Body -> Enter/Login CTA. CTA glow-breathe is allowed, low intensity only.</p>
+          </article>
+          <article class="card">
+            <h3>Onboarding Steps</h3>
+            <p>Step label -> Prompt -> Inputs -> Hints -> Next CTA. Inputs do not slide independently after first reveal.</p>
+          </article>
+          <article class="card">
+            <h3>Discover (Pool A/B)</h3>
+            <p>HUD -> Field text/status -> Hint/meta -> Galaxy/cards. No heavy simultaneous top-and-body choreography.</p>
+          </article>
+          <article class="card">
+            <h3>Profile / Chat / Settings</h3>
+            <p>Header -> Identity/Context -> Main sections -> Actions. Keep settings especially restrained and functional.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Implementation Standard (Copy-Paste Contract)</h2>
+        <div class="code">
+<pre>.motion-enter-1 { animation: fade-up 400ms var(--ease-out) 0ms both; }
+.motion-enter-2 { animation: fade-up 400ms var(--ease-out) 80ms both; }
+.motion-enter-3 { animation: fade-up 400ms var(--ease-out) 160ms both; }
+.motion-enter-4 { animation: fade-up 400ms var(--ease-out) 240ms both; }
+.motion-enter-5 { animation: fade-up 400ms var(--ease-out) 320ms both; }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-enter-1,
+  .motion-enter-2,
+  .motion-enter-3,
+  .motion-enter-4,
+  .motion-enter-5 {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}</pre>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Reference Demo (Subtle Sequenced Entry)</h2>
+        <div class="demo" aria-label="Sequenced entry reference">
+          <div class="demo-item demo-eyebrow">Field Status</div>
+          <div class="demo-item demo-headline">Connexa</div>
+          <div class="demo-item demo-copy">field deep · IIT Bombay</div>
+          <div class="demo-item demo-copy">24 signals nearby</div>
+          <div class="demo-item demo-cta">Enter Signal</div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>QA Checklist</h2>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Check</th>
+              <th>Pass Condition</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">No instant flood</td>
+              <td>Text and CTA do not appear all at once on load/refresh.</td>
+            </tr>
+            <tr>
+              <td class="mono">No loud motion</td>
+              <td>No bounce/shake in standard entry flows.</td>
+            </tr>
+            <tr>
+              <td class="mono">Consistency</td>
+              <td>Same reveal order pattern across routes.</td>
+            </tr>
+            <tr>
+              <td class="mono">Reduced motion</td>
+              <td>All content still appears in clear hierarchy with animation disabled.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <p class="foot">Connexa Motion Standard · Version 1.0 · Keep it felt, never loud</p>
+    </main>
+  </body>
+</html>

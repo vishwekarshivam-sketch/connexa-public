@@ -1,0 +1,73 @@
+{
+  "version": "astronomy-3d-v1",
+  "seed": "shivam-portrait-preview-01",
+  "label": "Connexa Orbit",
+  "output": {
+    "size": 1024
+  },
+  "palette": {
+    "spaceTop": "#0B1120",
+    "spaceMid": "#161A2F",
+    "spaceBottom": "#261726",
+    "nebulaGold": "#F1C36B",
+    "nebulaTeal": "#6ED0FF",
+    "nebulaRose": "#B46BA7",
+    "haloCore": "#F6E8B2",
+    "haloEdge": "#64C7FF",
+    "skinLight": "#D8B08A",
+    "skinBase": "#B8835D",
+    "skinShadow": "#7F553E",
+    "hairHighlight": "#5B4334",
+    "hairBase": "#231916",
+    "hairShadow": "#110D0E",
+    "glasses": "#111317",
+    "eye": "#241913",
+    "brow": "#1B1413",
+    "lip": "#9F6D61",
+    "beard": "#2A1B18",
+    "mustache": "#231614",
+    "jacketTop": "#2B2024",
+    "jacketMid": "#171116",
+    "jacketBottom": "#0B0910",
+    "shirtTop": "#5D4332",
+    "shirtBottom": "#241913",
+    "ringWarm": "#F3D17A",
+    "ringCool": "#77CFFF",
+    "planet": "#F0C36B",
+    "moon": "#8ED4FF"
+  },
+  "face": {
+    "centerY": 380,
+    "faceWidth": 112,
+    "faceHeight": 145,
+    "neckY": 505,
+    "hair": {
+      "volume": 0.78,
+      "wave": 0.56
+    },
+    "glasses": {
+      "stroke": 6,
+      "bridge": 4
+    },
+    "beard": {
+      "opacity": 0.86
+    }
+  },
+  "clothing": {
+    "jacket": "dark_bomber",
+    "shirt": "floral_brown"
+  },
+  "cosmic": {
+    "starCount": 84,
+    "outerRing": {
+      "rx": 214,
+      "ry": 72,
+      "stroke": 8
+    },
+    "innerRing": {
+      "rx": 170,
+      "ry": 50,
+      "stroke": 3
+    }
+  }
+}

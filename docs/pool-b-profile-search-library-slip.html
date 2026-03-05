@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Connexa Pool B Search Profile</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap");
+
+      :root {
+        --void: #09080c;
+        --base: #0d0c11;
+        --lift: #121118;
+        --panel: rgba(18, 17, 24, 0.9);
+        --panel-soft: rgba(255, 255, 255, 0.04);
+        --line: rgba(255, 255, 255, 0.1);
+        --line-strong: rgba(255, 255, 255, 0.16);
+        --t1: #f4f0e8;
+        --t2: #c8c0b0;
+        --t3: #7a7268;
+        --t4: #4a4540;
+        --sage: #8ab87a;
+        --aqua: #7ab8c8;
+        --gold: #e8c96a;
+        --r-xl: 30px;
+        --r-lg: 22px;
+        --r-md: 16px;
+        --r-pill: 999px;
+        --glass: blur(18px) saturate(1.06);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(ellipse 50% 32% at 85% 0%, rgba(122, 184, 200, 0.1) 0%, transparent 60%),
+          radial-gradient(ellipse 55% 40% at 12% 8%, rgba(138, 184, 122, 0.08) 0%, transparent 55%),
+          radial-gradient(ellipse 75% 32% at 50% 100%, rgba(232, 201, 106, 0.06) 0%, transparent 58%),
+          var(--void);
+        color: var(--t1);
+        font-family: "DM Sans", sans-serif;
+      }
+
+      .phone {
+        width: min(100%, 430px);
+        min-height: 100vh;
+        margin: 0 auto;
+        position: relative;
+        overflow: hidden;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 22%),
+          linear-gradient(180deg, rgba(9, 8, 12, 0) 0%, rgba(9, 8, 12, 0.25) 48%, rgba(9, 8, 12, 0.94) 100%);
+      }
+
+      .phone::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0.36;
+        pointer-events: none;
+        background-image:
+          radial-gradient(circle at 8% 10%, rgba(244, 240, 232, 0.7) 0 1px, transparent 1.8px),
+          radial-gradient(circle at 24% 7%, rgba(244, 240, 232, 0.35) 0 0.9px, transparent 1.7px),
+          radial-gradient(circle at 68% 14%, rgba(244, 240, 232, 0.4) 0 1px, transparent 1.8px),
+          radial-gradient(circle at 87% 11%, rgba(244, 240, 232, 0.26) 0 0.9px, transparent 1.7px),
+          radial-gradient(circle at 18% 40%, rgba(244, 240, 232, 0.22) 0 0.9px, transparent 1.7px),
+          radial-gradient(circle at 72% 52%, rgba(244, 240, 232, 0.3) 0 1px, transparent 1.7px),
+          radial-gradient(circle at 10% 78%, rgba(244, 240, 232, 0.25) 0 0.9px, transparent 1.7px),
+          radial-gradient(circle at 86% 82%, rgba(244, 240, 232, 0.38) 0 1px, transparent 1.8px);
+      }
+
+      .shell {
+        position: relative;
+        z-index: 1;
+        padding: 22px 18px 126px;
+      }
+
+      .topbar,
+      .search-head,
+      .identity-row,
+      .scan-grid,
+      .actionbar {
+        display: flex;
+        align-items: center;
+      }
+
+      .topbar {
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+
+      .pill,
+      .scan-card,
+      .slip,
+      .actionbar {
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: var(--glass);
+        -webkit-backdrop-filter: var(--glass);
+      }
+
+      .pill {
+        min-height: 40px;
+        border-radius: var(--r-pill);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 14px;
+        color: var(--t2);
+        font: 400 9px/1 "DM Mono", monospace;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .pill strong {
+        color: var(--aqua);
+        font-weight: 400;
+      }
+
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--aqua);
+        box-shadow: 0 0 14px rgba(122, 184, 200, 0.7);
+      }
+
+      .search-head {
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .search-head p {
+        margin: 0;
+        color: var(--t4);
+        font: 400 8px/1 "DM Mono", monospace;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .search-head span {
+        color: var(--aqua);
+      }
+
+      .hero {
+        padding: 18px;
+        border-radius: 34px;
+        background:
+          radial-gradient(circle at 82% 16%, rgba(122, 184, 200, 0.16) 0%, transparent 28%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .search-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: var(--r-pill);
+        border: 1px solid rgba(122, 184, 200, 0.2);
+        background: rgba(122, 184, 200, 0.08);
+        color: var(--aqua);
+        font: 400 8px/1 "DM Mono", monospace;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .identity-row {
+        align-items: flex-end;
+        gap: 14px;
+        margin-top: 14px;
+      }
+
+      .identity-photo {
+        flex: 0 0 104px;
+        height: 132px;
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+
+      .identity-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .identity-copy h1 {
+        margin: 0;
+        font: 300 48px/0.9 "Cormorant Garamond", serif;
+        letter-spacing: -0.02em;
+      }
+
+      .identity-copy p {
+        margin: 8px 0 0;
+        color: var(--t2);
+        font-size: 13px;
+        line-height: 1.65;
+      }
+
+      .meta-line {
+        margin-top: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        color: var(--t3);
+        font: 400 8px/1.5 "DM Mono", monospace;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .meta-line span {
+        color: var(--t2);
+      }
+
+      .scan-grid {
+        gap: 10px;
+        margin: 18px 0 16px;
+      }
+
+      .scan-card {
+        flex: 1;
+        border-radius: 18px;
+        padding: 12px;
+      }
+
+      .scan-card small {
+        display: block;
+        color: var(--t4);
+        font: 400 7px/1 "DM Mono", monospace;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .scan-card strong {
+        display: block;
+        margin-top: 8px;
+        color: var(--t1);
+        font: 300 24px/0.95 "Cormorant Garamond", serif;
+      }
+
+      .scan-card span {
+        display: block;
+        margin-top: 6px;
+        color: var(--t3);
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .slips {
+        display: grid;
+        gap: 12px;
+      }
+
+      .slip {
+        padding: 15px;
+        border-radius: 22px;
+      }
+
+      .slip small {
+        display: block;
+        color: var(--aqua);
+        font: 400 8px/1 "DM Mono", monospace;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+
+      .slip h2,
+      .slip h3 {
+        margin: 10px 0 0;
+        font: 300 31px/0.96 "Cormorant Garamond", serif;
+      }
+
+      .slip h3 {
+        font-size: 25px;
+      }
+
+      .slip p {
+        margin: 9px 0 0;
+        color: var(--t2);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      .slip ul {
+        margin: 12px 0 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 8px;
+      }
+
+      .slip li {
+        padding: 10px 11px;
+        border-radius: 15px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        color: var(--t2);
+        font-size: 12px;
+      }
+
+      .slip li strong {
+        color: var(--t1);
+        font-weight: 500;
+      }
+
+      .prompt {
+        margin-top: 12px;
+        padding: 13px 14px 14px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .prompt p {
+        margin-top: 8px;
+        color: var(--t1);
+        font: 300 25px/1.15 "Cormorant Garamond", serif;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .chip {
+        padding: 8px 12px;
+        border-radius: var(--r-pill);
+        border: 1px solid rgba(122, 184, 200, 0.18);
+        background: rgba(122, 184, 200, 0.08);
+        color: var(--aqua);
+        font-size: 11px;
+      }
+
+      .chip.sage {
+        border-color: rgba(138, 184, 122, 0.18);
+        background: rgba(138, 184, 122, 0.08);
+        color: var(--sage);
+      }
+
+      .actionbar {
+        position: fixed;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%);
+        width: min(calc(100% - 24px), 406px);
+        gap: 10px;
+        padding: 12px;
+        border-radius: 32px;
+        z-index: 6;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
+      }
+
+      .action {
+        height: 50px;
+        border-radius: 999px;
+        border: 1px solid var(--line-strong);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--t2);
+        font: 400 9px/1 "DM Mono", monospace;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .action.back,
+      .action.save {
+        width: 50px;
+        flex: 0 0 50px;
+      }
+
+      .action.knock {
+        flex: 1;
+        border-color: rgba(122, 184, 200, 0.3);
+        background: linear-gradient(145deg, rgba(122, 184, 200, 0.18), rgba(138, 184, 122, 0.12));
+        color: var(--aqua);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="phone">
+      <div class="shell">
+        <div class="topbar">
+          <div class="pill">← Results</div>
+          <div class="pill"><span class="dot"></span><strong>Search Focus</strong> · exact corridor read</div>
+        </div>
+
+        <div class="search-head">
+          <p>Matched on <span>Hostel 7</span> and <span>signals</span></p>
+          <p>Search profile</p>
+        </div>
+
+        <section class="hero">
+          <div class="search-tag">Library Slip · ready to scan</div>
+          <div class="identity-row">
+            <div class="identity-photo">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=900&q=80" alt="Raghav portrait" />
+            </div>
+            <div class="identity-copy">
+              <h1>Raghav</h1>
+              <div class="meta-line">
+                <span>Y1</span>
+                <span>Electrical</span>
+                <span>Hostel 7</span>
+                <span>BTech</span>
+              </div>
+              <p>
+                Search-opened profiles should answer the query first. Raghav reads methodical, hardware-heavy, and best with structured problem chains.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <div class="scan-grid">
+          <article class="scan-card">
+            <small>Session Fit</small>
+            <strong>79%</strong>
+            <span>signals · circuits · control</span>
+          </article>
+          <article class="scan-card">
+            <small>Approach Style</small>
+            <strong>Direct</strong>
+            <span>better with a concrete doubt than vague opening</span>
+          </article>
+        </div>
+
+        <div class="slips">
+          <section class="slip">
+            <small>Search Read</small>
+            <h2>Why this result surfaced</h2>
+            <ul>
+              <li><strong>Hostel match:</strong> same corridor ecosystem, easier to approach in person.</li>
+              <li><strong>Interest overlap:</strong> signals, circuits, and control appear in both profiles.</li>
+              <li><strong>Likely use:</strong> good candidate for problem-solving sessions, not casual drifting study.</li>
+            </ul>
+          </section>
+
+          <section class="slip">
+            <small>Quick File</small>
+            <h3>What you need before knocking</h3>
+            <p>He seems more comfortable when the ask is clean: one topic, one intended duration, one reason you chose him.</p>
+            <div class="chips">
+              <span class="chip sage">late-evening sessions</span>
+              <span class="chip">whiteboard first</span>
+              <span class="chip">derivations</span>
+            </div>
+          </section>
+
+          <section class="slip">
+            <small>Transmission</small>
+            <div class="prompt">
+              <small>Pool B Prompt</small>
+              <p>“45-min sprints, 10-min recap, repeat.”</p>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="actionbar">
+        <button class="action back">←</button>
+        <button class="action knock">Knock</button>
+        <button class="action save">☆</button>
+      </div>
+    </main>
+  </body>
+</html>

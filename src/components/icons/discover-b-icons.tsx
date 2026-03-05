@@ -96,3 +96,32 @@ export const SortCorridorIcon = ({ size = 18, active = false, className }: I) =>
     <circle cx="16" cy="19" r="1.1" fill={active ? '#7ab8c8' : 'rgba(244,240,232,0.44)'} />
   </svg>
 )
+
+// F5 · Keep Signal (redesigned to match orbital icon grammar)
+export const KeepSignalIcon = ({ size = 18, active = false, className }: I) => (
+  <svg {...d(size)} className={className}>
+    <circle cx="12" cy="12" r="8.1" stroke={active ? 'rgba(122,184,200,0.32)' : 'rgba(244,240,232,0.14)'} strokeWidth="0.75" />
+    <path d="M5.2 16.2 C8.1 13.3 11.2 10.3 14.1 7.4" stroke={active ? 'rgba(122,184,200,0.34)' : 'rgba(244,240,232,0.12)'} strokeWidth="0.8" strokeLinecap="round" />
+    <path
+      d="M12 5.8 L13.3 9.2 L16.9 9.3 L14.1 11.6 L15.1 15.1 L12 13.1 L8.9 15.1 L9.9 11.6 L7.1 9.3 L10.7 9.2 Z"
+      stroke={active ? 'rgba(122,184,200,0.96)' : 'rgba(244,240,232,0.62)'}
+      strokeWidth={active ? '1.25' : '1.15'}
+      fill="none"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    />
+    <circle cx="16.9" cy="9.3" r="1.0" fill={active ? 'rgba(122,184,200,0.86)' : 'rgba(244,240,232,0.26)'} />
+    <circle cx="6.1" cy="15.3" r="0.9" fill={active ? 'rgba(122,184,200,0.56)' : 'rgba(244,240,232,0.16)'} />
+  </svg>
+)
+
+// F6 · More Actions
+export const MoreActionsIcon = ({ size = 18, active = false, className }: I) => (
+  <svg {...d(size)} className={className}>
+    <line x1="5.2" y1="12" x2="18.8" y2="12" stroke={active ? 'rgba(122,184,200,0.26)' : 'rgba(244,240,232,0.10)'} strokeWidth="0.75" strokeLinecap="round" />
+    <circle cx="8.2" cy="12" r="1.6" fill={active ? 'rgba(122,184,200,0.90)' : 'rgba(244,240,232,0.62)'} />
+    <circle cx="12" cy="12" r="1.6" fill={active ? 'rgba(122,184,200,0.80)' : 'rgba(244,240,232,0.50)'} />
+    <circle cx="15.8" cy="12" r="1.6" fill={active ? 'rgba(122,184,200,0.70)' : 'rgba(244,240,232,0.38)'} />
+    <circle cx="18.8" cy="12" r="1.0" fill={active ? 'rgba(122,184,200,0.50)' : 'rgba(244,240,232,0.20)'} />
+  </svg>
+)

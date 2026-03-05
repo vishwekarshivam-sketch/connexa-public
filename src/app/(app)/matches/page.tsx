@@ -5,9 +5,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import AppTopDiscoverCta from '@/components/AppTopDiscoverCta'
-import { OpenArrowIcon } from '@/components/icons'
-import { PoolBAccentChip, PoolBPillButton } from '@/components/poolb'
+import { PoolBAccentChip, PoolBGlassPanel, PoolBPillButton, PoolBSectionHeader } from '@/components/poolb'
 import { getMatchStatusMeta, getPoolMeta } from '@/lib/app-status'
+import { useSFX } from '@/lib/sfx/useSFX'
 import styles from './matches.module.css'
 
 type ProfileLite = {
@@ -51,9 +51,9 @@ type Pool = 'A' | 'B'
 const POOL_KEY = 'connexa_active_pool'
 const DAY_MS = 24 * 60 * 60 * 1000
 const PAGE_SIZE = 20
-const MATCHES_LOADING_COPY = 'Gathering your connections…'
-const MATCHES_EMPTY_HEADLINE = 'The field is still watching.'
-const MATCHES_EMPTY_BODY = 'Your signals are out there. The next drop is Friday — sit tight.'
+const MATCHES_LOADING_COPY = 'Mapping your active orbits…'
+const MATCHES_EMPTY_HEADLINE = 'Your orbits begin here.'
+const MATCHES_EMPTY_BODY = 'Send a pulse into the field to open your first orbit.'
 
 function uniqueSorted(values: string[]) {
   return Array.from(new Set(values.map((v) => v.trim()).filter(Boolean))).sort((a, b) =>
@@ -149,6 +149,7 @@ async function enrichMatch(
 export default function MatchesPage() {
   const router = useRouter()
   const supabase = createClient()
+  const sfx = useSFX()
 
   const [matches, setMatches] = useState<MatchRow[]>([])
   const [loading, setLoading] = useState(true)
@@ -157,6 +158,9 @@ export default function MatchesPage() {
   const [showSuggestion, setShowSuggestion] = useState(false)
   const [newMatchIds, setNewMatchIds] = useState<Set<string>>(new Set())
   const [quickAction, setQuickAction] = useState<QuickAction | null>(null)
+  const [lightBusy, setLightBusy] = useState(false)
+  const [muteBusy, setMuteBusy] = useState(false)
+  const [mutedMatchIds, setMutedMatchIds] = useState<Set<string>>(new Set())
   const [page, setPage] = useState(1)
   const [activePool, setActivePool] = useState<Pool>('A')
 
@@ -195,6 +199,11 @@ export default function MatchesPage() {
           .limit(PAGE_SIZE),
       ])
 
+      const { data: mutedRows } = await supabase
+        .from('muted_matches')
+        .select('match_id, muted_until')
+        .eq('user_id', user.id)
+
       const self = (selfProfile || null) as {
         department: string | null
         year: string | null
@@ -204,6 +213,14 @@ export default function MatchesPage() {
       const selfDepartment = self?.department || null
       const selfYear = self?.year || null
       selfRef.current = { interests: selfInterests, department: selfDepartment, year: selfYear }
+
+      const mutedTyped = (mutedRows || []) as { match_id: string; muted_until: string | null }[]
+      const activeMutedIds = new Set<string>(
+        mutedTyped
+          .filter((row) => !row.muted_until || new Date(row.muted_until).getTime() > Date.now())
+          .map((row) => row.match_id),
+      )
+      setMutedMatchIds(activeMutedIds)
 
       if (!rawMatches || rawMatches.length === 0) {
         setMatches([])
@@ -217,7 +234,9 @@ export default function MatchesPage() {
         ),
       )
 
-      enriched.sort((a, b) => {
+      const unmuted = enriched.filter((match) => !activeMutedIds.has(match.id))
+
+      unmuted.sort((a, b) => {
         if (b.compatibilityScore !== a.compatibilityScore)
           return b.compatibilityScore - a.compatibilityScore
         const timeDiff =
@@ -226,10 +245,10 @@ export default function MatchesPage() {
         return a.id.localeCompare(b.id)
       })
 
-      setMatches(enriched)
+      setMatches(unmuted)
       setLoading(false)
     } catch (error) {
-      setViewError(error instanceof Error ? error.message : 'Could not load matches.')
+      setViewError(error instanceof Error ? error.message : 'Could not load orbits.')
       setLoading(false)
     }
   }, [supabase])
@@ -295,6 +314,7 @@ export default function MatchesPage() {
             if (prev.some((m) => m.id === enriched.id)) return prev
             return [enriched, ...prev]
           })
+          sfx.matchesNewReveal()
           setNewMatchIds((prev) => new Set(prev).add(enriched.id))
 
           // Clear gold ripple after animation
@@ -342,6 +362,11 @@ export default function MatchesPage() {
     }))
   }, [activeSubject, filteredMatches])
 
+  const headerMeta = loading
+    ? MATCHES_LOADING_COPY
+    : `${filteredMatches.length} connection${filteredMatches.length !== 1 ? 's' : ''} · ${activePool === 'B' ? 'CORRIDOR' : 'ORBIT'}`
+  const headerEyebrow = activePool === 'B' ? 'CORRIDOR · ORBITS' : 'ORBIT · MATCHES'
+
   // IntersectionMarker: which row IDs share a subject cluster with at least one other visible row
   const intersectionMatchIds = useMemo(() => {
     const subjectToRowIds = new Map<string, string[]>()
@@ -372,8 +397,8 @@ export default function MatchesPage() {
         )
         if (shared) {
           return {
-            leftName: candidates[i].profile?.name || 'Match',
-            rightName: candidates[j].profile?.name || 'Match',
+            leftName: candidates[i].profile?.name || 'Orbit',
+            rightName: candidates[j].profile?.name || 'Orbit',
             subject: shared,
           }
         }
@@ -395,6 +420,7 @@ export default function MatchesPage() {
   // Long-press handlers
   function beginLongPress(matchId: string, name: string, profileId: string | null) {
     longPressRef.current = window.setTimeout(() => {
+      sfx.matchesQuickActionOpen()
       setQuickAction({ matchId, name, profileId })
     }, 420)
   }
@@ -407,22 +433,75 @@ export default function MatchesPage() {
   }
 
   function closeQuickAction() {
+    sfx.matchesQuickActionClose()
     setQuickAction(null)
+  }
+
+  async function leaveLightFromSheet() {
+    if (!quickAction?.profileId) return
+    setLightBusy(true)
+    sfx.matchesSupportAction()
+    await supabase.rpc('leave_light_signal', {
+      p_to_user_id: quickAction.profileId,
+      p_source_match_id: quickAction.matchId,
+    })
+    setLightBusy(false)
+    closeQuickAction()
+  }
+
+  async function toggleMuteFromSheet() {
+    if (!quickAction || muteBusy) return
+    const currentUserId = userIdRef.current
+    if (!currentUserId) return
+    const isMuted = mutedMatchIds.has(quickAction.matchId)
+    setMuteBusy(true)
+    sfx.matchesSupportAction()
+
+    try {
+      if (isMuted) {
+        const { error } = await supabase
+          .from('muted_matches')
+          .delete()
+          .eq('user_id', currentUserId)
+          .eq('match_id', quickAction.matchId)
+        if (error) throw error
+        setMutedMatchIds((prev) => {
+          const next = new Set(prev)
+          next.delete(quickAction.matchId)
+          return next
+        })
+      } else {
+        const { error } = await supabase
+          .from('muted_matches')
+          .upsert(
+            {
+              user_id: currentUserId,
+              match_id: quickAction.matchId,
+              muted_until: null,
+            },
+            { onConflict: 'user_id,match_id' },
+          )
+        if (error) throw error
+        setMutedMatchIds((prev) => new Set(prev).add(quickAction.matchId))
+        setMatches((prev) => prev.filter((match) => match.id !== quickAction.matchId))
+      }
+      closeQuickAction()
+    } finally {
+      setMuteBusy(false)
+    }
   }
 
   return (
     <div className={styles.page}>
-      <AppTopDiscoverCta />
+      <AppTopDiscoverCta onClick={() => sfx.matchesNavigate()} />
 
       <div className={styles.content}>
         {/* ── Sticky header ── */}
         <header className={styles.headSticky}>
-          <div className={styles.headCard}>
-            <h1 className={styles.headTitle}>Your intersections</h1>
-            <p className={styles.headMeta}>
-              {loading ? MATCHES_LOADING_COPY : `${filteredMatches.length} connection${filteredMatches.length !== 1 ? 's' : ''} · ${activePool === 'B' ? 'CORRIDOR' : 'ORBIT'}`}
-            </p>
-          </div>
+          <PoolBGlassPanel size="md" className={styles.headerPanel}>
+            <p className={`${styles.eyebrow} ${activePool === 'B' ? styles.eyebrowB : styles.eyebrowA}`}>{headerEyebrow}</p>
+            <PoolBSectionHeader title="Your intersections" meta={headerMeta} />
+          </PoolBGlassPanel>
 
           {subjects.length > 1 ? (
             <div className={styles.filterRow} role="tablist" aria-label="Subject filters">
@@ -432,7 +511,10 @@ export default function MatchesPage() {
                   type="button"
                   role="tab"
                   aria-selected={activeSubject === subject}
-                  onClick={() => setActiveSubject(subject)}
+                  onClick={() => {
+                    sfx.matchesFilterSelect(subject === 'All' ? 720 : 820)
+                    setActiveSubject(subject)
+                  }}
                   className={`${styles.filterPill} ${activeSubject === subject ? styles.filterPillActive : ''}`}
                 >
                   {subject}
@@ -454,28 +536,24 @@ export default function MatchesPage() {
             ))}
           </div>
         ) : viewError ? (
-          <div className={styles.emptyCard}>
-            <p className={styles.emptyTitle}>Could not load matches</p>
+          <PoolBGlassPanel className={styles.emptyBox}>
+            <p className={styles.emptyTitle}>Could not load orbits</p>
             <p className={styles.emptyCopy}>{viewError}</p>
-            <button type="button" className={styles.emptyLink} onClick={() => void loadMatches()}>
+            <button type="button" className={styles.cta} onClick={() => { sfx.matchesSupportAction(); void loadMatches() }}>
               Retry
             </button>
-          </div>
+          </PoolBGlassPanel>
         ) : rows.length === 0 ? (
-          <div className={styles.emptyCard}>
-            <div className={styles.constellationMark} aria-hidden="true">
-              <span className={styles.dotA} />
-              <span className={styles.dotB} />
-              <span className={styles.dotC} />
-              <span className={styles.lineA} />
-              <span className={styles.lineB} />
-            </div>
+          <PoolBGlassPanel className={styles.emptyBox}>
+            <p className={styles.emptyEyebrow}>Your Orbits</p>
             <p className={styles.emptyTitle}>{MATCHES_EMPTY_HEADLINE}</p>
             <p className={styles.emptyCopy}>{MATCHES_EMPTY_BODY}</p>
-            <Link className={styles.emptyLink} href={activePool === 'B' ? '/discover-b' : '/discover'}>
-              {activePool === 'B' ? 'Go to Frequency' : 'Go to Discover'} <OpenArrowIcon size={12} />
-            </Link>
-          </div>
+            {activePool === 'A' ? (
+              <Link className={styles.cta} href="/discover" onClick={() => sfx.matchesNavigate()}>
+                Go to Field
+              </Link>
+            ) : null}
+          </PoolBGlassPanel>
         ) : (
           <>
             <main className={styles.list}>
@@ -487,7 +565,7 @@ export default function MatchesPage() {
                   typeof row.profile?.photos?.[0] === 'string' ? row.profile.photos[0] : ''
                 const initial = (row.profile?.name || '?').trim().slice(0, 1).toUpperCase()
                 const rowOpacity = subjectMatch ? row.recencyOpacity : 0.2
-                const actionLabel = statusMeta.isInteractive ? 'Open →' : 'View →'
+                const actionLabel = statusMeta.isInteractive ? 'Open Orbit →' : 'View Orbit →'
                 const poolTone = statusMeta.isInteractive ? poolMeta.accentTone : 'neutral'
                 const isNew = newMatchIds.has(row.id)
                 const hasIntersection = intersectionMatchIds.has(row.id)
@@ -500,10 +578,10 @@ export default function MatchesPage() {
                       opacity: isClosedPoolA ? Math.min(0.5, rowOpacity) : rowOpacity,
                       animationDelay: isNew ? '0ms' : `${index * 30}ms`,
                     }}
-                    onMouseDown={() => beginLongPress(row.id, row.profile?.name || 'Match', row.profile?.id || null)}
+                    onMouseDown={() => beginLongPress(row.id, row.profile?.name || 'Orbit', row.profile?.id || null)}
                     onMouseUp={clearLongPress}
                     onMouseLeave={clearLongPress}
-                    onTouchStart={() => beginLongPress(row.id, row.profile?.name || 'Match', row.profile?.id || null)}
+                    onTouchStart={() => beginLongPress(row.id, row.profile?.name || 'Orbit', row.profile?.id || null)}
                     onTouchEnd={clearLongPress}
                     onTouchCancel={clearLongPress}
                   >
@@ -517,7 +595,7 @@ export default function MatchesPage() {
                       }`}
                     />
 
-                    <Link href={`/chat/${row.id}`} className={styles.rowMain}>
+                    <Link href={`/chat/${row.id}`} className={styles.rowMain} onClick={() => sfx.matchesNavigate()}>
                       <span className={styles.avatarWrap}>
                         {primaryPhoto ? (
                           <img
@@ -532,7 +610,7 @@ export default function MatchesPage() {
 
                       <span className={styles.rowBody}>
                         <span className={styles.topLine}>
-                          <span className={styles.name}>{row.profile?.name || 'Match'}</span>
+                          <span className={styles.name}>{row.profile?.name || 'Orbit'}</span>
                           <span className={styles.metaTime}>
                             {formatTime(row.lastActivityAt)}
                           </span>
@@ -560,9 +638,12 @@ export default function MatchesPage() {
 
                     <PoolBPillButton
                       className={styles.actionPill}
-                      onClick={() => router.push(`/chat/${row.id}`)}
+                      onClick={() => {
+                        sfx.matchesNavigate()
+                        router.push(`/chat/${row.id}`)
+                      }}
                       ghost={isClosedPoolA}
-                      aria-label={`${actionLabel} ${row.profile?.name || 'match'} chat`}
+                      aria-label={`${actionLabel} ${row.profile?.name || 'orbit'} transmission`}
                     >
                       {actionLabel}
                     </PoolBPillButton>
@@ -573,7 +654,7 @@ export default function MatchesPage() {
 
             {rows.length > visibleRows.length && (
               <div className={styles.loadMoreWrap}>
-                <PoolBPillButton ghost onClick={() => setPage((p) => p + 1)}>
+                <PoolBPillButton ghost onClick={() => { sfx.matchesFilterSelect(760); setPage((p) => p + 1) }}>
                   Load more
                 </PoolBPillButton>
               </div>
@@ -595,6 +676,7 @@ export default function MatchesPage() {
             <Link
               href={`/pool-b?suggest=${encodeURIComponent(suggestion.subject)}`}
               className={styles.suggestionCta}
+              onClick={() => sfx.matchesNavigate()}
             >
               Form →
             </Link>
@@ -618,31 +700,53 @@ export default function MatchesPage() {
               <Link
                 href={`/chat/${quickAction.matchId}`}
                 className={styles.sheetAction}
-                onClick={closeQuickAction}
+                onClick={() => {
+                  sfx.matchesNavigate()
+                  closeQuickAction()
+                }}
               >
                 <span className={styles.sheetActionIcon}>✉</span>
-                Open chat
+                Open transmission
               </Link>
 
               {quickAction.profileId ? (
                 <Link
                   href={`/profile/${quickAction.profileId}`}
                   className={styles.sheetAction}
-                  onClick={closeQuickAction}
+                  onClick={() => {
+                    sfx.matchesNavigate()
+                    closeQuickAction()
+                  }}
                 >
                   <span className={styles.sheetActionIcon}>◉</span>
-                  View profile
+                  View signal
                 </Link>
+              ) : null}
+
+              {quickAction.profileId ? (
+                <button
+                  type="button"
+                  className={styles.sheetAction}
+                  onClick={() => void leaveLightFromSheet()}
+                  disabled={lightBusy}
+                >
+                  <span className={styles.sheetActionIcon}>✦</span>
+                  {lightBusy ? 'Leaving light…' : 'Leave a light'}
+                </button>
               ) : null}
 
               <button
                 type="button"
                 className={`${styles.sheetAction} ${styles.muted}`}
-                disabled
-                aria-disabled="true"
+                onClick={() => void toggleMuteFromSheet()}
+                disabled={muteBusy}
               >
                 <span className={styles.sheetActionIcon}>🔕</span>
-                Mute · coming soon
+                {muteBusy
+                  ? 'Updating mute…'
+                  : mutedMatchIds.has(quickAction.matchId)
+                    ? 'Unmute transmission'
+                    : 'Mute transmission'}
               </button>
             </div>
           </div>

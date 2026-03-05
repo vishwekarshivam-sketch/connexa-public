@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { MotionPage } from '@/components/animation/MotionPage'
 import { BackIcon, OpenArrowIcon } from '@/components/icons'
+import { useReducedMotion } from '@/lib/animation/useReducedMotion'
 import {
   isPoolSchemaMissingError,
   markPoolOnboardingStep,
@@ -65,6 +67,7 @@ export default function CampusClient() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const supabase = createClient()
+  const reduced = useReducedMotion()
 
   const [userId, setUserId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -242,17 +245,17 @@ export default function CampusClient() {
 
   if (loading) {
     return (
-      <div className={`onb-campus onb-campus--pool-${activePool} ${styles.scope}`}>
+      <MotionPage as="div" className={`onb-campus onb-campus--pool-${activePool} ${styles.scope} ${reduced ? 'reduced-motion' : ''}`} variant="slide-up">
         <div style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', color: 'rgba(244, 240, 232, 0.9)' }}>
-          Loading your campus profile...
+          Loading your campus signal...
         </div>
-      </div>
+      </MotionPage>
     )
   }
 
   if (loadError) {
     return (
-      <div className={`onb-campus onb-campus--pool-${activePool} ${styles.scope}`}>
+      <MotionPage as="div" className={`onb-campus onb-campus--pool-${activePool} ${styles.scope} ${reduced ? 'reduced-motion' : ''}`} variant="slide-up">
         <div style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', padding: 24 }}>
           <div style={{ maxWidth: 420, width: '100%', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 20, padding: 20, background: 'rgba(17, 10, 20, 0.65)' }}>
             <p style={{ margin: 0, color: '#ffe6e6', fontWeight: 700 }}>Could not load campus details</p>
@@ -262,19 +265,19 @@ export default function CampusClient() {
             </button>
           </div>
         </div>
-      </div>
+      </MotionPage>
     )
   }
 
   return (
-    <div className={`onb-campus onb-campus--pool-${activePool} ${styles.scope}`}>
+    <MotionPage as="div" className={`onb-campus onb-campus--pool-${activePool} ${styles.scope} ${reduced ? 'reduced-motion' : ''}`} variant="slide-up">
       <canvas id="starCanvas" />
       <div className="bg" />
       <div className="grain" />
 
       <div id="app">
         <div className="phone">
-          <div className="topbar">
+          <div className="topbar motion-enter-1">
             <button
               className="back-btn"
               onClick={() => router.push(withOnboardingContext('/onboarding/photos', onboardingContext))}
@@ -284,7 +287,7 @@ export default function CampusClient() {
             <span className="logo">connexa</span>
           </div>
 
-          <div className="stepbar">
+          <div className="stepbar motion-enter-1">
             <span className="step-lbl">Step 2 of 5 — Campus</span>
             <div className="step-dots">
               <div className="sdot done" />
@@ -296,15 +299,15 @@ export default function CampusClient() {
           </div>
 
           <div className="headline-block">
-            <h1>
+            <h1 className="motion-enter-2">
               Plot your
               <br />
               <em>position.</em>
             </h1>
-            <p>Tell us where you live and study on campus.</p>
+            <p className="motion-enter-3">Tell us where you live and study on campus.</p>
           </div>
 
-          <section className="sec-wrap a1">
+          <section className="sec-wrap a1 motion-enter-4">
             <div className="sec-lbl">Year of study</div>
             <div className="pill-row">
               {YEAR_OPTIONS.map((option) => (
@@ -326,7 +329,7 @@ export default function CampusClient() {
             ) : null}
           </section>
 
-          <section className="sec-wrap a2">
+          <section className="sec-wrap a2 motion-enter-4">
             <div className="sec-lbl">Programme</div>
             <div className="pill-row wrap">
               {PROGRAM_OPTIONS.map((option) => (
@@ -342,7 +345,7 @@ export default function CampusClient() {
             </div>
           </section>
 
-          <section className="sec-wrap a3">
+          <section className="sec-wrap a3 motion-enter-4">
             <div className="sec-lbl">Department</div>
             <div className="pill-row wrap">
               {DEPARTMENT_OPTIONS.map((option) => (
@@ -364,9 +367,9 @@ export default function CampusClient() {
             ) : null}
           </section>
 
-          <section className="sec-wrap a3">
+          <section className="sec-wrap a3 motion-enter-4">
             <div className="sec-lbl">Hostel — tap your cluster on the map</div>
-            <div className="map-outer">
+            <div className="map-outer motion-enter-4">
               <div className="map-card">
                 <div className="map-ctrl">
                   <div className={`map-badge ${selectedHostelPoint ? 'show' : ''}`}>
@@ -460,7 +463,7 @@ export default function CampusClient() {
             ) : null}
           </section>
 
-          <div className="cta-wrap">
+          <div className="cta-wrap motion-enter-5">
             <button className={`cta-btn ${isReady ? 'ready' : ''}`} onClick={handleContinue} disabled={saving}>
               <i className="cta-bevel" />
               <span>
@@ -482,6 +485,6 @@ export default function CampusClient() {
       </div>
 
       <div className={`toast ${toast ? 'show' : ''} ${toastType}`}>{toast}</div>
-    </div>
+    </MotionPage>
   )
 }

@@ -1,11 +1,13 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import AppTopDiscoverCta from '@/components/AppTopDiscoverCta'
-import { OpenArrowIcon, PulseIcon, AvatarOrbIcon } from '@/components/icons'
+import { OpenArrowIcon, AvatarOrbIcon } from '@/components/icons'
+import { PoolBGlassPanel, PoolBSectionHeader } from '@/components/poolb'
+import { useSFX } from '@/lib/sfx'
 import styles from './pulse-inbox.module.css'
 
 type IncomingLike = {
@@ -36,13 +38,17 @@ type SenderProfile = {
 type Pool = 'A' | 'B'
 
 const POOL_KEY = 'connexa_active_pool'
+const PULSE_EMPTY_HEADLINE = 'No transmissions received yet.'
+const PULSE_EMPTY_BODY = 'Your signal is live. The field takes time to respond.'
 
 export default function PulsePage() {
   const supabase = createClient()
   const router = useRouter()
+  const sfx = useSFX()
   const [loading, setLoading] = useState(true)
   const [items, setItems] = useState<PulseItem[]>([])
   const [activePool, setActivePool] = useState<Pool>('A')
+  const lastPulseCountRef = useRef(0)
 
   useEffect(() => {
     async function loadPulse() {
@@ -125,34 +131,39 @@ export default function PulsePage() {
     return `${filteredItems.length} incoming pulse${filteredItems.length === 1 ? '' : 's'}`
   }, [filteredItems.length, loading])
 
+  useEffect(() => {
+    if (loading) return
+    if (filteredItems.length > 0 && filteredItems.length !== lastPulseCountRef.current) {
+      sfx.pulseInboxPresence()
+    }
+    lastPulseCountRef.current = filteredItems.length
+  }, [filteredItems.length, loading, sfx])
+
   return (
     <div className={styles.scope}>
-      <AppTopDiscoverCta />
+      <AppTopDiscoverCta onClick={() => sfx.pulseDetailOpen()} />
 
       <div className={styles.header}>
-        <div className={styles.heroCard}>
-          <div className={styles.eyebrow}>Signals tab · incoming likes</div>
-          <h1 className={styles.title}>Pulse</h1>
-          <p className={styles.subtitle}>{title}</p>
-        </div>
+        <PoolBGlassPanel size="md" className={styles.headerPanel}>
+          <p className={styles.eyebrow}>PULSE • LIKES</p>
+          <PoolBSectionHeader title="Incoming Pulse" meta={title} />
+        </PoolBGlassPanel>
       </div>
 
       <div className={styles.list}>
         {loading ? (
-          <div className={styles.loading}>
+          <PoolBGlassPanel className={styles.emptyBox}>
             <p className={styles.loadingBody}>Reading the field...</p>
-          </div>
+          </PoolBGlassPanel>
         ) : filteredItems.length === 0 ? (
-          <div className={styles.empty}>
-            <div className={styles.emptyIcon}><PulseIcon size={28} active /></div>
-            <h2 className={styles.emptyTitle}>Quiet right now</h2>
-            <p className={styles.emptyBody}>
-              No incoming pulses yet. Drift through the field and let resonance build.
-            </p>
-            <Link href={activePool === 'B' ? '/discover-b' : '/discover'} className={styles.backBtn}>
+          <PoolBGlassPanel className={styles.emptyBox}>
+            <p className={styles.emptyEyebrow}>Likes you received</p>
+            <h2 className={styles.emptyTitle}>{PULSE_EMPTY_HEADLINE}</h2>
+            <p className={styles.emptyBody}>{PULSE_EMPTY_BODY}</p>
+            <Link href={activePool === 'B' ? '/discover-b' : '/discover'} className={styles.cta} onClick={() => sfx.pulseDetailOpen()}>
               Return to the Field <OpenArrowIcon size={14} active tone="dark" />
             </Link>
-          </div>
+          </PoolBGlassPanel>
         ) : (
           filteredItems.map((item) => (
             <article key={`${item.fromUser}-${item.createdAt}`} className={styles.card}>
@@ -185,7 +196,7 @@ export default function PulsePage() {
                 </p>
               </div>
 
-              <Link href={`/profile/${item.fromUser}`} className={styles.openBtn}>
+              <Link href={`/profile/${item.fromUser}`} className={styles.openBtn} onClick={() => sfx.pulseDetailOpen()}>
                 Open
               </Link>
             </article>

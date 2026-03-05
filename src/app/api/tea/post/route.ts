@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { log, SEC, newCorrelationId } from '@/lib/logger'
-import { checkUserBanned } from '@/lib/moderation/strikes'
+import { checkUserBanned, evaluateAndWriteStrike } from '@/lib/moderation/strikes'
+import { moderateTeaContent } from '@/lib/ai/services/moderation'
 
 const VALID_MEDIA_TYPES = ['image', 'gif'] as const
 type MediaType = (typeof VALID_MEDIA_TYPES)[number]
@@ -49,10 +50,42 @@ export async function POST(req: Request) {
       author_id: user.id,
       is_anonymous: is_anonymous === true,
       content: content.trim(),
-      status: 'active',
     }
     if (media_url !== undefined) insertData.media_url = media_url
     if (media_type !== undefined) insertData.media_type = media_type
+
+    const moderation = await moderateTeaContent({
+      text: content.trim(),
+      mediaType: media_type as MediaType | undefined,
+      mediaUrl: typeof media_url === 'string' ? media_url : undefined,
+      userId: user.id,
+    })
+
+    if (moderation.verdict === 'block') {
+      const strike = await evaluateAndWriteStrike(user.id, moderation.reason, supabase)
+      log.security(SEC.FORBIDDEN, {
+        cid,
+        userId: user.id,
+        reason: 'tea_post_blocked_by_moderation',
+        moderationReason: moderation.reason,
+        strike,
+      })
+      return NextResponse.json(
+        {
+          code: 'MODERATION_BLOCKED',
+          message: 'Post blocked by moderation policy',
+          moderation: {
+            verdict: moderation.verdict,
+            reason: moderation.reason,
+            categories: moderation.categories,
+          },
+          strike,
+        },
+        { status: 422 },
+      )
+    }
+
+    insertData.status = moderation.verdict === 'review' ? 'pending' : 'active'
 
     const { data, error: insertError } = await supabase
       .from('tea_posts')
@@ -65,7 +98,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ code: 'DB_ERROR', message: 'Failed to create post' }, { status: 500 })
     }
 
-    log.info('tea_post_created', { cid, userId: user.id, postId: data.id })
+    log.info('tea_post_created', {
+      cid,
+      userId: user.id,
+      postId: data.id,
+      moderationVerdict: moderation.verdict,
+      moderationProvider: moderation.meta.provider,
+      moderationModel: moderation.meta.model,
+    })
     return NextResponse.json(data, { status: 201 })
   } catch (err) {
     log.error('tea_post_unhandled', err, { cid })

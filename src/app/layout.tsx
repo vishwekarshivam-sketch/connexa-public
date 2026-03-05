@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import React from "react";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { NightModeProvider } from '@/components/night-mode-provider'
 import { SFXProvider } from '@/lib/sfx'
@@ -38,6 +39,7 @@ export default function RootLayout({
           <NightModeProvider />
           <div className="global-starfield" aria-hidden="true" />
           {children}
+          <Analytics />
         </SFXProvider>
       </body>
     </html>

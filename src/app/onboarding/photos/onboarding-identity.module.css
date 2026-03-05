@@ -481,6 +481,42 @@
 :global(.onb-identity .toast.sage) { border-color: rgba(138,184,122,.35); color: #8ab87a; }
 :global(.onb-identity .toast.err) { border-color: rgba(200,120,120,.35); color: #c87878; }
 
+:global(.onb-identity .motion-enter-1),
+:global(.onb-identity .motion-enter-2),
+:global(.onb-identity .motion-enter-3),
+:global(.onb-identity .motion-enter-4),
+:global(.onb-identity .motion-enter-5) {
+  opacity: 0;
+  transform: translateY(16px);
+  animation: fadeUp 400ms var(--ease-out) both;
+  will-change: transform, opacity;
+}
+
+:global(.onb-identity .motion-enter-1) { animation-delay: 0ms; }
+:global(.onb-identity .motion-enter-2) { animation-delay: 80ms; }
+:global(.onb-identity .motion-enter-3) { animation-delay: 160ms; }
+:global(.onb-identity .motion-enter-4) { animation-delay: 240ms; }
+:global(.onb-identity .motion-enter-5) { animation-delay: 320ms; }
+
+:global(.onb-identity.reduced-motion #starCanvas) {
+  display: none;
+}
+
+:global(.onb-identity.reduced-motion .motion-enter-1),
+:global(.onb-identity.reduced-motion .motion-enter-2),
+:global(.onb-identity.reduced-motion .motion-enter-3),
+:global(.onb-identity.reduced-motion .motion-enter-4),
+:global(.onb-identity.reduced-motion .motion-enter-5) {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+:global(.onb-identity.reduced-motion .pslot.next-up:not(.filled) .pslot-inner),
+:global(.onb-identity.reduced-motion .pslot:not(.filled):not(.next-up) .pslot-inner) {
+  animation: none;
+}
+
 @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
 @keyframes cardBloom { to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes nextPulse {

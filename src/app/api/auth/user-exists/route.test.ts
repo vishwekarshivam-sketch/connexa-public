@@ -12,8 +12,27 @@ vi.mock('next/server', () => ({
   },
 }))
 
+vi.mock('@/lib/logger', () => ({
+  log: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), security: vi.fn() },
+  SEC: { RATE_LIMITED: 'rate_limited', FORBIDDEN: 'forbidden' },
+  newCorrelationId: () => 'cid-test',
+}))
+
 const mockRpc = vi.fn()
 const mockListUsers = vi.fn()
+const mockCheckRateLimit = vi.fn()
+
+vi.mock('@/lib/security/hcaptcha', () => ({
+  getRequestIp: () => '127.0.0.1',
+}))
+
+vi.mock('@/lib/security/rate-limit', () => ({
+  checkRateLimit: (...args: Parameters<typeof mockCheckRateLimit>) => mockCheckRateLimit(...args),
+}))
+
+vi.mock('@/lib/security/request-guards', () => ({
+  isSameOriginRequest: () => true,
+}))
 
 vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
@@ -49,6 +68,7 @@ describe('POST /api/auth/user-exists', () => {
       SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
     }
     vi.clearAllMocks()
+    mockCheckRateLimit.mockReturnValue({ ok: true, remaining: 1, retryAfterSec: 60 })
     process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co'
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'anon-key'
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-key'

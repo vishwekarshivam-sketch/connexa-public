@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connexa Tea Blueprint Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f6efe3;
+      --paper-deep: #efe4d1;
+      --ink: #34261b;
+      --ink-soft: rgba(69, 48, 31, 0.76);
+      --line: rgba(76, 51, 33, 0.12);
+      --rose: #c87878;
+      --gold: #b8865b;
+      --amber: #8b6344;
+      --cream: rgba(255, 250, 241, 0.84);
+      --shadow: 0 26px 60px rgba(92, 63, 39, 0.08);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(110, 84, 52, 0.14), transparent 24%),
+        radial-gradient(circle at 88% 4%, rgba(128, 89, 63, 0.12), transparent 18%),
+        linear-gradient(180deg, var(--paper) 0%, var(--paper-deep) 100%);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .page {
+      position: relative;
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 28px clamp(18px, 4vw, 42px) 72px;
+      overflow: hidden;
+    }
+
+    .noise,
+    .fold-v,
+    .fold-h,
+    .ink-spill {
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .noise {
+      inset: 0;
+      opacity: 0.28;
+      background-image:
+        radial-gradient(rgba(70, 46, 28, 0.09) 0.7px, transparent 0.7px),
+        radial-gradient(rgba(70, 46, 28, 0.04) 0.5px, transparent 0.5px);
+      background-position: 0 0, 15px 18px;
+      background-size: 22px 22px, 31px 31px;
+    }
+
+    .fold-v {
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, transparent 0%, rgba(101, 72, 46, 0.08) 16%, rgba(101, 72, 46, 0.15) 50%, rgba(101, 72, 46, 0.08) 84%, transparent 100%);
+    }
+
+    .fold-h {
+      left: 0;
+      right: 0;
+      top: 56%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(101, 72, 46, 0.08) 16%, rgba(101, 72, 46, 0.12) 50%, rgba(101, 72, 46, 0.08) 84%, transparent 100%);
+    }
+
+    .ink-spill {
+      right: -80px;
+      top: 160px;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 42% 40%, rgba(63, 44, 29, 0.1) 0%, rgba(91, 67, 47, 0.08) 28%, transparent 70%),
+        radial-gradient(circle at 62% 62%, rgba(125, 90, 60, 0.08) 0%, transparent 58%);
+      filter: blur(2px);
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .nav-pill,
+    .compare-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--cream);
+      box-shadow: 0 12px 30px rgba(92, 63, 39, 0.08);
+      text-decoration: none;
+      color: var(--ink);
+      backdrop-filter: blur(14px);
+    }
+
+    .nav-pill {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .compare-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .compare-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(80, 56, 37, 0.72);
+    }
+
+    .hero {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 28px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(85, 60, 40, 0.66);
+    }
+
+    .hero-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .wordmark-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      color: #80553b;
+    }
+
+    .wordmark {
+      margin: 0;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(48px, 7vw, 76px);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 0.9;
+      color: #2d2118;
+    }
+
+    .wordmark-tag {
+      margin-top: 14px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: rgba(96, 69, 48, 0.62);
+    }
+
+    .hero-title {
+      margin: 0 0 10px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 500;
+      line-height: 1.02;
+    }
+
+    .hero-copy {
+      max-width: 760px;
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--ink-soft);
+    }
+
+    .hero-metrics {
+      display: grid;
+      gap: 10px;
+    }
+
+    .metric-card {
+      padding: 16px 18px;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background: rgba(255, 250, 242, 0.66);
+      box-shadow: 0 16px 30px rgba(92, 63, 39, 0.05);
+    }
+
+    .metric-label {
+      display: block;
+      margin-bottom: 7px;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(85, 60, 40, 0.62);
+    }
+
+    .metric-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 500;
+    }
+
+    .filter-label,
+    .panel-eyebrow {
+      margin: 0 0 10px;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(91, 65, 42, 0.66);
+    }
+
+    .filter-rail {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--line);
+      background: rgba(255, 250, 241, 0.58);
+      color: rgba(72, 49, 31, 0.8);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .filter-chip.active {
+      background: rgba(124, 88, 58, 0.12);
+      border-color: rgba(124, 88, 58, 0.24);
+    }
+
+    .layout {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.82fr);
+      gap: 18px;
+    }
+
+    .map-card,
+    .detail-card,
+    .compose-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 32px;
+      border: 1px solid var(--line);
+      background: rgba(255, 251, 244, 0.74);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.58);
+    }
+
+    .map-card { padding: 20px; min-height: 860px; }
+    .detail-card,
+    .compose-card { padding: 22px; }
+
+    .map-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.05;
+    }
+
+    .map-hint {
+      max-width: 200px;
+      margin: 2px 0 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(72, 49, 31, 0.68);
+      text-align: right;
+    }
+
+    .ink-map {
+      position: relative;
+      min-height: 760px;
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(124, 88, 58, 0.05) 0%, transparent 26%),
+        radial-gradient(circle at 72% 68%, rgba(76, 51, 33, 0.05) 0%, transparent 32%),
+        linear-gradient(180deg, rgba(255, 252, 246, 0.82) 0%, rgba(247, 237, 222, 0.88) 100%);
+    }
+
+    .ink-drop {
+      position: absolute;
+      width: var(--size);
+      height: var(--size);
+      left: var(--x);
+      top: var(--y);
+      transform: translate(-50%, -50%);
+      border-radius: 42% 58% 51% 49% / 48% 38% 62% 52%;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff8f0;
+      box-shadow: 0 18px 32px rgba(53, 37, 25, 0.11);
+    }
+
+    .ink-drop.confession { background: radial-gradient(circle at 40% 35%, rgba(42,31,24,0.82) 0%, rgba(54,39,30,0.96) 50%, rgba(71,49,34,1) 100%); }
+    .ink-drop.academics { background: radial-gradient(circle at 40% 35%, rgba(92,66,46,0.68) 0%, rgba(120,86,58,0.88) 50%, rgba(152,112,75,0.96) 100%); }
+    .ink-drop.campus { background: radial-gradient(circle at 40% 35%, rgba(126,90,63,0.56) 0%, rgba(152,109,75,0.82) 50%, rgba(176,128,86,0.9) 100%); }
+    .ink-drop.humor { background: radial-gradient(circle at 40% 35%, rgba(147,111,83,0.48) 0%, rgba(174,131,92,0.72) 50%, rgba(194,149,104,0.84) 100%); }
+    .ink-drop.rumors { background: radial-gradient(circle at 40% 35%, rgba(84,58,40,0.7) 0%, rgba(110,75,52,0.88) 50%, rgba(139,97,67,0.96) 100%); }
+
+    .drop-meta,
+    .drop-heat {
+      font-family: 'DM Mono', monospace;
+      font-size: 8px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.84;
+    }
+
+    .drop-title {
+      margin-top: 8px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(18px, 2vw, 26px);
+      font-weight: 500;
+      line-height: 0.98;
+    }
+
+    .side-column {
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .detail-title {
+      margin: 0 0 8px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 36px;
+      font-weight: 500;
+      line-height: 0.95;
+    }
+
+    .detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(91, 65, 42, 0.62);
+    }
+
+    .detail-body {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.85;
+      color: rgba(56, 40, 26, 0.86);
+    }
+
+    .detail-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(121, 88, 58, 0.08);
+      border: 1px solid rgba(121, 88, 58, 0.12);
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(74, 52, 35, 0.78);
+    }
+
+    .compose-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .compose-tab {
+      flex: 1;
+      min-height: 42px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 248, 239, 0.7);
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(71, 49, 31, 0.74);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .compose-tab.active {
+      background: rgba(124, 88, 58, 0.12);
+      border-color: rgba(124, 88, 58, 0.22);
+      color: #39281b;
+    }
+
+    .compose-area {
+      width: 100%;
+      min-height: 170px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255, 252, 247, 0.92) 0%, rgba(247, 237, 222, 0.86) 100%);
+      border-radius: 24px;
+      padding: 16px 18px;
+      font-size: 15px;
+      line-height: 1.75;
+      color: #36271c;
+    }
+
+    .compose-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(71, 49, 31, 0.72);
+    }
+
+    .transmit-btn {
+      width: 100%;
+      margin-top: 16px;
+      min-height: 50px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #5d4431 0%, #8b6344 54%, #b8865b 100%);
+      color: #fff9f1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      box-shadow: 0 20px 34px rgba(92, 63, 39, 0.18);
+    }
+
+    .small-note {
+      margin-top: 16px;
+      font-size: 12px;
+      line-height: 1.7;
+      color: rgba(72, 49, 31, 0.7);
+    }
+
+    .icon {
+      width: 14px;
+      height: 14px;
+      display: inline-block;
+      vertical-align: middle;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.24);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 1180px) {
+      .hero-main,
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .side-column {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        flex-direction: column;
+      }
+      .compare-wrap {
+        align-items: flex-start;
+      }
+      .side-column {
+        grid-template-columns: 1fr;
+      }
+      .map-card {
+        min-height: 720px;
+      }
+      .ink-map {
+        min-height: 620px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="noise"></div>
+    <div class="fold-v"></div>
+    <div class="fold-h"></div>
+    <div class="ink-spill"></div>
+
+    <div class="topbar">
+      <a class="nav-pill" href="#">Back to Discover</a>
+      <div class="compare-wrap">
+        <div class="compare-label">Blueprint comparison build</div>
+        <a class="compare-pill" href="#">Compare with current Tea</a>
+      </div>
+    </div>
+
+    <section class="hero">
+      <div class="hero-meta">
+        <span>Connexa Tea · Ink Drop</span>
+        <span>living paper mode</span>
+      </div>
+      <div class="hero-main">
+        <div>
+          <div class="wordmark-row">
+            <span style="font-size:18px;">◌</span>
+            <h1 class="wordmark">tea</h1>
+            <span class="wordmark-tag">iit bombay</span>
+          </div>
+          <p class="hero-title">A living sheet of campus feeling.</p>
+          <p class="hero-copy">
+            The blueprint version breaks from the dark field on purpose. Confessions land like ink, spread by attention, and gather into a paper map instead of a feed.
+          </p>
+        </div>
+        <div class="hero-metrics">
+          <div class="metric-card">
+            <span class="metric-label">Surface logic</span>
+            <strong class="metric-value">Ink-stained map</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Heat register</span>
+            <strong class="metric-value">Bleed + spread</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="filter-label">theme clusters</div>
+    <div class="filter-rail">
+      <span class="filter-chip active">Whole sheet</span>
+      <span class="filter-chip">Relationships</span>
+      <span class="filter-chip">Academics</span>
+      <span class="filter-chip">Campus</span>
+      <span class="filter-chip">Humor</span>
+      <span class="filter-chip">Rumors</span>
+    </div>
+
+    <section class="layout">
+      <div class="map-card">
+        <div class="map-header">
+          <div>
+            <p class="panel-eyebrow">ink surface</p>
+            <h2 class="panel-title">Posts appear as stains, not cards.</h2>
+          </div>
+          <p class="map-hint">Tap any drop to read it in full.</p>
+        </div>
+
+        <div class="ink-map">
+          <article class="ink-drop confession" style="--size:197px; --x:17%; --y:20%;">
+            <div class="drop-meta">Relationships</div>
+            <div class="drop-heat">Heat 92</div>
+            <div class="drop-title">Library Window</div>
+          </article>
+
+          <article class="ink-drop academics" style="--size:182px; --x:57%; --y:18%;">
+            <div class="drop-meta">Academics</div>
+            <div class="drop-heat">Heat 76</div>
+            <div class="drop-title">The Quiz Before Dawn</div>
+          </article>
+
+          <article class="ink-drop campus" style="--size:168px; --x:78%; --y:39%;">
+            <div class="drop-meta">Campus</div>
+            <div class="drop-heat">Heat 61</div>
+            <div class="drop-title">Auto Stand Treaty</div>
+          </article>
+
+          <article class="ink-drop confession" style="--size:193px; --x:36%; --y:51%;">
+            <div class="drop-meta">Relationships</div>
+            <div class="drop-heat">Heat 88</div>
+            <div class="drop-title">Kafka By Lakeside</div>
+          </article>
+
+          <article class="ink-drop humor" style="--size:165px; --x:68%; --y:66%;">
+            <div class="drop-meta">Humor</div>
+            <div class="drop-heat">Heat 58</div>
+            <div class="drop-title">Placement Mythology</div>
+          </article>
+
+          <article class="ink-drop rumors" style="--size:187px; --x:20%; --y:73%;">
+            <div class="drop-meta">Rumors</div>
+            <div class="drop-heat">Heat 81</div>
+            <div class="drop-title">Corridor Weather</div>
+          </article>
+        </div>
+      </div>
+
+      <div class="side-column">
+        <article class="detail-card">
+          <p class="panel-eyebrow">selected stain</p>
+          <h3 class="detail-title">Library Window</h3>
+          <div class="detail-meta">
+            <span>2h ago</span><span>·</span><span>Central Library</span><span>·</span><span>Relationships</span>
+          </div>
+          <p class="detail-body">
+            I keep sitting on the third-floor edge seat because you always leave your bag there first. It feels less like waiting if I call it routine.
+          </p>
+          <div class="detail-stats">
+            <div class="stat-pill"><span class="icon"></span>146 echoes</div>
+            <div class="stat-pill"><span class="icon"></span>18 whispers</div>
+            <div class="stat-pill"><span class="icon"></span>Central Library</div>
+          </div>
+        </article>
+
+        <article class="compose-card">
+          <p class="panel-eyebrow">new ink</p>
+          <div class="compose-tabs">
+            <div class="compose-tab active">Confession</div>
+            <div class="compose-tab">Tea</div>
+          </div>
+          <div class="compose-area">Write what should stain the page.</div>
+          <div class="compose-controls">
+            <span>Ghost mode on</span>
+            <span>Location · Library</span>
+          </div>
+          <div class="transmit-btn">Stain the page →</div>
+          <p class="small-note">
+            This preview is a standalone HTML overview of the blueprint direction, not the live app route.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

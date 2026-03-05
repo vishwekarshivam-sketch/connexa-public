@@ -57,6 +57,22 @@ vi.mock('@/components/AppTopDiscoverCta', () => ({
   default: () => <div data-testid="app-top-discover-cta" />,
 }))
 
+if (!window.matchMedia) {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  })
+}
+
 describe('chat inbox states', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -73,23 +89,23 @@ describe('chat inbox states', () => {
   it('shows the empty state when there are no matches yet', async () => {
     renderWithAppProviders(<ChatInboxPage />)
 
-    expect(await screen.findByText('First words are waiting.')).toBeInTheDocument()
+    expect(await screen.findByText('Your first transmission is waiting.')).toBeInTheDocument()
     expect(
-      screen.getByText("Your first match hasn't landed yet. Friday night, the field responds."),
+      screen.getByText("Your first orbit hasn't landed yet. Friday night, the field responds."),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Go to Matches/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Go to Orbits/i })).toBeInTheDocument()
   })
 
   it('shows the error state and supports retry', async () => {
     matchesShouldFail = true
     renderWithAppProviders(<ChatInboxPage />)
 
-    expect(await screen.findByText('Could not load chats')).toBeInTheDocument()
+    expect(await screen.findByText('Could not load transmissions')).toBeInTheDocument()
     expect(screen.getByText('matches offline')).toBeInTheDocument()
 
     matchesShouldFail = false
     fireEvent.click(screen.getByRole('button', { name: /Retry/i }))
 
-    expect(await screen.findByText('First words are waiting.')).toBeInTheDocument()
+    expect(await screen.findByText('Your first transmission is waiting.')).toBeInTheDocument()
   })
 })

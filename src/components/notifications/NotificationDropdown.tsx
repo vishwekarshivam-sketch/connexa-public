@@ -9,9 +9,12 @@ import type { NotificationFeedItemDto, NotificationFeedResponse } from '@/lib/no
 type NotificationDropdownProps = {
   id: string
   onUnreadCountChange?: (count: number) => void
+  onItemNavigate?: () => void
+  onFooterNavigate?: () => void
+  onRetry?: () => void
 }
 
-export default function NotificationDropdown({ id, onUnreadCountChange }: NotificationDropdownProps) {
+export default function NotificationDropdown({ id, onUnreadCountChange, onItemNavigate, onFooterNavigate, onRetry }: NotificationDropdownProps) {
   const router = useRouter()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -67,6 +70,7 @@ export default function NotificationDropdown({ id, onUnreadCountChange }: Notifi
       }
     }
 
+    onItemNavigate?.()
     router.push(item.ctaHref || '/matches')
   }
 
@@ -84,7 +88,10 @@ export default function NotificationDropdown({ id, onUnreadCountChange }: Notifi
       {!loading && error ? (
         <div className={styles.errorCard}>
           <p className={styles.statusCopy}>{error}</p>
-          <button type="button" className={styles.retryButton} onClick={() => window.location.reload()}>
+          <button type="button" className={styles.retryButton} onClick={() => {
+            onRetry?.()
+            window.location.reload()
+          }}>
             Retry
           </button>
         </div>
@@ -108,12 +115,12 @@ export default function NotificationDropdown({ id, onUnreadCountChange }: Notifi
       ) : null}
 
       {!loading && !error && items.length === 0 ? (
-        <p className={styles.empty}>No new notifications right now. We will light this up when activity lands.</p>
+        <p className={styles.empty}>No fresh pulses right now. We will light this feed when activity lands.</p>
       ) : null}
 
       <footer className={styles.footer}>
-        <Link href="/matches" className={styles.footerLink}>
-          View Matches
+        <Link href="/matches" className={styles.footerLink} onClick={onFooterNavigate}>
+          View Orbits
         </Link>
       </footer>
     </section>

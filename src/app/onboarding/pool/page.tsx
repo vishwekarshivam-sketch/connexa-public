@@ -3,8 +3,10 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { MotionPage } from '@/components/animation/MotionPage'
 import { OpenArrowIcon } from '@/components/icons'
 import { isPoolSchemaMissingError, nextRouteForProfile, poolDescription, type Pool } from '@/lib/pool-onboarding'
+import { useReducedMotion } from '@/lib/animation/useReducedMotion'
 import styles from './onboarding-pool.module.css'
 
 const POOL_KEY = 'connexa_active_pool'
@@ -26,6 +28,7 @@ type ProfileRow = {
 export default function OnboardingPoolPage() {
   const router = useRouter()
   const supabase = createClient()
+  const reduced = useReducedMotion()
 
   const [selectedPool, setSelectedPool] = useState<Pool | null>(null)
   const [loading, setLoading] = useState(true)
@@ -135,12 +138,12 @@ export default function OnboardingPoolPage() {
           )
         if (fallbackError) {
           setSaving(false)
-          setError(`Could not save your pool. ${fallbackError.message || 'Please retry.'}`)
+          setError(`Could not save your lane. ${fallbackError.message || 'Please try again.'}`)
           return
         }
       } else {
         setSaving(false)
-        setError(`Could not save your pool. ${upsertError.message || 'Please retry.'}`)
+        setError(`Could not save your lane. ${upsertError.message || 'Please try again.'}`)
         return
       }
     }
@@ -152,30 +155,30 @@ export default function OnboardingPoolPage() {
 
   if (loading) {
     return (
-      <div className={styles.page}>
+      <MotionPage className={`${styles.page} ${reduced ? styles.reduced : ''}`} variant="slide-up">
         <div className={styles.card}>
-          <p className={styles.eyebrow}>Connexa</p>
-          <h1 className={styles.title}>Setting up your route...</h1>
+          <p className={`${styles.eyebrow} ${styles.enter1}`}>Connexa</p>
+          <h1 className={`${styles.title} ${styles.enter2}`}>Calibrating your route...</h1>
         </div>
-      </div>
+      </MotionPage>
     )
   }
 
   return (
-    <div className={styles.page}>
+    <MotionPage className={`${styles.page} ${reduced ? styles.reduced : ''}`} variant="slide-up">
       <div className={styles.card}>
-        <p className={styles.eyebrow}>Step 0 · Pool Choice</p>
-        <h1 className={styles.title}>
+        <p className={`${styles.eyebrow} ${styles.enter1}`}>Step 0 · Pool Choice</p>
+        <h1 className={`${styles.title} ${styles.enter2}`}>
           Choose your <em>pool.</em>
         </h1>
-        <p className={styles.subtitle}>You can switch later. We will set up this pool first.</p>
-        <div className={styles.blendMeta} aria-hidden="true">
+        <p className={`${styles.subtitle} ${styles.enter3}`}>You can switch later. We will calibrate this lane first.</p>
+        <div className={`${styles.blendMeta} ${styles.enter3}`} aria-hidden="true">
           <span className={`${styles.metaChip} ${styles.metaChipA}`}>Pool A warmth</span>
           <span className={`${styles.metaChip} ${styles.metaChipShared}`}>Shared base</span>
           <span className={`${styles.metaChip} ${styles.metaChipB}`}>Pool B clarity</span>
         </div>
 
-        <div className={styles.poolGrid}>
+        <div className={`${styles.poolGrid} ${styles.enter4}`}>
           <button
             type="button"
             className={`${styles.poolCard} ${styles.poolCardA} ${selectedPool === 'A' ? styles.selectedA : ''}`}
@@ -203,17 +206,17 @@ export default function OnboardingPoolPage() {
           </button>
         </div>
 
-        {error ? <p className={styles.error}>{error}</p> : null}
+        {error ? <p className={`${styles.error} ${styles.enter4}`}>{error}</p> : null}
 
         <button
           type="button"
-          className={styles.cta}
+          className={`${styles.cta} ${styles.enter5}`}
           disabled={!selectedPool || saving}
           onClick={() => void onContinue()}
         >
           {saving ? 'Saving...' : 'Continue'} <OpenArrowIcon size={12} active={Boolean(selectedPool)} />
         </button>
       </div>
-    </div>
+    </MotionPage>
   )
 }

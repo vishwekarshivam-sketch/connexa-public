@@ -3,10 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { MotionPage } from '@/components/animation/MotionPage'
 import { BackIcon, OpenArrowIcon, HotScoreIcon, IntentDatingIcon, PulseIcon, ChatThemeFriendshipIcon, TopicExchangeIcon } from '@/components/icons'
 import { useSFX } from '@/lib/sfx'
+import { useReducedMotion } from '@/lib/animation/useReducedMotion'
 import {
-  discoverRouteForPool,
+  discoverSceneRouteForPool,
   isPoolSchemaMissingError,
   markPoolOnboardingStep,
   omitPoolSchemaFields,
@@ -70,7 +72,7 @@ const POOLS: Pool[] = [
     id: 'e', name: 'Depth & Philosophy', theme: 'For people who think too much at 2am.', col: '#8ab87a', icon: 'depth',
     questions: [
       { n: 17, text: "What's a belief you held six months ago that you've quietly let go of?", whisper: 'The idea you outgrew when no one was watching...' },
-      { n: 18, text: 'If this app matched you perfectly — what would that person actually be like?', whisper: "Build them from scratch. Don't be modest..." },
+      { n: 18, text: 'If this app aligned with you perfectly — what would that person actually be like?', whisper: "Build them from scratch. Don't be modest..." },
       { n: 19, text: 'What are you most afraid of becoming?', whisper: 'The future self that keeps you up at 2am...' },
       { n: 20, text: 'What would you do differently if you knew no one would judge you for it?', whisper: 'The version of your life behind the curtain...' },
     ],
@@ -116,6 +118,7 @@ export default function OnboardingPromptsStep4() {
   const searchParams = useSearchParams()
   const supabase = createClient()
   const sfx = useSFX()
+  const reduced = useReducedMotion()
 
   const [userId, setUserId] = useState<string | null>(null)
   const [name, setName] = useState('')
@@ -240,6 +243,7 @@ export default function OnboardingPromptsStep4() {
   }, [toast.msg])
 
   useEffect(() => {
+    if (reduced) return
     const canvas = starCanvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
@@ -340,7 +344,7 @@ export default function OnboardingPromptsStep4() {
       window.removeEventListener('resize', resize)
       window.removeEventListener('mousemove', onMouse)
     }
-  }, [])
+  }, [reduced])
 
   useEffect(() => {
     if (!profileRevealShow) return
@@ -476,6 +480,12 @@ export default function OnboardingPromptsStep4() {
     })
     closeInlineEditor()
     showToast('Answer saved', 'gold')
+  }
+
+  function deleteInlineAnswer(qNum: number) {
+    setAnswers((prev) => prev.filter((entry) => entry.qNum !== qNum))
+    closeInlineEditor()
+    showToast('Answer removed')
   }
 
   function removeByIndex(idx: number) {
@@ -730,40 +740,40 @@ export default function OnboardingPromptsStep4() {
       return
     }
 
-    router.push(discoverRouteForPool(primaryPool))
+    router.push(discoverSceneRouteForPool(primaryPool))
   }
 
   if (loading) {
     return (
-      <div className={`onb-prompts ${styles.scope}`}>
+      <MotionPage as="div" className={`onb-prompts ${styles.scope} ${reduced ? 'reduced-motion' : ''}`} variant="slide-up">
         <div style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', color: 'rgba(244, 240, 232, 0.9)' }}>
           Loading your saved prompts...
         </div>
-      </div>
+      </MotionPage>
     )
   }
 
   if (loadError) {
     return (
-      <div className={`onb-prompts ${styles.scope}`}>
+      <MotionPage as="div" className={`onb-prompts ${styles.scope} ${reduced ? 'reduced-motion' : ''}`} variant="slide-up">
         <div style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', padding: 24 }}>
           <div style={{ maxWidth: 420, width: '100%', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 20, padding: 20, background: 'rgba(17, 10, 20, 0.65)' }}>
             <p style={{ margin: 0, color: '#ffe6e6', fontWeight: 700 }}>Could not load prompts</p>
             <p style={{ margin: '8px 0 0', color: '#ffd2d2', fontSize: 13 }}>{loadError}</p>
           </div>
         </div>
-      </div>
+      </MotionPage>
     )
   }
 
   return (
-    <div className={`onb-prompts ${styles.scope}`}>
+    <MotionPage as="div" className={`onb-prompts ${styles.scope} ${reduced ? 'reduced-motion' : ''}`} variant="slide-up">
       <canvas id="starCanvas" ref={starCanvasRef} />
       <div className="bg" />
       <div className="grain" />
 
       <div id="app"><div className="phone">
-        <div className="topbar">
+        <div className="topbar motion-enter-1">
           <button
             className="back-btn"
             onClick={() =>
@@ -783,7 +793,7 @@ export default function OnboardingPromptsStep4() {
           <span className="logo">connexa</span>
         </div>
 
-        <div className="stepbar">
+        <div className="stepbar motion-enter-1">
           <span className="step-lbl">Step 4 of 5 — Prompts</span>
           <div className="step-dots">
             <div className="sdot done" /><div className="sdot done" /><div className="sdot done" /><div className="sdot active" /><div className="sdot" />
@@ -791,11 +801,11 @@ export default function OnboardingPromptsStep4() {
         </div>
 
         <div className="headline-block">
-          <h1>Answer your<br /><em>stars.</em></h1>
-          <p>Pick 3–5 questions. Max 2 from any pool.<br />Your words become your signal.</p>
+          <h1 className="motion-enter-2">Answer your<br /><em>stars.</em></h1>
+          <p className="motion-enter-3">Pick 3–5 questions. Max 2 from any pool.<br />Your words become your signal.</p>
         </div>
 
-        <div className="name-wrap">
+        <div className="name-wrap motion-enter-4">
           <div className="name-input-row">
             <div className={`name-avatar ${name.trim() ? 'filled' : ''}`}>{name.trim() ? name.trim().split(/\s+/).map((w) => w[0]).join('').toUpperCase().slice(0, 2) : '?'}</div>
             <div className="name-field-wrap">
@@ -805,7 +815,7 @@ export default function OnboardingPromptsStep4() {
           </div>
         </div>
 
-        <div className="tray-wrap">
+        <div className="tray-wrap motion-enter-4">
           <div className="tray-card">
             <div className="tray-slots">
               {[0, 1, 2, 3, 4].map((i) => {
@@ -830,7 +840,7 @@ export default function OnboardingPromptsStep4() {
           </div>
         </div>
 
-        <div className="deck-wrap" onTouchStart={(e) => onSwipeStart(e.touches[0].clientX, e.touches[0].clientY)} onTouchEnd={(e) => onSwipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY)} onMouseDown={(e) => onMouseDown(e.clientX)} onMouseUp={(e) => onMouseUp(e.clientX)}>
+        <div className="deck-wrap motion-enter-4" onTouchStart={(e) => onSwipeStart(e.touches[0].clientX, e.touches[0].clientY)} onTouchEnd={(e) => onSwipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY)} onMouseDown={(e) => onMouseDown(e.clientX)} onMouseUp={(e) => onMouseUp(e.clientX)}>
           <div className="pool-dots">
             {POOLS.map((pool, i) => <div key={pool.id} className={`pdot ${i === currentPool ? 'active' : ''}`} data-pool={pool.id} onClick={() => goToPool(i)} />)}
           </div>
@@ -850,11 +860,13 @@ export default function OnboardingPromptsStep4() {
                 {pool.questions.map((q) => {
                   const answered = answersByQ.get(q.n)
                   const isEditorOpen = activeEditorQ === q.n
+                  const poolAnswerCount = answers.filter((a) => a.poolId === pool.id).length
+                  const isPoolMaxed = poolAnswerCount >= MAX_PER_POOL && !answered
                   return (
                     <div key={q.n} className={`q-item ${isEditorOpen ? 'open' : ''}`}>
                       <button
                         type="button"
-                        className={`q-card pool-${pool.id} ${answered ? 'answered' : ''} ${isEditorOpen ? 'open' : ''}`}
+                        className={`q-card pool-${pool.id} ${answered ? 'answered' : ''} ${isEditorOpen ? 'open' : ''} ${isPoolMaxed ? 'pool-maxed' : ''}`}
                         onClick={() => openInlineEditor(pool, q)}
                       >
                         <div className="q-top">
@@ -893,6 +905,11 @@ export default function OnboardingPromptsStep4() {
                             <button type="button" className={`q-save ${editorText.trim().length >= 8 ? 'ready' : ''}`} onClick={() => saveInlineEditor(pool, q)}>
                               Save answer
                             </button>
+                            {answered ? (
+                              <button type="button" className="q-delete" onClick={() => deleteInlineAnswer(q.n)}>
+                                Delete answer
+                              </button>
+                            ) : null}
                             <button type="button" className="q-cancel" onClick={closeInlineEditor}>
                               Cancel change
                             </button>
@@ -908,7 +925,7 @@ export default function OnboardingPromptsStep4() {
         </div>
       </div></div>
 
-      <div className="cta-wrap">
+      <div className="cta-wrap motion-enter-5">
         <button className={`cta-btn ${ctaReady ? 'ready' : ''}`} onClick={handleContinue}>
           <div className="cta-bevel" />
           <span>Continue <span className="arr"><OpenArrowIcon size={12} active tone={ctaReady ? 'dark' : 'light'} /></span></span>
@@ -931,7 +948,7 @@ export default function OnboardingPromptsStep4() {
           <div id="profileRing">
             <canvas id="ringCanvas" width={320} height={320} ref={ringCanvasRef} />
             <div id="profileAvatar">
-              {profilePhoto ? <img src={profilePhoto} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : profileInitials}
+              {profilePhoto ? <img src={profilePhoto} alt="Signal" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : profileInitials}
             </div>
           </div>
           <div id="profileName">{name.trim()}</div>
@@ -941,6 +958,6 @@ export default function OnboardingPromptsStep4() {
       </div>
 
       <div className={`toast ${toast.type} ${toast.msg ? 'show' : ''}`}>{toast.msg}</div>
-    </div>
+    </MotionPage>
   )
 }

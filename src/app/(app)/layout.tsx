@@ -6,14 +6,18 @@ import { usePathname } from 'next/navigation'
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const showBottomNav = !pathname.startsWith('/chat/')
-  const showSideNav = !pathname.startsWith('/chat/')
+  const hideGlobalChrome = pathname.startsWith('/chat/') || pathname.startsWith('/profile/')
+  const showChatChrome = !hideGlobalChrome
+  const showBottomNav = !hideGlobalChrome
+  const showSideNav = !hideGlobalChrome
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--void)' }}>
-      <div style={{ position: 'fixed', top: 16, right: 16, zIndex: 50 }}>
-        <MuteButton />
-      </div>
+    <div className="app-shell min-h-screen" style={{ background: 'var(--void)' }}>
+      {showChatChrome ? (
+        <div className="top-mute-wrap" style={{ position: 'fixed', top: 'calc(16px + env(safe-area-inset-top))', right: 16, zIndex: 50 }}>
+          <MuteButton />
+        </div>
+      ) : null}
       {showSideNav ? <SideNav /> : null}
       {children}
       {showBottomNav ? <BottomNav /> : null}
